@@ -2,11 +2,11 @@
 
 Gerado por `node tests/voz/acoes/lista.js --escrever`. Não se muda à mão: as frases estão em `tests/voz/acoes/acoes.txt`.
 
-Ações com frase: **386**. Já se fazem a falar: **33**. Faltam: **353**. Botões que não precisam de frase: 8.
+Ações com frase: **417**. Já se fazem a falar: **417**. Faltam: **0**. Botões que não precisam de frase: 16.
 
 «Já se faz» quer dizer que a app, a correr no navegador, percebeu todas as frases dessa linha. Não é um teste com pessoas nem num telemóvel.
 
-## Hoje e cronómetros (16 de 36)
+## Hoje e cronómetros (36 de 36)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
@@ -16,38 +16,38 @@ Ações com frase: **386**. Já se fazem a falar: **33**. Faltam: **353**. Botõ
 | `q:sleep` | «vai dormir agora»<br>«põe um temporizador para a sesta» | faz logo e dá para anular ou voltar | já se faz |
 | `q:tummy` | «cronómetro de bruços» | faz logo e dá para anular ou voltar | já se faz |
 | `q:pump` | «vou tirar leite» | faz logo e dá para anular ou voltar | já se faz |
-| `q:nappy` | «regista uma fralda» | faz logo e dá para anular ou voltar | falta |
-| `q:temp` | «quero registar a temperatura» | faz logo e dá para anular ou voltar | falta |
-| `q:med` | «quero registar um medicamento» | pede confirmação | falta |
-| `q:note` | «quero escrever uma nota» | faz logo e dá para anular ou voltar | falta |
+| `q:nappy` | «regista uma fralda» | faz logo e dá para anular ou voltar | já se faz |
+| `q:temp` | «quero registar a temperatura» | faz logo e dá para anular ou voltar | já se faz |
+| `q:med` | «quero registar um medicamento» | pede confirmação | já se faz |
+| `q:note` | «quero escrever uma nota» | faz logo e dá para anular ou voltar | já se faz |
 | `stopfeed` | «para o cronómetro» (com um cronómetro a contar)<br>«acabou de mamar» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
 | `switch` | «troca de lado» (com um cronómetro a contar)<br>«agora do outro lado» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
-| `undo` | «anula»<br>«não era isso»<br>«desfaz» | faz logo e dá para anular ou voltar | falta |
+| `undo` | «anula»<br>«não era isso»<br>«desfaz» | faz logo e dá para anular ou voltar | já se faz |
 | `vaundo` | «anula o cronómetro» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
-| `vaans:*` | «é da mama» (com um cronómetro a contar)<br>«lado esquerdo» (com um cronómetro a contar) | resposta a uma folha aberta | já se faz |
-| `repbottle` | «repete o último biberão»<br>«outro biberão igual» | faz logo e dá para anular ou voltar | falta |
+| `vaans:*` | «peito»<br>«esquerda» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `repbottle` | «repete o último biberão»<br>«outro biberão igual» | faz logo e dá para anular ou voltar | já se faz |
 | `bottle:#` | «bebeu 120 ml de fórmula agora» | pede confirmação | já se faz |
 | `bottle:custom` | «bebeu 95 ml de leite materno» | pede confirmação | já se faz |
 | `nappy:w` | «fralda com xixi» | pede confirmação | já se faz |
 | `nappy:d` | «fralda com cocó» | pede confirmação | já se faz |
 | `nappy:wd` | «fralda com xixi e cocó» | pede confirmação | já se faz |
 | `given:*` | «dei a vitamina D» | pede confirmação | já se faz |
-| `morelog` | «mostra mais registos» | faz logo e dá para anular ou voltar | falta |
-| `addpast` | «quero acrescentar um registo antigo» | faz logo e dá para anular ou voltar | falta |
-| `askopen` | «quero fazer uma pergunta» | faz logo e dá para anular ou voltar | falta |
-| `who` | «quem está a registar?» | faz logo e dá para anular ou voltar | falta |
-| `setme:*` | «agora é o Pai a registar»<br>«sou a Mãe» | faz logo e dá para anular ou voltar | falta |
-| `babies` | «mostra os bebés» | faz logo e dá para anular ou voltar | falta |
-| `babygo:*` | «muda para o outro bebé» | faz logo e dá para anular ou voltar | falta |
-| `babyadd` | «adiciona um bebé» | pede confirmação | falta |
-| `babydel:*` | «remove este bebé do telemóvel» | pede confirmação | falta |
-| `babydelok:*` | «sim, remove» | resposta a uma folha aberta | falta |
-| `handok` | «já vi o que aconteceu enquanto estive fora» | faz logo e dá para anular ou voltar | falta |
-| `askalertseen:*` | «já vi este aviso» | faz logo e dá para anular ou voltar | falta |
-| `install` | «instala a app» | abre no sítio certo; o resto é com o dedo | falta |
-| `hideinstall` | «não mostres mais o convite para instalar» | faz logo e dá para anular ou voltar | falta |
+| `morelog` | «mostra mais registos» | faz logo e dá para anular ou voltar | já se faz |
+| `addpast` | «quero acrescentar um registo antigo» | faz logo e dá para anular ou voltar | já se faz |
+| `askopen` | «quero fazer uma pergunta» | faz logo e dá para anular ou voltar | já se faz |
+| `who` | «quem está a registar?» | faz logo e dá para anular ou voltar | já se faz |
+| `setme:*` | «agora é o Pai a registar»<br>«sou a Mãe» | faz logo e dá para anular ou voltar | já se faz |
+| `babies` | «mostra os bebés» | faz logo e dá para anular ou voltar | já se faz |
+| `babygo:*` | «muda para o outro bebé» | faz logo e dá para anular ou voltar | já se faz |
+| `babyadd` | «adiciona um bebé» | pede confirmação | já se faz |
+| `babydel:*` | «remove este bebé do telemóvel» | pede confirmação | já se faz |
+| `babydelok:*` | «remover deste telemóvel»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `handok` | «já vi o que aconteceu enquanto estive fora» | faz logo e dá para anular ou voltar | já se faz |
+| `askalertseen:*` | «já vi este aviso» | faz logo e dá para anular ou voltar | já se faz |
+| `install` | «instala a app» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `hideinstall` | «não mostres mais o convite para instalar» | faz logo e dá para anular ou voltar | já se faz |
 
-## Registos novos, por escrito na folha (12 de 23)
+## Registos novos, por escrito na folha (23 de 23)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
@@ -63,399 +63,435 @@ Ações com frase: **386**. Já se fazem a falar: **33**. Faltam: **353**. Botõ
 | `new:tummy` | «esteve de bruços cinco minutos» | pede confirmação | já se faz |
 | `new:growth` | «pesa cinco quilos e duzentos» | pede confirmação | já se faz |
 | `new:sym` | «está com o nariz entupido» | pede confirmação | já se faz |
-| `new:stash` | «guarda 90 ml de leite no frigorífico» | pede confirmação | falta |
-| `new:appt` | «marca uma consulta para sexta às dez» | pede confirmação | falta |
-| `new:mile` | «hoje sorriu pela primeira vez» | pede confirmação | falta |
-| `lgeditok:*` | «guarda a correção» | resposta a uma folha aberta | falta |
-| `msback` | «volta à folha da medida» | resposta a uma folha aberta | falta |
-| `addq` | «aponta uma pergunta para a consulta: quando começa a sopa» | pede confirmação | falta |
-| `bag` | «mostra um saco de leite da reserva» | faz logo e dá para anular ou voltar | falta |
-| `baguse:used` | «usei o saco de leite mais antigo» | pede confirmação | falta |
-| `baguse:freezer` | «passa o saco de leite para o congelador» | pede confirmação | falta |
-| `baguse:thawed` | «descongelei um saco de leite» | pede confirmação | falta |
-| `baguse:disc` | «deita fora o saco de leite mais antigo» | pede confirmação | falta |
+| `new:stash` | «guarda 90 ml de leite no frigorífico» | pede confirmação | já se faz |
+| `new:appt` | «marca uma consulta para sexta às dez» | pede confirmação | já se faz |
+| `new:mile` | «regista um marco» | pede confirmação | já se faz |
+| `lgeditok:*` | «feito»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `msback` | «voltar» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `addq` | «aponta uma pergunta para a consulta: quando começa a sopa» | pede confirmação | já se faz |
+| `bag` | «mostra um saco de leite da reserva» | faz logo e dá para anular ou voltar | já se faz |
+| `baguse:used` | «usei o saco de leite mais antigo» | pede confirmação | já se faz |
+| `baguse:freezer` | «passa o saco de leite para o congelador» | pede confirmação | já se faz |
+| `baguse:thawed` | «descongelei um saco de leite» | pede confirmação | já se faz |
+| `baguse:disc` | «deita fora o saco de leite mais antigo» | pede confirmação | já se faz |
 
-## Corrigir e apagar (0 de 15)
+## Corrigir e apagar (15 de 15)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
-| `edit` | «corrige o último registo»<br>«abre a última fralda» | faz logo e dá para anular ou voltar | falta |
-| `del` | «sim, apaga» | resposta a uma folha aberta | falta |
-| `delask` | «apaga o último registo»<br>«apaga a última fralda» | pede confirmação | falta |
-| `delgo:*` | «sim, apaga esse» | resposta a uma folha aberta | falta |
-| `delno` | «não apagues» | resposta a uma folha aberta | falta |
-| `save` | «guarda» | resposta a uma folha aberta | falta |
-| `tsave` | «guarda a temperatura» | resposta a uma folha aberta | falta |
-| `msopen:*` | «abre a medida que parece errada» | faz logo e dá para anular ou voltar | falta |
-| `msnew` | «quero medir outra vez» | faz logo e dá para anular ou voltar | falta |
-| `msyes:*` | «é o valor sugerido» | resposta a uma folha aberta | falta |
-| `mskeep` | «o valor está certo» | resposta a uma folha aberta | falta |
-| `msfix` | «quero corrigir o valor» | resposta a uma folha aberta | falta |
-| `msswap` | «estão trocados, troca» | resposta a uma folha aberta | falta |
-| `msasis` | «não estão trocados» | resposta a uma folha aberta | falta |
-| `msskip` | «não graves essa medida» | resposta a uma folha aberta | falta |
+| `edit` | «corrige o último registo»<br>«abre a última fralda» | faz logo e dá para anular ou voltar | já se faz |
+| `del` | «apagar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `delask` | «apaga o último registo»<br>«apaga a última fralda» | pede confirmação | já se faz |
+| `delgo:*` | «apagar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `delno` | «cancelar»<br>«não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `save` | «guardar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tsave` | «guardar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `msopen:*` | «abre a medida que parece errada» | faz logo e dá para anular ou voltar | já se faz |
+| `msnew` | «quero medir outra vez» | faz logo e dá para anular ou voltar | já se faz |
+| `msyes:*` | «sim, 5,2 kg» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mskeep` | «é mesmo 52 kg» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `msfix` | «corrigir o número» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `msswap` | «sim, trocar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `msasis` | «não, está certo»<br>«não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `msskip` | «saltar esta medida» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 
-## Ditar e confirmar o que foi dito (1 de 24)
+## Ditar e confirmar o que foi dito (23 de 23)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
 | `lgsend` | «bebeu 60 ml às onze» | faz logo e dá para anular ou voltar | já se faz |
-| `lgsave` | «guarda»<br>«está certo» | resposta a uma folha aberta | falta |
-| `lgdel:*` | «tira o segundo registo» | resposta a uma folha aberta | falta |
-| `lgedit:*` | «corrige o primeiro registo» | resposta a uma folha aberta | falta |
-| `lgedtx` | «quero mudar o texto» | resposta a uma folha aberta | falta |
-| `lgreread` | «lê outra vez o texto» | resposta a uma folha aberta | falta |
-| `lgback` | «volta atrás» | resposta a uma folha aberta | falta |
-| `lgundo` | «anula o que acabei de guardar» | faz logo e dá para anular ou voltar | falta |
-| `lgtq:*` | «foi de manhã» | resposta a uma folha aberta | falta |
-| `lgtqsplit:*` | «cada um tem a sua hora» | resposta a uma folha aberta | falta |
-| `lgunk:*` | «o que não percebeste foi uma fralda» | resposta a uma folha aberta | falta |
-| `lgunkk:*` | «é uma fralda» | resposta a uma folha aberta | falta |
-| `lgwans:*` | «lado esquerdo»<br>«cento e vinte» | resposta a uma folha aberta | falta |
-| `lgwskip` | «não sei»<br>«salta essa pergunta» | resposta a uma folha aberta | falta |
-| `lgwsave` | «guarda já» | resposta a uma folha aberta | falta |
-| `lgwsplit` | «não é igual para todos» | resposta a uma folha aberta | falta |
-| `lgwtime` | «foi às três e um quarto» | resposta a uma folha aberta | falta |
-| `lgwrong` | «percebeste mal» | resposta a uma folha aberta | falta |
-| `nbuse:*` | «fica com a outra hipótese» | resposta a uma folha aberta | falta |
-| `nbalt:*` | «mostra as outras hipóteses» | resposta a uma folha aberta | falta |
-| `scalt:*` | «não é esse, é o outro» | resposta a uma folha aberta | falta |
-| `scok` | «sim, muda» | resposta a uma folha aberta | falta |
-| `scnew` | «é um registo novo» | resposta a uma folha aberta | falta |
-| `scnote` | «guarda como nota» | resposta a uma folha aberta | falta |
+| `lgsave` | «guardar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgdel:*` | «tira o segundo»<br>«apaga o último registo» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgedit:*` | «corrige o primeiro»<br>«muda o segundo registo» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgedtx` | «corrigir o texto» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgreread` | «voltar a ler» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgback` | «voltar» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgundo` | «anula o que acabei de guardar» | faz logo e dá para anular ou voltar | já se faz |
+| `lgtq:*` | «foi da fralda» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgtqsplit:*` | «escolher em separado» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgunk:*` | «registar» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgunkk:*` | «fralda» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgwans:*` | «esquerda»<br>«120 ml» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgwskip` | «saltar» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgwsave` | «guardar já» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgwsplit` | «escolher em separado» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `lgwrong` | «percebi mal» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `nbuse:*` | «sesta» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `nbalt:*` | «peito» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `scalt:*` | «o segundo»<br>«o último» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `scok` | «corrigir»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `scnew` | «é um registo novo» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `scnote` | «guardar como nota» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 
-## Medicação dita (nunca sem confirmação própria; a dose dita nunca vem escolhida) (0 de 12)
-
-| Ação | Frases | Como | Estado |
-|---|---|---|---|
-| `mdok:*` | «sim, foi esse» | resposta a uma folha aberta | falta |
-| `mdyes` | «sim, já dei» | resposta a uma folha aberta | falta |
-| `mdno` | «não dei» | resposta a uma folha aberta | falta |
-| `mddrop` | «tira esse medicamento» | resposta a uma folha aberta | falta |
-| `mdheard:*` | «sim, a dose é a que eu disse» | resposta a uma folha aberta | falta |
-| `mdnodose` | «sem dose» | resposta a uma folha aberta | falta |
-| `mdother` | «foi outra dose» | resposta a uma folha aberta | falta |
-| `mdover` | «foi a outra hora» | resposta a uma folha aberta | falta |
-| `mdmore` | «mostra os outros campos do medicamento» | resposta a uma folha aberta | falta |
-| `mdadd:*` | «junta esse medicamento» | pede confirmação | falta |
-| `mdask:*` | «regista esse medicamento» | pede confirmação | falta |
-| `mdback` | «volta aos registos» | resposta a uma folha aberta | falta |
-
-## Assistente (2 de 34)
+## Medicação dita (nunca sem confirmação própria; a dose dita nunca vem escolhida) (12 de 12)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
-| `openask` | «abre as perguntas» | faz logo e dá para anular ou voltar | falta |
+| `mdok:*` | «confirmar toma»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mdyes` | «registar toma»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mdno` | «não houve toma»<br>«não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mddrop` | «não foi dada» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mdheard:*` | «ouvi 5 ml» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mdnodose` | «não sei a dose» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mdother` | «outra dose» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mdover` | «juntar registo» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mdmore` | «mais uma toma» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mdadd:*` | «registar toma» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mdask:*` | «registar toma» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `mdback` | «voltar» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+
+## Assistente (34 de 34)
+
+| Ação | Frases | Como | Estado |
+|---|---|---|---|
+| `openask` | «abre as perguntas» | faz logo e dá para anular ou voltar | já se faz |
 | `ask` | «quantas vezes mamou hoje» | faz logo e dá para anular ou voltar | já se faz |
 | `asksend` | «a que horas foi a última fralda» | faz logo e dá para anular ou voltar | já se faz |
-| `asknext:*` | «mostra outra pergunta parecida» | faz logo e dá para anular ou voltar | falta |
-| `askex` | «dá-me um exemplo de pergunta» | faz logo e dá para anular ou voltar | falta |
-| `askclear` | «limpa a pergunta» | faz logo e dá para anular ou voltar | falta |
-| `askadd` | «junta esta pergunta à lista da consulta» | faz logo e dá para anular ou voltar | falta |
-| `askact` | «sim, faz isso» | resposta a uma folha aberta | falta |
-| `askmore` | «mostra o resto da resposta» | faz logo e dá para anular ou voltar | falta |
-| `askother` | «não era isso que eu queria saber» | resposta a uma folha aberta | falta |
-| `askopt:*` | «é a primeira opção» | resposta a uma folha aberta | falta |
-| `askk:*` | «quero saber do sono» | resposta a uma folha aberta | falta |
-| `askp:*` | «e na última semana» | resposta a uma folha aberta | falta |
-| `askspeak` | «lê a resposta em voz alta» | faz logo e dá para anular ou voltar | falta |
-| `askmisses` | «mostra o que o assistente não percebeu» | faz logo e dá para anular ou voltar | falta |
-| `askmiss` | «aponta que não percebeste» | faz logo e dá para anular ou voltar | falta |
-| `askforget` | «esquece o que aprendeste comigo» | pede confirmação | falta |
-| `askforgetok` | «sim, esquece» | resposta a uma folha aberta | falta |
-| `missclear` | «apaga a lista do que não percebeste» | pede confirmação | falta |
-| `misscopy` | «copia a lista do que não percebeste» | abre no sítio certo; o resto é com o dedo | falta |
-| `asub:tips` | «mostra as sugestões» | faz logo e dá para anular ou voltar | falta |
-| `asub:ask` | «abre o assistente» | faz logo e dá para anular ou voltar | falta |
-| `asub:guide` | «abre o guia» | faz logo e dá para anular ou voltar | falta |
-| `totips` | «abre os conselhos para hoje» | faz logo e dá para anular ou voltar | falta |
-| `gtopic` | «mostra os temas do guia» | faz logo e dá para anular ou voltar | falta |
-| `gtopic:Alimentação` | «mostra o guia da alimentação» | faz logo e dá para anular ou voltar | falta |
-| `gtopic:Cuidados diários` | «mostra o guia dos cuidados diários» | faz logo e dá para anular ou voltar | falta |
-| `gtopic:Desenvolvimento` | «mostra o guia do desenvolvimento» | faz logo e dá para anular ou voltar | falta |
-| `gtopic:Fraldas` | «mostra o guia das fraldas» | faz logo e dá para anular ou voltar | falta |
-| `gtopic:Leite e extração` | «mostra o guia do leite e da extração» | faz logo e dá para anular ou voltar | falta |
-| `gtopic:Pais` | «mostra o guia dos pais» | faz logo e dá para anular ou voltar | falta |
-| `gtopic:Saúde` | «mostra o guia da saúde» | faz logo e dá para anular ou voltar | falta |
-| `gtopic:Sono` | «mostra o guia do sono» | faz logo e dá para anular ou voltar | falta |
-| `kb:*` | «como se conserva o leite» | faz logo e dá para anular ou voltar | falta |
+| `asknext:*` | «quanto mamou hoje» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `askex` | «dá-me um exemplo de pergunta» | faz logo e dá para anular ou voltar | já se faz |
+| `askclear` | «limpa a pergunta» | faz logo e dá para anular ou voltar | já se faz |
+| `askadd` | «guarda esta pergunta para a consulta» | faz logo e dá para anular ou voltar | já se faz |
+| `askact` | «sim»<br>«abrir o diário» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `askmore` | «mostra o resto da resposta» | faz logo e dá para anular ou voltar | já se faz |
+| `askother` | «outra coisa» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `askopt:*` | «quanto dormiu hoje» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `askk:*` | «sono» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `askp:*` | «últimos 7 dias» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `askspeak` | «lê a resposta em voz alta» | faz logo e dá para anular ou voltar | já se faz |
+| `askmisses` | «mostra o que o assistente não percebeu» | faz logo e dá para anular ou voltar | já se faz |
+| `askmiss` | «aponta que não percebeste» | faz logo e dá para anular ou voltar | já se faz |
+| `askforget` | «esquece o que aprendeste comigo» | pede confirmação | já se faz |
+| `askforgetok` | «apagar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `missclear` | «apaga a lista do que não percebeste» | pede confirmação | já se faz |
+| `misscopy` | «copia a lista do que não percebeste» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `asub:tips` | «mostra as sugestões de hoje» | faz logo e dá para anular ou voltar | já se faz |
+| `asub:ask` | «abre a página das perguntas» | faz logo e dá para anular ou voltar | já se faz |
+| `asub:guide` | «abre o guia» | faz logo e dá para anular ou voltar | já se faz |
+| `totips` | «mostra todas as sugestões» | faz logo e dá para anular ou voltar | já se faz |
+| `gtopic` | «mostra os temas do guia» | faz logo e dá para anular ou voltar | já se faz |
+| `gtopic:Alimentação` | «mostra o guia da alimentação» | faz logo e dá para anular ou voltar | já se faz |
+| `gtopic:Cuidados diários` | «mostra o guia dos cuidados diários» | faz logo e dá para anular ou voltar | já se faz |
+| `gtopic:Desenvolvimento` | «mostra o guia do desenvolvimento» | faz logo e dá para anular ou voltar | já se faz |
+| `gtopic:Fraldas` | «mostra o guia das fraldas» | faz logo e dá para anular ou voltar | já se faz |
+| `gtopic:Leite e extração` | «mostra o guia do leite e da extração» | faz logo e dá para anular ou voltar | já se faz |
+| `gtopic:Pais` | «mostra o guia dos pais» | faz logo e dá para anular ou voltar | já se faz |
+| `gtopic:Saúde` | «mostra o guia da saúde» | faz logo e dá para anular ou voltar | já se faz |
+| `gtopic:Sono` | «mostra o guia do sono» | faz logo e dá para anular ou voltar | já se faz |
+| `kb:*` | «como se conserva o leite» | faz logo e dá para anular ou voltar | já se faz |
 
-## Andar pela app (0 de 46)
-
-| Ação | Frases | Como | Estado |
-|---|---|---|---|
-| `tab:home` | «abre o Hoje»<br>«volta ao início» | faz logo e dá para anular ou voltar | falta |
-| `tab:hist` | «abre o Diário» | faz logo e dá para anular ou voltar | falta |
-| `tab:health` | «abre o separador do bebé» | faz logo e dá para anular ou voltar | falta |
-| `tab:chart` | «abre os conselhos» | faz logo e dá para anular ou voltar | falta |
-| `tab:more` | «abre o Mais»<br>«abre as definições» | faz logo e dá para anular ou voltar | falta |
-| `tabhist` | «mostra o dia de hoje no Diário» | faz logo e dá para anular ou voltar | falta |
-| `hsub:day` | «mostra o Diário por dia» | faz logo e dá para anular ou voltar | falta |
-| `hsub:clock` | «mostra o relógio do dia» | faz logo e dá para anular ou voltar | falta |
-| `hsub:week` | «mostra os gráficos da semana» | faz logo e dá para anular ou voltar | falta |
-| `day:-1` | «mostra o dia anterior»<br>«mostra o dia de ontem» | faz logo e dá para anular ou voltar | falta |
-| `day:1` | «mostra o dia seguinte» | faz logo e dá para anular ou voltar | falta |
-| `sub:log` | «mostra os registos de saúde» | faz logo e dá para anular ou voltar | falta |
-| `sub:growth` | «abre o crescimento» | faz logo e dá para anular ou voltar | falta |
-| `sub:stash` | «abre a reserva de leite» | faz logo e dá para anular ou voltar | falta |
-| `sub:appts` | «mostra as consultas» | faz logo e dá para anular ou voltar | falta |
-| `sub:miles` | «mostra as etapas» | faz logo e dá para anular ou voltar | falta |
-| `gtab:kg` | «mostra o gráfico do peso» | faz logo e dá para anular ou voltar | falta |
-| `gtab:cm` | «mostra o gráfico do comprimento» | faz logo e dá para anular ou voltar | falta |
-| `gtab:hc` | «mostra o gráfico do perímetro da cabeça» | faz logo e dá para anular ou voltar | falta |
-| `grp:1` | «mostra os gráficos de um dia» | faz logo e dá para anular ou voltar | falta |
-| `grp:7` | «mostra os gráficos de sete dias» | faz logo e dá para anular ou voltar | falta |
-| `grp:14` | «mostra os gráficos de catorze dias» | faz logo e dá para anular ou voltar | falta |
-| `grp:30` | «mostra os gráficos de trinta dias» | faz logo e dá para anular ou voltar | falta |
-| `grp:c` | «mostra os gráficos desde a última consulta» | faz logo e dá para anular ou voltar | falta |
-| `grnav:-1` | «mostra a semana anterior nos gráficos» | faz logo e dá para anular ou voltar | falta |
-| `grnav:1` | «mostra a semana seguinte nos gráficos» | faz logo e dá para anular ou voltar | falta |
-| `grgrow` | «vai dos gráficos para o peso» | faz logo e dá para anular ou voltar | falta |
-| `govisit` | «leva-me às consultas» | faz logo e dá para anular ou voltar | falta |
-| `morehealth` | «mostra registos de saúde mais antigos» | faz logo e dá para anular ou voltar | falta |
-| `stoolcard` | «mostra as cores do cocó» | faz logo e dá para anular ou voltar | falta |
-| `urgent` | «quando devo procurar ajuda urgente» | faz logo e dá para anular ou voltar | falta |
-| `emcard` | «o que digo ao telefone numa emergência» | faz logo e dá para anular ou voltar | falta |
-| `emloc` | «diz-me onde estou para a emergência» | abre no sítio certo; o resto é com o dedo | falta |
-| `msub` | «volta às definições» | faz logo e dá para anular ou voltar | falta |
-| `msub:baby` | «abre os dados do bebé» | faz logo e dá para anular ou voltar | falta |
-| `msub:data` | «abre os dados e cópias» | faz logo e dá para anular ou voltar | falta |
-| `msub:family` | «abre a família» | faz logo e dá para anular ou voltar | falta |
-| `msub:help` | «abre a ajuda» | faz logo e dá para anular ou voltar | falta |
-| `msub:lang` | «abre a língua e as unidades» | faz logo e dá para anular ou voltar | falta |
-| `msub:mods` | «abre os módulos» | faz logo e dá para anular ou voltar | falta |
-| `msub:phone` | «abre as opções deste telemóvel» | faz logo e dá para anular ou voltar | falta |
-| `msub:remind` | «abre os lembretes» | faz logo e dá para anular ou voltar | falta |
-| `about` | «o que faz esta app» | faz logo e dá para anular ou voltar | falta |
-| `news` | «mostra as novidades» | faz logo e dá para anular ou voltar | falta |
-| `demo` | «abre a demonstração» | pede confirmação | falta |
-| `demoexit` | «sai da demonstração» | faz logo e dá para anular ou voltar | falta |
-
-## Aspeto e definições (2 de 49)
+## Andar pela app (46 de 46)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
-| `dawn` | «liga o modo madrugada»<br>«desliga o modo madrugada» | faz logo e dá para anular ou voltar | falta |
-| `settheme:day` | «muda para o tema de dia» | faz logo e dá para anular ou voltar | falta |
-| `settheme:night` | «muda para o tema de noite» | faz logo e dá para anular ou voltar | falta |
-| `settheme:auto` | «põe o tema automático» | faz logo e dá para anular ou voltar | falta |
-| `settheme:*` | «muda para o tema azul» | faz logo e dá para anular ou voltar | falta |
-| `setsize` | «põe a letra normal» | faz logo e dá para anular ou voltar | falta |
-| `setsize:l` | «põe a letra maior» | faz logo e dá para anular ou voltar | falta |
-| `setsize:xl` | «põe a letra muito grande» | faz logo e dá para anular ou voltar | falta |
-| `setflag:1` | «liga o modo simples» | faz logo e dá para anular ou voltar | falta |
-| `setflag:0` | «desliga o modo simples» | faz logo e dá para anular ou voltar | falta |
-| `setsex:f` | «é uma menina» | faz logo e dá para anular ou voltar | falta |
-| `setsex:m` | «é um menino» | faz logo e dá para anular ou voltar | falta |
-| `setdob` | «define a data de nascimento» | faz logo e dá para anular ou voltar | falta |
-| `setshift` | «tira o turno da noite» | faz logo e dá para anular ou voltar | falta |
-| `setshift:*` | «o turno da noite é do Pai» | faz logo e dá para anular ou voltar | falta |
-| `notif` | «liga as notificações» | abre no sítio certo; o resto é com o dedo | falta |
-| `addmed` | «acrescenta um medicamento aos lembretes» | pede confirmação | falta |
-| `campo:askAlerts` | «desliga os avisos do assistente» | faz logo e dá para anular ou voltar | falta |
-| `campo:askNew` | «desliga o assistente novo» | faz logo e dá para anular ou voltar | falta |
-| `campo:awake` | «não deixes o ecrã apagar» | faz logo e dá para anular ou voltar | falta |
-| `campo:deep` | «desliga as respostas aprofundadas» | faz logo e dá para anular ou voltar | falta |
-| `campo:handsFree` | «liga as mãos livres» | faz logo e dá para anular ou voltar | falta |
-| `campo:carers` | «acrescenta a Avó a quem cuida» | pede confirmação | falta |
-| `campo:gapH` | «avisa quando passarem quatro horas sem comer» | faz logo e dá para anular ou voltar | falta |
-| `campo:gapWeeks` | «usa esse aviso até às seis semanas» | faz logo e dá para anular ou voltar | falta |
-| `campo:wetMin` | «avisa com menos de seis fraldas molhadas» | faz logo e dá para anular ou voltar | falta |
-| `campo:med.at` | «muda a hora da vitamina D para as dez» | pede confirmação | falta |
-| `campo:med.name` | «muda o nome do medicamento» | pede confirmação | falta |
-| `campo:med.on` | «desliga o lembrete da vitamina D» | pede confirmação | falta |
-| `campo:mod.appts` | «esconde as consultas» | faz logo e dá para anular ou voltar | falta |
-| `campo:mod.growth` | «esconde o crescimento» | faz logo e dá para anular ou voltar | falta |
-| `campo:mod.miles` | «esconde as etapas» | faz logo e dá para anular ou voltar | falta |
-| `campo:mod.pump` | «esconde a extração» | faz logo e dá para anular ou voltar | falta |
-| `campo:mod.stash` | «esconde a reserva de leite» | faz logo e dá para anular ou voltar | falta |
-| `campo:mod.tummy` | «esconde o tempo de bruços» | faz logo e dá para anular ou voltar | falta |
-| `campo:solids` | «liga os sólidos» | faz logo e dá para anular ou voltar | falta |
-| `campo:dob` | «nasceu a 13 de setembro» | pede confirmação | falta |
-| `campo:bw` | «nasceu com três quilos e duzentos» | pede confirmação | falta |
-| `campo:bl` | «nasceu com cinquenta centímetros» | pede confirmação | falta |
-| `campo:mdone` | «já se senta sozinho» | pede confirmação | falta |
-| `campo:name` | «muda o nome do bebé» | pede confirmação | falta |
-| `campo:done` | «a consulta já foi feita» | faz logo e dá para anular ou voltar | falta |
-| `campo:select-one` | «muda a língua para inglês» | faz logo e dá para anular ou voltar | falta |
-| `campo:cal` | «junta a consulta ao calendário» | abre no sítio certo; o resto é com o dedo | falta |
-| `campo:sy-code` | «quero escrever o código de convite» | abre no sítio certo; o resto é com o dedo | falta |
-| `campo:import` | «importa um ficheiro» | abre no sítio certo; o resto é com o dedo | falta |
-| `campo:qtext` | «aponta uma pergunta: pode comer iogurte» | faz logo e dá para anular ou voltar | falta |
+| `tab:home` | «abre o Hoje»<br>«volta ao início» | faz logo e dá para anular ou voltar | já se faz |
+| `tab:hist` | «abre o Diário» | faz logo e dá para anular ou voltar | já se faz |
+| `tab:health` | «abre o separador do bebé» | faz logo e dá para anular ou voltar | já se faz |
+| `tab:chart` | «abre os conselhos» | faz logo e dá para anular ou voltar | já se faz |
+| `tab:more` | «abre o Mais»<br>«abre as definições» | faz logo e dá para anular ou voltar | já se faz |
+| `tabhist` | «mostra o dia de hoje no Diário» | faz logo e dá para anular ou voltar | já se faz |
+| `hsub:day` | «mostra o Diário por dia» | faz logo e dá para anular ou voltar | já se faz |
+| `hsub:clock` | «mostra o relógio do dia» | faz logo e dá para anular ou voltar | já se faz |
+| `hsub:week` | «mostra os gráficos da semana» | faz logo e dá para anular ou voltar | já se faz |
+| `day:-1` | «mostra o dia anterior»<br>«mostra o dia de ontem» | faz logo e dá para anular ou voltar | já se faz |
+| `day:1` | «mostra o dia seguinte» | faz logo e dá para anular ou voltar | já se faz |
+| `sub:log` | «mostra os registos de saúde» | faz logo e dá para anular ou voltar | já se faz |
+| `sub:growth` | «abre o crescimento» | faz logo e dá para anular ou voltar | já se faz |
+| `sub:stash` | «abre a reserva de leite» | faz logo e dá para anular ou voltar | já se faz |
+| `sub:appts` | «mostra as consultas» | faz logo e dá para anular ou voltar | já se faz |
+| `sub:miles` | «mostra as etapas» | faz logo e dá para anular ou voltar | já se faz |
+| `gtab:kg` | «mostra o gráfico do peso» | faz logo e dá para anular ou voltar | já se faz |
+| `gtab:cm` | «mostra o gráfico do comprimento» | faz logo e dá para anular ou voltar | já se faz |
+| `gtab:hc` | «mostra o gráfico do perímetro da cabeça» | faz logo e dá para anular ou voltar | já se faz |
+| `grp:1` | «mostra os gráficos de um dia» | faz logo e dá para anular ou voltar | já se faz |
+| `grp:7` | «mostra os gráficos de sete dias» | faz logo e dá para anular ou voltar | já se faz |
+| `grp:14` | «mostra os gráficos de catorze dias» | faz logo e dá para anular ou voltar | já se faz |
+| `grp:30` | «mostra os gráficos de trinta dias» | faz logo e dá para anular ou voltar | já se faz |
+| `grp:c` | «mostra os gráficos desde a última consulta» | faz logo e dá para anular ou voltar | já se faz |
+| `grnav:-1` | «mostra a semana anterior nos gráficos» | faz logo e dá para anular ou voltar | já se faz |
+| `grnav:1` | «mostra a semana seguinte nos gráficos» | faz logo e dá para anular ou voltar | já se faz |
+| `grgrow` | «vai dos gráficos para o peso» | faz logo e dá para anular ou voltar | já se faz |
+| `govisit` | «abre a ficha das consultas» | faz logo e dá para anular ou voltar | já se faz |
+| `morehealth` | «mostra mais registos de saúde» | faz logo e dá para anular ou voltar | já se faz |
+| `stoolcard` | «mostra as cores do cocó» | faz logo e dá para anular ou voltar | já se faz |
+| `urgent` | «quando devo procurar ajuda urgente» | faz logo e dá para anular ou voltar | já se faz |
+| `emcard` | «o que digo ao telefone numa emergência» | faz logo e dá para anular ou voltar | já se faz |
+| `emloc` | «diz-me onde estou para a emergência» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `msub` | «mostra todas as definições» | faz logo e dá para anular ou voltar | já se faz |
+| `msub:baby` | «abre os dados do bebé» | faz logo e dá para anular ou voltar | já se faz |
+| `msub:data` | «abre os dados e cópias» | faz logo e dá para anular ou voltar | já se faz |
+| `msub:family` | «abre a família» | faz logo e dá para anular ou voltar | já se faz |
+| `msub:help` | «abre a ajuda» | faz logo e dá para anular ou voltar | já se faz |
+| `msub:lang` | «abre a língua e as unidades» | faz logo e dá para anular ou voltar | já se faz |
+| `msub:mods` | «abre os módulos» | faz logo e dá para anular ou voltar | já se faz |
+| `msub:phone` | «abre as opções deste telemóvel» | faz logo e dá para anular ou voltar | já se faz |
+| `msub:remind` | «abre os lembretes» | faz logo e dá para anular ou voltar | já se faz |
+| `about` | «o que faz esta app» | faz logo e dá para anular ou voltar | já se faz |
+| `news` | «mostra as novidades» | faz logo e dá para anular ou voltar | já se faz |
+| `demo` | «abre a demonstração» | pede confirmação | já se faz |
+| `demoexit` | «sai da demonstração» | faz logo e dá para anular ou voltar | já se faz |
+
+## Aspeto e definições (48 de 48)
+
+| Ação | Frases | Como | Estado |
+|---|---|---|---|
+| `dawn` | «liga o modo madrugada»<br>«desliga o modo madrugada» | faz logo e dá para anular ou voltar | já se faz |
+| `settheme:day` | «muda para o tema de dia» | faz logo e dá para anular ou voltar | já se faz |
+| `settheme:night` | «muda para o tema de noite» | faz logo e dá para anular ou voltar | já se faz |
+| `settheme:auto` | «põe o tema automático» | faz logo e dá para anular ou voltar | já se faz |
+| `setsize` | «põe a letra normal» | faz logo e dá para anular ou voltar | já se faz |
+| `setsize:l` | «põe a letra maior» | faz logo e dá para anular ou voltar | já se faz |
+| `setsize:xl` | «põe a letra muito grande» | faz logo e dá para anular ou voltar | já se faz |
+| `setflag:1` | «liga o modo simples» | faz logo e dá para anular ou voltar | já se faz |
+| `setflag:0` | «desliga o modo simples» | faz logo e dá para anular ou voltar | já se faz |
+| `setsex:f` | «é uma menina» | faz logo e dá para anular ou voltar | já se faz |
+| `setsex:m` | «é um menino» | faz logo e dá para anular ou voltar | já se faz |
+| `setdob` | «define a data de nascimento» | faz logo e dá para anular ou voltar | já se faz |
+| `setshift` | «tira o turno da noite» | faz logo e dá para anular ou voltar | já se faz |
+| `setshift:*` | «o turno da noite é do Pai» | faz logo e dá para anular ou voltar | já se faz |
+| `notif` | «liga as notificações» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `addmed` | «acrescenta um medicamento aos lembretes» | pede confirmação | já se faz |
+| `campo:askAlerts` | «desliga os avisos do assistente» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:askNew` | «desliga o assistente novo» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:awake` | «não deixes o ecrã apagar» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:deep` | «tira o ainda mais escuro» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:handsFree` | «liga as mãos livres» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:carers` | «acrescenta a Avó a quem cuida» | pede confirmação | já se faz |
+| `campo:gapH` | «avisa quando passarem quatro horas sem comer» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:gapWeeks` | «usa esse aviso até às seis semanas» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:wetMin` | «avisa com menos de seis fraldas molhadas» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:med.at` | «muda a hora da vitamina D para as dez» | pede confirmação | já se faz |
+| `campo:med.name` | «muda o nome do medicamento» | pede confirmação | já se faz |
+| `campo:med.on` | «desliga o lembrete da vitamina D» | pede confirmação | já se faz |
+| `campo:mod.appts` | «esconde as consultas» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:mod.growth` | «esconde o crescimento» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:mod.miles` | «esconde as etapas» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:mod.pump` | «esconde a extração» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:mod.stash` | «esconde a reserva de leite» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:mod.tummy` | «esconde o tempo de bruços» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:solids` | «liga os sólidos» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:dob` | «nasceu a 13 de setembro» | pede confirmação | já se faz |
+| `campo:bw` | «nasceu com três quilos e duzentos» | pede confirmação | já se faz |
+| `campo:bl` | «nasceu com cinquenta centímetros» | pede confirmação | já se faz |
+| `campo:mdone` | «marca um marco como feito» | pede confirmação | já se faz |
+| `campo:name` | «muda o nome do bebé» | pede confirmação | já se faz |
+| `campo:done` | «a consulta já foi feita» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:select-one` | «muda a língua para inglês» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:cal` | «junta a consulta ao calendário» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `campo:sy-code` | «quero escrever o código de convite» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `campo:import` | «importa um ficheiro» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `campo:qtext` | «aponta uma pergunta: pode comer iogurte» | faz logo e dá para anular ou voltar | já se faz |
 | `campo:lgin` | «bebeu 70 ml às nove» | faz logo e dá para anular ou voltar | já se faz |
 | `campo:askq` | «quanto dormiu ontem» | faz logo e dá para anular ou voltar | já se faz |
 
-## Resumos e partilhar (0 de 21)
+## Resumos e partilhar (21 de 21)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
-| `summary:day` | «mostra o resumo do dia» | faz logo e dá para anular ou voltar | falta |
-| `summary:week` | «mostra o resumo da semana» | faz logo e dá para anular ou voltar | falta |
-| `summary:per` | «mostra o resumo deste período» | faz logo e dá para anular ou voltar | falta |
-| `sumgo:*` | «mostra-me as refeições do resumo» | faz logo e dá para anular ou voltar | falta |
-| `sumcopy` | «copia o resumo» | abre no sítio certo; o resto é com o dedo | falta |
-| `sumdl` | «descarrega o resumo» | pede confirmação | falta |
-| `sumshare` | «partilha o resumo» | abre no sítio certo; o resto é com o dedo | falta |
-| `repper:#` | «faz o relatório dos últimos catorze dias» | faz logo e dá para anular ou voltar | falta |
-| `repper:c` | «faz o relatório desde a última consulta» | faz logo e dá para anular ou voltar | falta |
-| `repper:x` | «quero escolher as datas do relatório» | faz logo e dá para anular ou voltar | falta |
-| `pdf` | «faz o PDF para o pediatra» | abre no sítio certo; o resto é com o dedo | falta |
-| `pdf:day` | «faz o PDF do dia» | abre no sítio certo; o resto é com o dedo | falta |
-| `pdf:week` | «faz o PDF da semana» | abre no sítio certo; o resto é com o dedo | falta |
-| `export:json` | «exporta todos os dados» | pede confirmação | falta |
-| `export:csv` | «exporta para uma folha de cálculo» | pede confirmação | falta |
-| `sharelink` | «quero uma ligação para o pediatra» | faz logo e dá para anular ou voltar | falta |
-| `sharemake` | «cria a ligação para o pediatra» | pede confirmação | falta |
-| `sharecopy:*` | «copia a ligação para o pediatra» | abre no sítio certo; o resto é com o dedo | falta |
-| `sharesend:*` | «envia a ligação ao pediatra» | abre no sítio certo; o resto é com o dedo | falta |
-| `sharedel:*` | «apaga a ligação do pediatra» | pede confirmação | falta |
-| `copyinstall` | «copia a ligação para instalar» | abre no sítio certo; o resto é com o dedo | falta |
+| `summary:day` | «mostra o resumo do dia» | faz logo e dá para anular ou voltar | já se faz |
+| `summary:week` | «mostra o resumo da semana» | faz logo e dá para anular ou voltar | já se faz |
+| `summary:per` | «mostra o resumo deste período» | faz logo e dá para anular ou voltar | já se faz |
+| `sumgo:*` | «refeições»<br>«sono» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `sumcopy` | «copia o resumo» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `sumdl` | «descarrega o resumo» | pede confirmação | já se faz |
+| `sumshare` | «partilha o resumo» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `repper:#` | «faz o relatório dos últimos catorze dias» | faz logo e dá para anular ou voltar | já se faz |
+| `repper:c` | «faz o relatório desde a última consulta» | faz logo e dá para anular ou voltar | já se faz |
+| `repper:x` | «quero escolher as datas do relatório» | faz logo e dá para anular ou voltar | já se faz |
+| `pdf` | «faz o PDF para o pediatra» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `pdf:day` | «faz o PDF do dia» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `pdf:week` | «faz o PDF da semana» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `export:json` | «exporta todos os dados» | pede confirmação | já se faz |
+| `export:csv` | «exporta para uma folha de cálculo» | pede confirmação | já se faz |
+| `sharelink` | «quero uma ligação para o pediatra» | faz logo e dá para anular ou voltar | já se faz |
+| `sharemake` | «cria já a ligação» | pede confirmação | já se faz |
+| `sharecopy:*` | «copia a ligação para o pediatra» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `sharesend:*` | «envia a ligação ao pediatra» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `sharedel:*` | «apaga a ligação do pediatra» | pede confirmação | já se faz |
+| `copyinstall` | «copia a ligação para instalar» | abre no sítio certo; o resto é com o dedo | já se faz |
 
-## Família e sincronização (0 de 48)
-
-| Ação | Frases | Como | Estado |
-|---|---|---|---|
-| `syncnow` | «sincroniza agora» | faz logo e dá para anular ou voltar | falta |
-| `famask` | «cria uma família» | pede confirmação | falta |
-| `famnew` | «sim, cria a família» | resposta a uma folha aberta | falta |
-| `faminvite:full` | «convida alguém para registar» | faz logo e dá para anular ou voltar | falta |
-| `faminvite:view` | «convida alguém só para ver» | faz logo e dá para anular ou voltar | falta |
-| `famcopy:*` | «copia o convite» | abre no sítio certo; o resto é com o dedo | falta |
-| `famyes` | «sim, é a minha família» | resposta a uma folha aberta | falta |
-| `famno` | «não, não é a minha família» | resposta a uma folha aberta | falta |
-| `famask2` | «cria outra família» | resposta a uma folha aberta | falta |
-| `famdelete` | «apaga a família do servidor» | pede confirmação | falta |
-| `famdeleteok` | «sim, apaga a família» | resposta a uma folha aberta | falta |
-| `unsync` | «desliga a sincronização»<br>«sai da família» | pede confirmação | falta |
-| `usecode` | «entra com o código de convite» | pede confirmação | falta |
-| `joinok:*` | «sim, entra na família» | resposta a uma folha aberta | falta |
-| `joinretry` | «tenta entrar outra vez» | faz logo e dá para anular ou voltar | falta |
-| `linkjoin:*` | «entra neste bebé» | resposta a uma folha aberta | falta |
-| `pjtry` | «tenta outra vez entrar na família» | faz logo e dá para anular ou voltar | falta |
-| `qrread` | «lê o código QR» | abre no sítio certo; o resto é com o dedo | falta |
-| `qrpaste` | «quero colar o código de convite» | abre no sítio certo; o resto é com o dedo | falta |
-| `invapp` | «abre o convite na app» | abre no sítio certo; o resto é com o dedo | falta |
-| `invcopy` | «copia o código do convite» | abre no sítio certo; o resto é com o dedo | falta |
-| `invweb` | «continua no navegador» | resposta a uma folha aberta | falta |
-| `viewer` | «quero só ver» | faz logo e dá para anular ou voltar | falta |
-| `viewjoin` | «entra só para ver» | pede confirmação | falta |
-| `viewapart` | «abre à parte dos meus bebés» | resposta a uma folha aberta | falta |
-| `viewleave` | «sai do modo só de leitura» | pede confirmação | falta |
-| `viewleaveok` | «sim, sai» | resposta a uma folha aberta | falta |
-| `recget` | «recupera a família» | pede confirmação | falta |
-| `recgetok` | «recupera com este nome e frase» | resposta a uma folha aberta | falta |
-| `recsave` | «guarda um acesso de recuperação» | pede confirmação | falta |
-| `recsaveok` | «guarda este nome e frase» | resposta a uma folha aberta | falta |
-| `recdel` | «apaga o acesso de recuperação» | pede confirmação | falta |
-| `recdelok` | «sim, apaga o acesso» | resposta a uma folha aberta | falta |
-| `gask:get` | «recupera a família com a conta Google» | abre no sítio certo; o resto é com o dedo | falta |
-| `gask:save` | «guarda a família na conta Google» | abre no sítio certo; o resto é com o dedo | falta |
-| `gget` | «mostra a família da conta Google» | abre no sítio certo; o resto é com o dedo | falta |
-| `gsave` | «guarda na conta Google» | abre no sítio certo; o resto é com o dedo | falta |
-| `ggetok` | «sim, recupera da conta Google» | resposta a uma folha aberta | falta |
-| `gsaveok` | «sim, guarda na conta Google» | resposta a uma folha aberta | falta |
-| `gdel` | «apaga o que está na conta Google» | pede confirmação | falta |
-| `gdelgo` | «entra na conta Google para apagar» | abre no sítio certo; o resto é com o dedo | falta |
-| `gdelok` | «sim, apaga da conta Google» | resposta a uma folha aberta | falta |
-| `gswap:*` | «usa outra conta Google» | abre no sítio certo; o resto é com o dedo | falta |
-| `ghmove` | «passa os registos para a sincronização nova» | pede confirmação | falta |
-| `ghmovego:*` | «sim, passa os registos» | resposta a uma folha aberta | falta |
-| `ghstay` | «fica na sincronização antiga» | pede confirmação | falta |
-| `ghstayok:*` | «sim, fica» | resposta a uma folha aberta | falta |
-| `ghwasok` | «percebi o aviso da sincronização antiga» | resposta a uma folha aberta | falta |
-
-## Cópias de segurança e recuperar (0 de 33)
+## Família e sincronização (47 de 47)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
-| `bkopen` | «abre a cópia de segurança» | faz logo e dá para anular ou voltar | falta |
-| `bkon` | «liga a cópia de segurança» | abre no sítio certo; o resto é com o dedo | falta |
-| `bkoff` | «desliga a cópia de segurança» | pede confirmação | falta |
-| `bknow` | «faz já uma cópia de segurança» | faz logo e dá para anular ou voltar | falta |
-| `bkpick` | «escolhe a pasta da cópia» | abre no sítio certo; o resto é com o dedo | falta |
-| `bklist` | «mostra as cópias que estão na pasta» | faz logo e dá para anular ou voltar | falta |
-| `bkread:*` | «abre a última cópia» | pede confirmação | falta |
-| `bkrestore` | «repõe a cópia de segurança» | pede confirmação | falta |
-| `bkcancel` | «cancela a reposição» | resposta a uma folha aberta | falta |
-| `bkforce` | «repõe mesmo assim» | resposta a uma folha aberta | falta |
-| `bksame` | «é o mesmo bebé» | resposta a uma folha aberta | falta |
-| `bkasnew` | «repõe como bebé novo» | resposta a uma folha aberta | falta |
-| `bklater` | «lembra-me da cópia mais tarde» | faz logo e dá para anular ou voltar | falta |
-| `backups` | «mostra as cópias do servidor» | faz logo e dá para anular ou voltar | falta |
-| `backupask:*` | «repõe a cópia de ontem» | pede confirmação | falta |
-| `backupdo:*` | «sim, repõe» | resposta a uma folha aberta | falta |
-| `impcancel` | «cancela a importação» | resposta a uma folha aberta | falta |
-| `impforce` | «importa mesmo assim» | resposta a uma folha aberta | falta |
-| `impsame` | «importa, é o mesmo bebé» | resposta a uma folha aberta | falta |
-| `impasnew` | «importa como bebé novo» | resposta a uma folha aberta | falta |
-| `svoffer` | «vê se há dados para recuperar» | faz logo e dá para anular ou voltar | falta |
-| `svopen` | «quero recuperar dados» | faz logo e dá para anular ou voltar | falta |
-| `svget:*` | «recupera este bebé» | pede confirmação | falta |
-| `svnew:*` | «recupera como bebé novo» | pede confirmação | falta |
-| `svnow:*` | «apaga de vez os dados deste bebé» | pede confirmação | falta |
-| `svone:*` | «repõe este registo» | pede confirmação | falta |
-| `svpick` | «procura a pasta das cópias» | abre no sítio certo; o resto é com o dedo | falta |
-| `svfolder` | «recupera da pasta das cópias» | abre no sítio certo; o resto é com o dedo | falta |
-| `svskip` | «continua sem recuperar» | pede confirmação | falta |
-| `svtrash` | «mostra os registos apagados» | faz logo e dá para anular ou voltar | falta |
-| `svtrash:*` | «mostra mais registos apagados» | faz logo e dá para anular ou voltar | falta |
-| `svundel` | «repõe os registos apagados» | pede confirmação | falta |
-| `svback` | «volta à recuperação» | faz logo e dá para anular ou voltar | falta |
+| `syncnow` | «sincroniza agora» | faz logo e dá para anular ou voltar | já se faz |
+| `famask` | «cria uma família» | pede confirmação | já se faz |
+| `famnew` | «criar família»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `faminvite:full` | «convida alguém para registar» | faz logo e dá para anular ou voltar | já se faz |
+| `faminvite:view` | «convida alguém só para ver» | faz logo e dá para anular ou voltar | já se faz |
+| `famcopy:*` | «copia o convite» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `famyes` | «é a família certa: continuar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `famno` | «desligar este telemóvel»<br>«não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `famdelete` | «apaga a família do servidor» | pede confirmação | já se faz |
+| `famdeleteok` | «apagar do servidor»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `unsync` | «desliga a sincronização»<br>«sai da família» | pede confirmação | já se faz |
+| `usecode` | «entra com o código de convite» | pede confirmação | já se faz |
+| `joinok:*` | «entrar mesmo assim»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `joinretry` | «tenta entrar outra vez» | faz logo e dá para anular ou voltar | já se faz |
+| `linkjoin:*` | «ver registos» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `pjtry` | «tenta outra vez entrar na família» | faz logo e dá para anular ou voltar | já se faz |
+| `qrread` | «lê o código QR» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `qrpaste` | «quero colar o código de convite» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `invapp` | «abrir na app» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `invcopy` | «copiar código» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `invweb` | «continuar no browser» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `viewer` | «quero só ver» | faz logo e dá para anular ou voltar | já se faz |
+| `viewjoin` | «entra só para ver» | pede confirmação | já se faz |
+| `viewapart` | «abrir à parte» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `viewleave` | «sai do modo só de leitura» | pede confirmação | já se faz |
+| `viewleaveok` | «sair e apagar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `recget` | «recupera a família» | pede confirmação | já se faz |
+| `recgetok` | «recuperar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `recsave` | «guarda um acesso de recuperação» | pede confirmação | já se faz |
+| `recsaveok` | «guardar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `recdel` | «apaga o acesso de recuperação» | pede confirmação | já se faz |
+| `recdelok` | «apagar do servidor»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `gask:get` | «recupera a família com a conta Google» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `gask:save` | «guarda a família na conta Google» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `gget` | «continuar com Google» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `gsave` | «continuar com Google» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `ggetok` | «recuperar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `gsaveok` | «guardar»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `gdel` | «apaga o que está na conta Google» | pede confirmação | já se faz |
+| `gdelgo` | «iniciar sessão com o Google» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `gdelok` | «apagar a conta do servidor»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `gswap:*` | «usar outra conta Google» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `ghmove` | «passa os registos para a sincronização nova» | pede confirmação | já se faz |
+| `ghmovego:*` | «passar agora»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `ghstay` | «fica na sincronização antiga» | pede confirmação | já se faz |
+| `ghstayok:*` | «ficar só neste telemóvel»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `ghwasok` | «já apaguei» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 
-## Voz e microfone (0 de 28)
-
-| Ação | Frases | Como | Estado |
-|---|---|---|---|
-| `voice` | «começa a ditar» | abre no sítio certo; o resto é com o dedo | falta |
-| `lgmic` | «quero falar» | abre no sítio certo; o resto é com o dedo | falta |
-| `askmic` | «quero perguntar a falar» | abre no sítio certo; o resto é com o dedo | falta |
-| `lgwmic` | «quero responder a falar» | abre no sítio certo; o resto é com o dedo | falta |
-| `vamic` | «quero responder a falar ao cronómetro» | abre no sítio certo; o resto é com o dedo | falta |
-| `vfmic` | «fala outra vez» | abre no sítio certo; o resto é com o dedo | falta |
-| `cvstop` | «já está, acabei de falar» | resposta a uma folha aberta | falta |
-| `cvcancel` | «cancela a gravação» | resposta a uma folha aberta | falta |
-| `micvosk` | «escolhe como a app ouve» | faz logo e dá para anular ou voltar | falta |
-| `vosksheet` | «mostra as línguas da voz» | faz logo e dá para anular ou voltar | falta |
-| `voskget:*` | «descarrega a voz em português» | pede confirmação | falta |
-| `voskdel:*` | «apaga a voz descarregada» | pede confirmação | falta |
-| `voskstop:*` | «para de descarregar a voz» | faz logo e dá para anular ou voltar | falta |
-| `voskwant:*` | «descarrega a voz quando houver Wi-Fi» | faz logo e dá para anular ou voltar | falta |
-| `micdl` | «descarrega o reconhecimento do telemóvel» | pede confirmação | falta |
-| `micdiag` | «verifica o microfone» | faz logo e dá para anular ou voltar | falta |
-| `mictest` | «experimenta o microfone» | abre no sítio certo; o resto é com o dedo | falta |
-| `micprobe` | «vê o que o reconhecimento aceita» | faz logo e dá para anular ou voltar | falta |
-| `micxreset` | «volta a experimentar tudo no microfone» | faz logo e dá para anular ou voltar | falta |
-| `miccopy` | «copia o diagnóstico do microfone» | abre no sítio certo; o resto é com o dedo | falta |
-| `micfix` | «resolve o problema do microfone» | abre no sítio certo; o resto é com o dedo | falta |
-| `lrnsheet` | «mostra o que aprendeste com as minhas correções» | faz logo e dá para anular ou voltar | falta |
-| `lrndel:*` | «esquece esta correção» | pede confirmação | falta |
-| `npopen` | «mostra as palavras que não conheces» | faz logo e dá para anular ou voltar | falta |
-| `npcopy` | «copia as palavras que não conheces» | abre no sítio certo; o resto é com o dedo | falta |
-| `npclear` | «esvazia a lista de palavras» | pede confirmação | falta |
-| `lgmisses` | «mostra os registos que não percebeste» | faz logo e dá para anular ou voltar | falta |
-| `lgmissclear` | «apaga a lista dos registos mal percebidos» | pede confirmação | falta |
-
-## Ajuda, diagnóstico e versão (0 de 17)
+## Cópias de segurança e recuperar (32 de 32)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
-| `feedback` | «quero dar uma opinião» | faz logo e dá para anular ou voltar | falta |
-| `fbsend` | «envia a opinião» | abre no sítio certo; o resto é com o dedo | falta |
-| `nanosheet` | «mostra a inteligência do telemóvel» | faz logo e dá para anular ou voltar | falta |
-| `nanodl` | «descarrega o modelo do telemóvel» | pede confirmação | falta |
-| `nanotest` | «experimenta o modelo do telemóvel» | faz logo e dá para anular ou voltar | falta |
-| `srvdiag` | «verifica a ligação ao servidor» | faz logo e dá para anular ou voltar | falta |
-| `srvcopy` | «copia o diagnóstico do servidor» | abre no sítio certo; o resto é com o dedo | falta |
-| `cxopen` | «abre a caixa negra» | faz logo e dá para anular ou voltar | falta |
-| `cxsel` | «mostra tudo na caixa negra» | faz logo e dá para anular ou voltar | falta |
-| `cxsel:!` | «mostra só os erros da caixa negra» | faz logo e dá para anular ou voltar | falta |
-| `cxcopy` | «copia a caixa negra» | abre no sítio certo; o resto é com o dedo | falta |
-| `cxshare` | «partilha a caixa negra» | abre no sítio certo; o resto é com o dedo | falta |
-| `cxclear` | «esvazia a caixa negra» | pede confirmação | falta |
-| `updcheck` | «há uma versão nova» | faz logo e dá para anular ou voltar | falta |
-| `updnow` | «atualiza a app» | pede confirmação | falta |
-| `apkupd` | «descarrega a versão nova» | abre no sítio certo; o resto é com o dedo | falta |
-| `apkallow` | «deixa instalar a versão nova» | abre no sítio certo; o resto é com o dedo | falta |
+| `bkopen` | «abre a cópia de segurança» | faz logo e dá para anular ou voltar | já se faz |
+| `bkon` | «liga a cópia de segurança» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `bkoff` | «desliga a cópia de segurança» | pede confirmação | já se faz |
+| `bknow` | «faz já uma cópia de segurança» | faz logo e dá para anular ou voltar | já se faz |
+| `bkpick` | «escolhe a pasta da cópia» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `bklist` | «mostra as cópias que estão na pasta» | faz logo e dá para anular ou voltar | já se faz |
+| `bkread:*` | «abre a última cópia» | pede confirmação | já se faz |
+| `bkrestore` | «repõe a cópia de segurança» | pede confirmação | já se faz |
+| `bkcancel` | «não, cancelar»<br>«não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `bkforce` | «repor mesmo assim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `bksame` | «sim, é o mesmo»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `bkasnew` | «abrir como outro bebé» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `bklater` | «lembra-me da cópia mais tarde» | faz logo e dá para anular ou voltar | já se faz |
+| `backups` | «mostra as cópias do servidor» | faz logo e dá para anular ou voltar | já se faz |
+| `backupask:*` | «repõe a cópia de ontem» | pede confirmação | já se faz |
+| `backupdo:*` | «repor esta cópia»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `impcancel` | «não importar»<br>«não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `impforce` | «importar mesmo assim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `impsame` | «sim, é o mesmo»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `impasnew` | «abrir como outro bebé» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `svopen` | «quero recuperar dados» | faz logo e dá para anular ou voltar | já se faz |
+| `svget:*` | «recupera o bebé apagado» | pede confirmação | já se faz |
+| `svnew:*` | «recupera como bebé novo» | pede confirmação | já se faz |
+| `svnow:*` | «apaga de vez os dados deste bebé» | pede confirmação | já se faz |
+| `svone:*` | «repõe este registo» | pede confirmação | já se faz |
+| `svpick` | «procura a pasta das cópias» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `svfolder` | «recupera da pasta das cópias» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `svskip` | «continua sem recuperar» | pede confirmação | já se faz |
+| `svtrash` | «mostra os registos apagados» | faz logo e dá para anular ou voltar | já se faz |
+| `svtrash:*` | «mostra mais registos apagados» | faz logo e dá para anular ou voltar | já se faz |
+| `svundel` | «repõe os registos apagados» | pede confirmação | já se faz |
+| `svback` | «continuar»<br>«deixar apagados» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+
+## Voz e microfone (25 de 25)
+
+| Ação | Frases | Como | Estado |
+|---|---|---|---|
+| `voice` | «começa a ditar» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `lgmic` | «quero falar» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `askmic` | «quero perguntar a falar» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `cvstop` | «já está, acabei de falar»<br>«termina a gravação» | faz logo e dá para anular ou voltar | já se faz |
+| `cvcancel` | «cancela a gravação»<br>«apaga esta gravação» | faz logo e dá para anular ou voltar | já se faz |
+| `micvosk` | «escolhe como a app ouve» | faz logo e dá para anular ou voltar | já se faz |
+| `vosksheet` | «mostra as línguas da voz» | faz logo e dá para anular ou voltar | já se faz |
+| `voskget:*` | «descarrega a voz em português» | pede confirmação | já se faz |
+| `voskdel:*` | «apaga a voz descarregada» | pede confirmação | já se faz |
+| `voskstop:*` | «para de descarregar a voz» | faz logo e dá para anular ou voltar | já se faz |
+| `voskwant:*` | «descarrega a voz quando houver Wi-Fi» | faz logo e dá para anular ou voltar | já se faz |
+| `micdl` | «descarrega o reconhecimento do telemóvel» | pede confirmação | já se faz |
+| `micdiag` | «verifica o microfone» | faz logo e dá para anular ou voltar | já se faz |
+| `mictest` | «testa a minha voz» | faz logo e dá para anular ou voltar | já se faz |
+| `micprobe` | «vê o que o reconhecimento aceita» | faz logo e dá para anular ou voltar | já se faz |
+| `micxreset` | «volta a experimentar tudo no microfone» | faz logo e dá para anular ou voltar | já se faz |
+| `miccopy` | «copia o diagnóstico do microfone» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `micfix` | «resolve o problema do microfone» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `lrnsheet` | «mostra o que aprendeste com as minhas correções» | faz logo e dá para anular ou voltar | já se faz |
+| `lrndel:*` | «esquece esta correção» | pede confirmação | já se faz |
+| `npopen` | «mostra as palavras que não conheces» | faz logo e dá para anular ou voltar | já se faz |
+| `npcopy` | «copia as palavras que não conheces» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `npclear` | «esvazia a lista de palavras» | pede confirmação | já se faz |
+| `lgmisses` | «mostra os registos que não percebeste» | faz logo e dá para anular ou voltar | já se faz |
+| `lgmissclear` | «apaga a lista dos registos mal percebidos» | pede confirmação | já se faz |
+
+## Ajuda, diagnóstico e versão (17 de 17)
+
+| Ação | Frases | Como | Estado |
+|---|---|---|---|
+| `feedback` | «quero dar uma opinião» | faz logo e dá para anular ou voltar | já se faz |
+| `fbsend` | «escolher onde enviar» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `nanosheet` | «mostra a inteligência do telemóvel» | faz logo e dá para anular ou voltar | já se faz |
+| `nanodl` | «descarrega o modelo do telemóvel» | pede confirmação | já se faz |
+| `nanotest` | «experimenta o modelo do telemóvel» | faz logo e dá para anular ou voltar | já se faz |
+| `srvdiag` | «verifica a ligação ao servidor» | faz logo e dá para anular ou voltar | já se faz |
+| `srvcopy` | «copia o diagnóstico do servidor» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `cxopen` | «abre a caixa negra» | faz logo e dá para anular ou voltar | já se faz |
+| `cxsel` | «mostra tudo na caixa negra» | faz logo e dá para anular ou voltar | já se faz |
+| `cxsel:!` | «mostra só os erros da caixa negra» | faz logo e dá para anular ou voltar | já se faz |
+| `cxcopy` | «copia a caixa negra» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `cxshare` | «partilha a caixa negra» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `cxclear` | «esvazia a caixa negra» | pede confirmação | já se faz |
+| `updcheck` | «há uma versão nova» | faz logo e dá para anular ou voltar | já se faz |
+| `updnow` | «atualiza a app» | pede confirmação | já se faz |
+| `apkupd` | «descarrega a versão nova» | abre no sítio certo; o resto é com o dedo | já se faz |
+| `apkallow` | «deixa instalar a versão nova» | abre no sítio certo; o resto é com o dedo | já se faz |
+
+## Ecrãs novos da 107 (38 de 38)
+
+| Ação | Frases | Como | Estado |
+|---|---|---|---|
+| `cores` | «abre as cores da app»<br>«quero ver as cores» | faz logo e dá para anular ou voltar | já se faz |
+| `setcor:*` | «muda a cor para verde»<br>«põe o tema azul» | faz logo e dá para anular ou voltar | já se faz |
+| `setcor:estrelado` | «põe o tema céu estrelado» | faz logo e dá para anular ou voltar | já se faz |
+| `setnoite:*` | «põe o tema de noite» | faz logo e dá para anular ou voltar | já se faz |
+| `coresdawn` | «abre o ecrã de madrugada» | faz logo e dá para anular ou voltar | já se faz |
+| `hjcard:*` | «abre o cartão das fraldas» | faz logo e dá para anular ou voltar | já se faz |
+| `hjbottle` | «regista um biberão» | faz logo e dá para anular ou voltar | já se faz |
+| `hjbreast` | «abre o cronómetro do peito» | faz logo e dá para anular ou voltar | já se faz |
+| `hjlog` | «ver registos» | faz logo e dá para anular ou voltar | já se faz |
+| `hjwoke` | «acordou» | faz logo e dá para anular ou voltar | já se faz |
+| `hjwokeno` | «anular»<br>«não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `hjwokeok` | «guardar o sono»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `smday:*` | «mostra o dia de ontem» | faz logo e dá para anular ou voltar | já se faz |
+| `smk:*` | «mostra a semana do sono» | faz logo e dá para anular ou voltar | já se faz |
+| `btcount` | «contar o tempo deste biberão» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `btmilk:*` | «materno»<br>«fórmula» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `btsave` | «guardar 120 ml»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `btwhen:*` | «agora» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tmgo:*` | «começa a mamar do lado esquerdo»<br>«põe um timer para os dois peitos» | faz logo e dá para anular ou voltar | já se faz |
+| `tmkind:*` | «começa a tirar leite»<br>«põe um timer para o biberão» | faz logo e dá para anular ou voltar | já se faz |
+| `tmopen` | «quanto tempo leva o sono?» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
+| `tmpause` | «pausa» (com um cronómetro a contar)<br>«faz uma pausa no cronómetro» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
+| `tmside:*` | «troca de lado» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
+| `tmboth:*` | «ficam os dois» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tmdrop` | «apaga o cronómetro» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
+| `tmend` | «acabou de mamar» (com um cronómetro a contar)<br>«para o cronómetro do sono» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
+| `tmendat` | «acabou às quatro e meia» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
+| `tmago` | «começou cinco minutos antes» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
+| `tmhour` | «começou às quatro» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
+| `tmhourok` | «afinal começou às quatro e um quarto» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
+| `tmis:*` | «é da mama» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
+| `tmask` | «acabou às quatro e meia» (com um cronómetro a contar) | faz logo e dá para anular ou voltar | já se faz |
+| `tmkeep:*` | «o das 14:20» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tmstill` | «ainda está a contar» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `tmwoke:*` | «sim, acordou»<br>«não, ainda dorme» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `vayes` | «sim, faz»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `vano` | «não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `vaback` | «anula» | faz logo e dá para anular ou voltar | já se faz |
 
 ## Botões que não precisam de frase
 
@@ -469,3 +505,11 @@ Ações com frase: **386**. Já se fazem a falar: **33**. Faltam: **353**. Botõ
 | `tago:*` | recua a hora do campo; a voz diz a hora |
 | `tagy` | recua o dia do campo; a voz diz o dia |
 | `campo:folha` | campo de uma folha de edição; a voz diz o valor na própria frase |
+| `btstep:*` | acerta os ml do biberão de cinco em cinco; a voz diz a quantidade |
+| `lgwtime` | o OK ao lado da hora escrita; a voz diz logo a hora («às três e um quarto») e a pergunta fica respondida |
+| `lgwmic` | abre o microfone para responder; com «Mãos livres» abre-se sozinho |
+| `vamic` | abre o microfone para responder ao cronómetro; com «Mãos livres» abre-se sozinho |
+| `vfmic` | abre o microfone para corrigir; com «Mãos livres» abre-se sozinho |
+| `vafala` | abre o microfone para responder a uma folha; com «Mãos livres» abre-se sozinho |
+| `famask2` | o mesmo que famask, num aviso; diz-se «cria uma família» |
+| `svoffer` | o mesmo que a página de recuperação, num aviso; diz-se «abre a recuperação» |

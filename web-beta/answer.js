@@ -601,6 +601,7 @@ function askShow(P, over, q) {
 function askRun(text) {
   const dg = askState.danger, q = dg ? dg.q : String(text || '').trim().slice(0, 300); if (!q) return null;
   if (!dg && typeof vaText === 'function' && !vaText(q)) return null; // a request about a timer (vozacoes.js)
+  if (!dg && typeof vaOrders === 'function' && vaOrders(q)) return null; // and any other order
   const P = nluParse(q, askState.ctx, { vocab: LS.get('askVocab', {}), meds: askMedNames() }); P.raw = q; if (dg) P.danger = dg;
   askState.q = q;
   if (!['clarify', 'unknown', 'chat', 'help', 'log', 'alarm'].includes(P.intent)) askState.ctx = { intent: P.intent, ent: P.ent, t: Date.now() };

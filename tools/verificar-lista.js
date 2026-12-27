@@ -75,6 +75,9 @@ module.exports = ({ add, app, A, V }) => {
   // 107: voz
   add('voz', 't107-cronometros', ['node', V + 'acoes/cronometros.js']); // T-107v: que frases pedem um cronómetro, e que relatos nunca o pedem
   app('voz', 't107-voz'); // T-107v: o cronómetro começa a meio da gravação, com a hora certa, uma só vez
+  add('voz', 't107-acoes', ['node', V + 'acoes/acoes.js']); // T-107v41: que ação pede cada frase, em cinco línguas; zero ordens inventadas em nove mil frases
+  app('voz', 't107-voz-acoes'); // T-107v42 a 47: as ordens na página, com Anular, confirmação, o que é só do dedo e as respostas a uma folha
+  app('voz', 't107-voz-sono'); // T-107v51: o sono contado depois de acontecer, mostrado antes de gravar, com a hora perguntada quando falta
   // 107 fim: voz
   // 107: android
   add('app', 't107-android', ['node', A('t107-android')]);
