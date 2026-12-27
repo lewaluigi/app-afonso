@@ -122,6 +122,15 @@ const T = {
     const ms = await p.evaluate(() => { const t = []; for (let i = 0; i < 15; i++) { cache = {}; const a = performance.now(); render(true); t.push(performance.now() - a); } return t.sort((a, b) => a - b)[7]; }); ok('T-107 dois meses: desenha-se em menos de 60 ms', ms < 60, ms);
     const cl = await p.evaluate(() => ['an-nuvem', 'an-boia', 'an-pisca'].map(c => document.querySelectorAll('.hj-arc .' + c).length)); ok('T-107-33 nuvens, lua e olhos com as classes das animações', cl.every(x => x > 0), cl); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
   },
+  // o botão de repetir diz a quantidade que grava, com a vírgula
+  async meio({ b, url }) {
+    const p = await phone(b, url); await seed(p, [{ k: 'feed', m: 'bottle', ts: NOW - HOUR, ml: 97.5, milk: 'formula' }]); const c = (await ver(p)).cards.feed || { b: [] }; await p.click('#view [data-a="repbottle"]'); ok('T-107-25 97,5 ml: o cartão e o botão dizem 97,5, e é isso que fica gravado', c.s === 'biberão, 97,5 ml, às 14:00' && c.b[0] === 'Repetir 97,5 ml' && await p.evaluate(() => list('feed').every(r => r.ml === 97.5) && list('feed').length === 2), c); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
+  },
+  // o total do dia em ml, somado de quantidades com vírgula, lê-se como na folha: 183,3 + 366,7 + 366,8 = 916,8, e a app diz 917
+  async total({ b, url }) {
+    const p = await phone(b, url); await seed(p, [183.3, 366.7, 366.8].map((ml, i) => ({ k: 'feed', m: 'bottle', ts: at(8 + i), ml, milk: 'formula' }))); const v = await p.evaluate(() => { const o = {}, l = s => s.replace(/[\u2060]/g, '').replace(/\s+/g, ' '); tab = 'home'; render(true); o.hoje = l(document.querySelector('.today4').innerText); tab = 'hist'; hsub = 'day'; viewDay = day0(Date.now()); render(true); o.dia = l(document.querySelector('#view').innerText); return o; });
+    for (const k in v) ok(`T-107 o total de ml do dia sem casas a mais, em ${k}`, /\b917 ml/.test(v[k]) && !/\d,\d{3,}/.test(v[k]), v[k].slice(0, 300)); ok('sem erros na página', !p.errs.length, p.errs); await p.context().close();
+  },
   // os avisos vêm primeiro
   async avisos({ b, url }) {
     const p = await phone(b, url); await seed(p, [...days(3, NOW), { k: 'temp', ts: NOW - HOUR, c: 38.4 }]); const r = await p.evaluate(() => { const a = document.querySelector('.alert'), h = document.querySelector('.hj-c'); return h ? [a.getBoundingClientRect().bottom <= h.getBoundingClientRect().top + 1, a.querySelectorAll('a[href^="tel:"]').length] : null; }); ok('T-107-27 o aviso da febre está antes do arco, com as chamadas', !!r && r[0] && r[1] === 2, r);

@@ -8,11 +8,13 @@ const V = JSON.parse(fs.readFileSync(path.join(__dirname, '../../docs/relatorios
 let n = 0, bad = 0; const ok = (m, c, d) => { n++; if (!c) bad++; if (!c || process.env.TUDO) console.log((c ? '✓ ' : '✗ ') + m + (c || d === undefined ? '' : ' · ' + JSON.stringify(d).slice(0, 600))); };
 /* O que na 107 se faz por outro botão, com o mesmo resultado. chave da 106: [chaves de agora, porquê].
    Só entra aqui o que faz a mesma coisa; uma função que saiu não se põe nesta lista. */
-const IGUAIS = {};
+const IGUAIS = {
+  'q:nappy': [['hjcard:nappy'], 'o cartão da fralda abre com os mesmos três botões e as cores do cocó, sem folha pelo meio']
+};
 /* Folhas e ecrãs que mudaram de nome: nome da 106: [nomes de agora, porquê]. */
-const FOLHAS = {};
+const FOLHAS = { 'folha: Fralda': [['ecrã: Hoje'], 'os botões da folha da fralda estão agora no cartão, no próprio ecrã'] };
 (async () => {
-  const s = await L.serve(), b = await L.chromium.launch(), N = await I.ler(b, s.url, V.acoes); await b.close(); s.close();
+  const s = await L.serve(), b = await L.chromium.launch(), N = await I.ler(b, s.url, V.acoes, 1); await b.close(); s.close();
   for (const e in V.estados) {
     const a = V.estados[e], d = N.estados[e], falta = [], longe = [];
     for (const k in a.achou) { const T = [k, ...(IGUAIS[k] ? IGUAIS[k][0] : [])].filter(x => d.achou[x]).map(x => d.achou[x].t), t = Math.min(...T); if (!T.length) falta.push(`${k} (${a.achou[k].onde})`); else if (t > a.achou[k].t + 1) longe.push([k, a.achou[k].t, t]); }

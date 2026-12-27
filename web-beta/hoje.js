@@ -97,9 +97,9 @@ function hjCards(now) {
   const none = esc(tr('Ainda sem registos')), rf = running('feed'), F = list('feed').filter(r => !r.tm), lf = F[0], lb = F.find(f => f.m === 'bottle' && f.ml > 0), N = list('nappy'), la = N[0], lw = N.find(n => n.w), ld = N.find(n => n.d), lt = list('temp')[0];
   // feed: the last bottle again in one tap while it is recent, as before; the side, the amounts and the rest are in "Outro"
   const rep = lb && !rf && now - lb.ts < 6 * H, cur = rf && rf.segs[rf.segs.length - 1];
-  let h = hjCard('feed', 'Refeição', rf ? esc(tr('A mamar à ' + sideName(cur.s).toLowerCase())) : lf ? esc(hjAt(lf.m === 'breast' ? (n => n > 0 ? tx('{a}, {n} min', { a: hjLow('Peito'), n }) : hjLow('Peito'))(Math.round((lf.lm || 0) + (lf.rm || 0))) : lf.m === 'bottle' ? tx('{a}, {n} ml', { a: hjLow('Biberão'), n: mlN(lf.ml || 0) }) : hjLow('Sólidos'), lf.ts)) : none,
+  let h = hjCard('feed', 'Refeição', rf ? esc(tr('A mamar à ' + sideName(cur.s).toLowerCase())) : lf ? esc(hjAt(lf.m === 'breast' ? (n => n > 0 ? tx('{a}, {n} min', { a: hjLow('Peito'), n }) : hjLow('Peito'))(Math.round((lf.lm || 0) + (lf.rm || 0))) : lf.m === 'bottle' ? tx('{a}, {n} ml', { a: hjLow('Biberão'), n: dc(lf.ml || 0) + UM }) : hjLow('Sólidos'), lf.ts)) : none,
     rf ? `<span data-dur="${rf.ts}" data-notr></span>` : lf ? hjAgo(lf.ts, now) : '',
-    (rep ? hjBtn('repbottle', '', `<span data-t>${esc(tx('Repetir {a} ml', { a: mlN(lb.ml) }))}</span>`, 1) : hjBtn('hjbottle', '', 'Biberão', 1)) + (rf ? '' : hjBtn('hjbreast', '', 'Peito')) + hjBtn('q', 'feed', 'Outro', 0, ' aria-label="Outra refeição"'));
+    (rep ? hjBtn('repbottle', '', `<span data-t>${esc(tx('Repetir {a} ml', { a: dc(lb.ml) + UM }))}</span>`, 1) : hjBtn('hjbottle', '', 'Biberão', 1)) + (rf ? '' : hjBtn('hjbreast', '', 'Peito')) + hjBtn('q', 'feed', 'Outro', 0, ' aria-label="Outra refeição"'));
   const what = n => hjLow(n.w && n.d ? 'Xixi e cocó' : n.d ? 'Cocó' : n.w ? 'Xixi' : 'Fralda'), line = (l, ts) => `<span>${l} ${hjAgo(ts, now)}</span>`;
   h += hjCard('nappy', 'Fralda', la ? esc(hjAt(what(la), la.ts)) : none, la ? hjAgo(la.ts, now) : '',
     hjBtn('nappy', 'w', 'Xixi', 1) + hjBtn('nappy', 'd', 'Cocó') + hjBtn('nappy', 'wd', 'Os dois') + (lw || ld ? `<p class="hjc-p">${lw ? line('Último xixi', lw.ts) : ''}${ld ? line('Último cocó', ld.ts) : ''}</p>` : '') + hjBtn('stoolcard', '', 'Cores das fezes: o que é normal', 0, ' data-wide'));
@@ -131,4 +131,4 @@ Object.assign(EXTRA_ACTIONS, {
 });
 ['hjcard'].forEach(a => VIEW_OK.add(a));
 // Only to see: the same arc, without buttons, where the sentence with the same words was.
-const hjViewer = () => { const t = `<div class="hj">${hjTop(Date.now(), { see: 1 })}</div>`, h = viewerHome(), g = /<p class="gp">.*?<\/p>/s; return g.test(h) ? h.replace(g, () => t) : t + h; };
+const hjViewer = () => { const w = ghViewWarnHtml() + syncWarnHtml(), h = viewerHome().replace(/<p class="gp">.*?<\/p>/s, ''), i = w ? h.indexOf(w) : -1; return `<div class="hj hj-see">${i >= 0 ? w : ''}${hjTop(Date.now(), { see: 1 })}</div>` + (i >= 0 ? h.slice(0, i) + h.slice(i + w.length) : h); };
