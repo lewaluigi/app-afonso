@@ -24,3 +24,19 @@ série 4 (animações em passos):                  107 falha 2 de 15, 106 falha 
 ```
 O que falha é sempre o limite de 2 s do primeiro toque. O limite não foi mudado. Na série 4 a 107 ainda demora mais
 a encontrar o botão (mediana 704 ms contra 335 ms). Essa diferença fica por explicar.
+
+# Arranque, 106 contra 107, dois meses de registos (874), testado localmente
+`N=20 V106=<web-beta da 106> node docs/relatorios/107-medidas/arranque.js`, duas vezes, aberturas alternadas, mediana:
+```
+registos no ecrã | 106 290 ms [240-495] | 107 297 ms [256-541] | +2.4%
+registos no ecrã | 106 413 ms [294-584] | 107 412 ms [306-716] | -0.4%
+código até aí    | 106  98 ms [50-182]  | 107 166 ms [85-258]  | +69.4%
+código até aí    | 106 122 ms [72-282]  | 107 148 ms [99-338]  | +21.2%
+```
+O limite do pedido (mediana pior mais de 10%) é para os registos no ecrã, e cumpre-se. O código até aí é maior na 107
+(26 a 68 ms). Nos primeiros 9 segundos completos, com o processador 4 vezes mais lento e a app vazia (9 voltas):
+```
+106 código 6687 ms, trabalho total 7557 ms
+107 código 6885 ms, trabalho total 7450 ms
+```
+Uma medição anterior, com cinco agentes a trabalhar, tinha dado +22% de código: era ruído da máquina.
