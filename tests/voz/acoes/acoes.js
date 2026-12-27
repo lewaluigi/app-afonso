@@ -11,7 +11,7 @@ const chave = c => c.a + (c.v != null ? ':' + c.v : ''), nome = c => chave(c) + 
 module.exports = { app, ler, chave, nome, NOMES };
 if (require.main === module) {
   const V = app(); let mau = 0; const le = (t, l) => V.vaParse(t, { lc: l === 'pt-BR' ? 'pt' : l, ...NOMES });
-  for (const [n, f] of [['desenvolver', 'acoes-afinar.txt'], ['avaliar', 'acoes-avaliar.txt']]) {
+  for (const [n, f] of [['desenvolver', 'acoes-afinar.txt'], ['avaliar', 'acoes-avaliar.txt'], ['avaliar 2, já lido', 'acoes-avaliar-2.txt'], ['avaliar 3, já lido', 'acoes-avaliar-3.txt']]) {
     const L = ler(f), R = {}, maus = [];
     for (const x of L) { const C = le(x.t, x.l), got = C.map(nome).join(' + ') || 'none', certo = x.k.split(' + ').every((k, i) => C[i] && (nome(C[i]) === k || chave(C[i]) === k)) && C.length === x.k.split(' + ').length || x.k === 'none' && !C.length, t = certo ? 'certas' : x.k === 'none' ? 'inventadas' : C.length ? 'erradas' : 'perdidas'; const r = R[x.l] = R[x.l] || { certas: 0, erradas: 0, perdidas: 0, inventadas: 0, total: 0 }; r[t]++; r.total++; if (!certo) maus.push(`  ${t}: ${x.l} «${x.t}» esperado ${x.k} · saiu ${got}`); }
     if (n === 'desenvolver' || process.argv.includes('--ver')) maus.forEach(m => console.log(m)); let c = 0, inv = 0, err = 0;
