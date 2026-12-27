@@ -69,6 +69,8 @@ module.exports = ({ add, app, A, V }) => {
   // 107: semana
   // 107 fim: semana
   // 107: voz
+  add('voz', 't107-cronometros', ['node', V + 'acoes/cronometros.js']); // T-107v: que frases pedem um cronómetro, e que relatos nunca o pedem
+  app('voz', 't107-voz'); // T-107v: o cronómetro começa a meio da gravação, com a hora certa, uma só vez
   // 107 fim: voz
   // 107: android
   // 107 fim: android

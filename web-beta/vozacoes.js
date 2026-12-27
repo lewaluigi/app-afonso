@@ -262,7 +262,6 @@ function vaAsk(q) { VT.qs = VT.qs.filter(x => !(x.f === q.f && x.id === q.id)); 
 const vaDrop = (id, f) => { VT.qs = VT.qs.filter(q => !(q.id === id && (!f || f === q.f))); };
 // After a start: what is still missing. The timer is already counting; without an answer it stays as it is, in sight.
 function vaMissing(id, kind, side, ask) { vaDrop(id); if (kind === '?') vaAsk({ f: 'kind', id }); else if (!side && /^(?:breast|pump)$/.test(kind)) vaAsk({ f: 'side', id, kind }); if (ask === 'woke') vaAsk({ f: 'woke', id }); }
-const vaSide = (id, side) => typeof tmSetSide === 'function' ? tmSetSide(id, side) : (v => { if (!v) return { ok: false, why: 'gone' }; tmCancel(id); return tmStart(v.kind, { side, at: v.start }); })(tmView(id));
 // Does one request. Returns what was done, with what it takes to put it back.
 function vaDo(c, base, tid) {
   const d = { do: c.do, c: { ...c }, w: c.w, base, was: null, id: null, msg: '' }, minutes = n => n * 60e3; let r;
@@ -281,7 +280,7 @@ function vaDo(c, base, tid) {
   const v = T.v, id = v.id; d.id = id; d.kind = v.kind; const said = c.clk != null ? c.clk : c.off != null ? base - minutes(c.off) : null, at = said != null ? said : Math.max(v.start, base);
   if (c.do === 'query') { d.ok = true; d.quiet = true; d.say = true; d.msg = tx('{a}: {b}', { a: vaName(v.kind, v.both ? 'B' : v.side), b: dur(v.ms) }) + ' · ' + tx('desde as {a}', { a: hm(v.start) }) + (v.paused ? ' · ' + tr('em pausa') : ''); return d; }
   if (c.do === 'ident') { const s0 = VT.did.find(x => x.do === 'start' && x.id === id); if (!c.side && s0 && s0.side && /^(?:breast|pump)$/.test(c.kind)) c = { ...c, side: s0.side }; r = tmIdentify(id, c.kind, { side: c.side || undefined }); if (!r.ok) return vaNo(d, r.why, c.kind); vaDrop(id); d.ok = true; d.note = id; d.id = r.r.id; d.was = r.was; d.kind = c.kind; vaMissing(d.id, c.kind, c.side, r.ask); d.msg = tx('{a} a contar desde as {b}', { a: vaName(c.kind, c.side), b: hm(r.r.ts) }); for (const x of VT.did) if (x.do === 'start' && x.id === id) { x.id = r.r.id; } return d; }
-  if (c.do === 'side') { r = vaSide(id, c.side); vaDrop(id, 'side'); if (!r.ok) return vaNo(d, r.why); d.msg = vaName(v.kind, c.side); if (r.r.id !== id) for (const x of VT.did) if (x.id === id) x.id = r.r.id; d.id = r.r.id; }
+  if (c.do === 'side') { r = tmSetSide(id, c.side); vaDrop(id, 'side'); if (!r.ok) return vaNo(d, r.why); d.msg = vaName(v.kind, c.side); if (r.r.id !== id) for (const x of VT.did) if (x.id === id) x.id = r.r.id; d.id = r.r.id; }
   else if (c.do === 'switch') { if (c.side && c.side === v.side && !v.paused) return vaNo(d, 'same'); r = tmSwitch(id, { side: c.side || undefined, at }); if (r.ok) { vaDrop(id, 'side'); d.msg = vaName(v.kind, c.side || (v.side === 'L' ? 'R' : 'L')); } }
   else if (c.do === 'pause') { r = tmPause(id, { at }); if (r.ok) d.msg = vaName(v.kind) + ' · ' + tr('em pausa'); }
   else if (c.do === 'resume') { r = tmResume(id, { at }); if (r.ok) d.msg = tx('{a} a contar outra vez', { a: vaName(v.kind) }); }
@@ -300,7 +299,7 @@ function vaDo(c, base, tid) {
 function vaBack(d) {
   if (!d || !d.ok || d.undone || d.quiet) return false; d.undone = true; const cur = recs.get(d.id);
   if (d.do === 'start') { if (cur && !cur.x) put({ ...cur, x: 1 }, true); }
-  else if (d.note) { if (typeof tmUndo === 'function' && tmUndo(d.id)) { } else { if (cur) put({ ...cur, x: 1 }, true); if (d.was) put({ ...d.was }, true); } for (const x of VT ? VT.did : []) if (x.do === 'start' && x.id === d.id) x.id = d.note; }
+  else if (d.note) { if (!tmUndo(d.id)) { if (cur) put({ ...cur, x: 1 }, true); if (d.was) put({ ...d.was }, true); } for (const x of VT ? VT.did : []) if (x.do === 'start' && x.id === d.id) x.id = d.note; }
   else if (d.was) put({ ...d.was }, true);
   if (VT) vaDrop(d.id); return true;
 }
@@ -312,7 +311,7 @@ function vaAmend(d, c, t0) {
   if (d.do === 'start') {
     const v = tmView(d.id); if (!v) { d.c = { ...c }; return false; } let r = null;
     if (c.kind !== d.kind) { if (d.kind === '?') { r = tmIdentify(d.id, c.kind, { side: c.side || undefined }); if (!r.ok) return false; vaDrop(d.id); d.id = r.r.id; } else { vaDrop(d.id); vaBack(d); const n = vaDo({ ...c, off: null, clk: null }, v.start); Object.assign(d, n, { undone: false }); d.c = { ...c }; return true; } }
-    else if (c.side && c.side !== d.side) { r = vaSide(d.id, c.side); if (!r.ok) return false; d.id = r.r.id; }
+    else if (c.side && c.side !== d.side) { r = tmSetSide(d.id, c.side); if (!r.ok) return false; d.id = r.r.id; }
     if (c.off !== d.c.off || c.clk !== d.c.clk) { const x = tmSetStart(d.id, c.clk != null ? c.clk : d.base - (c.off || 0) * 60e3); if (x.ok) r = { ...x, ask: r && r.ask }; }
     d.kind = c.kind; d.side = c.side; d.c = { ...c }; vaMissing(d.id, c.kind, c.side, r && r.ask); const w = recs.get(d.id); d.msg = tx('{a} a contar desde as {b}', { a: vaName(c.kind, c.side), b: hm(w.ts) }); return true;
   }

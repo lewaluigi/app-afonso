@@ -1965,6 +1965,36 @@ TR.push(
 // 107 fim: semana
 // 107: voz
 TR.push(
+["Cronómetro", "Timer", "Cronómetro", "Chronomètre"],
+["Tirar leite", "Pumping", "Sacar leche", "Tirer le lait"],
+["Os dois lados", "Both sides", "Los dos lados", "Les deux côtés"],
+["{a} a contar desde as {b}", "{a}: counting since {b}", "{a}: contando desde las {b}", "{a} : compte depuis {b}"],
+["{a} a contar outra vez", "{a}: counting again", "{a}: contando otra vez", "{a} : compte à nouveau"],
+["{a}: começou às {b}", "{a}: started at {b}", "{a}: empezó a las {b}", "{a} : commencé à {b}"],
+["{a}: cronómetro cancelado", "{a}: timer cancelled", "{a}: cronómetro cancelado", "{a} : chronomètre annulé"],
+["em pausa", "paused", "en pausa", "en pause"],
+["{a}: {b}", "{a}: {b}", "{a}: {b}", "{a} : {b}"],
+["É de quê?", "What is it for?", "¿De qué es?", "C'est pour quoi ?"],
+["De que lado?", "Which side?", "¿De qué lado?", "De quel côté ?"],
+["O sono ainda está a contar. Acordou?", "The sleep is still counting. Awake now?", "El sueño sigue contando. ¿Se despertó?", "Le sommeil compte encore. Réveillé ?"],
+["Ainda dorme", "Still asleep", "Sigue durmiendo", "Dort encore"],
+["Quanto bebeu?", "How much was drunk?", "¿Cuánto bebió?", "Combien a-t-il bu ?"],
+["A que horas acabou?", "What time did it end?", "¿A qué hora terminó?", "À quelle heure s'est-ce terminé ?"],
+["Qual dos cronómetros?", "Which timer?", "¿Cuál de los cronómetros?", "Quel chronomètre ?"],
+["Não há nenhum cronómetro a contar.", "No timer is counting.", "No hay ningún cronómetro contando.", "Aucun chronomètre ne tourne."],
+["Já há um cronómetro de {a} a contar.", "There is already a {a} timer counting.", "Ya hay un cronómetro de {a} contando.", "Un chronomètre {a} tourne déjà."],
+["O sono não tem pausa. Diz \"acordou\" quando acordar.", "Sleep has no pause. Say \"woke up\" when it ends.", "El sueño no tiene pausa. Di \"se despertó\" cuando se despierte.", "Le sommeil n'a pas de pause. Dites \"il s'est réveillé\" au réveil."],
+["Essa hora não dá: é antes do início ou ainda não chegou.", "That time does not work: it is before the start or has not come yet.", "Esa hora no vale: es antes del inicio o aún no ha llegado.", "Cette heure ne va pas : elle est avant le début ou n'est pas encore passée."],
+["Essa hora não dá: já houve uma troca de lado ou uma pausa depois.", "That time does not work: there was already a change of side or a pause after it.", "Esa hora no vale: ya hubo un cambio de lado o una pausa después.", "Cette heure ne va pas : il y a déjà eu un changement de côté ou une pause après."],
+["O cronómetro já está em pausa.", "The timer is already paused.", "El cronómetro ya está en pausa.", "Le chronomètre est déjà en pause."],
+["O cronómetro já está a contar.", "The timer is already counting.", "El cronómetro ya está contando.", "Le chronomètre tourne déjà."],
+["Já está a contar nesse lado.", "It is already counting on that side.", "Ya está contando en ese lado.", "Il compte déjà de ce côté."],
+["Os dois lados já contam ao mesmo tempo.", "Both sides are already counting together.", "Los dos lados ya cuentan a la vez.", "Les deux côtés comptent déjà ensemble."],
+["Este cronómetro não tem lados.", "This timer has no sides.", "Este cronómetro no tiene lados.", "Ce chronomètre n'a pas de côtés."],
+["Esse cronómetro já não está a contar.", "That timer is no longer counting.", "Ese cronómetro ya no está contando.", "Ce chronomètre ne tourne plus."],
+["Não toca no fim: a app conta o tempo, não faz despertador.", "It will not ring at the end: the app counts time, it is not an alarm.", "No suena al final: la app cuenta el tiempo, no es un despertador.", "Il ne sonnera pas à la fin : l'app compte le temps, ce n'est pas un réveil."],
+["Ainda não sei avisar a uma hora marcada. Usa o relógio do telemóvel. Não comecei nenhum cronómetro.", "I cannot remind you at a set time yet. Use the phone's clock. No timer was started.", "Todavía no sé avisar a una hora fijada. Usa el reloj del móvil. No he empezado ningún cronómetro.", "Je ne sais pas encore prévenir à une heure donnée. Utilisez l'horloge du téléphone. Aucun chronomètre n'a démarré."],
+["Gravação cancelada. Isto já estava feito:", "Recording cancelled. This was already done:", "Grabación cancelada. Esto ya estaba hecho:", "Enregistrement annulé. Ceci était déjà fait :"]
 );
 // 107 fim: voz
 // 107: android
