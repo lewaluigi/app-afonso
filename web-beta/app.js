@@ -578,15 +578,7 @@ function vHome() {
 
   // Running timers sit between the search bar and the buttons: they stay in view, and a second tap that lands
   // where a button was falls on the timer's own button, which the double-tap guard ignores.
-  h += '<div class="runs">'; 
-  if (rf) {
-    const cur = rf.segs[rf.segs.length - 1], closed = rf.segs.filter(g => g.b), o = cur.s === 'L' ? 'R' : 'L';
-    h += `<div class="run" data-seen="r:${esc(rf.id)}" style="--c:var(--feed)"><div class="t"><span>A mamar · ${sideName(cur.s)} <i data-t0="${cur.a}" data-base="${sum(closed.filter(g => g.s === cur.s), g => g.b - g.a)}"></i></span><b data-t0="${cur.a}" data-base="${sum(closed, g => g.b - g.a)}"></b></div>
-      <div class="rb"><button class="sec" data-a="switch"><span aria-hidden="true">→</span> <span>${sideName(o)}</span></button><button data-a="stopfeed">Parar</button></div></div>`;
-  }
-  if (rs) h += `<div class="run" data-seen="r:${esc(rs.id)}" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div><button data-a="q" data-v="sleep">Acordou</button></div>`;
-  if (rt) h += `<div class="run" data-seen="r:${esc(rt.id)}" style="--c:var(--tummy)"><div class="t"><span>Tempo de bruços</span><b data-t0="${rt.ts}"></b></div><button data-a="q" data-v="tummy">Parar</button></div>`;
-
+  h += '<div class="runs">' + rgStrip(now);
   h += '</div>';
   const dawn = LS.get('dawn', false), simple = dawn || LS.get('simple', false);
   document.documentElement.toggleAttribute('data-dawn', dawn); lookSoon();
