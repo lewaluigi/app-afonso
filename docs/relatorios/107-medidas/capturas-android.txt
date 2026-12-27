@@ -1,0 +1,17 @@
+# Capturas no Android (emulador do GitHub, API 36), execução 52097851860, commit 129c455
+# https://github.com/lewaluigi/app-afonso/actions/runs/52097851860
+# comando: node tests/capturas/android.js (workflow capturas.yml); APK da 107 da execução 52094056155, por cima do APK publicado v211
+10:56:52 Performing Streamed Install
+10:57:18 ✓ na página publicada: um peito e um sono a contar · {"v":105,"peito":1798368316441,"idp":"0my5qhpdc692s","sono":1798366996441,"ids":"0my5qhpdc7dd3","n":56}
+10:57:25 Performing Streamed Install
+10:57:25 versionCode=212 minSdk=26 targetSdk=35
+10:57:52 ✓ atualização direta, no Android: a página é a deste ramo, ficheiro a ficheiro · [105,107]
+10:57:52 ✓ atualização direta, no Android: o peito e o sono continuam, com a mesma hora de início, e nenhum registo se perde · [{"v":105,"peito":1798368316441,"idp":"0my5qhpdc692s","sono":1798366996441,"ids":"0my5qhpdc7dd3","n":56},{"v":107,"peito":1798368316441,"idp":"0my5qhpdc692s","sono":1798366996441,"ids":"0my5qhpdc7dd3","n":56}]
+10:58:00 ✓ a notificação do cronómetro está no Android · android.title=String (Peito à esquerda)
+10:58:29 ✓ o ecrã principal abre o menu dos widgets · Wallpaper & style | Widgets | Apps list | Home settings
+10:58:38 ✓ a app está na lista de widgets · Battery | 1 widget | Bebé (testes) | 1 widget | Calendar | 2 widgets | Chrome | 4 widgets | Clock | 5 widgets | Contacts | 3 widgets, 3 shortcuts | Conversations | 1 widget | Digital Wellbeing | 1 widget | Widgets | Search
+10:58:45 ✓ o widget «Registo rápido» aparece · Battery | 1 widget | Bebé (testes) | 1 widget | Registo rápido widget, 4 wide by 1 high | Registo rápido | 4 × 1 | Calendar | 2 widgets | Chrome | 4 widgets | Clock | 5 widgets | Contacts | 3 widgets, 3 shortcuts | Widgets | Search
+10:58:52 ✓ o widget está no ecrã principal · provider=ProviderId{user:0, app:10216, cmp:ComponentInfo{pt.afonso.tracker.beta/pt.afonso.tracker.WidgetProvider}}
+10:58:59 ✓ o widget tem os quatro botões e o microfone · [["Xixi",true],["Cocó",true],["Biberão",true],["Sono",true],["Falar",true]]
+10:59:12 ✓ tocar no microfone abre a app já a ouvir, com a folha à vista · {"v":107,"a":true,"quando":{"cabecalho":1701,"hoje":1701,"folha":3032},"folha":[552,915,"A ouvir\nCancelar\n0:08\nFala à vontade, com pausas. Toca em Parar quando acabares.\nParar e perceber"],"hoje":3,"pedidos":43,"carregou":1700}
+10:59:12 tudo feito
