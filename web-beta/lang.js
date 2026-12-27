@@ -2003,6 +2003,7 @@ TR.push(
 // 107 fim: hoje
 // 107: registos
 TR.push(
+["Contar o tempo de um biberão", "Time a bottle", "Cronometrar un biberón", "Chronométrer un biberon"],
 ["Começar o cronómetro", "Start the timer", "Empezar el cronómetro", "Démarrer le chronomètre"],
 ["A tirar leite", "Pumping", "Extrayendo leche", "Tirage en cours"],
 ["De bruços", "On the tummy", "Boca abajo", "Sur le ventre"],
