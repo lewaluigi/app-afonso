@@ -127,7 +127,7 @@ async function page(b, url, lang) {
       let plan, err = null;
       // the text as the app reads it after the microphone: repaired with the model of phrases (test version)
       if (typeof frFix === 'function') text = frFix(text, now, true).text;
-      try { plan = lgPlan(text, now, { talk: true, sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }); plan = lgSortPlan(plan); }
+      try { plan = lgPlan(text, now, { talk: true, sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }); if (typeof nbHours === 'function') plan = nbHours(plan, now, { talk: true, sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }); plan = lgSortPlan(plan); }
       catch (e) { err = String(e && e.stack || e).slice(0, 300); plan = { recs: [], asks: [] }; }
       return { recs: plan.recs, asks: plan.asks, err, brief: typeof lgBrief === 'function' && plan.recs.length ? plan.recs.filter(r => !r._unk).length : 0 };
     });

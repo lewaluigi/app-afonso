@@ -42,13 +42,13 @@ const PAGE = () => {
   // the bar sends questions, alarms and chat to the assistant: a log sent there is lost
   window.__route = text => { if (typeof lgRoute === 'function') return lgRoute(text); if (typeof ASK_ON === 'function' && ASK_ON()) { const P = nluParse(text, null, {}); if (lgIsQuestion(text) || P.q || ['chat', 'alarm', 'help'].includes(P.intent)) return 'ask'; } return lgIsQuestion(text) ? 'askold' : 'log'; };
   window.__sleep = on => { const id = 'tst-sono'; const r = recs.get(id); if (on && (!r || r.end || r.x)) put({ id, k: 'sleep', ts: Date.now() - 20 * 3600e3 }, true); if (!on && r && !r.x) put({ ...r, x: 1 }, true); };
-  window.__voz = (items, old, cold) => items.map(({ text, now, sleeping, talk, corr }) => {
+  window.__voz = (items, old, cold) => items.map(({ text, now, sleeping, talk, corr, sess }) => {
     // timing: as a new phrase on the phone, without the words already looked up
     if (cold && typeof NLU_VOC !== 'undefined' && NLU_VOC) NLU_VOC.near = null;
     const t0 = performance.now(); let plan, err = null;
     // spoken text (the generator's phrases): repaired with the model of phrases, as the app does after the microphone
     if (!old && typeof frFix === 'function') text = frFix(text, now, !!talk).text;
-    try { plan = !old && typeof lgPlan === 'function' ? lgPlan(text, now, { talk: !!talk, sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }) : __oldPlan(text, now); if (talk && !old && typeof lgSortPlan === 'function') plan = lgSortPlan(plan); if (__route(text) !== 'log') plan = { recs: [], asks: [], routed: 1 }; if (corr && !old && typeof vfRead === 'function') { const D = plan.recs.slice(); if (!vfApply(vfRead(corr, D, now), D)) throw new Error('a correção «' + corr + '» não mudou nada'); plan = { ...plan, recs: D }; } }
+    try { plan = !old && typeof lgPlan === 'function' ? lgPlan(text, now, { talk: !!talk, sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }) : __oldPlan(text, now); if (!old && typeof nbHours === 'function') plan = nbHours(plan, now, { talk: !!talk, sess, sleep: sleeping ? { ts: now - 30 * 3600e3 } : null }); if (talk && !old && typeof lgSortPlan === 'function') plan = lgSortPlan(plan); if (__route(text) !== 'log') plan = { recs: [], asks: [], routed: 1 }; if (corr && !old && typeof vfRead === 'function') { const D = plan.recs.slice(); if (!vfApply(vfRead(corr, D, now), D)) throw new Error('a correção «' + corr + '» não mudou nada'); plan = { ...plan, recs: D }; } }
     catch (e) { err = String(e && e.stack || e).slice(0, 300); plan = { recs: [], asks: [] }; }
     return { recs: plan.recs, asks: plan.asks, ms: performance.now() - t0, err };
   });
