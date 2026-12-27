@@ -11,6 +11,8 @@ Uma frase por linha: `língua [a contar] frase => o que se espera`. Só dados in
 `cronometros-afinar.txt` serve para desenvolver. `cronometros-avaliar.txt` foi escrito antes de haver código e só se mede: quem corrige
 não o lê (o ensaio mostra quantas saem certas, nunca quais). Foi escrito pela mesma mão que escreveu as regras: é uma ajuda, não é um teste
 com pessoas.
+`cronometros-avaliar-2.txt` tem 44 frases das famílias que o verificador da 107 deixou por resolver, escritas depois da correção e antes de
+medir: 7 de 44 antes da correção, 38 de 44 na primeira medida. As seis que falhavam foram lidas para corrigir; os 44 de hoje já não medem nada.
 
 # Todas as ações
 

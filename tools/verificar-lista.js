@@ -117,6 +117,7 @@ module.exports = ({ add, app, A, V }) => {
   // 108 fim: familia
   // 108: voz
   app('voz', 't108-voz-acoes', { t: 200 }); // T-108v1 a 8: passar o turno, modo calmo, folha, sintomas que passaram, alergias e horário do turno, a falar; o que apaga ou sai pergunta primeiro
+  app('voz', 't108-voz-frases', { t: 200 }); // T-108v10 a 14: relatos que não começam cronómetro, respostas a «Quanto bebeu?» e «De que lado?», e um biberão a contar que não dá dois registos, nas cinco línguas
   // 108 fim: voz
   // 108: geral
   add('base', 't108-menos', ['node', A('t108-menos')], { t: 60 }); // T-108-07, 30 e 31: primeiros dados, menos toques, hora em dois toques
