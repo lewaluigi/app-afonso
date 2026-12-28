@@ -44,6 +44,7 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 'regras-prontas', ['node', V + 'regras-prontas.test.js']); // T-105p: uma frase não prende o ecrã a preparar regras que não lhe servem, e nenhuma que lhe sirva fica de fora
   add('voz', 'calado', ['node', A('calado')]); // T-105i a T-105k: o que se cala como conversa nunca leva um registo atrás, nem o «não» de uma toma
   app('assistente', 'perigo-conversa'); // T-104z: quedas e engasgos na conversa contínua, e o centro antivenenos de cada país confirmado
+  app('assistente', 't107-perigo'); // T-107w: todos os sinais de alarme com «muito», por outra ordem, aos pares e com «o que faço?»
   app('assistente', 'aviso-registo'); // T-105n: a ajuda da febre mostra o registo contado na mesma frase e avisa se ficar por guardar
   app('assistente', 'medidas'); // T-104p: pesos em gramas e medidas impossíveis, em todas as entradas, no gráfico e no PDF
   app('assistente', 'toxicos'); // T-104x: lixívia, detergente ou uma pilha engolidos mandam ligar para a emergência, e nunca ficam como biberão
