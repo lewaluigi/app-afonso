@@ -392,6 +392,7 @@ function qtList(text, vf0) {
   for (const [r, o] of D) { const i = lgDraft.indexOf(r); if (i < 0) continue;
     if (/^(?:feed|pump)$/.test(r.k) && r.ml > 0 && r.ml !== o.ml) { r._qt = text; r._qu = r.ml; if (qtHold(r, o)) return ask(i); }
     if (r.k === 'med' && r.dose !== o.dose && !mdNamed(text).list.length) { // (with "não" or "afinal" it is a correction of the dose, which is still to be chosen)
+      if (o._dq && A[0].u !== 'gt' && qtMlOf(A[0]) <= 15 && D.some(([x]) => /^(?:feed|pump)$/.test(x.k) && x.ml > 0)) return done; // (the milk is there with its amount, and the dose was the question: a small amount answers it. It is still only offered as heard, and chosen by hand)
       if (A[0].u === 'gt' || !qtBare(text)) { r._mdx = A[0].u === 'gt' ? qtGt(A[0].v) : qtDose(qtMlOf(A[0])); return done; }
       put(r, o); lgDraft.push(qtNew(A[0], text)); return ask(lgDraft.length - 1); } }
   return done;
