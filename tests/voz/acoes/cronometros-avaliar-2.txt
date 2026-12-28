@@ -1,0 +1,45 @@
+# 108: famílias da N-3, N-4 e R-4, escritas antes de medir. Primeira medida: 38 em 44 (7 em 44 antes da correção). Depois foram lidas para corrigir. As três que pediam a pergunta «o biberão acabou?» passaram a none: a pergunta foi retirada.
+pt contei à minha sogra que ia ligar o temporizador => none
+pt a Mãe ia começar o cronómetro do sono => none
+pt-BR eu ia iniciar o cronômetro agora => none
+en I was going to start the sleep timer => none
+en she said she would start the timer => none
+es iba a empezar el cronómetro del pecho => none
+fr j'allais démarrer le chrono du sommeil => none
+pt vai fazer a sesta agora mas não quer => start:sleep; cancel | 
+en start the feeding timer but she doesn't want to => start:breast; cancel | 
+es pon el temporizador de la siesta pero no quiere => start:sleep; cancel | 
+fr lance le minuteur de la sieste mais elle ne veut pas => start:sleep; cancel | 
+fr il va téter, finalement il va dormir => start:sleep | 
+pt fez cocó e agora vai mamar => start:breast | fez cocó
+pt-BR tomou 90 ml de fórmula e vai dormir => start:sleep | tomou 90 ml de fórmula
+en I changed the nappy and she's going to sleep now => start:sleep | I changed the nappy
+es le cambié el pañal y ahora va a dormir => start:sleep | le cambié el pañal
+fr j'ai changé la couche et maintenant il va dormir => start:sleep | j'ai changé la couche
+pt bebeu 90 ml e vai dormir mais tarde => none
+en he drank 90 ml and he's going to sleep at grandma's => none
+pt [bottle] cancela o biberão, vai mamar => cancel:bottle; start:breast | 
+pt [sleep] esquece a sesta, vai mamar => cancel:sleep; start:breast | 
+es [bottle] olvida el biberón, va a dormir => cancel:bottle; start:sleep | 
+fr [bottle] oublie le biberon, il va dormir => cancel:bottle; start:sleep | 
+pt começa o sono, mas não quero o de tirar leite => start:sleep | 
+en start the breast timer but I don't want the sleep timer => start:breast | 
+pt [bottle] o Pai diz que ela bebeu tudo => stop:bottle | 
+pt-BR [bottle] a vovó falou que tomou tudo, foram 100 => stop:bottle=100 | 
+en [bottle] mum says she finished the whole bottle, 120 ml => stop:bottle=120 | 
+es [bottle] la abuela dijo que se lo bebió todo => stop:bottle | 
+fr [bottle] papa a dit qu'elle a tout bu => stop:bottle | 
+es [bottle] bebió todo el biberón, 90 ml => stop:bottle=90 | 
+en [bottle] I wonder if he drank it all => still:bottle | 
+es [bottle] no sé si se lo bebió todo => still:bottle | 
+fr [bottle] je ne sais pas s'il a tout bu => still:bottle | 
+pt [bottle] a bebé não bebeu o biberão todo => still:bottle | 
+en [bottle] she hasn't finished the whole bottle yet => still:bottle | 
+fr [bottle] elle n'a pas fini le biberon => still:bottle | 
+pt [bottle] 120 de leite materno => none
+en [bottle] 4 ounces of formula => none
+es [bottle] 110 de fórmula => none
+pt [bottle] 5 ml de paracetamol => none
+pt [bottle] 90 ml de água => none
+pt [bottle] não quero que beba tudo => none
+pt [bottle] a avó disse que bebeu tudo? => none

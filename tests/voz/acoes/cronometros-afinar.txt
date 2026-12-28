@@ -255,3 +255,57 @@ pt põe um timer para o sono desde as quatro menos um quarto => start:sleep@15:4
 es pon el temporizador del pecho desde las cuatro menos diez => start:breast@15:50 | 
 fr mets le minuteur du sein depuis quatre heures moins dix => start:breast@15:50 | 
 en start the breast timer since ten to four => start:breast@15:50 | 
+# 108: as frases que o verificador da 107 deixou por resolver (N-3, N-4, R-4) e outras da mesma família
+pt disse à avó que ia começar o cronómetro => none
+pt o pai contou-me que ia pôr o timer do peito => none
+pt eu ia ligar o cronómetro => none
+en I told grandma I was going to start the timer => none
+es le dije a la abuela que iba a poner el temporizador => none
+fr j'ai dit à mamie que j'allais lancer le minuteur => none
+pt vai dormir agora mas não quer => start:sleep; cancel | 
+pt põe o timer da sesta mas ele não quer => start:sleep; cancel | 
+pt vai mamar agora, mas ainda não quer => start:breast; cancel | 
+en he's going to sleep now but he doesn't want to => start:sleep; cancel | 
+es va a dormir ahora pero no quiere => start:sleep; cancel | 
+fr il va dormir maintenant mais il ne veut pas => start:sleep; cancel | 
+fr il va dormir, non, finalement il va téter => start:breast | 
+es va a dormir, no, al final va a mamar => start:breast | 
+pt bebeu 60 ml de leite materno e vai dormir => start:sleep | bebeu 60 ml de leite materno
+pt mamou e agora vai dormir => start:sleep | mamou
+pt mudei a fralda e vai mamar => start:breast | mudei a fralda
+pt bebeu 60 ml e vai dormir às nove => none
+pt jantou e vai dormir na avó => none
+pt o pai jantou e vai dormir => none
+en he drank 60 ml of breast milk and he's going to sleep => start:sleep | he drank 60 ml of breast milk
+es bebió 60 ml y va a dormir => start:sleep | bebió 60 ml
+fr il a bu 60 ml et il va dormir => start:sleep | il a bu 60 ml
+pt [bottle] esquece o biberão, vai dormir => cancel:bottle; start:sleep | 
+pt [breast] cancela a mamada, vai dormir => cancel:breast; start:sleep | 
+en [bottle] forget the bottle, he's going to sleep => cancel:bottle; start:sleep | 
+pt põe o timer do sono, mas eu não quero o de peito => start:sleep | 
+en start the sleep timer but I don't want the breast one => start:sleep | 
+es pon el temporizador del sueño, pero no quiero el del pecho => start:sleep | 
+fr lance le minuteur du sommeil, mais je ne veux pas celui du sein => start:sleep | 
+pt [pump] parei de tirar leite, 70 ml => stop:pump=70 | 
+pt [bottle] a avó disse que bebeu tudo => stop:bottle | 
+pt [bottle] a avó disse que ele bebeu tudo, foram 110 => stop:bottle=110 | 
+en [bottle] grandma said he drank it all, 110 ml => stop:bottle=110 | 
+es [bottle] se tomó todo el biberón, 100 => stop:bottle=100 | 
+fr [bottle] mamie a dit qu'il a tout bu, 110 ml => stop:bottle=110 | 
+pt [bottle] será que bebeu tudo => still:bottle | 
+pt [bottle] não sei se bebeu tudo => still:bottle | 
+pt [bottle] não bebeu tudo => still:bottle | 
+pt [bottle] ainda não bebeu tudo => still:bottle | 
+pt-BR [bottle] não tomou tudo => still:bottle | 
+en [bottle] he didn't drink it all => still:bottle | 
+es [bottle] no se lo ha tomado todo => still:bottle | 
+fr [bottle] il n'a pas tout bu => still:bottle | 
+pt não bebeu tudo => none
+pt [bottle] ainda não bebeu tudo, bebeu 60 => none
+pt [bottle] 90 ml de fórmula => none
+en [bottle] 90 ml of breast milk => none
+es [bottle] 90 ml de leche materna => none
+fr [bottle] 90 ml de lait maternel => none
+pt [sleep] 90 ml de fórmula => none
+pt 90 ml de fórmula => none
+pt [bottle] bebeu 90 ml de fórmula às três => none

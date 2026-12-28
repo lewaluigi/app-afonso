@@ -435,3 +435,37 @@ tmwoke:* | passo | sim, acordou; não, ainda dorme
 vayes | passo | sim, faz; sim
 vano | passo | não
 vaback | logo | anula
+## Ecrãs novos da 108
+turno | logo | passa o turno; quero passar o turno
+turno:* | logo | passa o turno à Mãe
+tupa:* | passo | ~Mãe
+tugo | passo | ~passar o turno à Mãe; sim
+tutext | confirma | partilha a passagem de turno
+tuback | passo | voltar
+tusend | passo | sim, partilhar; sim
+tucopy | dedo | copia a passagem de turno
+tuhor | logo | abre o horário do turno
+tuhwho:* | passo | ~Mãe
+tuhadd | passo | ~juntar outra mudança
+tuhdel:* | confirma | tira a última mudança do turno
+tuhsave | passo | guardar o horário; sim
+tuhoff | confirma | desliga o horário do turno
+calmo:1 | logo | liga o modo calmo
+calmo:0 | logo | desliga o modo calmo
+acomp | logo | o que quero acompanhar
+folha | logo | o que é que a avó precisa de saber; mostra a folha para quem fica com o bebé
+foedit | logo | quero escrever a folha para a avó
+fosave | passo | guardar; sim
+foshare | confirma | partilha a folha; imprime a folha
+fopdf | passo | guardar em PDF, para imprimir
+syend | logo | a tosse já passou; já não tem tosse
+syfever | passo | febre
+foods | logo | que alimentos já provou
+sgopen | logo | adiciona uma alergia; adiciona uma alergia ao ovo
+sgsave | passo | guardar; sim
+sgdel | confirma | apaga a alergia ao ovo
+sgdelok | passo | apagar; sim
+mdskip | passo | não gravar esta quantidade
+paconv | logo | tenho um convite
+pahide | logo | esse telemóvel já não se usa
+paname | passo | usar este nome

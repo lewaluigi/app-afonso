@@ -29,7 +29,7 @@ const VA_W = {
     link: 'para|pra|pro|pras|pros|de|do|da|dos|das|no|na|nos|nas|ao|aos|a|o|as|os|com|um|uma|que|lado|bebe|menin[oa]|dele|dela|este|esta|esse|essa|tempo|leite materno|e(?= (?:do|da|de|para|pra) (?:lado|mama|peito))',
     fill: 'por favor|se faz favor|faz favor|fachavor|obrigad[oa]|agora|agora mesmo|ja|ai|la|entao|pronto|ok|okay|sim|olha|olhe|ora|ora bem|vamos la|bem|bom|hum|hmm|ah|eh|ahn|uh|pa|tipo|portanto|assim|so|outra vez|de novo|tambem|vamos|pode ser|um bocadinho|um bocado|um pouco|um pouquinho',
     subj: 'ele|ela|(?:o|a) (?:bebe|menin[oa]|pequen[oa]|miud[oa]|nosso|nossa)|agora|hoje(?= vai agora)|e que|eu|nos',
-    neg: '(?:nao|nunca|sem|ja nao|evita|esqueci me de|esquecemo nos de|esqueci de|esqueceu se de|nem|escusas de|como|quando|se|antes de|depois de|posso|podemos|devo|devia|deveria|deviamos|devemos|(?:disse|mandou|pediu|falou|diz|manda|pede)(?: (?:me|nos))?(?: (?:para|pra|que))?)(?: (?:me|te|lhe|se|eu|posso|podes|consigo|e que))*',
+    neg: '(?:nao|nunca|sem|ja nao|evita|esqueci me de|esquecemo nos de|esqueci de|esqueceu se de|nem|escusas de|como|quando|se|antes de|depois de|posso|podemos|devo|devia|deveria|deviamos|devemos|(?:disse|mandou|pediu|falou|diz|manda|pede)(?: (?:me|nos))?(?: (?:para|pra|que))?|ia|iamos|iam)(?: (?:me|te|lhe|se|eu|posso|podes|consigo|e que))*',
     corr: 'nao espera|nao|alias|ou melhor|quer dizer|quero dizer|digo|afinal|desculpa|enganei me|perdao|corrijo|espera', back: '(?:esquece|cancela|deixa(?: estar| la)?|nao e preciso|ja nao e preciso|nao quero|para com isso)(?: (?:o|esse|isso))?',
     and: 'e depois|e entao|e agora|e|depois(?! d[eoa]s? | $)|mas|e tambem|entretanto', other: '(?:outro|outra|um|mais um)(?= (?:para|pra|pro|de|do|da) )',
     int: { breast: '(?:vou|vamos)(?: agora)? (?:lhe )?dar(?: lhe)?(?: agora)?(?: de| a)? (?:mamar|mama|maminha|peito)|(?:vou|vamos)(?: agora)? amamentar(?: l?[oa])?|vai(?: agora| comecar a)? mamar|vamos(?: agora)? mamar', pump: '(?:vou|vamos)(?: agora| comecar a)? (?:tirar|extrair|bombear|ordenhar)(?: o| um)?(?: meu)?(?: bocadinho de| pouco de)?(?: leite)?', sleep: 'vai(?: agora)? (?:dormir|adormecer|nanar|fazer (?:a|uma|oo) ?(?:sesta|soneca)?|para (?:a sesta|a caminha|o berco))|(?:vou|vamos)(?: agora)? (?:por?|deitar|deita|adormecer|adormece|meter|mete)(?: l?[oa])?(?: (?:o|a) (?:bebe|menin[oa]))?(?: a (?:dormir|nanar|fazer a sesta)| na (?:cama|caminha)| no berco)', tummy: '(?:vou|vamos)(?: agora)? (?:por?|virar?|meter?|deitar?)(?: l?[oa])?(?: (?:o|a) (?:bebe|menin[oa]))? (?:de brucos|de barriga para baixo)|vai(?: agora)? (?:ficar|estar)(?: agora)? (?:de brucos|de barriga para baixo)|(?:vou|vamos|vai)(?: agora)? fazer(?: o)?(?: tempo de)? brucos' },
@@ -51,7 +51,7 @@ const VA_W = {
     K: { pump: '(?:breast )?pump(?:ing)?(?: (?:some )?milk)?|express(?:ing)?(?: milk)?', bottle: 'bottles?|bottle feed(?:ing)?', tummy: 'tummy time|(?:on )?(?:his|her|the)? ?tummy|on (?:his|her) (?:tummy|front)', sleep: 'sleep|sleeping|naps?|nap time|bedtime', breast: 'breast ?feed(?:ing)?|nursing|nurse|breasts?|feeds?|feeding|boobs?' },
     S: { B: 'both(?: sides| breasts)?', L: 'left', R: 'right' }, link: 'for|to|the|a|an|on|of|his|her|him|baby|this|that|it|with|side|in|my|s|time',
     fill: 'please|thanks|thank you|now|right now|ok|okay|so|well|um|uh|er|hey|just|then|again|too|yes|could you|can you|would you|for me', subj: 'he|she|the baby|baby|now|i|we',
-    neg: '(?:not|don t|do not|didn t|did not|never|forgot to|forgot|without|how to|how do i|when|if|can t|won t|(?:can|should|could|may|must|shall|do) (?:i|we)(?: (?:need|have))?|(?:said|says|told|asked)(?: (?:me|us))?)(?: (?:to|you|i))*', corr: 'no wait|no|sorry|i mean|actually|wait|rather|make that', back: '(?:forget it|forget that|never ?mind|cancel(?: that| it)?|scrap that)',
+    neg: '(?:not|don t|do not|didn t|did not|never|forgot to|forgot|without|how to|how do i|when|if|can t|won t|(?:can|should|could|may|must|shall|do) (?:i|we)(?: (?:need|have))?|(?:said|says|told|asked)(?: (?:me|us))?|(?:was|were) going|(?:i|we|he|she|they) would|meant)(?: (?:to|you|i))*', corr: 'no wait|no|sorry|i mean|actually|wait|rather|make that', back: '(?:forget it|forget that|never ?mind|cancel(?: that| it)?|scrap that)',
     and: 'and then|and also|and|then|also|but', other: '(?:another|one|another one|a second one)(?= for )',
     int: { breast: '(?:i m|we re|i am|we are) (?:going to|gonna|about to) (?:breast ?feed|nurse|feed)(?: (?:him|her|the baby))?|(?:he s|she s) (?:going to|gonna|about to) (?:breast ?feed|nurse)', pump: '(?:i m|i am) (?:going to|gonna|about to) (?:pump|express)(?: (?:some )?milk)?', sleep: '(?:he s|she s|he is|she is|baby s|baby is) (?:going to|gonna|about to|off to) (?:go to )?(?:sleep|nap|have a nap|take a nap)|(?:i m|we re|i am) (?:putting|going to put) (?:him|her|the baby) (?:down(?: for a nap)?|to (?:sleep|bed))', tummy: '(?:i m|we re) (?:putting|going to put) (?:him|her|the baby) on (?:his|her) (?:tummy|front)|(?:he s|she s|we re) (?:going to|about to) (?:do|have) (?:some )?tummy time' }, bad: /^$/,
     sw: '(?:(?:switch|switched|swap|swapped|change|changed|move|moved|go)(?: (?:to|the|over|over to|it to))*(?: (?:the|a))?|now(?: (?:on|to|it s))?(?: (?:the|on the))?|the)', sw2: '(?:(?:other )?(?:sides?|breasts?|boob)|other(?: one)?)', sw1: '(?:sides?|breasts?|boob|one)', to: 'to the',
@@ -69,7 +69,7 @@ const VA_W = {
     K: { pump: '(?:sacar|extraer|sacarme|extraerme)(?: me)?(?: la)? leche|extraccion(?: de leche)?|sacaleches', bottle: 'biberon|biberones|mamadera|tetero|dar el biberon', tummy: 'boca abajo|bocabajo', sleep: 'sueno|siesta|siestecita|dormir|dormida', breast: 'dar(?: le)?(?: de)?(?: el)? (?:mamar|pecho|teta)|pechos?|tetas?|tomas?|mamar|amamantar|lactancia|senos?' },
     S: { B: '(?:los )?dos lados|(?:los )?dos pechos|ambos(?: lados| pechos)?|ambas', L: 'izquierd[oa]', R: 'derech[oa]' }, link: 'para|de|del|al|a|el|la|los|las|en|con|un|una|que|lado|bebe|nin[oa]|su|este|esta|ese|tiempo',
     fill: 'por favor|porfa|gracias|ahora|ahora mismo|ya|pues|vale|venga|ok|si|bueno|a ver|oye|mira|eh|eem|mm|entonces|otra vez|tambien|un rato|un ratito|un poco', subj: 'el|ella|(?:el|la) (?:bebe|nin[oa]|peque)|ahora|yo',
-    neg: '(?:no|nunca|sin|se me olvido|olvide|me olvide de|como|cuando|si|antes de|despues de|puedo|podemos|debo|debemos|deberia|(?:dijo|dice|pidio|mando|pide)(?: (?:de|que))?)(?: (?:me|te|le|yo|puedo))*', corr: 'no espera|no|perdon|mejor dicho|digo|quiero decir|espera', back: '(?:olvidalo|cancela(?: lo)?|dejalo|cancelalo|no hace falta)',
+    neg: '(?:no|nunca|sin|se me olvido|olvide|me olvide de|como|cuando|si|antes de|despues de|puedo|podemos|debo|debemos|deberia|(?:dijo|dice|pidio|mando|pide)(?: (?:de|que))?|(?:iba|ibamos|iban)(?: a)?)(?: (?:me|te|le|yo|puedo))*', corr: 'no espera|no|perdon|mejor dicho|digo|quiero decir|espera|al final', back: '(?:olvidalo|cancela(?: lo)?|dejalo|cancelalo|no hace falta)',
     and: 'y luego|y despues|y ahora|y tambien|y|luego(?! $)|despues(?! del? | $)|pero', other: '(?:otro|otra|uno)(?= (?:para|de|del) )',
     int: { breast: '(?:voy|vamos)(?: ahora)? a (?:dar(?: le)?(?: de| el)? (?:mamar|pecho|teta)|darle(?: de| el)? (?:mamar|pecho|teta)|amamantar)|va(?: ahora)? a mamar', pump: '(?:me )?(?:voy|vamos)(?: ahora)? a (?:sacar|sacarme|extraer|extraerme)(?: la)? leche', sleep: 'va(?: ahora)? a (?:dormir|dormirse|echar(?:se)? (?:la|una) siesta)|(?:lo |la )?(?:voy|vamos)(?: ahora)? a (?:poner|acostar|ponerlo|ponerla|acostarlo|acostarla)(?: a dormir)?', tummy: '(?:lo |la )?(?:voy|vamos)(?: ahora)? a (?:poner|ponerlo|ponerla)(?: al? (?:bebe|nin[oa]))? boca abajo|va(?: ahora)? a estar boca abajo' }, bad: /a (?:poner|ponerlo|ponerla)$/,
     sw: '(?:(?:cambia|cambiar|cambio|pasa|pasar|paso|cambie|cambiamos)(?: (?:de|al|a|la|el|lo|ahora|para))*|ahora(?: (?:en|al|a|del|con))?(?: (?:el|la))?|(?:el|al))', sw2: '(?:(?:otr[oa] )?(?:lado|pecho|teta|seno)|otr[oa])', sw1: '(?:lado|pecho|teta|seno)', to: '(?:para|a) (?:el|la)',
@@ -77,7 +77,7 @@ const VA_W = {
     stop: '(?:ya )?(?:para|parar|pare|paro|deten|detener|termina|terminar|termino|ha terminado|acaba|acabar|acabo|ha acabado|ha parado|apaga|stop|fin|finaliza)', save: '(?:guarda|guardar)', toside: /^para$/,
     cancel: '(?:cancela|cancelar|borra|borrar|anula|anular|olvida|elimina|descarta|quita)(?: (?:el|la|este|ese|lo))?', query: '(?:hace )?(?:ya )?cuanto tiempo(?: (?:ha pasado|lleva|llevamos|va|paso|tiene|hace|dura|esta))*(?: contando)?|cuantos minutos(?: (?:lleva|van|han pasado|son))?',
     began: '(?:ya )?(?:al final )?(?:empezo|empece|empezamos|comenzo|inicio|fue|ha empezado|arranco)(?: a (?:contar|mamar|dormir))?', began0: /fue$/, before: 'antes', ago: '(?:hace)(?: (?:unos|unas|casi|como))*', since: 'desde', at: 'a las|a la|desde las|desde la|a|al|a eso de las|sobre las',
-    is: '(?:(?:el|este|ese) )?(?:@T )?(?:es|era|fue)|para', drank: '(?:bebio|tomo|ha bebido|ha tomado|se tomo|fueron|son)', empty: '(?:ya )?(?:(?:se|lo|la) )*(?:ha )?(?:bebio|tomo|bebido|tomado) (?:todo|(?:el biberon|la mamadera) enter[oa]|todo el biberon|toda la mamadera)', ml: 'ml|mililitros?',
+    is: '(?:(?:el|este|ese) )?(?:@T )?(?:es|era|fue)|para', drank: '(?:bebio|tomo|ha bebido|ha tomado|se tomo|fueron|son)', empty: '(?:ya )?(?:(?:se|lo|la) )*(?:ha )?(?:bebio|tomo|bebido|tomado) (?:todo el biberon|toda la mamadera|todo|(?:el biberon|la mamadera) enter[oa])', ml: 'ml|mililitros?',
     now: 'ahora|ya', rem: '(?:avisame|avisar me|recuerdame|despiertame|llamame|alertame|avisa)', remn: '(?:alarma|despertador|recordatorio|aviso)', fut: '(?:dentro de|en|de aqui a)', yes: 'si|se desperto|ya se desperto|desperto|claro', no: 'no|sigue durmiendo|todavia no|aun no',
     noon: 'mediodia', midn: 'medianoche', join: 'y', less: 'menos', half: 'media', quarter: 'cuarto', q3: 'tres cuartos', hour: 'horas?|h', min: 'minutos?|minutitos?|min', sec: 'segundos?', halfh: 'media hora|media horita', quarth: '(?:un )?cuarto de hora', q3h: 'tres cuartos de hora', pm: '(?:de|por) la (?:tarde|noche)', am: '(?:de|por) la (?:manana|madrugada)'
   },
@@ -87,7 +87,7 @@ const VA_W = {
     K: { pump: '(?:tirer|tire|extraire|exprimer)(?: (?:mon|le|du))? lait|tirage(?: de lait)?|tire lait|extraction', bottle: 'biberons?|bib|donner le biberon', tummy: '(?:sur|a plat) (?:le )?ventre|plat ventre', sleep: 'sommeil|siestes?|dodo|dormir|sieste', breast: '(?:donner|donne) (?:le sein|la tetee|a teter)|seins?|tetees?|teter|allaiter|allaitement' },
     S: { B: '(?:les )?deux cotes|(?:les )?deux seins|(?:les )?deux', L: 'gauche', R: 'droite?' }, link: 'pour|de|du|des|d|l|le|la|les|a|au|aux|sur|un|une|avec|cote|bebe|son|sa|ce|cette|qui|que|temps|en',
     fill: 's il te plait|s il vous plait|stp|merci|maintenant|tout de suite|la|alors|bon|ok|oui|euh|heu|hein|ben|bah|voila|dis|ecoute|encore|aussi|un peu|tu peux|peux tu|pouvez vous', subj: 'il|elle|(?:le|la) (?:bebe|petit|petite)|bebe|maintenant|je|on',
-    neg: '(?:ne|n|pas|jamais|sans|oublie de|j ai oublie de|comment|quand|si|avant de|apres|je peux|puis je|on peut|je dois|dois je|je devrais|devrais je|(?:a dit|dit|demande|a demande)(?: de)?)(?: (?:pas|le|la|me|je|deja))*', corr: 'non attends|non|pardon|je veux dire|plutot|en fait|attends|enfin', back: '(?:oublie(?: ca)?|annule(?: ca)?|laisse tomber|laisse)',
+    neg: '(?:ne|n|pas|jamais|sans|oublie de|j ai oublie de|comment|quand|si|avant de|apres|je peux|puis je|on peut|je dois|dois je|je devrais|devrais je|(?:a dit|dit|demande|a demande)(?: de)?|allais|allait|allions)(?: (?:pas|le|la|me|je|deja))*', corr: 'non attends|non|pardon|je veux dire|plutot|en fait|attends|enfin|finalement', back: '(?:oublie(?: ca)?|annule(?: ca)?|laisse tomber|laisse)',
     and: 'et puis|et ensuite|et maintenant|et aussi|et|puis|ensuite|mais', other: '(?:un autre|une autre|un deuxieme)(?= (?:pour|de|du|d) )',
     int: { breast: '(?:je vais|on va|je m apprete a) (?:(?:lui )?donner (?:le sein|la tetee|a teter)|allaiter)|(?:il|elle) va (?:teter|prendre le sein)|va teter', pump: '(?:je vais|je m apprete a) (?:tirer|extraire|exprimer)(?: (?:mon|le|du))? lait', sleep: 'va (?:dormir|s endormir|faire (?:la|une|sa) sieste|faire dodo)|(?:je vais|on va) (?:le|la) (?:coucher|mettre au lit)', tummy: '(?:je vais|on va) (?:le|la) mettre sur le ventre|va (?:rester|etre) sur le ventre' }, bad: /^$/,
     sw: '(?:(?:change|changer|changez|passe|passer|change|bascule|on change|on passe)(?: (?:de|au|a|du|sur|l|le|la|cote))*|maintenant(?: (?:a|au|du|sur|le|la|c est))*|(?:l|a l))', sw2: '(?:(?:autre )?(?:cotes?|seins?)|autre)', sw1: '(?:cotes?|seins?)', to: '(?:a|vers la|vers le|au)',
@@ -100,6 +100,10 @@ const VA_W = {
     noon: 'midi', midn: 'minuit', join: 'et', less: 'moins', half: 'demie?', quarter: '(?:le |un )?quart', q3: 'trois quarts', hour: 'heures?|h', min: 'minutes?|min|mn', sec: 'secondes?', halfh: '(?:une )?demi heure', quarth: '(?:un )?quart d heure', q3h: 'trois quarts d heure', pm: '(?:de l apres midi|du soir)', am: '(?:du matin)'
   }
 };
+// "a avó disse que bebeu tudo"; "não bebeu tudo"; "será que bebeu tudo"
+const VA_HEAR = { pt: '(?:(?:o|a) \\w+|\\w+) (?:disse|diz|contou|avisou|falou)(?: (?:me|nos|lhe|pra mim))? que', en: '(?:the \\w+|\\w+) (?:said|says|told (?:me|us))(?: that)?', es: '(?:(?:el|la) \\w+|\\w+)(?: me| nos)? (?:dijo|dice|ha dicho|aviso)(?: que)?', fr: '(?:(?:le|la) \\w+|\\w+)(?: m| nous)? (?:a dit|dit)(?: que?)?' };
+const VA_UNSURE = { pt: '(?:sera que|nao sei se|nao tenho a certeza se)(?: (?:ele|ela|(?:o|a) (?:bebe|menin[oa])))?', en: '(?:i wonder if|i don t know if|not sure if|i m not sure if)(?: (?:he|she|the baby))?', es: '(?:sera que|no se si|me pregunto si)(?: (?:el|ella|(?:el|la) (?:bebe|nin[oa])))?', fr: '(?:je ne sais pas s|je ne sais pas si|je sais pas s|je me demande s|est ce qu|est ce que)(?: (?:il|elle|bebe))?' };
+const VA_DENY = { pt: '(?:ainda )?nao (?:bebeu|mamou|tomou) (?:tudo|(?:o|a) (?:biberao|mamadeira) (?:todo|toda|inteir[oa]))', en: '(?:didn t|did not|hasn t|has not) (?:drink|drunk|finish|finished|have|had|take|taken) (?:it all|all of it|everything|the (?:whole|entire) (?:bottle|thing))(?: yet)?', es: '(?:todavia |aun )?no (?:(?:se|lo|la) )*(?:ha )?(?:bebio|tomo|bebido|tomado) (?:todo el biberon|toda la mamadera|todo)', fr: '(?:n )?a pas (?:encore )?(?:tout (?:bu|pris)|(?:bu|pris) tout|fini (?:le |son )?biberon)' };
 // The patterns, made ready the first time they are needed (nothing here costs the app its opening).
 const VA_R = {};
 function vaR(lc, k, src) { const m = VA_R[lc] || (VA_R[lc] = {}); return m[k] || (m[k] = new RegExp('(?:' + (src != null ? src : VA_W[lc][k]).replace(/@T/g, VA_W[lc].T) + ')(?= )', 'y')); }
@@ -107,7 +111,7 @@ function vaR(lc, k, src) { const m = VA_R[lc] || (VA_R[lc] = {}); return m[k] ||
 function vaMay(f, lc, run, asked) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$may || (m.$may = new RegExp('(?<![a-z0-9])(?:' + [W.T, W.ct, W.ct0, W.st, W.rem, W.remn, ...Object.values(W.int)].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return !!(asked || run && run.length) || r.test(f); }
 
 // The same when something is counting: is there any word that can be said to it ("troca", "outro lado", "acabou", "noventa" is not one)?
-function vaMayRun(f, lc) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$run || (m.$run = new RegExp('(?<![a-z0-9])(?:' + [W.sw2, W.S.L, W.S.R, W.S.B, W.empty, W.pause, W.resume, W.stop, W.save, W.cancel, W.query, W.began].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return r.test(f); }
+function vaMayRun(f, lc) { const W = VA_W[lc], m = VA_R[lc] || (VA_R[lc] = {}); const r = m.$run || (m.$run = new RegExp('(?<![a-z0-9])(?:' + [W.sw2, W.S.L, W.S.R, W.S.B, W.empty, VA_DENY[lc], W.pause, W.resume, W.stop, W.save, W.cancel, W.query, W.began].join('|').replace(/@T/g, W.T) + ')(?![a-z0-9])')); return r.test(f); }
 
 /* The requests about timers in a text, in order: [{ do, kind, side, off, rel, clk, ml, a, b, w, open }]. off: minutes ago; rel: minutes
    before what it was; clk: an hour said; a, b: where it is in the text; w: how many words come before it.
@@ -181,9 +185,11 @@ function vaRead(text, o) {
   const has = k => run.some(r => !k || r.kind === k), two = k => run.some(r => (r.kind === 'breast' || r.kind === 'pump') && (!k || r.kind === k));
   const drop = c => { const i = c.kind ? run.map(r => r.kind).lastIndexOf(c.kind) : run.length - 1; if (i >= 0) run.splice(i, 1); };
   // "… mas eu não quero", "…, não, afinal vai mamar": what is said right after a request to begin takes it back or changes what it is
-  const nowant = X('nowant', "(?:nao (?:quero|e preciso|queremos|vou|faz falta)|i don t want(?: (?:to|it))?|don t|we don t want(?: (?:to|it))?|no (?:quiero|queremos|hace falta)|je (?:ne )?veux pas|pas la peine)");
+  const nowant = X('nowant', "(?:(?:ainda )?nao (?:quero|e preciso|queremos|quer|vou|faz falta)|(?:i |we )?don t want(?: (?:to|it))?|(?:he |she )?(?:doesn t|does not) want(?: (?:to|it))?|don t|(?:todavia |aun )?no (?:quiero|queremos|quiere|hace falta)|(?:je |il |elle )?(?:ne )?veu[xt] pas|pas la peine)");
   const second = (c, q) => {
-    let j = q; while (j < N && K[j].sep) j++; let z = eat(R('and'), j); if (z > 0) { const w = eat(nowant, some(X('subj'), z)); if (w > 0 && end(w)) { c.kill = [q, w]; return q; } }
+    let j = q; while (j < N && K[j].sep) j++; let z = eat(R('and'), j); if (z > 0) { const w = eat(nowant, some(X('subj'), z)); if (w > 0 && end(w)) { c.kill = [q, w]; return q; }
+      // "… mas não quero o de peito": another one, that nobody began. It is said to nothing, and it is no record either
+      const g = w > 0 ? many(R('link'), some(X('thatone', 'celui|the|el|o'), w)) : -1, x = g > 0 && kindAt(g); if (x && x[0] !== c.kind) { const y = many(X('one', '(?:one|timer)'), x[1]); if (end(y)) return y; } }
     let n = 0; while (j < N && (K[j].sep || (z = eat(R('corr'), j)) > 0)) { if (!K[j].sep) n++; j = K[j].sep ? j + 1 : z; } if (!n) return q; if (j >= N) { c.kill = [q, N]; return q; }
     for (const u of heads(j)) for (const x in W.int) { const y = eat(X('int' + x, W.int[x]), u); if (y > 0 && !W.bad.test(F.slice(pos[u], pos[y] ? pos[y] - 1 : F.length - 1))) { const v = {}, t = tail(many(R('fill'), y), v); if (end(y) || end(t)) { c.kind = x; c.side = v.side || null; return Math.max(y, t); } } } return q; };
   const start = (c, k, q) => { if (c.bell == null && !c.kill) q = second(c, q); if (c.bell != null && !c.kind) { push({ do: 'remind' }, k, q); return out[out.length - 1].e; } c.do = 'start'; if (!c.kind && c.side === 'B' && /(?:mamas|peitos|breasts|boobs|pechos|tetas|seins)(?= )/.test(F.slice(pos[k]))) { c.kind = 'breast'; c.side = null; } c.kind = c.kind || '?'; const kill = c.kill; delete c.kill; let e = push(c, k, kill ? kill[0] : q); run.push({ kind: c.kind, fresh: 1 }); pend = c.kind === '?' ? 'kind' : !c.side && /^(?:breast|pump)$/.test(c.kind) ? 'side' : null; if (c.kind === 'breast' && has('sleep')) pend = (pend || '') + 'woke'; if (kill) { e = push({ do: 'cancel', fresh: 1 }, kill[0], kill[1]); run.pop(); pend = null; } near = e; return e; };
@@ -200,12 +206,19 @@ function vaRead(text, o) {
   // "… e deixou 30": what was left of it; where that ends, or -1
   const leaves = e => { let f = e; while (f < N && (K[f].sep || eat(R('and'), f) > f)) f = K[f].sep ? f + 1 : eat(R('and'), f); const w = f > e ? eat(X('left', '(?:deixou|sobrou|sobraram|ficou|ficaram|restou|restaram|left|there s|there was|dejo|sobro|sobraron|quedo|quedaron|a laisse|il a laisse|elle a laisse|il reste|il en reste|reste)'), some(X('subj'), f)) : -1, n = w > 0 && amount(w); return n ? many(R('fill'), n[1]) : -1; };
   // An answer to what was just asked ({ d, e: where it ends, next: what is still asked }). It is the whole of what is said up to a pause.
+  // how an amount is said when it was asked: "about ninety", "one twenty", "a hundred and ten", "half an ounce"
+  const amountSaid = k => {
+    const n = amount(k = some(X('about', '(?:about|around|roughly|maybe|almost|nearly|like|uns|umas|cerca de|quase|mais ou menos|a volta de|talvez|unos|unas|casi|mas o menos|alrededor de|environ|presque|a peu pres|peut etre)'), k)); if (!(k < N)) return null;
+    let z = eat(X('hoz', '(?:half an ounce|half ounce|meia onca|media onza|(?:une )?demi(?:e)? once)'), k); if (z > 0) return [14.79, z, 'oz'];
+    if (lc === 'en') { if (K[k].f === 'a' && k + 1 < N && K[k + 1].f === 'hundred') { const x = k + 2 < N && K[k + 2].f === W.join ? num(k + 3) : num(k + 2), t = x && x[0] < 100 ? x : [0, k + 2]; z = eat(R('ml'), t[1]); return OZ && !(z > 0) ? null : [100 + t[0], z > 0 ? z : t[1], z > 0 ? 'ml' : '']; }
+      const x = K[k].f === 'one' && num(k + 1); if (x && !/^\d/.test(K[k + 1].f) && x[0] >= 10 && x[0] < 100) { z = eat(R('ml'), x[1]); return OZ && !(z > 0) ? null : [100 + x[0], z > 0 ? z : x[1], z > 0 ? 'ml' : '']; } }
+    return n; };
   const reply = (k, pend) => {
     if (!(k < N)) return null; const l = many(R('link'), some(X('is'), k)), p = t => new RegExp(t).test(pend);
     if (p('kind')) { const s0 = sideAt(l), w = kindAt(s0 ? many(R('link'), s0[1]) : l) || kindAt(l); if (w) { const d = { do: 'ident', kind: w[0], side: s0 && /^(?:breast|pump)$/.test(w[0]) ? s0[0] : null }; let y = many(R('link'), w[1]); const v = sideAt(y); if (v) { d.side = v[0]; y = v[1]; } else y = w[1]; y = many(R('fill'), y); if (fin(y)) return { d, e: y, next: !d.side && /^(?:breast|pump)$/.test(w[0]) ? 'side' : null }; } }
-    if (p('side')) { const v = sideAt(l); if (v) { const y = many(R('fill'), some(X('sw1'), v[1])); if (fin(y)) return { d: { do: 'side', side: v[0] }, e: y, next: pend.replace('side', '') || null }; } }
+    if (p('side')) { const two2 = eat(X('two2', '(?:(?:os|as|los|las|les|the) )?(?:dois|duas|dos|two|deux)'), k), v = sideAt(l) || (two2 > 0 && fin(many(R('fill'), two2)) ? ['B', two2] : null); if (v) { const y = many(R('fill'), some(X('sw1'), v[1])); if (fin(y)) return { d: { do: 'side', side: v[0] }, e: y, next: pend.replace('side', '') || null }; } }
     if (p('big')) { const a = eat(X('yy', '(?:sim|yes|yeah|yep|si|oui|claro|certo|isso(?: mesmo)?|exato|correto|right|correct|exacto|exact|e|it is|es|c est ca)(?: (?:isso|mesmo|sim|it is|eso|es|ca|foi))*'), k), b = eat(X('nn', '(?:nao|no|nope|non)'), k), e = many(R('fill'), Math.max(a, b)); if (a > 0 || b > 0) { let j = e; while (j < N && K[j].sep) j++; const n = j < N && amount(some(R('drank'), j)); if (n && fin(many(R('fill'), n[1]))) return { d: { do: 'ml', ml: n[0] }, e: many(R('fill'), n[1]), next: null }; if (fin(e)) return { d: { do: 'big', yes: a > 0 }, e, next: null }; } }
-    if (p('ml|big')) { const n = amount(some(R('drank'), some(X('subj'), k))); if (n) { const d = { do: 'ml', ml: n[0] }, y = many(R('fill'), milk(n[1], d)); if (fin(y) && leaves(y) < 0) return { d, e: y, next: null }; } }
+    if (p('ml|big')) { const n = amountSaid(some(R('drank'), some(X('subj'), k))); if (n) { const d = { do: 'ml', ml: n[0] }, y = many(R('fill'), milk(n[1], d)); if (fin(y) && leaves(y) < 0) return { d, e: y, next: null }; } }
     if (p('when')) { const d = {}, y = when(k, d); if (y > 0) { const e = many(R('fill'), y); if (fin(e)) return { d: { do: 'when', ...d }, e: y, next: null }; } }
     if (p('woke')) { const y = eat(R('yes'), k), n = eat(R('no'), k), e = Math.max(y, n); if (e > 0 && fin(e)) return { d: { do: 'woke', yes: y >= n }, e, next: null }; }
     return null; };
@@ -239,9 +252,11 @@ function vaRead(text, o) {
       // "vou tirar leite", "vai dormir agora": said of now, with nothing after it that puts it in another time
       let hit = null;
       if (!no) for (const n in W.int) { for (const u of heads(k)) { const y = eat(X('int' + n, W.int[n]), u); if (y > 0 && !W.bad.test(F.slice(pos[u], pos[y] ? pos[y] - 1 : F.length - 1)) && (!hit || y > hit[1])) hit = [n, y]; } }
-      if (hit) { const d = { kind: hit[0], side: null }; let y = hit[1]; for (let j = 0; j < 6; j++) { const v = sideAt(y); if (v) { d.side = v[0]; y = v[1]; continue; } const l = many(R('link'), y), v2 = l > y ? sideAt(l) : null; if (v2) { d.side = v2[0]; y = v2[1]; continue; } const w = l > y ? kindAt(l) : kindAt(y); if (w && (w[0] === d.kind || d.kind === 'pump' && w[0] === 'breast')) { y = w[1]; continue; } if ((z = eat(R('fill'), y)) > 0) { y = z; continue; } break; } if (end(y) && (clean || new RegExp('(?:^| )(?:' + W.now + ')(?: |$)').test(F.slice(pos[k], pos[y] || F.length)))) { k = start(d, k, y); bound = clean = true; continue; } }
+      if (hit) { const d = { kind: hit[0], side: null }; let y = hit[1]; for (let j = 0; j < 6; j++) { const v = sideAt(y); if (v) { d.side = v[0]; y = v[1]; continue; } const l = many(R('link'), y), v2 = l > y ? sideAt(l) : null; if (v2) { d.side = v2[0]; y = v2[1]; continue; } const w = l > y ? kindAt(l) : kindAt(y); if (w && (w[0] === d.kind || d.kind === 'pump' && w[0] === 'breast')) { y = w[1]; continue; } if ((z = eat(R('fill'), y)) > 0) { y = z; continue; } break; } const told = () => { if (!(k > 0 && (y >= N || K[y].f === '.'))) return false; let g = k; while (g > 0 && K[g - 1].f !== '.') g--; if (g >= k || !(K[k - 1].sep || eat(R('and'), k - 1) === k || k > 1 && eat(R('and'), k - 2) === k)) return false; return heads(many(R('fill'), g)).some(u => u < k && eat(verb, some(X('dat', '(?:le|les|lui|lhe)'), u)) > 0); };
+        // ("bebeu 60 ml e vai dormir": what happened, and then, as the last thing said, what begins)
+        if (end(y) && (clean || new RegExp('(?:^| )(?:' + W.now + ')(?: |$)').test(F.slice(pos[k], pos[y] || F.length)) || told())) { k = start(d, k, y); bound = clean = true; continue; } }
       // "começa a mamada", "inicia a sesta": to begin, what, and nothing else in the sentence. "Começa a mamar e adormece" is being told
-      if (!no && clean && (q = eat(R('st'), k)) > 0) { const w = kindAt(q) || kindAt(many(R('link'), q)); if (w) { const d = { kind: w[0], side: null }, y = tail(w[1], d); if (y >= N || K[y].f === '.') { k = start(d, k, y); bound = clean = true; continue; } } }
+      if (!no && clean && (q = eat(R('st'), k)) > 0) { const w = kindAt(q) || kindAt(many(R('link'), q)); if (w) { const d = { kind: w[0], side: null }, y = tail(w[1], d), y2 = y < N && !d.kill ? second({ ...d }, y) : y; if (y >= N || K[y].f === '.' || y2 > y && (y2 >= N || K[y2].f === '.')) { k = start(d, k, y); bound = clean = true; continue; } } }
       // ---- answers to what was just asked
       if (near === k && pend) {
         let g = reply(k, pend), c1; const p0 = pend; if (!g && (c1 = eat(R('corr'), k)) > 0 && c1 < N && K[c1].sep) g = reply(c1 + 1, pend); // "não, noventa"
@@ -269,9 +284,13 @@ function vaRead(text, o) {
       if (!d && two() && (z = eat(R('sw2'), k)) > 0 && /outr|other|otr|autre/.test(F.slice(pos[k], pos[z] || F.length)) && end(many(R('fill'), z))) go({ do: 'switch', side: null }, many(R('fill'), z), 'side');
       if (!d && (pk = null, z = pauseAt(v)) > 0) { const e = {}; if (pk) kn = pk; go(Object.assign(e, { do: 'pause' }), rest(z, e, true)); if (d) Object.assign(d, { clk: e.clk, off: e.off }); }
       if (!d && (z = eat(R('resume'), v)) > 0) { const e = {}, y2 = rest(z, e, false); if (y2 > 0 && (tn || run.some(r => r.paused))) go({ do: 'resume' }, y2); }
-      if (!d && (z = eat(R('cancel'), k)) > 0) { const e = {}, y2 = rest(z, e, false); if (tn || y2 > 0 && z >= y2 && !kn && (only || out.length && out[out.length - 1].e === k)) go({ do: 'cancel' }, y2); }
+      if (!d && (z = eat(R('cancel'), k)) > 0) { const e = {}, y2 = rest(z, e, false); if (tn || y2 > 0 && z >= y2 && !kn && (only || out.length && out[out.length - 1].e === k)) go({ do: 'cancel' }, y2);
+        // "esquece o biberão, vai dormir": the one that was named, when what comes next begins another. ("tira o biberão" may be of the bottle itself)
+        if (!d && y2 > 0 && kn && has(kn) && !/^(?:tira|remove|quita|enleve)$/.test(K[k].f)) { let j = y2; while (j < N && (K[j].sep || eat(R('and'), j) > j)) j = K[j].sep ? j + 1 : eat(R('and'), j); if (j > y2 && goes(j)) go({ do: 'cancel' }, y2); } }
+      // "não bebeu tudo", "será que bebeu tudo": it goes on counting, and nothing is written down
+      if (!d && has('bottle') && k === many(R('fill'), 0)) for (const u of heads(k)) { const g = eat(X('deny', VA_DENY[lc]), u), y2 = g > 0 ? g : eat(R('empty'), eat(X('unsure', VA_UNSURE[lc]), u)); if (y2 > 0 && many(R('fill'), y2) >= N) { kn = 'bottle'; go({ do: 'still' }, many(R('fill'), y2)); break; } }
       // "pronto, já bebeu tudo, foram 110", with a bottle counting: that one ended. Only as the first thing said, and never asked or denied
-      if (!d && has('bottle') && !has('breast') && !out.length) { let f0 = 0; for (let f; f0 < k && (f = K[f0].sep ? f0 + 1 : eat(R('fill'), f0)) > f0;) f0 = f; if (f0 >= k) for (const u of heads(k)) if ((z = eat(R('empty'), u)) > 0) { z = many(R('fill'), z); if (!end(z) || z < N && text[K[z].i] === '?') break; kn = 'bottle'; const e = {}, n = after(z); if (!n && z < N && amount(many(R('fill'), some(R('drank'), z + 1)))) { kn = null; break; } /* (an amount with more told after it, "180, eram dez para as quatro": it goes whole to the records, as before) */ if (n) { e.ml = n[0]; z = n[1]; if (n[3]) e.milk = n[3]; } go({ do: 'stop', ...e }, z); break; } }
+      if (!d && has('bottle') && !has('breast') && !out.length) { let f0 = 0; for (let f; f0 < k && (f = K[f0].sep ? f0 + 1 : eat(R('fill'), f0)) > f0;) f0 = f; if (f0 >= k) for (const u of heads(k).concat(heads(k).flatMap(u => { const g = eat(X('hear', VA_HEAR[lc]), u); return g > 0 ? heads(g) : []; }))) if ((z = eat(R('empty'), u)) > 0) { z = many(R('fill'), z); if (!end(z) || z < N && text[K[z].i] === '?') break; kn = 'bottle'; const e = {}, n = after(z); if (!n && z < N && amount(many(R('fill'), some(R('drank'), z + 1)))) { kn = null; break; } /* (an amount with more told after it, "180, eram dez para as quatro": it goes whole to the records, as before) */ if (n) { e.ml = n[0]; z = n[1]; if (n[3]) e.milk = n[3]; } go({ do: 'stop', ...e }, z); break; } }
       if (!d && !(isTo) && (z = eat(R('stop'), v)) > 0) { const e = {}; let y2 = rest(z, e, true); if (y2 > 0) { const a = eat(R('and'), y2), g = eat(X('sv', W.save + '(?: (?:tudo|isso|it|that|lo|todo|le|tout))?'), a > 0 ? a : y2); if (g > 0 && end(g)) y2 = g; } if (y2 > 0 && !e.ml) { const n = after(y2), b = n ? null : before(k); if (n) { e.ml = n[0]; y2 = n[1]; kn = kn || n[2]; } else if (b) { e.ml = b[0]; k0 = b[1]; kn = kn || b[2]; } const mk = (n || b || [])[3]; if (mk) e.milk = mk; } go({ do: 'stop', ...e }, y2); }
       if (!d && (z = eat(R('save'), k)) > 0) { const e = {}, y2 = rest(z, e, false); if (y2 > 0 && (tn || kn || only && y2 >= N)) go({ do: 'stop' }, y2); }
       if (!d && (z = eat(R('query'), k)) > 0) { const e = {}, y2 = rest(z, e, false); go({ do: 'query' }, y2); if (d && !kn && !tn && !end(y2)) d = null; }
@@ -297,6 +316,132 @@ function vaRest(text, C, lc) {
 // ----- doing it: the same functions as a tap (cronometros.js) -----
 // One recording, or one sentence written: what was counting when it began, what was done, and what is still to be asked.
 let VT = null;
+// ---------- an amount nobody said what it is of, with a medicine around (decision: quantity without a name) ----------
+/* The one rule for every way in (recording, whole sentence, answers, corrections, what is written): with a medicine waiting, or just said, an
+   amount is saved as milk only when its own words say so: "bebeu 120", "5 ml de leite", "biberão de 90". Alone ("cinco ml", even after "acabou o
+   biberão"), or with a verb medicines also have ("tomou 5 ml"), it is asked. vaDo asks it before it stops a timer, mdBottle (rede.js) before a
+   record is saved. With no medicine around nothing changes. */
+const QT_MIN = 10; // (minutes: how long a medicine that was said, saved, cancelled or not understood is still "around")
+const QT_W = {
+  pt: { m: 'leite(?: (?:de formula|formula|materno|artificial|adaptado|em po|do peito|de peito))?|leitinho|formula|materno', b: '[bv]iber[aoe]\\w*|mamadeir\\w+|bibe|bibas', p: 'bomba', d: 'beber|bebeu|bebi|beberam|bebido|mamou|mamaram|mamado', x: 'bombei|bombeei|bombeou|tirei|tiramos|tirou|extrai|extraiu|extraimos', c: 'de|com|a', n: 'nao|nem|sem|recus\\w+', s: 'acab\\w+|termin\\w+|para(?! (?:(?:a|as|la|las) \\d|dar ))|parar|parou|parei|fim|deixou|desliga|fecha' },
+  en: { m: '(?:breast ?|formula )?milk|breastmilk|formula', b: '(?:baby )?bottles?', p: 'pump\\w*', d: 'drink|drank|drunk|drinks|nursed', x: 'pumped|expressed', c: 'of|with|at', n: 'not|t|never|no|without|refus\\w+', s: 'finish\\w*|end(?:ed)?|stop\\w*|done|over|gone' },
+  es: { m: 'leche(?: (?:de formula|formula|materna|artificial|de pecho|en polvo))?|formula|materna', b: 'biberon|biberones|[bv]iberon\\w*|mamadera|tetero|bibe', p: 'sacaleches', d: 'beber|bebio|bebido|bebieron|mamo|mamado', x: 'saque|sacamos|extraje|extrajo|extrajimos', c: 'de|con|a', n: 'no|ni|sin|rechaz\\w+', s: 'acab\\w+|termin\\w+|para(?! (?:(?:a|as|la|las) \\d|dar ))|parar|paro|fin|listo|dejo|apaga' },
+  fr: { m: 'lait(?: (?:maternel|infantile|artificiel|en poudre))?|maternel|formule', b: 'biberons?|bib', p: 'tire lait', d: 'boire|bu|boit|tete', x: 'tire', c: 'de|avec|a', n: 'pas|ni|sans|refus\\w+', s: 'fini\\w*|termin\\w*|arret\\w*|fin|stop|eteins' }
+};
+const QT_F = 'o|a|os|as|um|uma|uns|umas|de|do|da|d|del|du|des|the|an|of|el|la|los|las|un|una|unos|le|les|une|l|so|ja|agora|hoje|cerca|quase|mais|mas|menos|ou|todo|toda|tudo|inteiro|inteira|tambem|ele|ela|only|just|about|around|almost|nearly|all|it|now|already|another|solo|casi|unos|entero|entera|ahora|ya|seulement|environ|presque|encore|tout|entier|maintenant|1';
+const QT_ALL = 'tudo|tod[oa]s?|tout(?:e|s)?|all|whole|entire|inteir[oa]|enter[oa]|entier'; // (of the bottle: "não bebeu o biberão todo" is a bottle that was drunk; "não quis o biberão todo o dia" is none)
+let QT_R = {}; const qtR = l => QT_R[l] || (QT_R[l] = (W => { const N = `(?:${W.m}|${W.b})`, r = s => new RegExp(s); return {
+  a: /(?<=[ ])(\d+(?:p\d+)?)((?: (?:e|y|and|et) (?:a )?(?:half|meia|meio|media|medio|demie?)(?= ))?)(?: (ml|mls|mililitros?|millilit(?:re|er)s?|millilitres?|oz|ounces?|oncas?|onzas?|onces?)(?= ))?((?: (?:e|y|and|et) (?:a )?(?:half|meia|meio|media|medio|demie?)(?= ))?)/g,
+  drops: /^ (?:gotas?|gotinhas?|gotitas?|goticas?|drops?|gouttes?)(?= )/, side: new RegExp('^(?: (?:' + QT_F + '|' + N + '|peitos?|mamas?|lados?|esquerd[ao]|direit[ao]|breasts?|sides?|left|right|both|from|on|at|pechos?|tetas?|izquierd[ao]|derech[ao]|seins?|cotes?|gauche|droite?|no|na|por|por|en|du|au|with|com|con|avec|foram|foi|eram|fueron|fue|were|was|got|i))* $'),
+  other: /^ (?:mg|mcg|miligramas?|miligramos?|milligram\w*|ui|iu|unidades?|units?|unites?|h|horas?|hours?|heures?|min|mins|minutos?|minutes?|segundos?|seconds?|secondes?|dias?|days?|jours?|colher\w*|cuchar\w*|spoon\w*|teaspoon\w*|tablespoon\w*|cuill\w*|saquetas?|sobres?|sachets?|sup+ositor\w*|ampolas?|graus|grados|degres|degrees|kg|kilos?|quilos?|gramas?|gramos?|grams?|grammes|g|cm|comprimidos?|tablets?|vezes|times|veces|fois)(?= )/,
+  drank: r(` (?:${W.d})(?: (?:${QT_F}|${N}))* $`), drew: r(` (?<! de )(?:${W.x})(?: (?:${QT_F}|${N}))* $`), of: r(` ${N} (?:${W.c})(?: (?:${QT_F}))* $`), by: r(` ${N}(?: (?:${QT_F}))* $`), after: r(`^ (?:de|do|da|d|del|du|of)(?: (?:o|a|el|la|le|the|meu|minha|my|mi|mon|seu|her))? ${N}(?= )`), next: r(`^ ${N}(?= )`), said: r(` (?:${W.d}|${W.m})(?= )`), thing: r(` (?:${N}|${W.p})(?= )`), pump: r(`^.* (?:${W.x}|${W.p})(?= )`), own: r(` ${N}(?= )`), used: r(` (?:${W.m}|${W.p}|bombe\\w+)(?= )`), deny: new RegExp(` (?:${W.n})(?: (?!(?:mas|but|pero|mais|acab\\w*|termin\\w*|fini\\w*|${QT_ALL}) )[a-z0-9]+){0,4}? (?:${W.m}|${W.b}|${W.p})(?= )(?! (?:en )?(?:${QT_ALL}) (?!(?:(?:o|a|el|la|le|the|en) )?(?:dia|tarde|noite|manha|semana|day|morning|afternoon|evening|night|week|noche|manana|journee|matinee|soiree|nuit|semaine)s? ))`, 'g'), stop: r(` (?:${W.s})(?= )`), name: r(` ${N}(?= )`), drink: r(` (?:${W.d})(?= )`), pumped: r(` (?:${W.x})(?= )`), milky: r(`^.* (?:${W.d}|${W.x}|${W.p}|${W.m}|${W.b})(?= )`) }; })(QT_W[l]));
+// (without the repairs of vozFix, which makes "setenta e cinco" a bottle: only what was said counts here)
+const qtFlat = text => { const T = nluFlat(text).replace(/(\d)[.,](?=\d)/g, '$1p').replace(/(\d)(?=(?:ml|oz)\b)/g, '$1 ').replace(/['’`«»"-]/g, ' ').replace(/[.;!?:…]+/g, ' . ').replace(/,/g, ' , ').trim().split(/\s+/); return ' ' + nluNumbers(T, vaLc()).join(' ').replace(/(?<![a-z\d])(\d+|uma?|uno?|une|one|zero|cero) (?:virgula|ponto|coma|punto|point|virgule) (?=\d+(?: |$))/g, (m, w) => (/^\d/.test(w) ? w : /^[zc]/.test(w) ? 0 : 1) + 'p').replace(/(\d)\.(?=\d)/g, '$1p') + ' '; };
+const qtFlatOf = text => qtFlat(text).replace(/ (?:uma?|one|an|una|une) (?=(?:oz|ounces?|oncas?|onzas?|onces?) )/g, ' 1 ');
+// The amounts of a text that may be milk: [{ v, u: the unit said, nm: do its own words say that it is }]
+function qtRead(text, one) { // (one: a bare "1" counts too. In ounces it is an amount, and it is also only "um")
+  const R = qtR(vaLc()), f = qtFlatOf(text), out = []; for (const m of f.matchAll(R.a)) {
+    const v = +m[1].replace('p', '.') + (m[2] || m[4] ? 0.5 : 0), a = f.slice(0, m.index).split(' . ').pop().replace(/^(?! )/, ' '), z = f.slice(m.index + m[0].length), b = z.split(' . ')[0] + ' ', u = !m[3] ? '' : /^m/.test(m[3]) ? 'ml' : 'oz';
+    if (R.drops.test(z)) { if (v > 0) out.push({ v, u: 'gt', nm: false, i: m.index, n: m[0].length }); continue; } // (drops are never milk, and the amount of a bottle may have come from them)
+    if (R.other.test(z) || v === 1 && !u && !one || !(v > 0)) continue; const near = a.slice(a.lastIndexOf(',') + 1), stop = R.stop.test(near) || R.stop.test(b.split(',')[0]);
+    // the same sentence speaks of milk, of nothing that ended and of no medicine, with no "dei" in between: "bebeu o leitinho todo, deixa ver, foram 90". Not as small as a dose
+    const all = a + '0' + b, last = R.milky.exec(a), pump = R.pump.exec(a), wide = (v > 15 || u === 'oz') && last && (R.said.test(a) || (v > 30 || u === 'oz') && R.thing.test(a) || pump && R.side.test(a.slice(pump[0].length).replace(/,/g, ' ').replace(/ +/g, ' '))) /* ("tirei a fralda, 18 ml", "o biberão já está, 18 ml": as small as a dose, and not said to be milk. "biberão às oito, uns cem": no dose is that big; "tirei" alone may be a nappy) */ && !a.slice(last[0].length).split(' ').some(w => MD_GAVE[mdL()].test(w) && !(w === 'deu' && R.pumped.test(a))) && !R.stop.test(all) && !MD_GEN[mdL()].test(all) && !mdNamed(all).list.some(m => !m.odd);
+    const med = /^ (?:de|do|da|d|del|du|of|para|for) /.test(b) && !!qtIn(b.trim().split(' ').slice(0, 5).join(' ').split(',')[0]);
+    out.push({ v, u, i: m.index, n: m[0].length, nm: R.after.test(b) || !stop && R.next.test(b) || !med && (wide || R.drank.test(a) || R.drew.test(near) || R.of.test(near) || !stop && R.by.test(near)) }); }
+  return out;
+}
+// The one amount of an answer when it has a half or decimals, which the common reading of numbers loses ("um ml e meio", "one point five ml"), or null
+function qtPart(text) { const A = qtRead(text, 1), q = A[0]; return A.length === 1 && q.u !== 'gt' && q.v % 1 && (q.u || qtBare(text)) ? q : null; }
+const qtNamed = text => qtRead(text).some(q => q.nm);
+// The medicines spoken of in a text, their names ('' when only "o xarope" was said); null: none
+function qtIn(text) {
+  if (!text || typeof mdNamed !== 'function') return null; const f = mdFlat(text), Q = mdRead(text).Q;
+  // (a word the app does not know is only a medicine next to a verb of giving or an amount: "esvazia a caixa" is none)
+  const told = Q.length > 0 || (f.match(/[a-z]+/g) || []).some(w => MD_GAVE[mdL()].test(w)), L = mdNamed(text).list.filter(m => !m.odd || told).map(m => m.name); if (L.length) return L;
+  return MD_GEN[mdL()].test(f) || Q.some(q => /^(?:mg|mcg|gt|ui|un)$/.test(q.u)) ? [''] : null;
+}
+const qtJoin = L => { const o = []; for (const n of L) if (n && !o.some(x => mdKey(x) === mdKey(n))) o.push(n); return o.length ? o.slice(0, 4) : ['']; };
+// written on this phone only when the app is closed or left, so that opening it again does not forget
+let qtMem; if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) qtDue(); if (document.hidden && qtMem) LS.set('qtMed', qtMem); });
+const qtLast = () => { qtDue(); if (qtMem === undefined) qtMem = LS.get('qtMed', null); const x = qtMem; return x && Array.isArray(x.L) && Math.abs(Date.now() - x.t) <= QT_MIN * 60e3 ? x.L : null; };
+function qtKeep(L, t) { if (L && L.length) qtMem = { L: qtJoin([...L, ...(qtLast() || [])]), t: t || Date.now() }; }
+// What was said is kept at once and read right after the answer is on the screen, or before, by whoever needs to know (qtLast)
+let qtWait = []; const qtNote = text => { qtWait.push([text, Date.now()]); if (qtWait.length === 1) setTimeout(qtDue, 0); };
+function qtDue() { while (qtWait.length) { const [x, t] = qtWait.shift(); try { qtKeep(qtIn(x), t); } catch (e) { } } }
+const qtDraft = () => lgCtx && document.body.classList.contains('open') ? lgDraft.filter(r => r.k === 'med').map(r => typeof mdClean === 'function' ? mdClean(r) : r.name || '') : [];
+// the medicines around now, or null
+function qtNear(text) { const D = qtDraft(), L = [...D, ...(qtIn(text) || []), ...(qtLast() || [])]; return L.length ? qtJoin(L) : null; }
+// a bottle or a pump still to be saved whose amount came from words that do not say it is milk
+function qtLoose(r) {
+  if (!(r.k === 'feed' && r.m === 'bottle' || r.k === 'pump') || !(r.ml > 0) || r._mdmilk || !lgCtx) return false; const A = qtOf(r); // (the kind of milk, said before, is no name for the amount)
+  return (A.length > 0 || r._qt && r._qu === r.ml) && !A.some(q => q.nm) && !!qtNear(qtWords(r)); // (_qu: the amount an answer became. When its words cannot be read here, it is asked about too)
+}
+const qtWords = r => mdSaid() + (r._qt ? '. ' + r._qt : ''), qtOf = r => qtRead(qtWords(r), 1).filter(q => [q.v, q.v * 29.5735].some(v => Math.abs(v - r.ml) < 0.6)), qtDrops = r => { const A = qtOf(r); return A.length > 0 && A.every(q => q.u === 'gt'); };
+// the amount of r was just replaced by words that do not say it is milk: the one it had (o: the record before) is kept until that is answered
+function qtHold(r, o) {
+  if (r.ml === o.ml) return false; delete r._mdmilk; delete r._ml0; delete r._qt0; if (!qtLoose(r)) return false;
+  if (!o._qn) r._own = 1; if (o._ml0) { r._ml0 = o._ml0; r._qt0 = o._qt0; } else { r._ml0 = o.ml > 0 ? o.ml : 0; r._qt0 = o._qt; } return true; // (0: it was said with no amount, and that is how it stays)
+}
+/* An amount alone, said over the list with a medicine in it ("cinco ml", "18 ml"): it may be the milk of the list, more milk, or the dose. It is
+   asked at once, and until it is answered nothing that was right is lost: the amount the milk had is kept in _ml0. vf0: the correction as it was */
+const qtNew = (q, text) => ({ k: 'feed', m: 'bottle', ml: qtMlOf(q), ts: Date.now(), _t: 1, _qt: text, _qn: 1 });
+const QT_DOSE = /\b(?:dose|doses|dosis)\b/, QT_UNITW = /\b(?:oz|ounces?|oncas?|onzas?|onces?|ml|mls|mililitros?|millilit\w*)\b/;
+const qtNoName = (text, name, old) => QT_UNITW.test(mdFlat(name || '')) && !QT_UNITW.test(mdFlat(old || '')) || QT_DOSE.test(mdFlat(text)) && !mdNamed(text).list.some(m => !m.odd);
+function qtList(text, vf0) {
+  const near = lgCtx && lgDraft.some(r => r.k === 'med'), A = qtRead(text), oz = near && A.length === 1 && A[0].u === 'oz' && !A[0].nm && qtBare(text) && !lgDraft.some(r => r.k === 'pump' || r.k === 'feed' && r.m === 'bottle'); if (oz) { lgDraft.push(qtNew(A[0], text)); mdCur = { bottle: lgDraft.length - 1, list: 1 }; mdAsk(); return true; } /* ("três onças" is no dose, and never part of the name of the medicine) */
+  const D = near ? lgDraft.map(r => [r, { ...r }]) : [], done = vf0(near && A.length === 1 && A[0].u === 'oz' ? String(text).replace(/(?<!\p{L})(?:on[çc]as?|onzas?|ounces?|onces?)(?!\p{L})/giu, 'oz') : text) /* ("onças" is read there only as "oz") */; if (!done || !near || !lgCtx) return done;
+  const ask = i => { mdCur = { bottle: i, list: 1 }; mdAsk(); return true; }, put = (r, o) => { for (const k in r) delete r[k]; Object.assign(r, o); };
+  // "a dose foi 2 onças", "a dose foi pouca", "2 onças": words about the dose, or an amount, are never the new name of a medicine
+  const bad = D.filter(([r, o]) => r.k === 'med' && lgDraft.includes(r) && r.name !== o.name && qtNoName(text, r.name, o.name)); if (bad.length) {
+    let h = ''; for (const [r, o] of bad) { const d = r.dose; put(r, o); if (d && d !== o.dose) { r._mdx = h = d; delete r._mdh; } } // (what was heard is one more button, still to be chosen)
+    if (lgCtx.vfix) lgCtx.vfix--; lgSheet(); toast(h || QT_DOSE.test(mdFlat(text)) ? tr('Falta a dose. Escolhe-a no ecrã.') : tr('Não sei qual registo corrigir. Diz também o que foi, por exemplo «a fralda foi às dez».')); return true; }
+  if (A.length !== 1 || A[0].nm) return done;
+  for (const [r, o] of D) { const i = lgDraft.indexOf(r); if (i < 0) continue;
+    if (/^(?:feed|pump)$/.test(r.k) && r.ml > 0 && r.ml !== o.ml) { r._qt = text; r._qu = r.ml; if (qtHold(r, o)) return ask(i); }
+    if (r.k === 'med' && r.dose !== o.dose && !mdNamed(text).list.length) { // (with "não" or "afinal" it is a correction of the dose, which is still to be chosen)
+      if (o._dq && A[0].u !== 'gt' && qtMlOf(A[0]) <= 15 && D.some(([x]) => /^(?:feed|pump)$/.test(x.k) && x.ml > 0)) return done; // (the milk is there with its amount, and the dose was the question: a small amount answers it. It is still only offered as heard, and chosen by hand)
+      if (A[0].u === 'gt' || !qtBare(text)) { r._mdx = A[0].u === 'gt' ? qtGt(A[0].v) : qtDose(qtMlOf(A[0])); return done; }
+      put(r, o); lgDraft.push(qtNew(A[0], text)); return ask(lgDraft.length - 1); } }
+  return done;
+}
+/* Was this bottle or pump said, apart from its amount? The words are read again without the amount: when as many are still understood, it was,
+   and it stays, with none. One that came only from the amount ("bebeu 5 ml", "cinco ml") goes away with it, and so does one that was denied
+   ("não quis o biberão"; but who did not finish it, or did not drink it all, drank) */
+function qtOwn(r) {
+  if (r._ml0 != null || r._own) return true; if (r._qn) return false;
+  const R = qtR(vaLc()), pump = r.k === 'pump', same = x => pump ? x.k === 'pump' : x.k === 'feed' && x.m === 'bottle'; let t = qtFlatOf(mdSaid());
+  for (const q of qtRead(mdSaid(), 1).reverse()) if (!q.nm && [q.v, q.v * 29.5735].some(v => Math.abs(v - r.ml) < 0.6)) t = t.slice(0, q.i) + ' , ' + t.slice(q.i + q.n).replace(R.drops, '');
+  t = t.replace(R.deny, ' , '); if (!(pump ? R.used : R.own).test(t)) return false;
+  return ledgerParse(t.replace(/(\d)p(?=\d)/g, '$1,'), Date.now(), {}).filter(same).length >= lgDraft.filter(same).length;
+}
+const qtBare = text => mdOnlyNum(String(text).replace(/(?<![\p{L}\d])[zc]ero(?= )/giu, '0').replace(/(\d)(?=[a-z])/gi, '$1 ').replace(/(?<![\p{L}])(?:ml|mls|mililitros?|millilit(?:re|er)s?|oz|ounces?|on[çc]as?|onzas?|onces?)(?![\p{L}])/giu, ' ')), qtMlOf = q => q.u === 'oz' || IMPERIAL && q.u !== 'ml' ? Math.round(q.v * 2957.35) / 100 : q.v, qtGt = v => dc(v) + ' ' + tr(v === 1 ? 'gota' : 'gotas');
+// what was heard, as a dose that can be offered in «Ouvi: …» and is never filled in
+const qtDose = ml => Math.abs(ml * 10 - Math.round(ml * 10)) < 1e-6 && ml <= 100 ? dc(ml) + ' ml' : '';
+/* The answer, said, to "é leite ou paracetamol?": 'milk', 'm0' (the medicine, by its place in L), 'none', or null. It has to be the answer and
+   nothing else: "sim" alone, a "não", both names or another sentence are no answer. */
+function qtSaid(text, L) {
+  const R = qtR(vaLc()), l = mdL(), f = qtFlat(text).replace(/[.,]/g, ' ').replace(/\s+/g, ' '); if (/\?/.test(text)) return null;
+  if (/^ (?:nao (?:grav\w+|guard\w+|regist\w+)(?: (?:nada|isso|esta quantidade|a quantidade))?|nada|nenhum(?: dos dois)?|nem um nem outro|don t (?:save|log)(?: (?:it|anything|this amount))?|neither|none|nothing|no (?:guard\w+|grab\w+|registr\w+)(?: (?:nada|eso|esta cantidad))?|ninguno(?: de los dos)?|ni uno ni otro|rien|aucun(?: des deux)?|ni l un ni l autre|ne (?:note|garde|enregistre)\w* (?:rien|pas))(?: (?:por favor|please|s il te plait))? $/.test(f)) return 'none';
+  if (/ (?:nao|not|no|non|pas|nem|ni) /.test(f)) return null; const milk = R.name.test(f), N = mdNamed(text).list; let i = -1, g = f.replace(new RegExp(R.name.source, 'g'), ' ');
+  L.forEach((n, k) => { const key = n && mdKey(n).trim(); if (key && (mdKey(text).includes(' ' + key + ' ') || N.some(m => m.key === key))) { i = i < 0 || i === k ? k : 99; for (const w of [...key.split(' '), ...mdFlat(n).split(/[^a-z0-9]+/)]) if (w) g = g.split(' ' + w + ' ').join('  '); } });
+  if (i < 0 && MD_GEN[l].test(f)) { i = L.length === 1 ? 0 : 99; g = g.replace(new RegExp(MD_GEN[l].source, 'g'), ' '); } if (i === 99 || milk === i >= 0) return null;
+  g = g.replace(/(?<= )(?:\d+(?:p\d+)?|ml|mls|mililitros?|millilit\w+|oz|ounces?|oncas?|onzas?|onces?|e|foi|era|eram|foram|sao|isso|sim|yes|si|oui|is|it|was|s|it s|that|es|fue|fueron|son|c|est|etait|ce|son|please|por|favor)(?= )/g, ' ').replace(new RegExp('(?<= )(?:' + QT_F + ')(?= )', 'g'), ' '); return g.trim() ? null : milk ? 'milk' : 'm' + i;
+}
+// The amount in the unit it was said in: "5 ml" with the app in ounces is not "0,2 oz"
+const qtShow = (ml, text) => IMPERIAL && !qtRead(text || '', 1).some(q => q.u === 'ml' && Math.abs(q.v - ml) < 0.06) ? vaMl(ml) : dc(+(+ml).toFixed(1)) + ' ml';
+const qtText = q => tx('{a}: é leite ou {b}?', { a: qtShow(q.ml, q.said || VT && VT.text), b: q.L.filter(Boolean).join(' / ') || tr('um medicamento') });
+// "É o paracetamol": no dose changes and none is filled in. The medicine opens to be confirmed, with what was heard as one more button
+function qtMed(name, ml, d0) {
+  const near = lgCtx && document.body.classList.contains('open') && lgDraft.length, key = mdKey(name).trim(); if (!near) { const v = VT; lgBegin(VT && VT.text || name, false); lgDraft = []; lgW = null; VT = v; }
+  let i = lgDraft.findIndex(r => r.k === 'med' && (!key || mdIs(r, { key }))); if (i < 0) { lgDraft.push({ k: 'med', name, ts: Date.now(), _t: 1, _hq: { why: 'nonum' } }); i = lgDraft.length - 1; }
+  const d = d0 || qtDose(ml); if (d) lgDraft[i]._mdx = d; lgCtx.edited = true; if (VT) VT.with = lgCtx; mdOpen(i);
+}
+// what is said while a question with two ways out is open. true: it was dealt with here, and nothing was saved unless it was a clear answer
+function qtHear(text) {
+  const q = VT.qs[0], a = qtSaid(text, q.L), A = qtRead(text).filter(q => q.u !== 'gt'), ml = () => IMPERIAL && A[0].u !== 'ml' || A[0].u === 'oz' ? Math.round(A[0].v * 2957.35) / 100 : A[0].v; if (a) { if (a === 'milk' && A.length === 1) q.ml = ml(); EXTRA_ACTIONS.vaans({ v: '0|' + a });
+    if (vaIn()) { VT.last = VT.qs[0] || null; if (lgHands()) lgSay(VT.last ? vaQText(VT.last) : (VT.did[VT.did.length - 1] || {}).msg || '').then(() => { if (vaIn()) lgSheet(); }); } return true; }
+  if (lgYesNo(text) == null && !mdOnlyNum(text)) return false; if (A.length === 1) { q.ml = ml(); q.said = text; } /* ("não, noventa": another amount, and still nobody said of what) */ const m = qtText(q); toast(m); vaDraw(); if (lgHands()) lgSay(m).then(() => { if (vaIn()) lgSheet(); else if (VT && VT.qs[0] === q && $('#valive')) EXTRA_ACTIONS.vamic(); }); return true;
+}
 const vaOn = () => typeof tmStart === 'function' && !!me && !VIEWER();
 const vaRunning = now => tmList(now).map(v => ({ kind: v.kind, paused: v.paused }));
 // (opt.pend: a question of the timer that is on the screen and that this recording may answer)
@@ -329,14 +474,17 @@ function vaDo(c, base, tid) {
   }
   if (c.do === 'remind') { d.no = 'remind'; d.msg = tr('Ainda não sei avisar a uma hora marcada. Usa o relógio do telemóvel. Não comecei nenhum cronómetro.'); return d; }
   if (c.do === 'woke') { const q = VT.qs.find(x => x.f === 'woke'); vaDrop(q && q.id, 'woke'); if (!c.yes) { d.ok = true; d.quiet = true; return d; } const s = tmRun('sleep'); if (!s) return vaNo(d, 'gone'); r = tmStop(s.id, { at: Math.max(s.ts, base) }); if (!r.ok) return vaNo(d, r.why); d.ok = true; d.id = s.id; d.was = r.was; d.msg = tr('Acordou') + ' · ' + hm(r.r.end); return d; }
-  const q = c.do === 'side' ? VT.qs.find(x => x.f === 'side') : c.do === 'ml' ? VT.qs.find(x => x.f === 'ml' || x.f === 'big') : c.do === 'when' ? VT.qs.find(x => x.f === 'when') : null;
+  const q = c.do === 'side' ? VT.qs.find(x => x.f === 'side') : c.do === 'ml' ? VT.qs.find(x => /^(?:ml|big|whose)$/.test(x.f)) : c.do === 'when' ? VT.qs.find(x => x.f === 'when') : null;
   if (/^(?:side|ml|when)$/.test(c.do) && !q) return vaNo(d, 'gone');
   const T = tid ? { v: tmView(tid) } : q ? { v: tmView(q.id) } : vaTarget(c);
   if (T.ask) { vaAsk({ f: 'which', id: '', c: { ...c }, base, L: T.ask.map(v => [v.id, v.kind]) }); d.wait = true; d.msg = tr('Qual dos cronómetros?'); return d; }
   if (!T.v) { if (T.none) return vaNo(d, c.do === 'pause' ? T.none.kind === 'sleep' ? 'nopause' : 'paused' : c.do === 'resume' ? 'counting' : c.do === 'switch' ? 'kind' : 'gone'); d.no = 'none'; d.msg = tr('Não há nenhum cronómetro a contar.'); return d; }
   const v = T.v, id = v.id; d.id = id; d.kind = v.kind; const said = c.clk != null ? c.clk : c.off != null ? base - minutes(c.off) : null, at = said != null ? said : Math.max(v.start, base);
+  if (c.do === 'still') { d.ok = d.quiet = d.say = true; d.msg = tr('O biberão continua a contar. Quando acabar, diz quanto bebeu.'); return d; }
   if (c.do === 'query') { d.ok = true; d.quiet = true; d.say = true; d.msg = tx('{a}: {b}', { a: vaName(v.kind, v.both ? 'B' : v.side), b: dur(v.ms) }) + ' · ' + tx('desde as {a}', { a: hm(v.start) }) + (v.paused ? ' · ' + tr('em pausa') : ''); return d; }
   if (c.do === 'ident') { const s0 = VT.did.find(x => x.do === 'start' && x.id === id); if (!c.side && s0 && s0.side && /^(?:breast|pump)$/.test(c.kind)) c = { ...c, side: s0.side }; r = tmIdentify(id, c.kind, { side: c.side || undefined }); if (!r.ok) return vaNo(d, r.why, c.kind); vaDrop(id); d.ok = true; d.note = id; d.id = r.r.id; d.was = r.was; d.kind = c.kind; vaMissing(d.id, c.kind, c.side, r.ask); d.msg = tx('{a} a contar desde as {b}', { a: vaName(c.kind, c.side), b: hm(r.r.ts) }); for (const x of VT.did) if (x.do === 'start' && x.id === id) { x.id = r.r.id; } return d; }
+  // (the breast is counted one side at a time: the question stays)
+  if (c.do === 'side' && c.side === 'B' && v.kind === 'breast') { d.wait = true; d.msg = tr('A mamada conta um lado de cada vez. Diz em que lado está agora.'); return d; }
   if (c.do === 'side') { r = tmSetSide(id, c.side); vaDrop(id, 'side'); if (!r.ok) return vaNo(d, r.why); d.msg = vaName(v.kind, c.side); if (r.r.id !== id) for (const x of VT.did) if (x.id === id) x.id = r.r.id; d.id = r.r.id; }
   else if (c.do === 'switch') { if (c.side && c.side === v.side && !v.paused) return vaNo(d, 'same'); r = tmSwitch(id, { side: c.side || undefined, at }); if (r.ok) { vaDrop(id, 'side'); d.msg = vaName(v.kind, c.side || (v.side === 'L' ? 'R' : 'L')); } }
   else if (c.do === 'pause') { r = tmPause(id, { at }); if (r.ok) d.msg = vaName(v.kind) + ' · ' + tr('em pausa'); }
@@ -346,10 +494,12 @@ function vaDo(c, base, tid) {
   else if (/^(?:stop|ml|when)$/.test(c.do)) {
     if (v.kind === '?') { vaAsk({ f: 'kind', id, stop: at }); d.wait = true; d.msg = tr('É de quê?'); return d; }
     // forgotten: nobody but the person knows when it ended
-    if (v.long && said == null && !(q && q.at)) { vaAsk({ f: 'when', id, kind: v.kind, ml: c.ml, milk: c.milk, now: at }); d.wait = true; d.msg = tr('A que horas acabou?'); return d; }
+    if (v.long && said == null && !(q && q.at)) { vaAsk({ f: 'when', id, kind: v.kind, ml: c.ml, milk: c.milk, nm: c.nm, now: at }); d.wait = true; d.msg = tr('A que horas acabou?'); return d; }
     const end = q && q.at || at, ml = c.ml || q && q.ml, milk = v.kind === 'bottle' && (c.milk || q && q.milk); if (v.kind === 'bottle' && !(ml > 0 && ml <= 3000)) { vaDrop(id); vaAsk({ f: 'ml', id, at: end, milk }); d.wait = true; d.msg = tr('Quanto bebeu?'); return d; }
+    // an amount with no name and a medicine around: it is asked, and the timer goes on until it is answered
+    const nm = c.nm || q && q.nm, M = ml > 0 && !nm ? qtNear(VT && VT.text) : null; if (M) { vaDrop(id); vaAsk({ f: 'whose', id, at: end, ml, milk, L: M }); d.wait = d.quiet = true; d.msg = tr('Quanto bebeu?'); return d; }
     // a zero too many: the same question as with the finger (decision 15)
-    if (v.kind === 'bottle' && ml > (typeof BT_BIG === 'number' ? BT_BIG : 400) && !(q && q.f === 'big' && Math.abs(q.ml - ml) < 1)) { vaDrop(id); vaAsk({ f: 'big', id, at: end, ml, milk }); d.wait = true; d.msg = tx('É mesmo {a}?', { a: vaMl(ml) }); return d; }
+    if (v.kind === 'bottle' && ml > (typeof BT_BIG === 'number' ? BT_BIG : 400) && !(q && q.f === 'big' && Math.abs(q.ml - ml) < 1)) { vaDrop(id); vaAsk({ f: 'big', id, at: end, ml, milk, nm }); d.wait = true; d.msg = tx('É mesmo {a}?', { a: vaMl(ml) }); return d; }
     r = tmStop(id, { at: end, ...(ml > 0 ? { ml } : {}), ...(milk ? { set: { milk } } : {}) }); if (r.ok) { vaDrop(id); d.msg = tr('Guardado') + ': ' + describe(r.r).filter(Boolean).join(' · '); }
   } else return vaNo(d, 'gone');
   if (!r.ok) return vaNo(d, r.why, v.kind); d.ok = true; d.was = r.was; return d;
@@ -364,7 +514,7 @@ function vaBack(d) {
 }
 // A request already done, whose words are now others: put right, with the same start. false: it is left as it is.
 function vaAmend(d, c, t0) {
-  if (!d.ok) { const n = vaDo(c, vaBase(c, t0)); Object.assign(d, { ok: undefined, no: undefined, wait: undefined }, n); return true; }
+  if (!d.ok) { const n = vaDo(c, vaBase(c, t0)); Object.assign(d, { ok: undefined, no: undefined, wait: undefined, quiet: undefined }, n); return true; }
   if (d.quiet) { d.c = { ...c }; return false; }
   if (c.do === 'side') { const x = tmSetSide(d.id, c.side); if (!x.ok) return false; d.id = x.r.id; d.msg = vaName(x.r.k === 'pump' ? 'pump' : 'breast', c.side); d.c = { ...c }; return true; }
   if (c.do === 'ml' || c.do === 'when') { const id = d.id, f = c.do; vaBack(d); vaAsk({ f, id, at: d.base, now: d.base }); Object.assign(d, { undone: false, ok: undefined, wait: undefined }, vaDo(c, d.base, id)); return true; }
@@ -382,8 +532,8 @@ function vaAmend(d, c, t0) {
 function vaSync(text, t0, ready) {
   if (!VT) vaNew(); const C = vaRead(text, { lc: vaLc(), now: Date.now(), run: VT.run, pend: VT.pend || null }); let j = 0, n = 0; VT.C = C;
   C.forEach((c, i) => {
-    let d = null; for (let k = j; k < VT.did.length; k++) if (VT.did[k].do === c.do && !VT.did[k].tap) { d = VT.did[k]; j = k + 1; break; }
-    if (d && (d.undone || vaSame(d.c, c))) return; // (undone by the person: it does not come back)
+    if (c.ml > 0) c.nm = qtNamed(text.slice(c.a, c.b)); let d = null; for (let k = j; k < VT.did.length; k++) if (VT.did[k].do === c.do && !VT.did[k].tap) { d = VT.did[k]; j = k + 1; break; }
+    if (d && (d.undone || vaSame(d.c, c) && !(d.wait && c.nm && !d.c.nm))) return; // (undone by the person: it does not come back)
     // "para", right after starting one: more likely the end of the talk. It waits for more words, and is not lost
     if (c.soft) { const s = VT.did.slice().reverse().find(x => x.do === 'start'); if (!s || vaBase(c, t0) - s.base < 10e3) return; c.soft = 0; }
     if (!ready(c, C, i)) return; if (d) { if (vaAmend(d, c, t0)) n++; return; }
@@ -410,6 +560,8 @@ function vaLive(text, t0, paused) {
   if (!vaOn()) return 0; if (!VT) vaNew(); const now = Date.now(); VT.text = text = String(text || '');
   return vaSync(text, t0, (c, C, i) => {
     if (c.do === 'cancel' && c.fresh && c.open) return false; // "esquerda, não, …": what comes next may only change it; with nothing more, it is done at the end
+    // an amount with no name waits for the end of the recording: a medicine may still be said. What follows it on a bottle or a pump waits too
+    if (C.slice(0, i + 1).some(x => x.ml > 0 && !x.nm && !(x !== c && c.do === 'start' && !/^(?:bottle|pump)$/.test(c.kind)))) return false;
     if (paused && c.open) return true; const rest = text.slice(c.reach || c.b); if (rest.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length >= 2 && !/^[\s,]*(?:n[ãa]o|no|non|ali[áa]s|afinal)(?!\p{L})/iu.test(rest)) return true;
     const key = i + ':' + vaFold(text.slice(c.a)), was = VT.seen.get(i); if (!was || was.key !== key) { VT.seen.set(i, { key, t: now }); return false; }
     return now - was.t >= (c.do === 'start' && (c.kind === '?' || /^\s*\S/.test(text.slice(c.b)) && c.going) ? VA_CALM0 : VA_CALM); });
@@ -420,11 +572,11 @@ function vaTake(text, t0) {
 }
 // ----- what is shown -----
 const vaDone = () => VT ? VT.did.filter(d => d.msg && !d.undone && !(d.quiet && !d.say)) : [];
-function vaQText(q) { return q.f === 'kind' ? tr('É de quê?') : q.f === 'side' ? tr('De que lado?') : q.f === 'woke' ? tr('O sono ainda está a contar. Acordou?') : q.f === 'ml' ? tr('Quanto bebeu?') : q.f === 'big' ? tx('É mesmo {a}?', { a: vaMl(q.ml) }) : q.f === 'when' ? tr('A que horas acabou?') : tr('Qual dos cronómetros?'); }
+function vaQText(q) { return q.f === 'kind' ? tr('É de quê?') : q.f === 'side' ? tr('De que lado?') : q.f === 'woke' ? tr('O sono ainda está a contar. Acordou?') : q.f === 'ml' ? tr('Quanto bebeu?') : q.f === 'whose' ? qtText(q) : q.f === 'big' ? tx('É mesmo {a}?', { a: vaMl(q.ml) }) : q.f === 'when' ? tr('A que horas acabou?') : tr('Qual dos cronómetros?'); }
 function vaQHtml(q, voice) {
   const b = (v, l) => `<button class="btn sm" data-a="vaans" data-v="${esc(v)}">${esc(l)}</button>`, N = vaKinds(), k = VT.qs.indexOf(q);
   const o = q.f === 'kind' ? ['breast', 'sleep', 'tummy', 'pump', 'bottle'].map(x => b(k + '|' + x, N[x])) : q.f === 'side' ? [b(k + '|L', tr('Esquerda')), b(k + '|R', tr('Direita')), ...(q.kind === 'pump' ? [b(k + '|B', tr('Os dois lados'))] : [])] : q.f === 'woke' ? [b(k + '|1', tr('Acordou')), b(k + '|0', tr('Ainda dorme'))]
-    : q.f === 'big' ? [b(k + '|1', tx('É mesmo {a}', { a: vaMl(q.ml) })), b(k + '|0', tr('Corrigir o número'))] : q.f === 'which' ? q.L.map(([id, x]) => b(k + '|' + id, N[x])) : q.f === 'when' ? [b(k + '|now', tr('Agora mesmo')), `<input type="time" id="vawhen" aria-label="${esc(tr('A que horas acabou?'))}">`, b(k + '|t', tr('Guardar'))] : [`<input type="text" id="vaml" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${esc(tr('Quanto bebeu?'))}" style="max-width:7rem"> <span>${IMPERIAL ? 'oz' : 'ml'}</span>`, b(k + '|m', tr('Guardar'))];
+    : q.f === 'whose' ? [b(k + '|milk', tr('Leite')), ...q.L.map((n, i) => b(k + '|m' + i, n || tr('Medicamento'))), b(k + '|none', tr('Não gravar esta quantidade'))] : q.f === 'big' ? [b(k + '|1', tx('É mesmo {a}', { a: vaMl(q.ml) })), b(k + '|0', tr('Corrigir o número'))] : q.f === 'which' ? q.L.map(([id, x]) => b(k + '|' + id, N[x])) : q.f === 'when' ? [b(k + '|now', tr('Agora mesmo')), `<input type="time" id="vawhen" aria-label="${esc(tr('A que horas acabou?'))}">`, b(k + '|t', tr('Guardar'))] : [`<input type="text" id="vaml" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${esc(tr('Quanto bebeu?'))}" style="max-width:7rem"> <span>${IMPERIAL ? 'oz' : 'ml'}</span>`, b(k + '|m', tr('Guardar'))];
   return `<div class="vaq" role="group"><p><b data-t>${esc(vaQText(q))}</b></p><div class="row" style="flex-wrap:wrap">${o.join('')}</div></div>`;
 }
 function vaHtml() {
@@ -448,6 +600,7 @@ function vaToast() {
 function vaShowEnd() { if (VT.qs.length) vaSheet(); else { document.body.classList.remove('open'); vaToast(); } }
 /* From lgSubmit, lgTalk and the assistant: does the requests of a sentence and returns what is left to log. '' : there was nothing else. */
 function vaText(text, o) {
+  qtNote(text);
   { const e = o && o.voice && vaEnd(text, vaLc()); if (e) { text = text.slice(0, e.at).replace(/[\s,;]+$/, ''); if (!text) return ''; } }
   o = o || {}; if (!vaOn()) return text;
   // most sentences have no word of a timer, nor one that can be said to what is counting: nothing else is worked out
@@ -462,17 +615,19 @@ function vaAnswer(q, v) {
   if (q.f === 'kind') c = { do: 'ident', kind: v, side: null }; else if (q.f === 'side') c = { do: 'side', side: v }; else if (q.f === 'woke') c = { do: 'woke', yes: v === '1' };
   else if (q.f === 'which') { VT.qs = VT.qs.filter(x => x !== q); const d = vaDo(q.c, q.base, v); d.tap = 1; VT.did.push(d); return d; }
   else if (q.f === 'big' && v === '0') { vaDrop(q.id); vaAsk({ f: 'ml', id: q.id, at: q.at, milk: q.milk }); return null; }
-  else if (q.f === 'big') c = { do: 'ml', ml: v === '1' ? q.ml : v, milk: q.milk }; else if (q.f === 'ml') c = { do: 'ml', ml: v }; else c = v === 'now' ? { do: 'when', clk: q.now } : { do: 'when', clk: v };
-  const d = vaDo(c, at, /^(?:kind|side|ml|big|when)$/.test(q.f) ? q.id : null); d.tap = 1; if (!d.no) VT.did.push(d); else toast(d.msg);
+  else if (q.f === 'whose' && v === 'none') { vaDrop(q.id); return null; } else if (q.f === 'whose' && v !== 'milk') { const p = tmView(q.id); vaDrop(q.id); if (p && p.kind === 'bottle') vaAsk({ f: 'ml', id: q.id, at: q.at, milk: q.milk }); qtMed(q.L[+v.slice(1)] || '', q.ml); return null; }
+  else if (q.f === 'whose') c = { do: 'ml', ml: q.ml, milk: q.milk, nm: 1 };
+  else if (q.f === 'big') c = { do: 'ml', ml: v === '1' ? q.ml : v, milk: q.milk, nm: q.nm }; else if (q.f === 'ml') c = { do: 'ml', ml: v, nm: q.nm }; else c = v === 'now' ? { do: 'when', clk: q.now } : { do: 'when', clk: v };
+  const d = vaDo(c, at, /^(?:kind|side|ml|big|whose|when)$/.test(q.f) ? q.id : null); d.tap = 1; if (!d.no) VT.did.push(d); else toast(d.msg);
   if (q.f === 'kind' && q.stop && d.ok) { VT.qs = []; const s = vaDo({ do: 'stop', clk: q.stop }, q.stop, d.id); s.tap = 1; VT.did.push(s); } return d;
 }
 const vaIn = () => !!(VT && VT.with && VT.with === lgCtx && $('#valive') && $('#sheet [data-a="lgsave"]')); // shown inside the confirmation of the records
 if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
   vaans(d) {
     if (!VT) return; const s = String(d.v), q = VT.qs[+s.slice(0, s.indexOf('|'))]; let v = s.slice(s.indexOf('|') + 1); if (!q) return;
-    if (q.f === 'ml') { v = uOut('ml', pNum($('#vaml').value)); if (!(v > 0)) return toast(IMPERIAL ? 'Indica a quantidade em oz' : 'Indica a quantidade em ml'); }
+    if (q.f === 'ml') { v = uOut('ml', pNum($('#vaml').value)); if (!(v > 0)) return toast(IMPERIAL ? 'Indica a quantidade em oz' : 'Indica a quantidade em ml'); q.nm = 1; } /* (written under "Quanto bebeu?" and saved with a tap) */
     if (q.f === 'when' && v === 't') { const m = /^(\d\d):(\d\d)$/.exec($('#vawhen').value); if (!m) return $('#vawhen').focus(); const x = new Date(); x.setHours(+m[1], +m[2], 0, 0); if (+x > Date.now()) x.setDate(x.getDate() - 1); v = +x; }
-    vaAnswer(q, v); render(); if (typeof lockUpdate === 'function') lockUpdate(); if (typeof cvRun !== 'undefined' && cvRun) return vaDraw(); if (vaIn()) return vaDraw(); if (VT.qs.length) vaSheet(); else vaShowEnd();
+    vaAnswer(q, v); render(); if (typeof lockUpdate === 'function') lockUpdate(); if (q.f === 'whose' && /^m\d/.test(v)) return; if (v === 'none') toast('Não ficou gravada nenhuma quantidade.'); if (typeof cvRun !== 'undefined' && cvRun) return vaDraw(); if (vaIn()) return vaDraw(); if (VT.qs.length) vaSheet(); else vaShowEnd();
   },
   vaundo(d) {
     if (!VT) return; const L = d.v != null && d.v !== '' ? [VT.did[+d.v]] : VT.did.slice().reverse(); let n = 0; for (const x of L) if (vaBack(x)) n++;
@@ -482,37 +637,37 @@ if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
 });
 // What is said to the question on the screen. Anything that is no answer is said to be so, and nothing changes.
 function vaHear(text) {
+  if (VT.qs[0].f === 'whose') { if (!qtHear(text)) toast(tx('Não percebi: «{a}»', { a: text })); return; } qtNote(text);
   const q = VT.qs[0], C = vaRead(text, { lc: vaLc(), now: Date.now(), run: vaRunning(), pend: q.f }), c = C[0], rest = C.length ? vaRest(text, C, vaLc()) : ''; const no = () => { toast(tx('Não percebi: «{a}»', { a: text })); };
   if (!c) { if (q.f === 'which') { const R = vaRead(text, { lc: vaLc(), now: Date.now(), run: [{ kind: '?' }], pend: 'kind' })[0], v = R && R.do === 'ident' && q.L.find(x => x[1] === R.kind); if (v) return EXTRA_ACTIONS.vaans({ v: '0|' + v[0] }); } return no(); }
   // the answer is all that was said, or what follows is something that happened and goes to the records; "120, 90" is not understood
   const told = rest && vaR(vaLc(), 'told'); if (told) told.lastIndex = 1; if (C.length > 1 || rest && !told.test(' ' + vaFold(rest).replace(/['’`-]/g, ' ') + ' ')) return no(); if (rest) setTimeout(() => { if (!document.body.classList.contains('open')) lgSubmit(rest, true); }, 60);
   const v = c.do === 'big' ? c.yes ? '1' : '0' : c.do === 'ident' && q.f === 'kind' ? c.kind : c.do === 'side' ? c.side : c.do === 'woke' ? c.yes ? '1' : '0' : null;
   if (v != null) { VT.qs[0] = q; vaAnswer(q, v); if (c.do === 'ident' && c.side && VT.qs[0] && VT.qs[0].f === 'side') vaAnswer(VT.qs[0], c.side); render(); return VT.qs.length ? vaSheet() : vaShowEnd(); }
-  if (c.do === 'ml' || c.do === 'when') { if (c.milk) q.milk = c.milk; vaAnswer(q, c.do === 'ml' ? c.ml : c.clk != null ? c.clk : Date.now() - c.off * 60e3); render(); return VT.qs.length ? vaSheet() : vaShowEnd(); }
+  if (c.do === 'ml' || c.do === 'when') { if (c.milk) q.milk = c.milk; if (c.do === 'ml') q.nm = qtNamed(text); vaAnswer(q, c.do === 'ml' ? c.ml : c.clk != null ? c.clk : Date.now() - c.off * 60e3); render(); return VT.qs.length ? vaSheet() : vaShowEnd(); }
   no();
 }
 /* The question of a timer on the same sheet as the records still to confirm ("Quanto bebeu?" over a medicine). What is said there is first an
    answer to that question, when it is one and nothing else. The dose of a medicine is never changed by it: when it may be either of them (the
    medicine is named, or it is as small as a dose and nobody said milk), it is asked and nothing changes. true: it was dealt with here. */
-const VA_SMALL = 15; // (ml: the same limit as in corrigir.js, above which a dose is asked again)
 function vaFirst(text) {
-  if (!vaIn() || !VT.qs.length || /^(?:which|woke)$/.test(VT.qs[0].f)) return false; const q = VT.qs[0], lc = vaLc(), M = lgDraft.filter(r => r.k === 'med' && !r._unk);
+  if (!vaIn() || !VT.qs.length || /^(?:which|woke)$/.test(VT.qs[0].f)) return false; if (VT.qs[0].f === 'whose') return qtHear(text); const q = VT.qs[0], lc = vaLc();
   const C = vaRead(text, { lc, now: Date.now(), run: vaRunning(), pend: q.f }), c = C[0], v = c && (c.do === 'big' ? c.yes ? '1' : '0' : c.do === 'ident' ? c.kind : c.do === 'side' ? c.side : c.do === 'ml' ? c.ml : c.do === 'when' ? c.clk != null ? c.clk : Date.now() - c.off * 60e3 : null);
   if (C.length !== 1 || v == null || vaRest(text, C, lc) || c.do === 'big' && VT.last !== q) return false; // ("sim" is for "Guardo?", but not when the last thing asked was "É mesmo 450 ml?")
-  if (c.do === 'ml' && M.length && !vaMilk(text, lc) && (c.ml <= VA_SMALL || M.some(r => parseFloat(String(r.dose || '').replace(',', '.')) === c.ml))) return vaWhose();
-  if (c.milk) q.milk = c.milk; const n = VT.did.length; vaAnswer(q, v); if (c.do === 'ident' && c.side && VT.qs[0] && VT.qs[0].f === 'side') vaAnswer(VT.qs[0], c.side); render(); if (typeof lockUpdate === 'function') lockUpdate(); vaDraw();
+  if (c.do === 'ml') q.nm = qtNamed(text); if (c.milk) q.milk = c.milk; const n = VT.did.length; vaAnswer(q, v); if (c.do === 'ident' && c.side && VT.qs[0] && VT.qs[0].f === 'side') vaAnswer(VT.qs[0], c.side); render(); if (typeof lockUpdate === 'function') lockUpdate(); vaDraw();
   const nx = VT.last = VT.qs[0] || null, m = nx ? vaQText(nx) : VT.did.slice(n).map(d => d.msg).filter(Boolean).join('. '); if (lgHands()) lgSay(m).then(() => { if (!vaIn() && nx) return; if (!nx) return lgSheet(); micStart({ btn: null, input: null, quiet: true, onEnd: lgHandsEnd }); }); return true;
 }
-// "bebeu cinco ml", "cinco ml de leite": of the milk for sure
-const vaMilk = (text, lc) => { const W = VA_W[lc], f = vaFold(text).replace(/['’`-]/g, ' '); return new RegExp('(?<![a-z0-9])(?:leite|milk|leche|lait|formula|' + W.K.bottle + '|' + { pt: 'bebeu|mamou', en: 'drank|drunk', es: 'bebio|bebido', fr: 'bu' }[lc] + ')(?![a-z0-9])').test(f); };
 function vaWhose() {
   const m = tx('É o leite ou o medicamento? Não mudei nada. Diz «{a} de leite», ou escolhe a dose no ecrã.', { a: vaMl(90) }); toast(m); if (lgHands()) lgSay(m.replace(/[«»]/g, '')).then(() => { if (lgCtx) lgSheet(); }); return true;
 }
 // Every way of correcting the records by voice goes through vfAnswer (corrigir.js, rede.js): the question comes first, and while "Quanto
 // bebeu?" is open no correction reaches a dose
 if (typeof vfAnswer === 'function') { const vf1 = vfAnswer; vfAnswer = function (text) {
-  if (vaFirst(text)) return true; if (!vaIn() || !VT.qs.length || !/^(?:ml|big)$/.test(VT.qs[0].f) || !lgDraft.some(r => r.k === 'med')) return vf1(text);
-  const c = lgCtx, D = lgDraft.slice(), was = D.map(r => ({ ...r })), c0 = { edited: c.edited, vfix: c.vfix, said2: c.said2 && c.said2.slice() }, r = vf1(text); const i = D.findIndex((x, k) => was[k].k === 'med' && lgDraft.includes(x) && (x.dose !== was[k].dose || x.name !== was[k].name || x.k !== 'med')); if (!r || i < 0) return r;
+  if (vaFirst(text)) return true; qtNote(text); if (!lgCtx || !lgDraft.some(r => r.k === 'med')) return vf1(text);
+  // "acabou o biberão", said over a medicine still to confirm: it is for the timer, and no word of it is a name
+  if (vaOn() && !(VT && VT.live) && $('#sheet [data-a="lgsave"]')) { const run = vaRunning(), C = run.length ? vaRead(text, { lc: vaLc(), now: Date.now(), run }) : []; if (C.length && C.every(c => /^(?:stop|when|pause|resume|switch)$/.test(c.do)) && !vaRest(text, C, vaLc())) { if (!VT || VT.with !== lgCtx) vaNew(); VT.with = lgCtx; VT.run = run; VT.text = text; for (const c of C) { c.nm = c.ml > 0 && qtNamed(text.slice(c.a, c.b)); const d = vaDo(c, Date.now()); d.tap = 1; VT.did.push(d); } render(); lgSheet(); return true; } }
+  const open = vaIn() && VT.qs.length && /^(?:ml|big|whose)$/.test(VT.qs[0].f), R0 = qtR(vaLc()), f0 = qtFlat(text), milky = (R0.name.test(f0) || R0.drink.test(f0)) && !mdNamed(text).list.some(m => !m.odd); if (!open && !milky) return vf1(text);
+  const c = lgCtx, D = lgDraft.slice(), was = D.map(r => ({ ...r })), c0 = { edited: c.edited, vfix: c.vfix, said2: c.said2 && c.said2.slice() }, r = vf1(text); const i = D.findIndex((x, k) => was[k].k === 'med' && lgDraft.includes(x) && (x.dose !== was[k].dose || x.name !== was[k].name || x.k !== 'med')); if (!r || i < 0 || !open && D[i].name === was[i].name && D[i].k === 'med') return r;
   D.forEach((x, k) => { for (const f of Object.keys(x)) delete x[f]; Object.assign(x, was[k]); }); lgDraft.splice(0, lgDraft.length, ...D); Object.assign(c, c0); lgSheet(); return vaWhose();
 }; }
 // ---------- the other actions: every button of the app, said (107: 41 to 47) ----------
@@ -523,6 +678,31 @@ if (typeof vfAnswer === 'function') { const vf1 = vfAnswer; vfAnswer = function 
    of the sentence. where: what is opened first, in order. The patterns are of the whole clause, already without accents, articles,
    courtesies and hesitations (vaCut): a clause with one word more is no order, so what is told about the day is never taken for one.
    @x are the verbs of VA_V; {n} a number, {w} who logs, {m} a medicine, {k} a kind of record, {d} a date, {t} an hour, {x} the rest. */
+/* 108. Who stays with the baby (folha.js), and the names of the symptoms that have a button (saude.js), as they are said. They are written once
+   and put in the patterns where CARxx, SYxx, NTHxx and ANY are. */
+const VA_CARE = {
+  pt: 'avos?|avozinh[oa]|vovos?|vovozinha|ama|baba|babysitter|tia|tio|madrinha|padrinho|quem (?:fica|vai ficar|ficar|cuida|toma conta)(?: (?:com )?(?:ele|ela|dele|dela|bebe))?',
+  en: 'grandma|granny|nana|grandmother|grandpa|grandad|grandparents|babysitter|sitter|nanny|childminder|(?:whoever|who) (?:stays|looks after|is looking after|minds)(?: (?:him|her|baby))?',
+  es: 'abuel[oa]s?|yaya|canguro|ninera|babysitter|tia|tio|quien (?:queda|cuida|cuide|quede)(?: bebe)?',
+  fr: 'mamie|papi|papy|grands? (?:mere|pere|parents)|nounou|baby ?sitter|babysitter|tata|tonton|qui garde(?: bebe)?|garde bebe'
+};
+const VA_SY = {
+  pt: { tosse: 'tosse|tossir', nariz: 'nariz (?:muito )?(?:entupido|tapado)', vomito: 'vomitos?|vomitar', bolcar: 'bolcar muito', diarreia: 'diarreia', obstipacao: 'obstipacao|prisao (?:de )?ventre|obstipad[oa]', colicas: 'colicas?', manchas: 'manchas(?: (?:na )?pele)?', apetite: 'pouco apetite|falta (?:de )?apetite|sem apetite', choro: 'muito choro|chorar muito' },
+  en: { tosse: 'cough|coughing', nariz: '(?:stuffy|blocked|stuffed up|stuffed) nose|nose (?:is )?(?:stuffy|blocked)', vomito: 'vomiting', bolcar: 'spitting up(?: a lot)?', diarreia: 'diarrh?o?ea', obstipacao: 'constipation|constipated', colicas: 'colic', manchas: 'rash|spots(?: (?:on )?(?:the |his |her )?skin)?', apetite: '(?:poor|little|no|low) appetite', choro: 'crying a lot|lots of crying' },
+  es: { tosse: 'tos|tosiendo', nariz: 'nariz (?:tapada|taponada|congestionada)|congestion nasal', vomito: 'vomitos?', bolcar: 'regurgita mucho', diarreia: 'diarrea', obstipacao: 'estrenimiento|estrenid[oa]', colicas: 'colicos?', manchas: 'manchas(?: (?:en )?(?:la )?piel)?', apetite: 'poco apetito|falta (?:de )?apetito|sin apetito', choro: 'mucho llanto' },
+  fr: { tosse: 'toux', nariz: 'nez (?:bouche|pris)', vomito: 'vomissements?', bolcar: 'regurgitations?', diarreia: 'diarrhee', obstipacao: 'constipation|constipee?', colicas: 'coliques?', manchas: 'taches(?: (?:sur )?(?:la )?peau)?|boutons', apetite: '(?:peu|manque)(?: d)? appetit|sans appetit', choro: 'beaucoup de pleurs|pleure beaucoup' }
+};
+const VA_FEV = { pt: ['febre', 'já não tem febre'], en: ['fever', 'no longer has a fever'], es: ['fiebre', 'ya no tiene fiebre'], fr: ['fievre', 'il n’a plus de fièvre'] };
+const VA_LET = '[abcdefghijklmnopqrstuvwxyz]+', VA_NTHR = { pt: 'primeir[oa]|segund[oa]|terceir[oa]|quart[oa]|quint[oa]|ultim[oa]', en: 'first|second|third|fourth|fifth|last', es: 'primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|ultim[oa]', fr: 'premiere?|deuxieme|seconde?|troisieme|quatrieme|cinquieme|derniere?' };
+const vaFill = s => s.replace(/\b(CAR|SY|NTH)(pt|en|es|fr)\b|\bANY\b/g, (m, k, l) => k === 'CAR' ? VA_CARE[l] : k === 'SY' ? Object.values(VA_SY[l]).join('|') : k === 'NTH' ? VA_NTHR[l] : VA_LET);
+/* "está com tosse e nariz entupido", and nothing else but the names: the same symptoms the buttons write, [codes]. A word more ("muita tosse à noite"),
+   or a "não", and it stays as it was said. */
+const VA_SYLEAD = { pt: '(?:(?:o bebe|bebe|ele|ela) )?(?:ja )?(?:(?:esta|ta|anda|ficou|continua|tem|tem tido|teve)(?: com)?|com)', en: '(?:(?:the baby|baby|he|she) )?(?:is|has|s|has got|s got|got|had)(?: (?:a|an))?', es: '(?:(?:el bebe|bebe) )?(?:tiene|esta|tuvo|sigue)(?: con)?|con', fr: '(?:(?:le bebe|bebe|il|elle) )?(?:a|est)(?: (?:de la|du|des|le|la|les|de l))?' }, VA_SYAND = { pt: 'e|e com|e tem|com|mais', en: 'and|and a|and has|a', es: 'y|y la|y el|con|y con', fr: 'et|et le|et la|et des|et de la|et du|de la|le|du|des' };
+function vaSyIn(text, lc) { const L = VA_SY[lc] || {}, t = ' ' + vaFlat(text) + ' '; return Object.keys(L).filter(c => new RegExp(' (?:' + L[c] + ') ').test(t)); }
+function vaSyOnly(text, lc) {
+  const L = VA_SY[lc]; if (!L || typeof SA_SY !== 'object') return []; const one = '(?:' + Object.values(L).join('|') + ')', re = new RegExp('^(?:(?:' + VA_SYLEAD[lc] + ') )?' + one + '(?: (?:(?:' + VA_SYAND[lc] + ') )?' + one + ')*$');
+  return re.test(vaFlat(text)) ? Object.keys(SA_SY).filter(c => vaSyIn(text, lc).includes(c)) : [];
+}
 const VA_T = `tab:home¦l¦¦Hoje¦@o? (?:hoje|home|ecra hoje|inicio|ecra inicial|pagina inicial|tela inicial|ecra principal)¦(?:@o )?(?:back )?(?:go )?(?:home|today|home screen|today screen|start screen|main screen)¦@o? (?:hoy|inicio|pantalla inicio|pantalla hoy|pantalla principal)¦@o? (?:aujourd hui|accueil|ecran accueil|page accueil)
 tab:hist¦l¦¦Diário¦@o? (?:diario|historico|pagina diario|separador diario)¦@o? (?:diary|history|journal)¦@o? (?:diario|historial)¦@o? (?:journal|historique)
 tab:health¦l¦¦Bebé¦@o (?:bebe|separador bebe|parte bebe|aba bebe|pagina bebe)¦@o? (?:baby|baby tab|baby page)¦@o (?:bebe|pestana bebe|parte bebe)¦@o? (?:bebe|onglet bebe|page bebe)
@@ -593,6 +773,25 @@ setflag:0¦l¦¦Completo¦(?:(?:@n|@s|@o)? (?:ecra|modo|tela) (?:inicial )?compl
 setsex:f¦l¦¦Rapariga¦(?:bebe )?(?:e |@s )?(?:menina|rapariga)¦(?:it s |she s |baby is )?girl¦(?:es |bebe es )?nina¦(?:c est |bebe est )?fille
 setsex:m¦l¦¦Rapaz¦(?:bebe )?(?:e |@s )?(?:menino|rapaz)¦(?:it s |he s |baby is )?boy¦(?:es |bebe es )?nino¦(?:c est |bebe est )?garcon
 setdob¦l¦¦Definir a data de nascimento¦(?:@o|@s) (?:data|dia) nascimento(?: bebe)?¦(?:@o|@s) (?:birth date|date birth|birthday|date of birth|birth)¦(?:@o|@s) fecha nacimiento¦(?:@o|@s) (?:date naissance)
+turno¦l¦¦Passar o turno¦(?:(?:vamos )?(?:passa|passar|passo|entrega|entregar) turno(?: noite)?|(?:@o )?passagem turno)¦(?:(?:hand over|hand off)(?: shift)?|(?:hand|pass) shift(?: over)?)¦(?:pasa|pasar|paso|entrega|entregar) turno(?: noche)?¦(?:passe|passer|passons) (?:tour|garde|relais)(?: nuit)?
+turno:{w}¦l¦¦Passar o turno¦(?:vamos )?(?:passa|passar|passo|passe|entrega|entregar|entrego|da|dar) turno(?: noite)? {w}¦(?:(?:hand over|hand off|hand|pass|give) shift(?: over)? {w}|hand over {w})¦(?:pasa|pasar|pasale|paso|entrega|entregar|entregale|dale) turno(?: noche)? {w}¦(?:passe|passer|passons|donne|donner) (?:tour|garde|relais)(?: nuit)? {w}
+tutext¦c¦turno¦Partilhar como texto¦(?:@p (?:passagem|resumo) turno|(?:@m|@o) texto (?:com )?passagem turno|passagem turno (?:como |por )?texto)¦@p (?:shift )?handover(?: as)?(?: text)?¦@p (?:cambio|paso|resumen) turno¦@p (?:passage|resume) (?:relais|garde)
+tucopy¦d¦turno>tutext¦Copiar¦@c (?:passagem|resumo) turno¦@c (?:shift )?handover¦@c (?:cambio|paso|resumen) turno¦@c (?:passage|resume) (?:relais|garde)
+tuhor¦l¦msub:remind¦Horário do turno¦(?:(?:@o|@s) )?(?:horarios?|horas) turnos?¦(?:(?:@o|@s) )?shift (?:schedule|hours|times)¦(?:(?:@o|@s) )?(?:horarios?|horas) turnos?¦(?:(?:@o|@s) )?(?:horaires?|heures) (?:gardes?|relais|tours?)
+tuhoff¦C¦msub:remind>tuhor¦Desligar o horário¦@f (?:horarios?|horas) turnos?¦(?:@f shift (?:schedule|hours|times)|(?:turn|switch) shift (?:schedule|hours|times) off)¦@f (?:horarios?|horas) turnos?¦@f (?:horaires?|heures) (?:gardes?|relais|tours?)
+tuhdel¦C¦¦Tirar¦@d (?:(?:NTHpt) (?:turno|mudanca)|mudanca)(?: (?:horario )?turno| horario)?¦@d (?:(?:NTHen) (?:shift|change)|change)(?: (?:shift )?schedule)?¦@d (?:(?:NTHes) (?:turno|cambio)|cambio)(?: (?:horario )?turno| horario)?¦@d (?:(?:NTHfr) (?:tour|garde|relais|changement)|changement)(?: horaire)?
+calmo:1¦l¦¦Modo calmo¦(?:(?:@n|@s|entra|entrar) )?modo (?:calmo|tranquilo)¦(?:(?:@n|@s) )?(?:it )?(?:on )?calm mode(?: on)?¦(?:(?:@n|@s) )?modo (?:tranquilo|calma|calmado)¦(?:(?:@n|@s) )?mode calme
+calmo:0¦l¦¦Desligar o modo calmo¦@f modo (?:calmo|tranquilo)¦(?:(?:@f|leave|exit) calm mode|(?:turn|switch) calm mode off)¦(?:@f|sal|salir) modo (?:tranquilo|calma|calmado)¦(?:@f|sors|quitte|quitter) mode calme
+acomp¦l¦msub:phone¦O que quero acompanhar¦(?:(?:(?:@o|@s) )?que (?:acompanhar|seguir)|@s que aparece(?: ecra)?(?: hoje| inicio)?|@s cartoes(?: hoje)?)¦(?:(?:(?:@o|@s) )?what (?:follow|track)|@s what shows?(?: on)?(?: today| home)?|@s cards(?: today)?)¦(?:(?:(?:@o|@s) )?que (?:seguir|acompanar)|@s que (?:aparece|sale)(?: hoy| inicio)?|@s tarjetas(?: hoy)?)¦(?:(?:(?:@o|@s) )?que suivre|@s qu(?:e|i) (?:s )?affiche(?: aujourd hui)?|@s cartes(?: aujourd hui)?)
+foedit¦l¦folha¦Escrever a folha¦(?:@e|escreve|escrever|preenche|preencher|completa|completar) folha(?: (?:CARpt))?¦(?:@e|write|fill|fill out|complete) (?:(?:CARen)(?: s)? )?sheet(?: (?:CARen))?¦(?:@e|escribe|escribir|rellena|rellenar|completa|completar) (?:hoja|ficha)(?: (?:CARes))?¦(?:@e|ecris|ecrire|remplis|remplir|complete|completer) (?:fiche|feuille)(?: (?:CARfr))?
+foshare¦c¦folha¦Partilhar ou imprimir¦(?:(?:@p|imprime|imprimir) folha(?: (?:com )?(?:CARpt))?(?: pdf)?|(?:@m|guarda|guardar) (?:folha(?: (?:CARpt))? pdf|pdf folha(?: (?:CARpt))?))¦(?:(?:@p|print|print out) (?:(?:CARen)(?: s)? )?sheet(?: (?:CARen))?(?: (?:as )?pdf)?|(?:@m|save) (?:(?:CARen)(?: s)? )?sheet(?: (?:CARen))? (?:as )?pdf)¦(?:(?:@p|imprime|imprimir) (?:hoja|ficha)(?: (?:CARes))?(?: pdf)?|(?:@m|guarda|guardar) (?:hoja|ficha)(?: (?:CARes))? pdf)¦(?:(?:@p|imprime|imprimer) (?:fiche|feuille)(?: (?:CARfr))?(?: pdf)?|(?:@m|enregistre|enregistrer) (?:fiche|feuille)(?: (?:CARfr))? pdf)
+folha¦l¦¦Folha para quem fica com o bebé¦(?:que(?: que)? (?:CARpt) (?:precisa|precisam|tem|deve|devem)(?: que)? saber|que(?: que)? (?:precisa|tem|deve)(?: que)? saber (?:CARpt)|@o folha(?: (?:CARpt|bebe))?|folha (?:CARpt))¦(?:what (?:(?:does|do|should|must) )?(?:CARen) (?:needs? |has |have )?know|@o (?:(?:CARen)(?: s)? )?sheet(?: (?:CARen))?|(?:CARen)(?: s)? sheet|sheet (?:CARen))¦(?:que (?:necesita|necesitan|tiene|tienen|debe|deben)(?: que)? saber (?:CARes)|que (?:CARes) (?:necesita|tiene|debe)(?: que)? saber|@o (?:hoja|ficha)(?: (?:CARes))?|(?:hoja|ficha) (?:CARes))¦(?:(?:qu )?que (?:CARfr) doi(?:t|vent) savoir|que doi(?:t|vent) savoir (?:CARfr)|@o (?:fiche|feuille)(?: (?:CARfr))?|(?:fiche|feuille) (?:CARfr))
+syend¦w¦¦Já passou¦(?:(?:SYpt) (?:passou|passaram|acabou|acabaram|sarou|sararam|desapareceu|desapareceram|foi embora)|(?:passou|passaram|acabou|acabaram|sarou) (?:SYpt)|nao (?:(?:tem|ha|esta) )?(?:mais )?(?:com )?(?:febre (?:nem )?)?(?:SYpt)(?: (?:nem )?(?:com )?(?:SYpt|febre))*(?: mais)?|deixou (?:de )?ter (?:SYpt))¦(?:(?:(?:his|her) )?(?:SYen) (?:(?:is|has|s) )?(?:gone(?: away)?|over|stopped|cleared up)|(?:(?:he|she|baby) )?(?:doesn t have|does not have|no longer has|has no more|no more|stopped) (?:fever (?:or )?)?(?:SYen)(?: (?:or )?(?:SYen|fever))*(?: any more| anymore)?|(?:he|she|baby) (?:has )?(?:stopped|s stopped) (?:SYen))¦(?:(?:paso|pasaron|acabo|acabaron) (?:SYes)|(?:SYes) (?:ha pasado|han pasado|paso|pasaron|acabo|desaparecio)|no (?:tiene )?(?:mas )?(?:fiebre (?:ni )?)?(?:SYes)(?: (?:ni )?(?:SYes|fiebre))*(?: mas)?)¦(?:(?:SYfr) (?:(?:est|sont) )?(?:passee?s?|finie?s?|partie?s?|disparue?s?)|(?:(?:il|elle|bebe) )?(?:n )?plus (?:fievre (?:ni )?)?(?:SYfr)(?: (?:ni )?(?:SYfr|fievre))*)
+foods¦l¦¦Alimentos experimentados¦(?:que (?:que )?(?:alimentos )?(?:que )?(?:(?:ele|ela|bebe) )?(?:provou|experimentou)|@o alimentos (?:que )?(?:(?:ele|ela|bebe) )?(?:provou|experimentou)|(?:@o )?(?:lista )?alimentos (?:provados|experimentados))¦(?:(?:which|what) foods? (?:has|have) (?:he|she|baby|we) tried|@o foods (?:already )?tried|foods (?:already )?tried)¦(?:que (?:alimentos |comidas )?(?:ha|hemos) probado|(?:@o )?(?:lista )?alimentos (?:probados|(?:que )?ha probado))¦(?:(?:quels|que) aliments? (?:t )?(?:il |elle |bebe )?(?:deja )?(?:goutes?|essayes?)|(?:@o )?(?:liste )?aliments (?:deja )?(?:goutes?|essayes?))
+sgopen¦w¦msub:baby¦Alergias e doenças crónicas¦(?:@a (?:que tem )?(?:alergia|intolerancia)(?: nova)?(?:{x})?|@a (?:doenca cronica|doenca|alergia ou doenca)|(?:@o )?alergias)¦(?:@a (?:(?:ANY) )?(?:allergy|intolerance)(?:{x})?|@a (?:chronic )?(?:condition|illness)|(?:@o )?allergies)¦(?:@a (?:alergia|intolerancia)(?: nueva)?(?:{x})?|@a enfermedad(?: cronica)?|(?:@o )?alergias)¦(?:@a (?:allergie|intolerance)(?:{x})?|@a maladie(?: chronique)?|(?:@o )?allergies)
+sgdel¦c¦msub:baby¦Apagar da lista?¦@d (?:alergia|intolerancia|doenca(?: cronica)?)(?:{x})?¦@d (?:(?:ANY) )?(?:allergy|intolerance|(?:chronic )?condition)(?:{x})?¦@d (?:alergia|intolerancia|enfermedad(?: cronica)?)(?:{x})?¦@d (?:allergie|intolerance|maladie(?: chronique)?)(?:{x})?
+paconv¦l¦¦Tenho um convite¦(?:tenho|recebi|deram|mandaram) convite(?: (?:familia|mae|pai))?¦(?:i )?(?:have|got|received|ve got) invite(?: family)?¦(?:tengo|recibi) invitacion(?: familia)?¦(?:recu )?invitation(?: famille)?
+pahide¦w¦msub:family¦Já não se usa¦(?:telemovel|telefone|celular) nao se (?:usa|utiliza)(?: mais)?¦(?:that )?phone (?:isn t|is not|is no longer|no longer) used(?: any ?more| anymore)?¦(?:movil|telefono) no usa(?: mas)?¦telephone (?:n )?(?:est )?plus utilise
 setshift¦l¦msub:remind¦Todos¦(?:(?:@f turno(?: noite)?|(?:lembretes|turno) (?:tocam )?(?:todos|toda gente)|ninguem turno|nao ha turno)|(?:acaba|termina|acabou) turno(?: noite)?)¦(?:(?:@f (?:night )?shift|no shift|reminders everyone|everyone s shift)|(?:@d|end) (?:night )?shift)¦(?:@f turno(?: noche)?|turno todos|recordatorios todos)¦(?:@f (?:tour|garde)(?: nuit)?|rappels tout monde)
 setshift:{w}¦l¦msub:remind¦Quem está de turno recebe os lembretes¦(?:(?:turno(?: noite)?(?: hoje)?(?: e)? {w}|{w} (?:(?:fica|esta|faz)(?: de)? )?turno(?: noite)?|@s turno(?: noite)? {w})|(?:hoje |noite )?fica {w} turno(?: noite)?)¦(?:(?:{w} s (?:night )?shift|{w} is on shift|(?:night )?shift {w}|{w} on shift)|{w} (?:has|does|takes) (?:night )?shift)¦(?:(?:turno(?: noche)? (?:es )?{w}|{w} (?:esta|hace) turno(?: noche)?)|{w} tiene turno(?: noche)?)¦(?:(?:tour(?: nuit)? {w}|garde(?: nuit)? {w}|{w} est garde(?: nuit)?)|{w} (?:a|fait) garde(?: nuit)?)
 notif¦d¦msub:phone¦Ativar notificações de lembrete¦(?:@n )?(?:notificacoes|lembretes telemovel|notificacoes lembrete)¦(?:@n )?notifications¦(?:@n )?notificaciones¦(?:@n )?notifications
@@ -844,14 +1043,14 @@ const VA_KIND = { pt: { nappy: 'fraldas?', breast: 'mamadas?|mama|peito', bottle
 const VA_MON = { pt: 'janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro', en: 'january february march april may june july august september october november december', es: 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre', fr: 'janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre' };
 let vaRowsMem = null; const VA_X = {};
 function vaRows() {
-  return vaRowsMem || (vaRowsMem = VA_T.trim().split('\n').map(l => { const [k, how, via, name, ...p] = l.split('¦'), m = /^([^:=]+)(?::([^=]*))?(?:=(.*))?$/.exec(k); return { k, how, via: via ? via.split('>') : [], name, p, a: m[1], v: m[2], val: m[3] }; }));
+  return vaRowsMem || (vaRowsMem = vaFill(VA_T).trim().split('\n').map(l => { const [k, how, via, name, ...p] = l.split('¦'), m = /^([^:=]+)(?::([^=]*))?(?:=(.*))?$/.exec(k); return { k, how, via: via ? via.split('>') : [], name, p, a: m[1], v: m[2], val: m[3] }; }));
 }
 const vaRow = k => vaRows().find(r => r.k === k);
 const vaEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Names that are only known on this phone: who logs, the medicines.
 function vaNames(o) {
   const F = L => L.filter(Boolean).map(x => [vaFlat(x), x]); const W = o.who || (typeof carers === 'function' ? carers() : ['Pai', 'Mãe']), M = o.meds || (typeof S === 'function' ? S().meds.filter(m => m.name).map(m => m.name) : []);
-  const w = F(W), extra = { Pai: 'dad daddy papa', 'Mãe': 'mae mum mom mummy mama maman' }; for (const n of W) for (const e of (extra[n] || '').split(' ').filter(Boolean)) w.push([e, n]); if (typeof tr === 'function') for (const n of W) w.push([vaFlat(tr(n)), n]);
+  const w = F(W), extra = { Pai: 'dad daddy papa papai', 'Mãe': 'mae mum mom mummy mama maman mamae' }; for (const n of W) for (const e of (extra[n] || '').split(' ').filter(Boolean)) w.push([e, n]); if (typeof tr === 'function') for (const n of W) w.push([vaFlat(tr(n)), n]);
   const m = F(M); for (const [f, x] of m.slice()) if (/^vitamina /.test(f)) m.push([f.replace(/^vitamina/, 'vitamin'), x], [f.replace(/^vitamina/, 'vitamine'), x]);
   return { w, m, own: new Set(W.map(vaFlat)) };
 }
@@ -862,7 +1061,8 @@ const vaFlat = s => vaFold(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const VA_PART = 'parte|pagina|separador|zona|seccao|area|part|page|section|tab|seccion|pestana|partie|onglet|rubrique';
 const VA_PLUS = { t: 'horas h am pm meia media', kg: 'quilos quilo kg kilos kilo gramas grama gramos grams grammes', cm: 'cm centimetros centimetres centimeters' };
 function vaRegs(lc) { return VA_X[lc] || (VA_X[lc] = { L: vaRows().map((r, n) => ({ r, n, src: r.p[['pt', 'en', 'es', 'fr'].indexOf(lc)] })).filter(x => x.src), room: new Map(), key: '' }); }
-const VA_SETS = {}, vaSets = lc => VA_SETS[lc] || (VA_SETS[lc] = { cut: new Set(VA_CUT[lc].s.split(' ').map(vaFold)), join: new Set(VA_CUT[lc].j.split(' ').map(vaFold)), drop: new RegExp('(?<![a-z0-9@{\\\\])((?:' + VA_CUT[lc].s.split(' ').map(vaFold).filter(w => /^[a-z]+$/.test(w)).join('|') + ') )(?![?*])', 'g') });
+const VA_SETS = {}, vaSets = lc => VA_SETS[lc] || (VA_SETS[lc] = { cut: new Set(VA_CUT[lc].s.split(' ').map(vaFold)), join: new Set(VA_CUT[lc].j.split(' ').map(vaFold)), drop: new RegExp('(?<![a-z0-9@{\\\\])((?:' + VA_CUT[lc].s.split(' ').map(vaFold).filter(w => /^[a-z]+$/.test(w)).join('|') + ') )(?![?*])', 'g'),
+  go: new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + '|' + VA_GO[lc] + ')(?: |$)'), verbs: new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + ')(?= )'), corr: new RegExp('^(?:' + VA_CUT[lc].no + ')(?: |$)'), off: new RegExp('^(?:' + VA_CUT[lc].off + ')$') });
 function vaReady(lc, N) { const X = vaRegs(lc), key = JSON.stringify([N.w, N.m]); if (X.key !== key) { X.key = key; X.N = N; X.names = new Set(N.w.concat(N.m).flatMap(x => x[0].split(' '))); X.room.clear(); for (const x of X.L) x.re = null; } return X; }
 /* Which patterns have a place where this word can be: by its first two letters at the beginning of a word of the pattern, of a verb
    (@x) or of a gap ({k}). It may say yes to one that has not, never no to one that has. */
@@ -898,19 +1098,21 @@ function vaCut(text, lc) {
    as mãos livres"); "não, …" puts right the one before; "esquece" takes it back. rest: what is no order, for the records. */
 function vaParse(text, o) {
   o = o || {}; const lc = o.lc || vaLc(); text = String(text || '').normalize('NFC'); const out = []; if (!text.trim() || text.length > 4000) { out.rest = text; return out; }
-  const K = vaCut(text, lc), N = vaNames(o), X = vaReady(lc, N), C = VA_CUT[lc], n = K.length, start = k => !k || K[k - 1].sep || K[k - 1].join || K[k - 1].cut && start(k - 1), end = k => k >= n || K[k].sep || K[k].join;
+  const K = vaCut(text, lc), N = vaNames(o), X = vaReady(lc, N), n = K.length, start = k => !k || K[k - 1].sep || K[k - 1].join || K[k - 1].cut && start(k - 1), end = k => k >= n || K[k].sep || K[k].join;
   // the words of a name ("vitamin D") are never lost, nor do they end a clause
   for (const [f] of N.w.concat(N.m)) { const T = f.split(' '); if (T.length > 1 || f.length > 2) for (let k = 0; k + T.length <= n; k++) if (T.every((t, q) => K[k + q].f === t)) for (let q = 0; q < T.length; q++) K[k + q].cut = K[k + q].join = false; }
   const words = (i, j) => { const w = []; for (let k = i; k < j; k++) if (!K[k].sep && !K[k].join && (!K[k].cut)) w.push(K[k].f); return w.join(' '); };
   const full = (i, j) => { const w = []; for (let k = i; k < j; k++) if (!K[k].sep) w.push(K[k].f); return w.join(' '); };
   // what is only the name of a thing, with no verb, is not an order by itself in three cases: a colour, a day, a boy or a girl told of
   // ("está roxo", "bom dia"), a name spoken to ("mamou, mãe"), and "que fazer?", that is a call for help. The others are weak: see the end
-  const go = new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + '|' + VA_GO[lc] + ')(?: |$)'), weak = w => !go.test(w), IS = /^(?:e|it|i|c|je|es|soy|he|she)$/;
+  const { go, verbs, corr, off } = vaSets(lc), weak = w => !go.test(w), IS = /^(?:e|it|i|c|je|es|soy|he|she)$/;
   // a name alone is somebody being spoken to; "é a Mãe" says who it is
   const bare = (c, w, i, j) => {
     // "troca de mama" is of the breast; who logs is "mamã". And an order about a name that was not found is none
     if (c && /^(?:setme|setshift)$/.test(c.a) && lc !== 'en' && !N.own.has('mama')) for (let q = i; q < j; q++) if (/^mama$/i.test(text.slice(K[q].i, K[q].j))) return null;
     if (c && c.bad) return null;
+    // "já não tem tosse" says it is over; "não tem tosse" only tells how it is, and "a tosse já passou?" asks
+    if (c && c.a === 'syend' && (/^(?:nao|no|(?:(?:he|she|baby) )?does(?:n t| not)) /.test(w) && !/ (?:ja|ya|mais|mas|more|anymore|longer) /.test(' ' + full(i, j) + ' ') || K.slice(i, j + 1).some(k => k.f === '?'))) return null;
     // "corrige a noite, adormeceu às dez", "muda o dia": the night of the diary, not the look of the app ("muda para noite" is)
     if (c && c.a === 'settheme' && /^(?!(?:tema|modo|theme|mode|ecra|tela|pantalla|ecran) )\S+ (?:noite|dia|night|day|noche|nuit|jour)$/.test(w) && !/ (?:para|pra|to|a|en|em|on|tema|modo) /.test(full(i, j).replace(/ [ao] (?=noite|dia)/, ' ').replace(/ (?=(?:noche|nuit|jour)$)/, ' '))) return null;
     if (!c || !weak(w) && !/^(?:a|an|the|o|os|um|uma|el|la|un|una|le|les|une)$/.test(K[i].f)) return c; const raw = full(i, j); // ("a record" is no "record")
@@ -922,7 +1124,7 @@ function vaParse(text, o) {
     c.weak = true; return c;
   };
   const hit = (w, i, j) => { if (!w) return null; let L = null; for (const q of new Set(w.split(' '))) { const M = vaRoom(X, lc, q); L = L ? L.filter(x => M.re.test(x.src)) : M.all || (M.all = X.L.filter(x => M.re.test(x.src))); if (!L.length) return null; } for (const x of L) { const m = (x.re || vaMake(x, X, lc)).exec(w); if (m) return bare(vaMade(x, m, N, lc, (w) => { let k = j, q = w.split(' ').length; while (q && k > i) { k--; if (!K[k].sep && !K[k].join && !K[k].cut) q--; } while (k > i && K[k - 1].cut && !K[k - 1].sep) k--; return text.slice(K[k].i, K[j - 1].j); }), w, i, j); } return null; };
-  const verbs = new RegExp('^(?:' + Object.values(VA_V[lc]).join('|') + ')(?= )'), corr = new RegExp('^(?:' + C.no + ')(?: |$)'), off = new RegExp('^(?:' + C.off + ')$'); let verb = '', last = -1;
+  let verb = '', last = -1;
   for (let k = 0; k < n;) {
     if (K[k].sep || K[k].join || !start(k)) { k++; continue; }
     const ends = []; for (let j = k + 1; j <= n && ends.length < 4 && j - k <= 24; j++) if (end(j)) ends.push(j); let got = null, e = -1, fix = false, i0 = k;
@@ -959,7 +1161,7 @@ const vaSeen = el => !!el && !el.disabled && (el.checkVisibility ? el.checkVisib
 const vaOpen = () => document.body.classList.contains('open'), vaRoot = () => vaOpen() ? $('#sheet') : document;
 const vaWait = ms => new Promise(k => setTimeout(k, ms));
 function vaFind(c) {
-  const R = vaRoot(), q = s => { try { return [...R.querySelectorAll(s)].filter(vaSeen); } catch (e) { return []; } };
+  const R = vaRoot(), q = s => { try { return [...R.querySelectorAll(s)].filter(e => vaSeen(e) && (R !== document || !e.closest('#sheet'))); /* (a closed sheet keeps what it had) */ } catch (e) { return []; } };
   if (c.a === 'campo') { const [x, y] = String(c.v).split('.'), id = c.v === 'select-one' ? '[data-lc2="lang"]' : x === 'med' ? `[data-m="${y}"]` : `[data-s="${c.v}"],[data-lc="${c.v}"],[data-dev="${c.v}"],#${CSS.escape(c.v)},[data-c="${c.v}"]`; let L = [...R.querySelectorAll(id)].filter(e => vaSeen(e) || vaSeen(e.closest('label'))); if (x === 'med' && c.med) { const m = S().meds.find(z => z.name === c.med); L = L.filter(e => m && e.dataset.mid === m.id); } return L[0] || (c.v === 'import' ? R.querySelector('input[type=file]') : c.v === 'cal' ? R.querySelector('[data-s="cal"]') : null); }
   const L = q(`[data-a="${c.a}"]`); return (c.v != null ? L.find(e => (e.dataset.v || '') === c.v) : null) || (c.v == null || VA_ANYV.test(c.a) ? L[0] : null) || null;
 }
@@ -967,7 +1169,7 @@ const VA_ANYV = /^(?:famcopy|sharecopy|sharesend|sharedel|bkread|backupask|svget
 // These need the button itself, with what is around it; the others do the same from anywhere.
 const VA_BTN = /^(?:askspeak|askmore|handok|askalertseen|bklater|joinretry|pjtry|askadd|askmiss|msopen|msnew|askex|bag|babygo|btcount|sum(?:copy|share|go)|micprobe|micdl|mictest|micxreset|voskstop|voskwant|svback|smk)$/;
 const vaStub = c => { const b = document.createElement('button'); b.dataset.a = c.a; if (c.v != null) b.dataset.v = c.v; if (c.a === 'setflag') b.dataset.k = 'simple'; return b; };
-const vaUi = () => ({ nav: [tab, hsub, sub, asub, msub, viewDay, growthTab, guideTopic, typeof grP !== 'undefined' ? grP : 0, typeof grOff !== 'undefined' ? grOff : 0], ls: ['theme', 'size', 'simple', 'dawn', 'deep', 'handsFree', 'askAlerts', 'askNew', 'awake', 'me', 'milk'].map(k => [k, LS.get(k, null)]), cor: typeof thNow === 'function' ? thNow() : '', me, s: JSON.parse(JSON.stringify(S())), y: scrollY });
+const vaUi = () => ({ nav: [tab, hsub, sub, asub, msub, viewDay, growthTab, guideTopic, typeof grP !== 'undefined' ? grP : 0, typeof grOff !== 'undefined' ? grOff : 0], ls: ['theme', 'size', 'simple', 'dawn', 'deep', 'handsFree', 'askAlerts', 'askNew', 'awake', 'me', 'milk', 'calm', 'see'].map(k => [k, LS.get(k, null)]), cor: typeof thNow === 'function' ? thNow() : '', me, s: JSON.parse(JSON.stringify(S())), y: scrollY });
 let VU = null, VQ = null; // VU: what the last order changed and can be put back; VQ: an order waiting for "sim"
 function vaPutBack(u) {
   const n = vaUi(); [tab, hsub, sub, asub, msub, viewDay, growthTab, guideTopic] = u.nav; if (typeof grP !== 'undefined' && u.nav[8]) { grP = u.nav[8]; grOff = u.nav[9]; if (typeof grReset === 'function') grReset(); }
@@ -1009,15 +1211,57 @@ const VA_DO = {
   last(kind) { const ok = r => !kind ? true : kind === 'bottle' || kind === 'breast' || kind === 'solid' ? r.k === 'feed' && r.m === kind : r.k === kind; return [...recs.values()].filter(r => !r.x && r.ts && EVENT_KINDS.includes(r.k) && ok(r) && r.ts <= Date.now() + 6e4).sort((a, b) => b.ts - a.ts)[0]; },
   edit(c) { const r = VA_DO.last(c.kind); if (!r) return tr('Não há nenhum registo desses.'); A.edit(Object.assign(vaStub({ a: 'edit' }).dataset, { id: r.id })); return ''; },
   delask(c) { const m = VA_DO.edit(c); if (m) return m; const b = $('#sheet [data-a="delask"]'); if (b) b.click(); return ''; },
+  // "a tosse já passou": the newest one that is still there. One with other symptoms in it ends with all of them: that is said, and asked
+  async syend(c) {
+    const L = vaSyAll(c); if (!L.length) return tr('Não há nenhum sintoma desses por terminar.'); const said = vaSyIn(c.text, vaLc()), val = L.map(saText).join(', ');
+    if (L.some(r => r.sy.some(x => !said.includes(x)))) { if (!await vaAskFirst({ ...c, val })) return tr('Não mudei nada.'); document.body.classList.remove('open'); }
+    for (const r of L) EXTRA_ACTIONS.syend({ id: r.id }); if (L.length === 1) return '';
+    // more than one record: "Anular" puts all of them back
+    LS.set('lgLast', L.map(r => r.id)); const el = $('#toast'); el.innerHTML = `<span data-t>${esc(tx('Já passou: {a}', { a: val }))}</span><button data-a="lgundo">Anular</button>`; if (typeof trDom === 'function') trDom(el); return '';
+  },
+  // with the name that was said already written; who said it is never guessed
+  async sgopen(c) {
+    await vaPath(c); const lc = vaLc(), add = new RegExp('^(?:' + VA_V[lc].a + ')(?= )').test(vaCut(c.text, lc).filter(k => !k.cut && !k.sep).map(k => k.f).join(' ')), card = $('#sg'); if (!add || c.x == null && /\b(?:alergias|allergies)\b/.test(vaFlat(c.text))) { if (card) card.scrollIntoView({ block: 'start' }); return card ? null : tr('Agora não dá.'); }
+    EXTRA_ACTIONS.sgopen({ v: '' }); const n = vaSgName(c), el = $('#sg-t'); if (n && el) el.value = n; return '';
+  },
+  async sgdel(c) {
+    const L = sgList(), n = vaFlat(vaSgName(c)), hit = n ? L.filter(x => { const t = vaFlat(x.t); return t === n || (' ' + t + ' ').includes(' ' + n + ' ') || (' ' + n + ' ').includes(' ' + t + ' '); }) : L; if (!L.length || n && !hit.length) return tr('Não está na lista das alergias e doenças.');
+    if (hit.length === 1) { EXTRA_ACTIONS.sgdel({ v: hit[0].id }); return ''; } await vaPath(c); const card = $('#sg'); if (card) card.scrollIntoView({ block: 'start' }); return tr('Há mais do que uma: toca na que queres apagar.');
+  },
+  tuhdel(c) { const min = tuF.seg.length < 3; if (!min && c.i0 != null) tuF.seg.splice(c.i0, 1); tuHorSheet(true); return min ? tr('O horário precisa de pelo menos duas mudanças.') : ''; },
+  async pahide(c) { await vaPath(c); const B = [...document.querySelectorAll('[data-a]')].filter(b => b.dataset.a === c.a && vaSeen(b)); if (B.length === 1) { B[0].click(); return ''; } if (B.length) { vaPoint(B[0]); return tr('Há mais do que um telemóvel: toca no que já não se usa.'); } return tr('Não há nenhum telemóvel para tirar da lista.'); },
   dawn(c) { const off = new RegExp('^(?:' + VA_V[vaLc()].f + ')(?= )').test(vaFold(c.text || '').trim()), on = !!LS.get('dawn', false); if (off !== on && c.text) return tr(on ? 'O ecrã de madrugada já está aberto.' : 'O ecrã de madrugada já está fechado.'); A.dawn(); return null; }
 };
+// The newest open record of each symptom that was said, without repeating one
+const vaSyAll = c => { const L = list('sym').filter(saIsOpen).sort((a, b) => b.ts - a.ts); return [...new Set(vaSyIn(c.text, vaLc()).map(x => L.find(r => r.sy.includes(x))).filter(Boolean))]; };
+const vaSyOpen = c => vaSyAll(c)[0] || null;
+// the name in "adiciona uma alergia ao ovo", "remove the egg allergy"
+function vaSgName(c) {
+  let n = String(c.x || '').trim(); if (!n && vaLc() === 'en') { const m = /([\p{L}'’]+) (?:allergy|intolerance)\b/iu.exec(c.text); if (m && !/^(?:an?|the|new|my|his|her|this|that|add|log|record|write|make|note|delete|remove|erase|clear)$/i.test(m[1])) n = m[1]; }
+  n = n.replace(/^(?:(?:à|ao|às|aos|a|o|as|os|al|el|la|los|las|to|the|aux?|les?|l|de|do|da|del|du|des|d)(?: |['’]))+/i, '').replace(/ (?:da|de la|from the|de) list[ae]?$/i, '').replace(/[.!?,;]+$/, '').trim(); return n.charAt(0).toUpperCase() + n.slice(1);
+}
+/* "Tira o segundo turno": which one, before it is asked; what is already on the open sheet is kept. '' when there is none to take out.
+   Nothing is saved until "Guardar o horário". */
+function vaTurnAsk(c) {
+  if (typeof tuHorSheet !== 'function') return ''; if ($('#sheet [data-tuh]') && vaOpen()) tuHorRead(); else tuHorSheet();
+  const lc = vaLc(), t = vaFlat(c.text), n = VA_NTH[lc].findIndex(x => new RegExp('(?:^| )(?:' + x + ')(?: |$)').test(t)), L = tuF.seg, i = c.i0 != null ? c.i0 : n === 5 || n < 0 ? L.length - 1 : n;
+  if (L.length > 2 && !L[i]) { vaMsg(tr('Essa mudança não existe.')); return ''; } if (L[i]) { c.i0 = i; c.val = L[i].filter(Boolean).join(' '); } return true;
+}
+/* The hours, said to their sheet: "o Pai a partir das 21", "o segundo é a Mãe". The one with that hour, or the first with nobody; true when it was that. */
+function vaTurn(text) {
+  const lc = vaLc(), N = vaNames({}), t = ' ' + vaFlat(text).replace(/(\d) (\d\d)(?= |$)/g, '$1:$2') + ' ', D = NLU_NUM[lc].w, w = N.w.filter(x => t.includes(' ' + x[0] + ' ')); if (new Set(w.map(x => x[1])).size !== 1) return false;
+  let h = null; for (const x of t.trim().split(' ')) { const m = /^(\d{1,2})(?::(\d\d)|h(\d\d)?)?$/.exec(x), v = m ? +m[1] : typeof D[x] === 'number' && !/^(?:um|uma|un|una|une|one|a|an)$/.test(x) ? D[x] : /^(?:meia noite|midnight|medianoche|minuit)$/.test(x) ? 0 : null; if (v != null && v < 24 && h == null) h = [v, m ? +(m[2] || m[3] || 0) : 0]; } if (/ (?:meia noite|midnight|medianoche|minuit) /.test(t)) h = [0, 0];
+  if (h && h[0] < 12 && / (?:noite|tarde|pm|noche|soir|night|evening) /.test(t) && !/ (?:madrugada|manha|am) /.test(t)) h[0] += 12; if (h && h[1] > 59) return false;
+  tuHorRead(); const L = tuF.seg, hm2 = h && String(h[0]).padStart(2, '0') + ':' + String(h[1]).padStart(2, '0'), nth = VA_NTH[lc].findIndex(x => new RegExp(' (?:' + x.replace(/^\d\|/, '') + ') ').test(t)); let i = nth === 5 ? L.length - 1 : nth; if (i < 0 && h) i = L.findIndex(x => x[0] === hm2); if (i < 0) i = L.findIndex(x => !x[1]); if (i < 0 || !L[i]) { vaMsg(tr('Diz qual: «o segundo é a Mãe».')); return true; }
+  if (hm2) L[i][0] = hm2; L[i][1] = w[0][1]; tuHorSheet(true); vaMsg(L[i].filter(Boolean).join(' ')); return true;
+}
 /* One order. Says how it went: '' when the app itself says or shows it. */
 async function vaRun(c) {
   const R = vaRow(c.k) || { how: 'l', via: [], name: c.a }; if (!me) return tr('Diz primeiro quem está a registar.');
-  if (VIEWER() && !VIEW_OK.has(c.a)) return vaMsg(tr('Este telemóvel está em modo Só ver.')); const was = vaUi(), n0 = recs.size;
-  if (c.ask || R.how === 'C' || R.how === 'c' && (c.a === 'given' || c.a === 'campo' && c.val != null)) { if (!await vaAskFirst(c)) return vaMsg(tr('Não mudei nada.')); document.body.classList.remove('open'); }
+  if (VIEWER() && !VIEW_OK.has(c.a)) return vaMsg(tr('Este telemóvel está em modo Só ver.')); const was = vaUi(), n0 = recs.size, hor = c.a === 'tuhdel' && vaTurnAsk(c); if (hor === '') return '';
+  if (c.ask || R.how === 'C' || R.how === 'c' && (c.a === 'given' || c.a === 'campo' && c.val != null)) { if (!await vaAskFirst(c)) { if (hor) tuHorSheet(true); return vaMsg(tr('Não mudei nada.')); } document.body.classList.remove('open'); }
   if (c.a === 'given') { lgSubmit(({ pt: 'dei ', en: 'gave ', es: 'le di ', fr: "j'ai donné " })[vaLc()] + c.v + (c.more ? ', ' + c.more : ''), !!c.more); return ''; } /* (more: read as something heard, so that a dose said is never filled in) */ // (the sheet of the medicines, with its own confirmation)
-  if (R.how === 'w' && VA_DO[c.a]) { const m = VA_DO[c.a](c); if (m != null) return m ? vaMsg(m) : ''; }
+  if (/^[wcC]$/.test(R.how) && VA_DO.hasOwnProperty(c.a)) { const m = await VA_DO[c.a](c); if (m != null) return m ? vaMsg(m) : ''; }
   else {
     const my = vaBusy, old = () => vaBusy !== my; /* (another order was said meanwhile: this one is left) */ await vaPath(c); if (old()) return ''; let el = vaFind(c); if (!el && R.via.length) el = await vaSoon(c, 1200); if (old()) return ''; const no = () => vaMsg(tx('Agora não dá: {a}', { a: '«' + String(c.text || vaTitle(c)).trim() + '»' }));
     if (c.a === 'addq') { const i = $('#qtext'); if (!i || !c.x) return no(); i.value = c.x; A.addq(); return vaMsg(tr('Pergunta guardada para a consulta')); }
@@ -1045,11 +1289,15 @@ let VA_NOLOOP = false; // (tests)
 /* From lgSubmit, lgTalk and the assistant. true: there were orders and this file goes on with them, and with the rest. */
 function vaOrders(text, o) {
   if (!vaTableOn()) return false; const L = vaParse(text); if (!L.length) return false;
+  if (L.some(c => c.a === 'syend' && (typeof saIsOpen !== 'function' || !vaSyOpen(c)))) return false; // (nothing to end: it is written down, as always)
+  if (L.some(c => /^sg/.test(c.a) && c.x && nluParse(c.x, null, { vocab: {} }).intent === 'alarm')) return false;
   // a sign of alarm said with it comes first and alone; and "apaga a última fralda" already has its own sheet (corrigir.js)
   if (L.rest && typeof nluParse === 'function' && nluParse(L.rest, null, { vocab: {} }).intent === 'alarm') return false; if (L.every(c => /^(?:delask|edit)$/.test(c.a)) && typeof scOpen === 'function') { let s = false; try { s = scOpen(text, !!(o && o.voice)); } catch (e) { } if (s) return true; }
   // one word heard and nothing else ("hoje", "mais"): a baby crying is sometimes read like that. It is asked, and not done
   if (o && o.voice && L.length === 1 && L[0].weak && !/\S\s+\S/.test(text.trim())) L[0].ask = 1;
   if (vaAsked(text, L)) return false;
+  // "já não tem febre nem tosse": the fever has no button that ends it, and is written down as it was said
+  for (const c of L) if (c.a === 'syend' && vaFold(c.text).includes(VA_FEV[vaLc()][0])) L.rest = [L.rest, VA_FEV[vaLc()][1]].filter(Boolean).join('. ');
   micLog('ordem', L.map(c => c.k).join(' '));
   // "sou o pai, dei-lhe a vitamina às nove": who logs is changed at once, and what happened goes on in the same step. It waits for nothing
   let m = ''; while (L.length && L[0].a === 'setme' && !L[0].ask && !VIEWER()) { const c = L.shift(), was = vaUi(); A.setme({ v: c.v }); if (vaChanged(was, vaUi())) VU = was; m = vaMsg(vaTitle(c), me !== was.me); }
@@ -1068,7 +1316,7 @@ let vaLeft = null;
 function vaLeave() { const t = vaLeft; vaLeft = null; if (!t) return; const el = $('#lgin'); if (el) el.value = el.value && el.value !== t ? el.value + '. ' + t : t; vaMsg(tx('Falta registar: «{a}». Está na caixa de escrever.', { a: t })); }
 const vaTableOn = () => !!me && typeof A === 'object' && typeof NLU_NUM === 'object';
 // ----- what is said to an open sheet -----
-const VA_YES = ['vayes', 'del', 'delgo', 'scok', 'mdyes', 'mdok', 'lgsave', 'btsave', 'save', 'tsave', 'babydelok', 'famnew', 'famdeleteok', 'famyes', 'askforgetok', 'recdelok', 'gdelok', 'gsaveok', 'ggetok', 'viewleaveok', 'ghstayok', 'ghmovego', 'joinok', 'linkjoin', 'backupdo', 'msswap', 'mskeep', 'msfix', 'lgeditok', 'hjwokeok', 'tmendat', 'tmwoke', 'askact', 'viewjoin', 'recgetok', 'recsaveok', 'bksame', 'impsame'], VA_NO = ['vano', 'delno', 'mdno', 'msasis', 'famno', 'hjwokeno', 'bkcancel', 'impcancel', 'mddrop', 'close'];
+const VA_YES = ['vayes', 'del', 'delgo', 'scok', 'mdyes', 'mdok', 'lgsave', 'btsave', 'save', 'tsave', 'babydelok', 'famnew', 'famdeleteok', 'famyes', 'askforgetok', 'recdelok', 'gdelok', 'gsaveok', 'ggetok', 'viewleaveok', 'ghstayok', 'ghmovego', 'joinok', 'linkjoin', 'backupdo', 'msswap', 'mskeep', 'msfix', 'lgeditok', 'hjwokeok', 'tmendat', 'tmwoke', 'askact', 'viewjoin', 'recgetok', 'recsaveok', 'bksame', 'impsame', 'tugo', 'tuhsave', 'fosave', 'sgsave', 'sgdelok', 'msfgo', 'tusend'], VA_NO = ['vano', 'msfno', 'delno', 'mdno', 'msasis', 'famno', 'hjwokeno', 'bkcancel', 'impcancel', 'mddrop', 'close', 'tuback', 'folha'];
 const vaLabel = e => vaFlat(e.getAttribute('aria-label') || '') ? [vaFlat(e.getAttribute('aria-label') || ''), vaFlat(e.textContent)] : [vaFlat(e.textContent)];
 const VA_NTH = { pt: ['1|primeir[oa]', '2|segund[oa]', '3|terceir[oa]', '4|quart[oa]', '5|quint[oa]', 'ultim[oa]'], en: ['1|first|first one', '2|second|second one', '3|third|third one', '4|fourth|fourth one', '5|fifth|fifth one', 'last|last one'], es: ['1|primer[oa]?', '2|segund[oa]', '3|tercer[oa]?', '4|cuart[oa]', '5|quint[oa]', 'ultim[oa]'], fr: ['1|premiere?', '2|deuxieme|seconde?', '3|troisieme', '4|quatrieme', '5|cinquieme', 'derniere?'] };
 const VA_TAP = { pt: 'carrega|carregar|toca|tocar|clica|clicar|escolhe|seleciona|aperta', en: 'tap|press|click|choose|select|hit', es: 'pulsa|pulsar|toca|tocar|haz clic|elige|selecciona|dale', fr: 'appuie|appuyer|touche|clique|choisis|selectionne' };
@@ -1077,16 +1325,19 @@ function vaNamed(text, lc) {
   const strip = s => { const K = vaCut(s, lc).filter(k => !k.sep); return (K.some(k => !k.cut && !k.join) ? K.filter(k => !k.cut && !k.join) : K).map(k => k.f).join(' '); }, tap = new RegExp('^(?:' + VA_TAP[lc] + ')(?: |$)'), t0 = strip(vaFlat(text)), t = t0.replace(tap, '').trim(); if (!t) return null;
   const B = [...vaRoot().querySelectorAll('[data-a], label.tog, input[type=submit]')].filter(vaSeen).filter(e => !/^(?:vafala|vfmic|lgmic|vamic)$/.test(e.dataset.a || '')), N = B.map(e => vaLabel(e).map(strip).filter(Boolean)); let i = N.findIndex(L => L.includes(t)); if (i < 0 && t.length >= 4) { const M = N.map((L, k) => L.some(l => l.startsWith(t + ' ')) ? k : -1).filter(k => k >= 0); if (M.length === 1) i = M[0]; } return i < 0 ? null : B[i];
 }
+// The phone only shares or copies with a finger just on the screen: when it was not, that is said, and nobody waits for what does not come
+function vaFinger(b) { const u = navigator.userActivation; if (!/^(?:tusend|tucopy)$/.test(b.dataset.a || '') || !u || u.isActive) return false; vaPoint(b); vaMsg(tx('Toca em «{a}»: isto só se faz com o dedo.', { a: b.textContent.trim().slice(0, 40) })); return true; }
 function vaHearSheet(text) {
   text = String(text || '').trim(); if (!text) return; const lc = vaLc(); if (lgTox(text, { voice: true })) return;
+  if (mdCur && mdCur.bottle != null && $('#sheet .mdbig')) { const L = mdMilkOr(), a = qtSaid(text, L); if (a) return EXTRA_ACTIONS[a === 'milk' ? 'mdno' : a === 'none' ? 'mdskip' : 'mdyes']({ v: a[0] === 'm' && a !== 'milk' ? L[+a.slice(1)] : '' }); toast($('#sheet .mdbig').textContent); return; } // (two ways out: "sim" is no answer)
   if (VT && VT.qs.length && $('#valive') && !$('#sheet [data-a="lgsave"]')) return vaHear(text); if (typeof lgW !== 'undefined' && lgW && lgW.cur && $('#sheet [data-a="lgwskip"]')) return lgwHear(text);
-  if (vaFirst(text)) return; const yn = lgYesNo(text), draftOn = !!$('#sheet [data-a="lgsave"]'), only = /^\S+(?: \S+){0,3}$/.test(text); const named = vaNamed(text, lc); if (named) { (named.matches('label.tog') ? named.querySelector('input') : named).click(); return vaFoot(true); }
+  if (vaFirst(text)) return; const yn = lgYesNo(text), draftOn = !!$('#sheet [data-a="lgsave"]'), only = /^\S+(?: \S+){0,3}$/.test(text); if ($('#sheet [data-tuh]') && vaTurn(text)) return vaFoot(true); const named = vaNamed(text, lc); if (named) { if (named.dataset.a === 'tuhdel') return vaQueue([{ k: 'tuhdel', a: 'tuhdel', how: 'C', text }], '', true); if (vaFinger(named)) return; (named.matches('label.tog') ? named.querySelector('input') : named).click(); return vaFoot(true); }
   const pick = L => { for (const a of L) { const b = [...$('#sheet').querySelectorAll(`[data-a="${a}"]`)].filter(vaSeen); if (b.length) return b[0]; } return null; };
   // a list of records or choices: "o segundo", "tira o segundo", "corrige o último", or "sim" when there is only one
   const said = vaCut(text, lc).filter(k => !k.sep && !k.cut && !k.join).map(k => k.f).join(' '), dm = new RegExp('^(?:' + VA_V[lc].d + ') ').exec(said), em = !dm && new RegExp('^(?:' + VA_V[lc].e + '|' + VA_TAP[lc] + ') ').exec(said), what = said.slice((dm || em || [''])[0].length).replace(/ (?:regist\w*|registros?|entry|entries|entrees?|one)$/, '');
   const list = [...$('#sheet').querySelectorAll(dm ? '[data-a="lgdel"]' : '[data-a="edit"], [data-a="scalt"], [data-a="lgedit"]')].filter(vaSeen), nth = list.length ? VA_NTH[lc].findIndex(x => new RegExp('^(?:' + x + ')$').test(what)) : -1, one = nth >= 0 ? list[nth === 5 ? list.length - 1 : nth] : yn && only && list.length === 1 && list[0].dataset.a !== 'lgedit' && !pick(VA_YES) ? list[0] : null;
   if (one) { one.click(); return setTimeout(() => vaFoot(true), 120); }
-  if (yn != null && only) { const b = pick(yn ? VA_YES : VA_NO) || (yn ? (x => x.length === 1 ? x[0] : null)([...$('#sheet').querySelectorAll('.btn.pri')].filter(vaSeen)) : null); if (b) { b.click(); return setTimeout(() => vaFoot(true), 120); } }
+  if (yn != null && only) { const b = pick(yn ? VA_YES : VA_NO) || (yn ? (x => x.length === 1 ? x[0] : null)([...$('#sheet').querySelectorAll('.btn.pri')].filter(vaSeen)) : null); if (b) { if (vaFinger(b)) return; b.click(); return setTimeout(() => vaFoot(true), 120); } }
   if (draftOn && typeof vfAnswer === 'function' && vfAnswer(text)) return; const L = vaParse(text);
   if (L.length) { if (draftOn && lgDraft.length) return vaMsg(tr('Primeiro guarda ou fecha o que está aberto.')); if (!(vaOpen() && vaFind(L[0]))) document.body.classList.remove('open'); /* ("lê a resposta": it is on the sheet that is open) */ return vaQueue(L, L.rest, true); }
   vaMsg(tx('Não percebi: «{a}»', { a: text })); vaFoot(true);
@@ -1097,3 +1348,9 @@ if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
   vafala() { micStart({ btn: $('#sheet [data-a="vafala"]'), quiet: true, onEnd(t) { if (t && t.trim() && vaOpen()) vaHearSheet(t); else if (t && t.trim()) lgSubmit(t, true); } }); }
 });
 if (typeof module === 'object' && module.exports) module.exports = { vaEnd, vaRead, vaShow, vaRest, vaFold, VA_W, vaParse, vaRows, vaCut };
+// Made while nobody is touching the app, a small piece in each pause, so that the first question or sentence does not wait for it
+if (typeof requestIdleCallback === 'function') addEventListener('load', () => {
+  const lc = vaLc(), q = VA_WARM[lc], F = [() => vaSets(lc), () => vaRegs(lc), () => vaMay('x', lc), () => vaMayRun('x', lc), () => vaParse(q[0]), () => vaRead(q[1], { lc, run: [] })];
+  const go = d => { do { try { F.shift()(); } catch (e) { } } while (F.length && d.timeRemaining() > 10); if (F.length) requestIdleCallback(go); }; requestIdleCallback(go);
+});
+const VA_WARM = { pt: ['quando mamou?', 'quando começou o cronómetro?'], en: ['when did she feed?', 'when did the timer start?'], es: ['¿cuándo comió?', '¿cuándo empezó el cronómetro?'], fr: ['quand a-t-il mangé ?', 'quand a commencé le chrono ?'] };

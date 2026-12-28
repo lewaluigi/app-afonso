@@ -65,7 +65,7 @@ module.exports = ({ add, app, A, V }) => {
   add('app', 't107-cores', ['node', A('t107-cores')], { t: 120 }); // T-107c: cores com nome, contraste em todos os temas e modos, escolha por telemóvel, animações
   // 107 fim: temas
   // 107: hoje
-  for (const x of ['arco,botao,proxima,parado,cartoes,medicacao', 'tempo,modos,volume,meio,total,soma,avisos', 'acesso', 'icone']) add('app', 'hoje-' + x.split(',')[0], ['node', A('t107-hoje'), x], { t: 180 });
+  for (const x of ['arco,botao,proxima,parado,cartoes,medicacao', 'tempo,modos,volume,meio,total,soma,avisos', 'acesso', 'icone', 'estreita']) add('app', 'hoje-' + x.split(',')[0], ['node', A('t107-hoje'), x], { t: 180 });
   // 107 fim: hoje
   // 107: registos
   // 107 fim: registos
@@ -83,6 +83,7 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 't107-lista', ['node', V + 'acoes/lista.js']); // T-107v41: cada ação da app tem frase ou justificação, e docs/VOZ-ACOES.md está em dia
   add('voz', 't107-medir', ['node', V + 'acoes/medir.js']); // T-107v49: as ordens com erros de reconhecimento imitados; zero inventadas e zero que mexam em dados sem perguntar
   app('voz', 't107-voz-hora'); // T-107v47: cada ação da lista dita, do início ao fim, sem tocar no ecrã
+  for (const [k, c] of [['1', 'gravacao,pergunta'], ['2', 'frase,claras,controlo'], ['3', 'seguidas,caminhos'], ['4', 'voltas']]) add('voz', 't107-voz-quantidade-' + k, ['node', A('t107-voz-quantidade'), c], { t: 240 }); // T-107v70 a 77: uma quantidade sem nome com um medicamento por perto pergunta sempre; «bebeu 120» e «5 ml de leite» gravam como sempre
   // 107 fim: voz
   // 107: android
   add('app', 't107-android', ['node', A('t107-android')]);
@@ -115,6 +116,9 @@ module.exports = ({ add, app, A, V }) => {
   add('sincronizacao', 't108-familia-dois', ['node', A('t108-familia-dois')], { t: 120 }); // T-108-15, 21, 34: turno, confirmações e folha entre telemóveis, com as versões 104 a 107 verdadeiras
   // 108 fim: familia
   // 108: voz
+  app('voz', 't108-voz-acoes', { t: 200 }); // T-108v1 a 8: passar o turno, modo calmo, folha, sintomas que passaram, alergias e horário do turno, a falar; o que apaga ou sai pergunta primeiro
+  app('voz', 't108-voz-frases', { t: 200 }); // T-108v10 a 14: relatos que não começam cronómetro, respostas a «Quanto bebeu?» e «De que lado?», e um biberão a contar que não dá dois registos, nas cinco línguas
+  app('voz', 't108-voz-notas', { t: 200 }); // T-108v20 a 25: as notas do verificador da 107 (metades e casas decimais, leite dito em mãos livres, recusas)
   // 108 fim: voz
   // 108: geral
   add('base', 't108-menos', ['node', A('t108-menos')], { t: 60 }); // T-108-07, 30 e 31: primeiros dados, menos toques, hora em dois toques

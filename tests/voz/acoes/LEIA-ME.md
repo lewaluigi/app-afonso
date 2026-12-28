@@ -11,6 +11,8 @@ Uma frase por linha: `língua [a contar] frase => o que se espera`. Só dados in
 `cronometros-afinar.txt` serve para desenvolver. `cronometros-avaliar.txt` foi escrito antes de haver código e só se mede: quem corrige
 não o lê (o ensaio mostra quantas saem certas, nunca quais). Foi escrito pela mesma mão que escreveu as regras: é uma ajuda, não é um teste
 com pessoas.
+`cronometros-avaliar-2.txt` tem 44 frases das famílias que o verificador da 107 deixou por resolver, escritas depois da correção e antes de
+medir: 7 de 44 antes da correção, 38 de 44 na primeira medida. As seis que falhavam foram lidas para corrigir; os 44 de hoje já não medem nada.
 
 # Todas as ações
 
@@ -26,6 +28,7 @@ ação. Corre em «Verificar tudo» (t107-lista).
 | `acoes-avaliar.txt` | 691 frases, sobretudo das ações mais usadas; escritas antes do código, nunca lidas a corrigir | 678 de 691 no fim da afinação |
 | `acoes-avaliar-2.txt` | 650 frases das ações raras, que só tinham frases em português, em cinco línguas | 409 de 650 |
 | `acoes-avaliar-3.txt` | 93 frases em português europeu, escritas depois de alargar as expressões | 70 de 87, e 0 inventadas em 6 |
+| `acoes-avaliar-4.txt` | 161 frases das ações novas da 108; escritas antes das expressões, mas pela mesma mão e na mesma hora: não medem uma frase nova | 159 de 161 |
 
 O segundo e o terceiro foram lidos depois dessa primeira vez para alargar as expressões: o que dão agora já não mede nada de novo. Para
 uma frase nova em português, o número a esperar é o do terceiro, cerca de 8 em 10. As frases são todas da mesma mão que escreveu as

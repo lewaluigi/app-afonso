@@ -11,13 +11,13 @@ const ler = f => fs.readFileSync(path.join(__dirname, f), 'utf8').split('\n').fi
 module.exports = { app, ler, NOW };
 if (require.main === module) {
   const V = app(); let bad = 0;
-  for (const [nome, f, min] of [['desenvolver', 'cronometros-afinar.txt', 1], ['avaliar', 'cronometros-avaliar.txt', 0.95]]) {
+  for (const [nome, f, min] of [['desenvolver', 'cronometros-afinar.txt', 1], ['108, já lido', 'cronometros-avaliar-2.txt', 1], ['avaliar', 'cronometros-avaliar.txt', 0.95]]) {
     const L = ler(f), r = { certas: 0, erradas: 0, perdidas: 0, inventadas: 0 }, maus = [];
     for (const x of L) {
       const lc = x.l === 'pt-BR' ? 'pt' : x.l, C = V.vaRead(x.f, { lc, now: NOW, run: x.run }), got = C.map(V.vaShow).join('; ') || 'none', rest = V.vaRest(x.f, C, lc), okk = got === x.e && (x.r == null || rest === x.r);
       const tipo = okk ? 'certas' : x.e === 'none' ? 'inventadas' : got === 'none' ? 'perdidas' : 'erradas'; r[tipo]++; if (!okk) maus.push(`  ${tipo}: ${x.l} «${x.f}» esperado ${x.e}${x.r != null ? ' | ' + x.r : ''} · saiu ${got} | ${rest}`);
     }
-    if (nome === 'desenvolver' || process.argv.includes('--ver')) maus.forEach(m => console.log(m));
+    if (min === 1 || process.argv.includes('--ver')) maus.forEach(m => console.log(m));
     console.log(`cronómetros, ${nome}: ${L.length} frases · ${Object.entries(r).map(([k, v]) => k + ' ' + v).join(' · ')}`);
     if (r.certas < L.length * min || r.inventadas) bad++;
   }

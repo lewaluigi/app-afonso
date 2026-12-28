@@ -582,6 +582,13 @@ const SC_AFTER = {
   es: { other: /(?:[\s,;.]+(?:y|pero)|[,;.])\s+(?:el |ella |el bebe |la bebe |luego |todavia )*no (?:(?:se|lo|la|le) )?(?:quiso|queria|quiere|tiene|bebio|ceno|merendo|desayuno|acepto|paro|mejoro|bajo)(?! (?:todo|mucho|mas de|bien|casi|tomarl\w*|tragar\w*|\d))\b/, then: /(?:[\s,;.]+(?:y|pero)|[,;.])\s+(?:el |ella |el bebe |la bebe |luego |todavia )*no (?:quiso (?:comer|mamar|dormir|leche|biberon|pecho|la |el |nada)|(?:se )?(?:comio|mamo|durmio)|hizo|eructo|vomito|lloro)(?! (?:todo|mucho|mas|bien|casi))\b/, refuse: /^(?:(?:el|ella|el bebe|la bebe|hoy|todavia)\s)*no (?:se |le |quiso )?(?:comio|mamo|bebio|tomo|durmio|quiso|acepto|hizo|di|dimos|comer|mamar|tomar|toco|probo|trago|abrio la boca)(?! (?:todo|mucho|mas|bien|casi))\b/, but: /[,;.]?\s(?:pero|y luego|en su lugar)\s|[,;.]\s/, tail: /[,;.]\s*(?:pero )?(?:esto |eso )?(?:fue|era|paso)\s+(?:el |la )?/, bit: /^(?:solo|apenas|casi|la mitad|mitad|poco|todo|bien|mal|un poco)\b/, all: /\b(?:siempre|tod[ao]s|cada)\b/ },
   fr: { other: /(?:[\s,;.]+(?:et|mais)|[,;.])\s+(?:il |elle |bebe |ensuite )*(?:n'a pas|n'a rien|ne veut pas|n'a plus) (?:voulu|bu|dine|dejeune|goute|accepte|arrete|envie|de )(?! ?(?:tout|beaucoup|plus de|bien|presque|le prendre|la prendre|avaler|\d))/, then: /(?:[\s,;.]+(?:et|mais)|[,;.])\s+(?:il |elle |bebe |ensuite )*(?:n'a pas|n'a rien) (?:voulu (?:manger|teter|dormir|de |le |la )|mange|tete|dormi|fait|vomi|pleure)(?! (?:tout|beaucoup|plus|bien|presque))\b/, refuse: /^(?:(?:il|elle|bebe|aujourd'hui)\s)*(?:n'a (?:pas|rien)|n'a pas voulu|je n'ai pas) (?:mange|bu|tete|pris|dormi|voulu|fait|donne|touche|goute|avale)(?! (?:tout|beaucoup|plus|bien|presque))\b/, but: /[,;.]?\s(?:mais|et puis|a la place)\s|[,;.]\s/, tail: /[,;.]\s*(?:mais )?(?:ca |cela |c')?(?:etait|c'etait|s'est passe)\s+(?:le )?/, bit: /^(?:seulement|juste|presque|la moitie|moitie|peu|tout|bien|mal|un peu)\b/, all: /\b(?:toujours|toutes?|chaque)\b/ }
 };
+// Refused, or did not happen, without a "não" before the verb: "recusou o biberão", "no bottle today". (who refused the rest, or more, drank some)
+const SC_REFUSED = {
+  pt: /^(?:(?:ele|ela|o bebe|a bebe|hoje|ainda)\s)*(?:(?:recusou|rejeitou)(?! (?:(?:o|a|os|as) )?(?:resto|fim|final|mei[oa]|metade|mais|ultim\w*)\b)|(?:nao (?:houve|teve)|sem|nenhuma?) (?:nenhuma? )?(?:biber\w+|mamadeira))\b/,
+  en: /^(?:(?:he|she|baby|the baby|today|still|there was|we|we've|they)\s)*(?:(?:turned down|rejected|pushed away)(?! (?:(?:the|his|her|a) )?(?:rest|end|half|more|last|remaining)\b)|(?:had )?no bottles?|(?:has not|hasn't|hasnt|has n't) (?:had|taken|wanted|drunk)(?: (?:a|any|his|her|the))? bottles?)\b/,
+  es: /^(?:(?:el|ella|el bebe|la bebe|hoy|todavia)\s)*(?:(?:rechazo|ha rechazado)(?! (?:(?:el|la) )?(?:resto|final|medio|media|mitad|mas|ultim\w*)\b)|(?:no (?:hubo|tuvo|ha habido)|sin|ningun) (?:ningun )?biber\w+|no ha (?:querido|tomado|bebido)(?! (?:todo|mucho|mas|bien|casi)))\b/,
+  fr: /^(?:(?:il|elle|bebe|aujourd'hui)\s)*(?:a (?:refuse|repousse|rejete)(?! (?:(?:le|la) )?(?:reste|fin|moitie|demi|plus|dernier\w*)\b)|(?:pas de|aucun|sans|n'a pas eu de|il n'y a pas eu de) biberons?)\b/
+};
 // "quatro fraldas ontem: 8h, 11h, 16h e 20h, sempre com cocó" to "fralda com cocó ontem às 8h" and so on; null when it is not that
 const SC_LIST = {
   pt: { n: 'fraldas|xixis|cocos|biberoes|mamadeiras|mamadas|sestas|sonecas', one: { biberoes: 'biberão', cocos: 'cocó' }, at: 'às', and: 'e', all: 'sempre|ambas|ambos|todas|todos|as duas|os dois|cada uma|cada um' },
@@ -598,6 +605,17 @@ function lgList(s, f, lc) {
   const T = H.map(t => t.replace(/^(?:as|at|a las|a) /, '')), h24 = T.some(t => parseInt(t) > 12), hh = t => { const z = /^(\d{1,2})(?:\s?[h:]\s?(\d{2}))?/.exec(t); return h24 ? `${z[1].padStart(2, '0')}:${z[2] || '00'}` : t; };
   return T.map(t => `${w} ${rest} ${m[3].trim()} ${X.at} ${hh(t)}`.replace(/\s+/g, ' '));
 }
+// The same in a long talk, part by part: a bottle or a breastfeed with nothing in it, made only of words that refuse it, is a note
+function scRefuse(plan) {
+  const lc = lgLc(lgL()), W = plan.recs.words; if (!W) return plan; const gone = new Set();
+  plan.recs.forEach((r, i) => {
+    if (r.k !== 'feed' || r.ml || r.lm || r.rm || r.end || !r._cs || r._cs.length !== 1 || !W[r._cs[0]]) return;
+    const t = W[r._cs[0]].join(' ').replace(/(['’]) (?=\p{L})/gu, '$1') /* ("hasn' t") */.replace(/^[\s,;.]+/, '').replace(/^(?:(?:e|y|and|et|mas|but|pero|mais|depois|then|luego|puis)\s+)+/i, '').trim(), f = lgFlatS(t); if (!SC_AFTER[lc].refuse.test(f) && !SC_REFUSED[lc].test(f)) return;
+    plan.recs[i] = { k: 'note', ts: r.ts, text: t.slice(0, 200), _t: r._t, _clk: r._clk, _cs: r._cs }; gone.add(i);
+  });
+  if (gone.size) plan.asks = (plan.asks || []).filter(a => !gone.has(a.i) && !(a.group || []).some(g => gone.has(g.i)));
+  return plan;
+}
 // Runs on the plan of a sentence just typed or said (not on a long talk): puts right what is certain, and asks the rest
 function scAfter(text, plan, now) {
   let R = plan.recs; if (!R || !R.length) return plan; now = now || Date.now(); const upd = R.some(r => r._upd); // (with an open record being closed, only what is asked)
@@ -610,7 +628,7 @@ function scAfter(text, plan, now) {
   // "duas fraldas de tarde: 13h e 14h30, ambas com cocó": so many of one thing, and as many hours. One by one
   { const g = lgList(s, f, lc); if (g) { const X = g.map(one); if (X.every(x => x.length === 1 && x[0]._clk && x[0].k !== 'note') && new Set(X.map(x => x[0].ts)).size === X.length) { R = X.map(x => x[0]); R.forEach((r, i) => { const z = /(\d\d):(\d\d)$/.exec(g[i]), d = new Date(r.ts); if (z && r._hq && d.getHours() === +z[1] && d.getMinutes() === +z[2]) delete r._hq; }); chg = true; } } }
   // "não comeu o iogurte, mas mamou": what was refused is a note
-  if (A.refuse.test(f)) { const c = A.but.exec(f), a = c ? s.slice(0, c.index) : s, b = c ? s.slice(c.index + c[0].length) : '', B = b ? one(b) : []; if (!R.every(r => r.k === 'note' || r.k === 'sym') && (!b || B.length)) { const nt = { k: 'note', ts: now, text: a.trim().slice(0, 200), _t: false }; R = [nt, ...B]; chg = true; } }
+  const no = SC_REFUSED[lc].test(f); if (no || A.refuse.test(f)) { const c = A.but.exec(f), a = c ? s.slice(0, c.index) : s, b = c ? s.slice(c.index + c[0].length) : '', B = b ? one(b) : []; if (!R.every(r => r.k === 'note' || r.k === 'sym') && (!b || B.length || no && !/\d/.test(b))) { const nt = { k: 'note', ts: now, text: (b && !B.length ? s : a).trim().slice(0, 200), _t: false }; R = [nt, ...B]; chg = true; } }
   // "dei 5 ml de brufen e cuspiu 3 ml": the 3 ml are not a bottle. How much it took is asked
   { const g = /[\s,;.]+(?:e|mas|and|but|y|pero|et|mais)?\s*(?:ele |ela |he |she |il |elle |el |ella )?(?:cuspiu|deitou fora|bolsou|vomitou|entornou|entornei|spat|spit|threw up|spilled|spilt|dribbled|escupio|tiro|vomito|regurgito|derramo|a recrache|a vomi|a crache|a regurgite)(?: (?:out|up|fora))? (?:uns |cerca de |about |unos |environ )?[\d.,]+ ?ml\b.*$/.exec(f); if (!chg && g && g.index > 2 && s.length === f.length && R.some(r => r.k === 'med' || r.k === 'feed')) { const B = one(s.slice(0, g.index)), z = B[B.length - 1]; if (z && (z.k === 'med' || z.k === 'feed')) { if (z.k === 'med') z._dq = 1; const [t, C] = rest(clean(s.slice(g.index))); C.forEach(r => { if (!r._t && z._t && !/\b(?:depois|agora|then|now|luego|ahora|puis|maintenant)\b/.test(f)) doubt(r); }); R = [...B, note(t), ...C]; chg = true; } } }
   // "dei 2 ml de brufen e não quis comer": what did not happen is a note, and what was given stays

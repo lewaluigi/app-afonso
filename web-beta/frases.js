@@ -156,6 +156,7 @@ function frFix(text, now, talk) {
   let r; try { const L = typeof lgL === 'function' ? lgL() : null, k = L && typeof nbKnown === 'function' ? nbKnown(L) : null; // what tells of a fall or of a sign of danger stays as it was said ("caiu do sofá" became "do sopa", T-104z)
     const hz = typeof hurtAll === 'function' ? new Set(hurtAll(text).flatMap(x => frTok(text.slice(x.i, x.j + 24)))) : new Set();
     if (typeof VF_WEIGH === 'object' && VF_WEIGH.test(text)) for (const w of ['mil', 'mille', 'thousand', 'kg', 'quilos', 'quilo', 'gramas', 'gramos', 'grams', 'grammes']) hz.add(w); // "pesa três mil gramas": never "três ml gramas"
+    for (const w of frTok(text)) if (/^(?:hubo|houve|habido|querido|rechaz\w*|recus\w*|rejeit\w*|refus\w*|repouss\w*|rejet\w*|rejected|turned)$/.test(lgNorm(w))) hz.add(w); // and so does what was refused or did not happen ("no hubo biberón" became "no un biberón")
     r = frRepair(text, undefined, L ? w => hz.has(w) || (k && k(w)) || typeof lgKnown === 'function' && lgKnown(L, w) : null); } catch (e) { return { text, fixes: [], offers: [] }; }
   if (!r.fixes.length || typeof ledgerParse !== 'function') return { ...r, offers: [] };
   now = now || Date.now();

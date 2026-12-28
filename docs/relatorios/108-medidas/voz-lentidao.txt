@@ -1,0 +1,25 @@
+27/12/2026, na mesma máquina, com outros processos a correr (carga 5 a 14). Pares alternados. antes = a532c4b, depois = o commit seguinte.
+
+$ node voz-primeira-pergunta.js 31 106=… 107=… antes=… depois=…      (logo ao abrir)
+106 total med 41.8 [36-56]
+107 total med 47.2 [43-61]
+antes total med 48.3 [43-62]
+depois total med 46.3 [44-61]
+  107 / 106: 19 % [-11 a 36] · 7 ms · melhor em 12 de 31
+  antes / 106: 18 % [-2 a 46] · 7 ms · melhor em 10 de 31
+  depois / 106: 18 % [-22 a 37] · 7 ms · melhor em 10 de 31
+
+$ ESPERA=1500 node voz-primeira-pergunta.js 21 …      (app aberta há 1,5 s)
+106 total med 20.9 [20-22]
+107 total med 27.1 [26-28]
+antes total med 26.7 [26-28]
+depois total med 22.8 [22-24]
+  107 / 106: 31 % [23 a 35] · 6 ms · melhor em 0 de 21
+  antes / 106: 27 % [24 a 36] · 6 ms · melhor em 0 de 21
+  depois / 106: 10 % [2 a 16] · 2 ms · melhor em 4 de 21
+
+$ node voz-frases-seguidas.js 9 …      (700 frases, 133 diferentes)
+106 1616 ms 0 %
+107 1793 ms 13 %
+antes 1892 ms 21 %
+depois 1818 ms 12 %

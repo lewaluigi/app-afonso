@@ -1888,6 +1888,8 @@ TR.push(
 ["Não ficou guardado. Tenta outra vez.", "It was not saved. Try again.", "No se ha guardado. Inténtalo otra vez.", "Ce n'est pas enregistré. Réessaie."],
 ["Juntar registo", "Add an entry", "Añadir registro", "Ajouter une note"],
 ["Falta uma toma?", "Is a dose missing?", "¿Falta una toma?", "Une prise manque ?"],
+["gota", "drop", "gota", "goutte"], ["gotas", "drops", "gotas", "gouttes"],
+["{a}: foi leite ou um medicamento?", "{a}: was it milk or a medicine?", "{a}: ¿fue leche o un medicamento?", "{a} : lait ou médicament ?"],
 ["{a} ml: foi leite ou um medicamento?", "{a} ml: was it milk or a medicine?", "{a} ml: ¿fue leche o un medicamento?", "{a} ml : lait ou médicament ?"],
 ["A app não indica doses de medicamentos.", "The app does not give medicine doses.", "La app no indica dosis de medicamentos.", "L'app n'indique pas de doses de médicaments."],
 ["Confirma no folheto do medicamento, ou com o médico ou o farmacêutico.", "Check the medicine leaflet, or ask your doctor or pharmacist.", "Consulta el prospecto del medicamento, o pregunta al médico o al farmacéutico.", "Consultez la notice du médicament, ou demandez au médecin ou au pharmacien."],
@@ -2167,6 +2169,9 @@ TR.push(
 ["Não há nada para anular.", "There is nothing to undo.", "No hay nada que anular.", "Il n'y a rien à annuler."],
 ["A que horas acordou?", "What time did they wake up?", "¿A qué hora se despertó?", "À quelle heure s'est-il réveillé ?"],
 ["É o leite ou o medicamento? Não mudei nada. Diz «{a} de leite», ou escolhe a dose no ecrã.", "Is that the milk or the medicine? Nothing was changed. Say “{a} of milk”, or choose the dose on the screen.", "¿Es la leche o el medicamento? No he cambiado nada. Di «{a} de leche», o elige la dosis en la pantalla.", "C'est le lait ou le médicament ? Rien n'a changé. Dites « {a} de lait », ou choisissez la dose à l'écran."],
+["{a}: é leite ou {b}?", "{a}: is it milk or {b}?", "{a}: ¿es leche o {b}?", "{a} : c'est du lait ou {b} ?"],
+["Não gravar esta quantidade", "Do not save this amount", "No guardar esta cantidad", "Ne pas enregistrer cette quantité"],
+["Não ficou gravada nenhuma quantidade.", "No amount was saved.", "No se guardó ninguna cantidad.", "Aucune quantité n'a été enregistrée."],
 ["Não disseste a que horas acordou: ficou como se fosse agora", "You did not say when they woke up: saved as if it were now", "No dijiste a qué hora se despertó: quedó como si fuera ahora", "Vous n'avez pas dit l'heure du réveil : noté comme maintenant"]
 );
 // 107 fim: voz
@@ -2441,6 +2446,17 @@ TR.push(
 // 108 fim: familia
 // 108: voz
 TR.push(
+["Não há nenhum sintoma desses por terminar.", "There is no symptom like that still open.", "No hay ningún síntoma de esos sin terminar.", "Aucun symptôme de ce genre n’est encore en cours."],
+["Não está na lista das alergias e doenças.", "It is not on the list of allergies and conditions.", "No está en la lista de alergias y enfermedades.", "Ce n’est pas dans la liste des allergies et maladies."],
+["Há mais do que uma: toca na que queres apagar.", "There is more than one: tap the one you want to delete.", "Hay más de una: toca la que quieres borrar.", "Il y en a plusieurs : touche celle à supprimer."],
+["Há mais do que um telemóvel: toca no que já não se usa.", "There is more than one phone: tap the one no longer used.", "Hay más de un móvil: toca el que ya no se usa.", "Il y a plusieurs téléphones : touche celui qui ne sert plus."],
+["Não há nenhum telemóvel para tirar da lista.", "There is no phone to take off the list.", "No hay ningún móvil que quitar de la lista.", "Aucun téléphone à retirer de la liste."],
+["O horário precisa de pelo menos duas mudanças.", "The schedule needs at least two changes.", "El horario necesita al menos dos cambios.", "L’horaire a besoin d’au moins deux changements."],
+["Essa mudança não existe.", "That change does not exist.", "Ese cambio no existe.", "Ce changement n’existe pas."],
+["Diz qual: «o segundo é a Mãe».", "Say which one: “the second is Mum”.", "Di cuál: «el segundo es Mamá».", "Dis lequel : « le deuxième est Maman »."],
+["Agora não dá.", "Not possible right now.", "Ahora no se puede.", "Impossible pour l’instant."],
+["O biberão continua a contar. Quando acabar, diz quanto bebeu.", "The bottle is still counting. When it is finished, say how much was drunk.", "El biberón sigue contando. Cuando termine, di cuánto bebió.", "Le biberon compte toujours. Quand il sera fini, dis combien a été bu."],
+["A mamada conta um lado de cada vez. Diz em que lado está agora.", "A feed counts one side at a time. Say which side it is on now.", "La toma cuenta un lado cada vez. Di en qué lado está ahora.", "La tétée compte un côté à la fois. Dis quel côté c’est maintenant."]
 );
 // 108 fim: voz
 // 108: geral

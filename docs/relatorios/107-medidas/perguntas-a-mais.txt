@@ -1,0 +1,66 @@
+Quantidade sem nome com um medicamento por perto: medidas da correção. Testado localmente, Chromium, relógio simulado.
+Medido no 1584928, contra a 8fda523. Desde aí não mudou o que decide se a app pergunta.
+
+3028 frases e conversas, 1872 com uma quantidade
+
+livre: perguntavam 0 (0.0 %), perguntam 6 (0.2 %); a mais 6 (0.2 %), a menos 0
+  + en|was very calm and had a one hundred hmm m l battle hmm ofbreast milk
+  + en|Woke up at 11 oh five am and also slept 30 minutes then ate banana. At 2 in the morning slept for twenty minutes gave a bath, weighs 7.5 kg.. Drank ninety ml around 2 fifty, then has a fever of 39.8 an hour ago. Took 150 millilitres at 7.. Gave her 5 ml of Tylenol.
+  + en|Baby had some apple puree at 7 40. Did a wee and a poo, it was greenish.. 15 minutes ago had a 60 ml bottle. Temp was 36.7 an hour ago and also at nine twenty-five 4 ml of Calpol.. Took 180ml temp was thirty-nine point one.. He woke up at 1:50pm.. Tummy time for twenty mins.
+  + en|Bath a bit ago and slept for 20 mins at 12 15 pm. Took 180 ml at 12 forty and also slept for two hours. Woke up at half past ten I breastfed for 20 minutes both sides at 11 fifteen.. Gave ibuprofen had a 30 ml bottle formula. The baby weighs 9.9 kg.
+  + es|Se despertó, luego comió un poco de plátano. Extraje 160 ml hace 3 horas durante 10 min de los dos, luego se tomó 130 ml. Tiene granitos a las 4 y 5 de la madrugada. Cambié el pañal hace 20 minutos y también hizo la siesta una hora a las 2 y 40 y también estuvo boca abajo cinco minutos a las 3 y diez de la tarde.. Tomó 5 ml de ibuprofeno y tiene treinta y ocho coma cuatro grados
+  + es|Lo puse boca abajo.. A la una y diez de la tarde hizo caca. Hace un ratito se despertó.. Tomó un biberón de ciento cuarentaml a las 10 y cuarenta. Se durmió después se tomó 160ml. Tosió mucho hace un ratito pesa 9,6 kilos.
+biberao: perguntavam 0 (0.0 %), perguntam 6 (0.2 %); a mais 6 (0.2 %), a menos 0
+  + en|was very calm and had a one hundred hmm m l battle hmm ofbreast milk
+  + en|Woke up at 11 oh five am and also slept 30 minutes then ate banana. At 2 in the morning slept for twenty minutes gave a bath, weighs 7.5 kg.. Drank ninety ml around 2 fifty, then has a fever of 39.8 an hour ago. Took 150 millilitres at 7.. Gave her 5 ml of Tylenol.
+  + en|Baby had some apple puree at 7 40. Did a wee and a poo, it was greenish.. 15 minutes ago had a 60 ml bottle. Temp was 36.7 an hour ago and also at nine twenty-five 4 ml of Calpol.. Took 180ml temp was thirty-nine point one.. He woke up at 1:50pm.. Tummy time for twenty mins.
+  + en|Bath a bit ago and slept for 20 mins at 12 15 pm. Took 180 ml at 12 forty and also slept for two hours. Woke up at half past ten I breastfed for 20 minutes both sides at 11 fifteen.. Gave ibuprofen had a 30 ml bottle formula. The baby weighs 9.9 kg.
+  + es|Se despertó, luego comió un poco de plátano. Extraje 160 ml hace 3 horas durante 10 min de los dos, luego se tomó 130 ml. Tiene granitos a las 4 y 5 de la madrugada. Cambié el pañal hace 20 minutos y también hizo la siesta una hora a las 2 y 40 y también estuvo boca abajo cinco minutos a las 3 y diez de la tarde.. Tomó 5 ml de ibuprofeno y tiene treinta y ocho coma cuatro grados
+  + es|Lo puse boca abajo.. A la una y diez de la tarde hizo caca. Hace un ratito se despertó.. Tomó un biberón de ciento cuarentaml a las 10 y cuarenta. Se durmió después se tomó 160ml. Tosió mucho hace un ratito pesa 9,6 kilos.
+medicamento: perguntavam 0 (0.0 %), perguntam 46 (1.5 %); a mais 46 (1.5 %), a menos 0
+  + pt|dei-lhe banhinho às sete da tarde e a seguir emborcou cento e cinquenta
+  + pt|acordou às três e vinte da manhã com fome, dei cento e cinco
+  + pt|cento e vinte às cinco, cento e vinte às oito menos um quarto
+  + pt|bomba durante vinte minutos, deu oitenta
+  + pt|cento e noventa, cento e noventa mililitros, bebeu tudo, bruto
+  + pt|cento e setenta, tudo, até à última gota, ao meio-dia e meia
+  + pt|dei suplemento de trinta mililitros à uma e um quarto
+  + pt|o bebé vebeu 130 ml as 18 e 50
+  + pt|o meu home deu-lhe 140 às sete
+  + pt|eu dei-lhe cento e vinte às três
+  + pt|às cinco e meia estava com fome dei-lhe noventa
+  + pt|tirei setenta e cinco da esquerda e cinquenta da direita
+  + pt|a avó teve de lhe dar cem ml às três da tarde
+  + pt|cento e trinta mililitros às dezoito e dez
+  + pt|[bottle] acabou o biberão, 90 ml
+  + pt|[pump] para e guarda, 60 ml
+  + pt|[pump] acabei, foram 60 ml
+  + pt|Fiz um biberão de 120 e ela só tomou 70
+  + pt-BR|Mamadeira de 180 mas só tomou 130
+  + pt-BR|faz 2 horas tomou uma ma madeira de 180 mililitros
+  + en|[bottle] the bottle is finished, 90 ml
+  + en|[pump] stop and save, 60 ml
+  + en|[pump] stop, I got 60 ml
+  + en|[pump] finished pumping, 60 ml
+  + en|had a 150ml bot tle 3 hours ago also cried a lot
+  + en|At 3:50 in the afternoon took 90 ml, also vomited.
+  + en|Did tummy time around 7 forty-five five minutes and also took 130ml and fell asleep earlier
+  + en|was very calm and had a one hundred hmm m l battle hmm ofbreast milk
+  + en|she fell as leep also took 50ml
+  + en|took 100 m l formula and also nursed on the lefts breast 45 minutes ago and also woke at 4
+  + en|battle of 160 mls around seven thirty of formula
+  + en|took two hundred and forty mls half an hour ago breast milk and also at 4 15am dirty diaper poo was brown and with like mucus and also temperature thirty-seven point three like
+  + en|i breastfed for a quarter of an hour left side around 7 oh five in the evening and then bottel battle of 60 ml around 7:20 in the evening
+  + en|had a eighty ml bot tle hmm wet nappy a bit ago like
+  + en|Woke up at 11 oh five am and also slept 30 minutes then ate banana. At 2 in the morning slept for twenty minutes gave a bath, weighs 7.5 kg.. Drank ninety ml around 2 fifty, then has a fever of 39.8 an hour ago. Took 150 millilitres at 7.. Gave her 5 ml of Tylenol.
+  + en|Baby had some apple puree at 7 40. Did a wee and a poo, it was greenish.. 15 minutes ago had a 60 ml bottle. Temp was 36.7 an hour ago and also at nine twenty-five 4 ml of Calpol.. Took 180ml temp was thirty-nine point one.. He woke up at 1:50pm.. Tummy time for twenty mins.
+  + en|Pooped, it was black around 5:15.. Around 12:05 napped one hour.. Took 220 ml. Did a wee at 6 twenty pm and woke up. Has hiccups. Spat up an hour and a half ago and ate yoghurt
+  + en|Bath a bit ago and slept for 20 mins at 12 15 pm. Took 180 ml at 12 forty and also slept for two hours. Woke up at half past ten I breastfed for 20 minutes both sides at 11 fifteen.. Gave ibuprofen had a 30 ml bottle formula. The baby weighs 9.9 kg.
+  + en|Nursed for 8 minutes, then weight 4.8 kg and is awake.. She had a 60 millilitres bottle of expressed milk. Breastfed then wet and dirty nappy and also at half past 10 took a bottle breast milk. Threw up at 12 50, also took 220ml 40 minutes ago formula.. Baby fell asleep half an hour ago and then a bit ago I breastfed for about 5 minutes on both breasts
+  + en|She did a wee.. Bottle of 150 millilitres half an hour ago formula.. Cried a lot and then at 8 in the evening fed on the left. She pooped. Just now took 120 ml and at 6 forty-five expressed 140 ml from the left for 20 mins and fed for a quarter of an hour right side around 7 oh five in the morning.
+  + es|[pump] para y guarda, 60 ml
+  + es|Biberón de 180 pero solo tomó 130
+  + es|se tomó 110 mil hace 10 minutos y también comió puré de calabaza sobre las tres y 50 este le di teta cinco minutos en el este derecho
+  + es|Se despertó, luego comió un poco de plátano. Extraje 160 ml hace 3 horas durante 10 min de los dos, luego se tomó 130 ml. Tiene granitos a las 4 y 5 de la madrugada. Cambié el pañal hace 20 minutos y también hizo la siesta una hora a las 2 y 40 y también estuvo boca abajo cinco minutos a las 3 y diez de la tarde.. Tomó 5 ml de ibuprofeno y tiene treinta y ocho coma cuatro grados
+  + es|Lo puse boca abajo.. A la una y diez de la tarde hizo caca. Hace un ratito se despertó.. Tomó un biberón de ciento cuarentaml a las 10 y cuarenta. Se durmió después se tomó 160ml. Tosió mucho hace un ratito pesa 9,6 kilos.
+  + es|Toma de pecho de los dos lados. Se bañó.. Biberón de 30 mililitros sobre las 20. Le di teta de la teta izquierda se tomó 240 ml a las dos y cuarenta de la tarde. Mamó en los dos pechos unos 20 minutos
