@@ -109,7 +109,6 @@ scnote | passo | guardar como nota
 mdok:* | passo | confirmar toma; sim
 mdyes | passo | registar toma; sim
 mdno | passo | não houve toma; não
-mdskip | passo | não gravar esta quantidade
 mddrop | passo | não foi dada
 mdheard:* | passo | ~ouvi 5 ml
 mdnodose | passo | não sei a dose

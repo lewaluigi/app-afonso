@@ -2,7 +2,7 @@
 
 Gerado por `node tests/voz/acoes/lista.js --escrever`. Não se muda à mão: as frases estão em `tests/voz/acoes/acoes.txt`.
 
-Ações com frase: **453**. Já se fazem a falar: **453**. Faltam: **0**. Botões que não precisam de frase: 18.
+Ações com frase: **452**. Já se fazem a falar: **452**. Faltam: **0**. Botões que não precisam de frase: 18.
 
 «Já se faz» quer dizer que a app, a correr no navegador, percebeu todas as frases dessa linha. Não é um teste com pessoas nem num telemóvel.
 
@@ -125,14 +125,13 @@ Ações com frase: **453**. Já se fazem a falar: **453**. Faltam: **0**. Botõe
 | `scnew` | «é um registo novo» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `scnote` | «guardar como nota» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 
-## Medicação dita (nunca sem confirmação própria; a dose dita nunca vem escolhida) (13 de 13)
+## Medicação dita (nunca sem confirmação própria; a dose dita nunca vem escolhida) (12 de 12)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
 | `mdok:*` | «confirmar toma»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `mdyes` | «registar toma»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `mdno` | «não houve toma»<br>«não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
-| `mdskip` | «não gravar esta quantidade» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `mddrop` | «não foi dada» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `mdheard:*` | «ouvi 5 ml» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 | `mdnodose` | «não sei a dose» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
