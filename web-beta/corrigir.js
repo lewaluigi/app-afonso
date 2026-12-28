@@ -139,8 +139,14 @@ const bare = !new RegExp(VF_DU, 'iu').test(text), nv = parseFloat(v.replace(',',
   const res = vfRead(text, lgDraft, Date.now());
   if (res.why === 'which') return vfWhich();
   if (res.why) return false;
-  vfApply(res, lgDraft); lgCtx.edited = true; lgCtx.vfix = (lgCtx.vfix || 0) + 1;
-  toast(res.del.length && !res.set.length ? tr('Tirei.') : tr('Corrigido.'));
+  // «Corrigido.» only when something is different: a name that shows as it did was not understood, and what was already so is said to be so
+  const was = lgDraft.map(r => [r, { ...r }]), shows = r => typeof mdClean === 'function' && r.k === 'med' ? mdClean(r) : r.name; vfApply(res, lgDraft); let no = false;
+  for (const [r, o] of was) if (r.k === 'med' && r.name !== o.name && shows(r) === shows(o)) { r.name = o.name; no = true; }
+  if (was.length === lgDraft.length && was.every(([r, o]) => [...new Set([...Object.keys(r), ...Object.keys(o)])].every(f => f[0] === '_' && f !== '_hq' || (r[f] || null) === (o[f] || null)))) { for (const [r, o] of was) { for (const f in r) delete r[f]; Object.assign(r, o); } if (no) return vfWhich(); toast(tr('Já está assim.')); lgSheet(); return true; }
+  lgCtx.edited = true; lgCtx.vfix = (lgCtx.vfix || 0) + 1;
+  // (a dose said is only offered: on the screen it is still to be chosen, and that is what is said)
+  const dose = !res.del.length && was.every(([r, o]) => ['name', 'ts', 'end', 'ml', 'note'].every(f => (r[f] || null) === (o[f] || null)) && (r.k !== 'med' ? !res.set.some(x => lgDraft[x.i] === r) : (r.dose || '') === (o.dose || '') || typeof mdOk === 'function' && !mdOk(r)));
+  toast(res.del.length && !res.set.length ? tr('Tirei.') : dose ? tr('Falta a dose. Escolhe-a no ecrã.') : tr('Corrigido.'));
   lgSheet(); return true;
 }
 if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {

@@ -970,7 +970,7 @@ TR.push(["A ouvir… fala agora. Toca outra vez para parar.", "Listening… spea
 ["Corrigir a falar", "Correct by voice", "Corregir hablando", "Corriger à la voix"],
 ["Não sei qual registo corrigir. Diz também o que foi, por exemplo «a fralda foi às dez».", "I don't know which record to fix. Also say what it was, for example “the diaper was at ten”.", "No sé qué registro corregir. Di también qué fue, por ejemplo «el pañal fue a las diez».", "Je ne sais pas quel enregistrement corriger. Dis aussi ce que c'était, par exemple « la couche, c'était à dix heures »."],
 ["Tirei.", "Removed.", "Quitado.", "Retiré."],
-["Corrigido.", "Corrected.", "Corregido.", "Corrigé."],
+["Corrigido.", "Corrected.", "Corregido.", "Corrigé."], ["Já está assim.", "It is already like that.", "Ya está así.", "C'est déjà comme ça."],
 ["Sem internet. Queres a voz sem internet de {a} ({b} MB)? É descarregada quando a internet voltar.", "No internet. Do you want the offline voice for {a} ({b} MB)? It is downloaded when the internet is back.", "Sin internet. ¿Quieres la voz sin internet de {a} ({b} MB)? Se descarga cuando vuelva internet.", "Pas d'internet. Veux-tu la voix hors ligne en {a} ({b} Mo) ? Elle sera téléchargée au retour d'internet."],
 ["Combinado: é descarregada quando a internet voltar.", "Done: it will be downloaded when the internet is back.", "Hecho: se descargará cuando vuelva internet.", "C'est noté : elle sera téléchargée au retour d'internet."],
 ["funciona", "works", "funciona", "fonctionne"],
