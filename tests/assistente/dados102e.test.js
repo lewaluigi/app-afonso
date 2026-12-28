@@ -3,7 +3,7 @@
    Telemóvel sem espaço que junta mudanças; quanto envia um telemóvel cheio; quase sem espaço; bruços e sonos a dobrar; cada um muda o seu
    campo com envios presos, telemóvel cheio, desligar e voltar, anular; quem regista; muitas mudanças seguidas.
    Uso: LIVE=/home/testes/live node tests/assistente/dados102e.test.js [cena,cena]   VER=1 mostra os números   SEM=1-6 sementes */
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { semMarcas, semMarcasNoServidor } = require('./marcas/filtro.js');
 const NEW = process.env.APP || path.join(__dirname, '../../web-beta'), LIVE = process.env.LIVE || fs.mkdtempSync(path.join(require('os').tmpdir(), 'versoes-'));
 const old101 = () => { const d = path.join(LIVE, 'v101'); if (!fs.existsSync(d)) { fs.mkdirSync(d, { recursive: true }); require('child_process').execSync(`git archive 6c48a05 web | tar -x -C "${d}"`, { cwd: path.join(__dirname, '../..') }); } return path.join(d, 'web'); };
 for (const x of process.argv.slice(3)) { const [k, v] = x.split('='); process.env[k] = v; } // CASO=1 SEM=1-6 também depois do nome da cena
@@ -40,7 +40,7 @@ const T0 = Date.UTC(2026, 11, 22, 10); // hora certa do ensaio; só anda quando 
   const sync = p => no(p, async () => { window.__net = true; const w = async () => { while (syncSt.busy) await new Promise(k => setTimeout(k, 4)); }; await w(); await syncNow(); await w(); window.__net = false; });
   const junto = async (sv, L) => { sv.grupo = new Set(L.map(p => p.nome)); sv.livre = new Promise(k => { sv.solta = k; }); await Promise.all(L.map(sync)); sv.grupo = null; }; // todos perguntam antes de algum enviar
   const reopen = async p => { await no(p, () => 0); await p.reload(); await p.waitForFunction(() => typeof cloudSync === 'function' && typeof A === 'object'); };
-  const mem = p => p.evaluate(() => [...recs.values()].map(r => ({ ...r }))), disk = p => p.evaluate(() => JSON.parse(localStorage.getItem('bt:buckets') || '[]').flatMap(b => JSON.parse(localStorage.getItem('bt:b:' + b) || '[]')));
+  const crua = p => p.evaluate(() => [...recs.values()].map(r => ({ ...r }))), mem = async p => semMarcas(await crua(p)), disk = async p => semMarcas(await p.evaluate(() => JSON.parse(localStorage.getItem('bt:buckets') || '[]').flatMap(b => JSON.parse(localStorage.getItem('bt:b:' + b) || '[]'))));
   const get = (p, id) => p.evaluate(id => recs.get(id) && { ...recs.get(id) }, id), close = async L => { for (const p of L) await p.context().close(); };
   const poe = (p, r) => no(p, r => put({ ...(recs.get(r.id) || {}), ...r }, true).id, r), passa = ms => { V += ms; };
   const familia = async (sv, dirs, skews = [], seed = 1) => {
@@ -51,7 +51,7 @@ const T0 = Date.UTC(2026, 11, 22, 10); // hora certa do ensaio; só anda quando 
   };
   // sincroniza todos até não haver envios em duas voltas seguidas; devolve as voltas com envios e as linhas mandadas
   const assenta = async (sv, L, modo, max = 25) => { let voltas = 0, calmo = 0; const r0 = sv.rows; for (let v = 0; v < max && calmo < 2; v++) { const a = sv.rows; passa(45000); if (modo === 'junto') await junto(sv, L); else for (const p of L) { await sync(p); passa(700); } if (sv.rows === a) calmo++; else { calmo = 0; voltas = v + 1; } } return { parou: calmo >= 2, voltas, linhas: sv.rows - r0 }; };
-  const tudoIgual = async (sv, L) => { const R = [], M0 = uns(await mem(L[0])); for (const p of L) { R.push(cmp(M0, uns(await mem(p))), cmp(M0, uns(await disk(p)))); } const m = byId(M0), S = [...sv.recs.values()]; return { ok: R.every(igual) && S.length === M0.length && S.every(x => m.has(x.id) && m.get(x.id).u === x.u), servidor: S.length, registos: M0.length, uDif: S.filter(x => !m.has(x.id) || m.get(x.id).u !== x.u).length, dif: R.filter(d => !igual(d)).slice(0, 2) }; };
+  const tudoIgual = async (sv, L) => { const R = [], M0 = uns(await mem(L[0])); for (const p of L) { R.push(cmp(M0, uns(await mem(p))), cmp(M0, uns(await disk(p)))); } const m = byId(M0), S = semMarcasNoServidor([...sv.recs.values()], await crua(L[0])); return { ok: R.every(igual) && S.length === M0.length && S.every(x => m.has(x.id) && m.get(x.id).u === x.u), servidor: S.length, registos: M0.length, uDif: S.filter(x => !m.has(x.id) || m.get(x.id).u !== x.u).length, dif: R.filter(d => !igual(d)).slice(0, 2) }; };
 
   const conta = L => ({ total: L.length, vivos: L.filter(r => !r.x).length, unicos: new Set(L.map(r => r.id)).size });
   const muda = async (p, dir) => { p.site.dir = dir; await reopen(p); return p.evaluate(() => APP_VER); };
