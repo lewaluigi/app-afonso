@@ -561,7 +561,7 @@ const NLU_SIGN = [
   [/sonolent|somnol|adormilad|aletargad|letargi|lethargi|drows|sleepy|apatic|endormi/],
   [/\bchor|\bcry|\bcries|\bcried|\bllant|\bllor|\bcris?\b|\bpleur/, /\bfrac|\bfraqu|\bagud|estrident|\bweak|high.pitched|shrill|\bdebil|\baigu|\bfaibl/],
   [/\brecus|\brefus|\brechaz|\bse niega|\bnega-se|\bse nega|\bnao (?:quer|aceita|pega)|\bwon'?t\b|\bwill not\b|\b(?:doesn'?t|does not) (?:want|take)|\bno quiere|\bne veut/, /\bmam[ao]|\bcomer|\bbeber\b|\bleite|biber|mamadeir|\bpeito|\bfeed|\beat|\bdrink|\bmilk|\bbottle|\bbreast|\bnurs|\btomas?\b|\btetar?|\bpecho|\bleche|\bteter|\bmanger|\bboire|\bsein\b|\blait\b/],
-  [/\bnao\b|\bsem\b|\bmenos\b|\bpouc|\bno\b|\bnot\b|\bhasn'?t|\bdidn'?t|\bfewer|\bless\b|\bsin\b|\bpoc[oa]|\bne\b|\bn'|\bmoins\b|\bplus\b/, /\bxixi|\burin|\bmolha|\bwet\b|\bpee|\bpis\b|\bpipi|\borina|\bmoja|\bmouill|\bcouches?\b/],
+  [/\bnao\b|\bsem\b|\bmenos\b|\bpouc|\bno (?:\w+ )?(?:wet|pee|urin|hace|hizo|ha |hay|moja|mojo|pis|orina)|\bnot\b|\bhasn'?t|\bdidn'?t|\bfewer|\bless\b|\bsin\b|\bpoc[oa]|\bne\b|\bn'|\bmoins\b|\bplus\b/, /\bxixi|\burin|\bmolha|\bwet\b|\bpee|\bpis\b|\bpipi|\borina|\bmoja|\bmouill|\bcouches?\b/],
   [/\bvomi|\bthr[eo]w\w* up|\bbolc/, /sangue|\bblood|\bsangre|\bsang\b|\bverd|\bgreen|\bvert|\bbil[ei]|\btudo|\beverything|\btodo|\btout|\bsempre|\brepet|\brepeat|\bkeeps|\bnao para|\bno para|\barrete|\bvezes|\btimes|\bveces|\bfois|\bnon.?stop|\bdireto|\bsiempre|\btoujours|\bjato|\bprojectile/],
   [/\bsangue|\bblood|\bsangr|\bsang\b|\bsaign|\bbleed/],
   [/\bcoco|\bfezes|\bpoo|\bstool|\bcaca|\bheces|\bselles|\bdeposic/, /\bpret[oa]|\bnegr|\bblack|\bnoir|\bbranc|\bwhite|\bblanc|\bpalid|\bpale|\bcinzent|\bgr[ea]y/],
