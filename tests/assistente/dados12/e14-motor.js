@@ -18,6 +18,10 @@ function codigo(d){if(cod[d])return cod[d];const c=fs.readFileSync(d+'/cloud.js'
  fun(a,'function put(r, quiet)'),corta(c,'const cSent =','function cloudAttach('),fun(c,'function cloudAttach(')].join(';\n')}
 // a caixa negra verdadeira (caixa.js, da 105 em diante), com o disco dela à parte: sem ela, a primeira falha de rede imitada parava o ensaio com «cxE is not defined»
 const caixa=d=>fs.existsSync(d+'/caixa.js')?fs.readFileSync(d+'/caixa.js','utf8').replace(/^'use strict';/,''):'';
+// as confirmações verdadeiras (partilha.js, da 108 em diante): o motor da sincronização chama-as em cada volta
+// e o que a limpeza de cada registo chama nos outros ficheiros da 108 (sintomas, folha, passagem). O ecrã (paNamed) fica de fora, como o render
+const partilha=d=>{if(!fs.existsSync(d+'/partilha.js'))return '';const f=n=>fs.readFileSync(d+'/'+n,'utf8'),h=f('saude.js');
+ return ['const DEMO=false,DAY=864e5,APP_VER=108,paNamed=()=>{}',corta(f('partilha.js'),'const PA_EVERY','// up to what hour of this phone'),L(h,'const SA_SY'),fun(h,'function saClean('),corta(h,'const SG_','function sgClean('),fun(h,'function sgClean('),L(f('turno.js'),'const tuName')].join(';\n')};
 const caixaMundo=()=>{const m={};return{location:{search:'',pathname:'/'},document:{querySelectorAll:()=>[],addEventListener(){}},addEventListener(){},localStorage:{getItem:k=>m[k]??null,setItem(k,v){m[k]=String(v)},removeItem(k){delete m[k]}}}};
 const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let agora=0;
@@ -30,11 +34,12 @@ function mundo(R,vs,o){
    else{for(const x of a.p_rows){sv.rec++;sv.seq++;const e=sv.r.get(x.id);if(global.TR)console.log(`   srv<-T${t.i} ${x.d} ${!e||x.u>e.u?'aceite':'RECUSADO'}`);if(x.d.length>120000)throw Error('grande');if(!e||x.u>e.u)sv.r.set(x.id,{...x,seq:sv.seq})}res=sv.seq}
    if(q<o.falha)return fila.push({t,g,f:()=>mal(Error('fetch'))});fila.push({t,g,f:()=>ok(res)})}}));
   const c=vm.createContext({...caixaMundo(),LS,recs:new Map(),unsaved:new Set(),syncCfg:LS.get('sync',null),syncSt:{busy:false},cache:{},prev:new Map(),navigator:{onLine:true},VIEWER:()=>false,DEF:{meds:[{id:'vitd',name:'D',at:'09:00'}]},me:'T'+i,fullAt:0,MIN:6e4,p2:n=>String(n).padStart(2,'0'),
-   cx(){},cxE(){},render(){},toast(){},tr:x=>x,tx:x=>x,adopt(){},winOld:()=>false/* uma só janela por telemóvel */,scheduleNativeSoon(){},setTimeout:()=>0,clearTimeout(){},syncNow(){},ghLeave(){/* only for who still has the old GitHub sync: none here */},cloudRpc:rpc,__d:(L,b,ba,l,r,g,bl)=>{if(!global.TR)return;const q=x=>x?`{${'f0 f1 f2 f3'.split(' ').map(k=>x[k])} ${((x.anc||[x.u])[0]%1e6).toFixed(4)}}`:x;console.log(`   T${i} ${bl?'CEGO ':''}junta L=${L.map(q).join('')} base=${q(ba)} sure=${!!b} meu=${q(l)} veio=${q(r)} => ${q(g)}`)},cloudEnc:async r=>J(r),cloudDec:async d=>JSON.parse(d),console,Math,
+   crypto:{getRandomValues:a=>{for(let i=0;i<a.length;i++)a[i]=Math.floor(R()*256);return a}},cx(){},cxE(){},render(){},toast(){},tr:x=>x,tx:x=>x,adopt(){},winOld:()=>false/* uma só janela por telemóvel */,scheduleNativeSoon(){},setTimeout:()=>0,clearTimeout(){},syncNow(){},ghLeave(){/* only for who still has the old GitHub sync: none here */},cloudRpc:rpc,__d:(L,b,ba,l,r,g,bl)=>{if(!global.TR)return;const q=x=>x?`{${'f0 f1 f2 f3'.split(' ').map(k=>x[k])} ${((x.anc||[x.u])[0]%1e6).toFixed(4)}}`:x;console.log(`   T${i} ${bl?'CEGO ':''}junta L=${L.map(q).join('')} base=${q(ba)} sure=${!!b} meu=${q(l)} veio=${q(r)} => ${q(g)}`)},cloudEnc:async r=>J(r),cloudDec:async d=>JSON.parse(d),console,Math,
    Date:class extends Date{constructor(...a){a.length?super(...a):super(agora+t.off)}static now(){return (agora+=R()<.5?0:1)+t.off}}});
   vm.runInContext(`const dirty=new Map(LS.get('dirty',[]).map(b=>[b,1]));function touch(b){dirty.set(b,(dirty.get(b)||0)+1);LS.set('dirty',[...dirty.keys()])}
   function persist(b){LS.set('b:'+b,bucketRecs(b));const bs=LS.get('buckets',[]);if(!bs.includes(b)){bs.push(b);LS.set('buckets',bs)}return true}
   ${caixa(ap)}
+  ${partilha(ap)}
   ${codigo(ap)}
   for(const b of LS.get('buckets',[]))for(const r0 of LS.get('b:'+b,[])){const r=clean(r0);if(r)recs.set(r.id,r)}
   globalThis.api={nasce:r=>{recs.set(r.id,r);persist(bucketOf(r))},cloudSync,put,recs,dirty,clean,cloudAttach,st:()=>syncSt,edBase:typeof edBase==='undefined'?()=>({}):edBase,LS};`,c);
@@ -46,7 +51,7 @@ function mundo(R,vs,o){
  const calma=async()=>{for(let n=0;n<1e5;n++)if(!await passo())return;throw Error('preso')};
  const liga=async()=>{for(const t of T){t.api.cloudAttach({fam:'f',cloud:1,wk:'w',sec:'s'});sinc(t.i);await calma()}};
  return{sv,T,abre,passo,sinc,calma,liga,fila}}
-module.exports={caixa,caixaMundo,mundo,rnd,J,APP,L101,VELHO,relogio:x=>agora=x,avanca:n=>agora+=n,agora:()=>agora};
+module.exports={caixa,partilha,caixaMundo,mundo,rnd,J,APP,L101,VELHO,relogio:x=>agora=x,avanca:n=>agora+=n,agora:()=>agora};
 if(require.main!==module)return;
 const CEN={ // versões, desvio de relógio, falhas, mortes, apagar, mesmo campo
  base:{v:'nnn'},nasce:{v:'nnn',nasce:1,falha:.1,off:36e5},nasce2:{v:'nn',nasce:1,mesmo:.2,morte:.04},dois:{v:'nn'},quatro:{v:'nnnn'},rede:{v:'nnn',falha:.25},relogios:{v:'nnn',off:72e5},morte:{v:'nnn',falha:.1,morte:.06},tudo:{v:'nnnn',falha:.15,off:36e5,morte:.05},
