@@ -19,6 +19,9 @@ Nada disto se faz na 108.
 - Engolir um botão ou outro objeto pequeno, sem cor na frase, não tem aviso próprio.
 - «He has never been so blue», «a cor dele é cinzenta» e «está da cor da parede, cinzento», em conversa contínua, não mostram o 112 (igual na 107).
 - «His temp is 103.6», «às 14 tinha 39,8 e às 16 38,2» e «il a bu 60 ml à 11h et il a 39,8» não criam a temperatura.
+- «Bebeu 80 ml às 11 a moleira tá afundada» pergunta «Leite ou medicamento?» antes de gravar, sem necessidade (igual na 107).
+- «Os lábios têm um tom azul» e «his face has gone a funny grey»: em conversa contínua não mostram o 112 (igual na 107).
+- Alarmes a mais: «pintei as unhas de roxo», «comeu banana mole de olhos fechados», «a moleirinha para dentro não está».
 - Relatório: uma nota muito comprida dentro de uma toma, só possível com dados importados, sai da folha.
 - Num telemóvel com a 104 a 107, corrigir a hora de um sintoma já passado para depois do fim é recusado sem mostrar esse fim. Nada se perde.
 - «A dose do bibe foi 90 ml», «a dose do suplemento foi 90 ml», «breastmilk» e marcas de leite ainda mostram «Ouvi: 90 ml» no medicamento. Nunca vem preenchido nem se grava sem tocar e confirmar. Junta-se ao `QT_MILKW`, em `vozacoes.js`. Em espanhol, «toma» também se diz do medicamento: não entra.

@@ -1461,11 +1461,16 @@ function ledgerRead(text, now, ctx) {
   const tox = []; { const t0 = typeof toxFind === 'function' ? toxFind(text) : null, h0 = typeof hurtAll === 'function' ? hurtAll(text) : []; if (t0) tox.push({ ...t0 });
     for (const x of h0) { const p = tox.find(y => x.i <= y.j && y.i <= x.j || x.i > y.j && HURT_GAP.test(nluFlat(text.normalize('NFC').slice(y.j, x.i)))); if (p) { p.i = Math.min(p.i, x.i); p.j = Math.max(p.j, x.j); } else if (x.kind !== 'choke') tox.push({ ...x }); }
     tox.sort((a, b) => a.i - b.i); }
-  if (tox.length) { text = text.normalize('NFC'); const kind = x => x.split(/[^\p{L}\p{N}]+/u).some(w => w && (lgKindW(L, lgNorm(w)) || L.med.test(' ' + lgNorm(w) + ' ')));
+  if (tox.length) { text = text.normalize('NFC'); const kind = x => x.split(/[^\p{L}\p{N}]+/u).some(w => w && (lgKindW(L, lgNorm(w)) || L.med.test(' ' + lgNorm(w) + ' '))), size = x => /\d/.test(x) && [L.temp, L.weight, L.len].some(re => re.test(' ' + lgNorm(x) + ' '));
+    // with nothing between them, as the voice writes it ("as mãos estão roxas bebeu 80 ml às 11"): the sign ends where the word of another record begins
+    const stuck = /^((?:\s+(?:às|as|at|a las|à|vers)\s+\d{1,2}(?:[h:]\d{0,2})?)?)(\s+(?:(?:ele|ela|he|she|he's|she's|él|ella|il a|elle a|il|elle|o bebé|a bebé|the baby|el bebé|la bebé|le bébé a|bebé|baby|já|ya|just|has|had|have|tem|teve|tinha|tiene|tuvo|está com|tá com|fez|deu|dei|hizo|le di|did|gave|fait|was|um|uma|un|una|une|a|o|the|de|du)\s+){0,4})(?=([\p{L}\d]+))/iu;
     for (let k = tox.length - 1; k >= 0; k--) { const x = tox[k], h = text.slice(0, x.i); x.said = text.slice(x.i, x.j); x.tag = 'zz' + (LG_ZZ[k] || 'toxico');
-      x.own = /(?:\s(?:e|and|y|et)|[,.;])\s+$/i.test(h) || kind(h.split(/[.;:,!?\n]/).pop()); /* another matter: its own part */
+      x.own = /(?:\s(?:e|and|y|et)|[,.;])\s+$/i.test(h) || kind(h.split(/[.;:,!?\n]/).pop()) || x.kind !== 'fall' && size(h.split(/[.;:!?\n]|,(?!\d)/).pop()); /* another matter: its own part */
       // what comes after it and is another action ("caiu da cama às 14h e mudei a fralda às 15h") is its own part too, with its own hour
-      let z = text.slice(x.j); for (const m of z.matchAll(/(?:\s*[.;,!?](?!\d)\s*)?\s(?:(?:e|and|y|et|mas|but|pero|mais)\s+)?(?:(?:depois|then|luego|despues|después|puis|ensuite|apres|après)\s+)?/giu)) { const q = z.slice(m.index + m[0].length); if (/^zz/.test(q)) break; if (/[.;,!?\p{L}]/u.test(m[0]) && kind(q.split(/[.;,!?](?!\d)|\s(?:e|and|y|et)\s/iu)[0])) { z = z.slice(0, m.index) + ' zzcorte ' + q; break; } }
+      let z = text.slice(x.j), near = false;
+      const st = x.kind && x.kind !== 'fall' && stuck.exec(z), q0 = st && z.slice(st[1].length).split(/[.;!?\n]|,(?!\d)|\s(?:e|and|y|et)\s/iu)[0], w0 = q0 && q0.slice(st[2].length).split(/\s/)[0];
+      if (st && (kind(w0) && !(/ing$/i.test(w0) && !/\d/.test(q0)) || size(q0) && [L.temp, L.weight, L.len].some(re => re.test(' ' + lgNorm(w0) + ' ')) || /^\d/.test(w0) && (size(q0) || /^\d+(?:[.,]\d+)?\s*(?:ml|oz)\b/i.test(q0.slice(st[2].length))) || /\d/.test(q0) && /^(?:tom|beb|bu$|boi|com[ei]|mang|pes|mid|med|mesur|weigh|measur|acab|termin|fini)/.test(lgNorm(w0)))) { z = st[1] + ' zzcorte ' + z.slice(st[1].length).trimStart(); near = true; }
+      if (!near) for (const m of z.matchAll(/(?:\s*[.;,!?](?!\d)\s*)?\s(?:(?:e|and|y|et|mas|but|pero|mais)\s+)?(?:(?:depois|then|luego|despues|después|puis|ensuite|apres|après)\s+)?/giu)) { const q = z.slice(m.index + m[0].length); if (/^zz/.test(q)) break; if (/[.;,!?\p{L}]/u.test(m[0]) && kind(q.split(/[.;,!?](?!\d)|\s(?:e|and|y|et)\s/iu)[0])) { z = z.slice(0, m.index) + ' zzcorte ' + q; break; } }
       text = h + x.tag + z; } }
   text = lgAgoJoin(text);
   const fixed = lgAgoJoin(typeof vozFix === 'function' ? vozFix(lgForgot(text), typeof LANG === 'string' ? LANG : 'pt') : String(text || ''));
