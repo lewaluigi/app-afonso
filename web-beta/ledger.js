@@ -1397,6 +1397,7 @@ function lgDoseCut(text) {
   const E = [], back = [], free = ['paracetamol', 'ibuprofeno', 'amoxicilina'].filter(w => !f.includes(w.slice(0, 6))), AMT = `${num} ?(?:${LG_DOSEU}|${LG_DOSEZ})(?![\\p{L}\\d])`; // E: [from, to, what goes there]
   for (const m of f.matchAll(rx(`(?<![\\p{L}\\d.,])(${num}) ?(?:(${LG_DOSEU})|(${LG_DOSEZ}))((?: (?:e|y|and|et) (?:a )?(?:half|mei[oa]|medi[oa]|demie?))?)(?![\\p{L}\\d])`))) {
     if (/^\p{L}+ (?:e|y|and|et) /u.test(m[1]) && LG_ML_TIMEP.test((/(\S+) $/.exec(f.slice(0, m.index)) || [])[1] || '')) continue; // ("a la una y media gota": it may be the hour)
+    if (/(?<![a-z])(?:mg|mcg|g|ui|iu) ?(?:\/|(?:per|por|par|cada|em|en|in|dans|for|pour|para) (?:cada )?) ?$/.test(f.slice(0, m.index))) continue; // ("100 mg/5 ml" is what the bottle has, or the dose: it is asked, and nothing is moved)
     const i = m.index, j = i + m[0].length, of = /^ (?:de|do|da|d|del|du|of)(?: (?:o|a|el|la|le|l|the))? /.exec(f.slice(j)), small = few(m[1]); let from = i, to = j, x = of && name(f.slice(j + of[0].length, j + of[0].length + 60), 0, small), A = !!x;
     if (x) to = j + of[0].length + x.s.length; else { if (of || new RegExp(`^ ${W[2]}(?! ${AMT})(?![\\p{L}\\d])`, 'u').test(f.slice(j))) continue; const h = f.slice(Math.max(0, i - 60), i), z = /(?: (?:de|com|with|con|avec|foram|uns|umas|about|unos))? $/.exec(h); if (!z || /[.,;:!?]/.test(h.slice(-2))) continue; x = name(h.slice(0, z.index).split(/[.;:!?]|,(?!\d)/).pop(), 1, small); if (!x) continue; from = i - (h.length - z.index) - x.s.length; if (f.slice(from, from + x.s.length) !== x.s) continue; }
     const said = t.slice(A ? j + of[0].length : from, A ? to : from + x.s.length), before = f.slice(0, from).split(/[.;:!?]|,(?!\d)/).pop(), bw = before.trim().split(' ').filter(Boolean);
@@ -1409,6 +1410,8 @@ function lgDoseCut(text) {
     // after it: what ends something, or the milk with its own amount
     const z = f.slice(to), end = new RegExp(`^ ${W[0]}(?:${W[1]}|${W[2]}(?= ${num}))(?![\\p{L}\\d])`, 'u').test(z), next = new RegExp('^ ' + AMT, 'u').test(z), tail = end || next && /(?: [a-ek]\d*|\d)$/.test(x.s) ? ',' : '';
     const flip = !A && !m[3] && (x.odd || / [a-ek]$/.test(x.s)), amt = t.slice(i, j), mid = m[3] ? nm : A || flip ? `${amt} ${W[3]} ${nm}` : t.slice(from, to);
+    // right after another medicine with its own dose, in one breath: two doses ("3 ml de paracetamol 4 ml de ibuprofeno")
+    { const p = E[E.length - 1]; if (!cut && p && /^ (?:(?:e|y|and|et|mais) )?$/.test(f.slice(p[1], from) || ' ') && f[p[1]] === ' ' && f.slice(p[0], p[1]).indexOf(x.s) < 0) { cut = `, ${W[5]} `; a = p[1]; if (p[2].endsWith(',')) p[2] = p[2].slice(0, -1); } }
     if (!cut && !tail && !m[3] && !flip && nm === said) { E.push([from, to, t.slice(from, to)]); continue; }
     E.push([a, to, cut + mid + tail]); }
   // the medicine alone, given, and then what ended something: "dei brufen acabou o biberão" ("o brufen acabou", with nobody giving it, is a bottle that ran out)
@@ -1437,8 +1440,9 @@ function lgMilkDose(text, out) {
   const M = out.filter(r => r.k === 'med' && /^\d+(?:[.,]\d+)? ml$/.test(r.dose || '')); if (!M.length || !out.some(r => r.k === 'feed') || typeof qtFlat !== 'function' || typeof mdNamed !== 'function') return;
   const lc = lgLc(lgL()), f = qtFlat(String(text).replace(new RegExp(`(?<![\\p{L}\\d])(?:${LG_HUM})(?![\\p{L}\\d])(?=[ ,]*(?:\\d|ml|mil+ilit))`, 'giu'), ' ')), milk = / (?:\S*(?:[bv]iber|mamad[ei]|bottle)\S*|leit\S*|leche|milk|lait\S*|formula|bibe) (?!.* (?:\S*(?:[bv]iber|mamad[ei]|bottle)\S*|leit\S*|leche|milk|lait\S*|formula|bibe) )/, fix = new RegExp(` (?:${LG_FIXW[lc] || LG_FIXW.pt}|nao|no|non)(?= )`), any = s => MD_GEN[mdL()].test(s) || s.split(' ').some(w => w && MD_GAVE[mdL()].test(w)) || mdNamed(s).list.some(m => !m.odd);
   for (const r of M) { const v = +r.dose.replace(',', '.').replace(/ ml$/, ''), at = [...f.matchAll(/ (\d+(?:p\d+)?) (?:ml|mls|mil+ilit\S*)(?= )/g)].filter(m => +m[1].replace('p', '.') === v); if (!at.length) continue;
+    const own = mdFlat(r.name || '').trim().split(' ')[0], OWN = own.length > 3 && !milk.test(' ' + own + ' ') ? new RegExp('^ ?(?:de|do|da|del|du|d|of) (?:(?:o|a|el|la|le|l|the) )?' + own.replace(/[^a-z0-9]/g, '.') + '(?= |$)') : null; // ("3 ml de zorbaxil": the name the sentence gave it, also when the app does not know it)
     const his = at.every(m => { const a = f.slice(0, m.index) + ' ', b = f.slice(m.index + m[0].length), k = milk.exec(a); if (!k) return false; const mid = a.slice(k.index + k[0].length - 1);
-      return !any(mid) && (!/\d/.test(mid.replace(fix, '')) || fix.test(mid)) && !(/^(?: (?:de|do|da|del|du|of|para|for))? \S/.test(b) && mdNamed(b.trim().split(' ').slice(0, 3).join(' ')).list.some(x => !x.odd) && !b.trim().split(' ').slice(0, 2).some(w => MD_GAVE[mdL()].test(w))); });
+      return !(OWN && OWN.test(b)) && !any(mid) && (!/\d/.test(mid.replace(fix, '')) || fix.test(mid)) && !(/^(?: (?:de|do|da|del|du|of|para|for))? \S/.test(b) && mdNamed(b.trim().split(' ').slice(0, 3).join(' ')).list.some(x => !x.odd) && !b.trim().split(' ').slice(0, 2).some(w => MD_GAVE[mdL()].test(w))); });
     if (!his) continue; delete r.dose; delete r._dq; const B = out.filter(x => x.k === 'feed' && x.m === 'bottle'); if (B.length === 1 && !(B[0].ml > 0)) B[0].ml = v; }
 }
 function ledgerParse(text, now, ctx) { text = lgFixAnd(text); const out = ledgerParse1(text, now, ctx); lgMilkDose(text, out); return out; }
@@ -2193,13 +2197,24 @@ function lgBroke(text, e) {
 // "bebeu lixívia", "caiu da cama", "engasgou-se", written or said in the middle of a long talk: who to call comes before anything else. The sentence
 // stays in the box and on the answer, whose button logs it (what was swallowed is a note, never a bottle).
 let lgToxPass = false;
+// The notice takes the place of a list that was open and not saved yet: the list is kept, and comes back when whatever took its place closes (the
+// notice, what was logged from it, saved or not, or another sentence). Each one waits its turn. A list the person cancelled is not kept
+let lgHeld = [], lgShut = null;
+function lgHold() {
+  if (!document.body.classList.contains('open') || !lgCtx || lgDraft === lgShut || !lgDraft.some(r => !r._unk) || lgHeld.some(h => h.d === lgDraft) || $('#sheet .askans')) return; lgHeld.push({ d: lgDraft, c: lgCtx });
+}
+new MutationObserver(() => {
+  if (document.body.classList.contains('open')) return; const h = lgHeld.pop(), old = lgCtx; if (!h) { lgShut = lgDraft.length ? lgDraft : null; return; }
+  lgDraft = h.d; lgCtx = h.c; lgW = null; if (typeof mdCur !== 'undefined') mdCur = null; const n = h.d.filter(r => !r._unk).length; lgSheet();
+  if (old) toast(tx(n === 1 ? 'Ficou 1 registo por guardar.' : 'Ficaram {n} registos por guardar.', { n })); // (after saving, the message with «Anular» stays, and the list is in sight)
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 function lgTox(text, how) {
   if (lgToxPass || typeof askOpen !== 'function') return false;
   const m = typeof toxFind === 'function' && toxFind(text) || typeof hurtFind === 'function' && hurtFind(text) || typeof signAsk === 'function' && signAsk(text); if (!m) return false;
   // the assistant reads 300 letters: in a long talk it gets the ones around the danger, wherever it was said
   const t = text.normalize('NFC'), from = t.length <= 300 ? 0 : Math.max(0, t.lastIndexOf(' ', Math.max(0, m.i - 100)) + 1);
   askState.danger = { q: t.slice(from, from + 300), how: how || {}, grave: !m.kind || !!m.grave };
-  try { askOpen(text); } finally { askState.danger = null; }
+  lgHold(); try { askOpen(text); } finally { askState.danger = null; }
   const el = $('#lgin'); if (el) el.value = text; return true;
 }
 function lgSubmit(text, voice) { try { lgSubmit1(text, voice); } catch (e) { lgBroke(text, e); throw e; } }

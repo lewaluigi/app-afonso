@@ -99,3 +99,132 @@ exports.NORMAL = {
   es: ['la caca está muy blanda', 'caca amarilla y muy blanda a las 10', 'está muy tranquilo y feliz', 'mamó muy bien a las 10', 'durmió mucho', 'la leche está muy caliente', 'la habitación está muy caliente', 'el plátano está muy blando', 'no tiene fiebre', 'lloró mucho a las 3'],
   fr: ['le caca est très mou', 'caca jaune et très mou à 10h', 'il est très calme et content', 'il a très bien tété à 10h', 'il a beaucoup dormi', 'le lait est très chaud', 'la chambre est très chaude', 'la banane est très molle', "il n'a pas de fièvre", 'il a beaucoup pleuré à 3h']
 };
+
+// (ronda 10) os mesmos sinais por outras palavras: cada um é risco de vida, escrito e em conversa, só e com «o que faço?»; e o que não é
+exports.MAIS = {
+ "pt": [
+  "continua muito mole",
+  "acordou muito mole",
+  "bebeu 90 ml e continua muito mole",
+  "veio da creche muito mole",
+  "tem estado muito mole",
+  "vejo-o muito mole",
+  "tem o corpo muito mole",
+  "os braços estão moles",
+  "a bebé muito quente e muito mole está",
+  "muito mole hoje",
+  "bebé mole",
+  "chegou a casa todo mole",
+  "está ofegante",
+  "respira ofegante",
+  "a respiração está muito acelerada",
+  "está com a respiração muito rápida",
+  "tem a respiração muito difícil",
+  "as costelas afundam quando respira",
+  "a barriga afunda quando respira",
+  "está a tremer muito e revirou os olhos",
+  "ficou com os olhos revirados",
+  "está muito pálido e sem reação",
+  "com muita dificuldade respira ele",
+  "respirar custa-lhe muito",
+  "está desacordado",
+  "está muito cansado a respirar",
+  "não consigo acordar a bebé",
+  "está cinza",
+  "os lábios estão roxinhos"
+ ],
+ "pt-BR": [
+  "tá ofegante",
+  "a respiração tá muito rápida",
+  "tá com os lábios roxinhos",
+  "tá com a barriga afundando quando respira",
+  "acordou muito mole",
+  "tenho achado ele muito mole",
+  "ele continua molinho",
+  "o neném tá muito mole e quente",
+  "virou e revirou os olhos"
+ ],
+ "en": [
+  "he passed out",
+  "he had a fit",
+  "she is gasping for air",
+  "she is short of breath",
+  "he does not respond when I call him",
+  "he doesnt respond",
+  "she can barely breathe",
+  "she is bluish around the mouth",
+  "I cant wake him",
+  "he isnt breathing",
+  "he cant breathe properly",
+  "he wont wake up",
+  "his ribs suck in when he breathes",
+  "his eyes rolled back",
+  "he is lifeless",
+  "very fast breathing",
+  "he is still very floppy",
+  "he came home from nursery really floppy",
+  "his body is limp",
+  "I could not get him to wake up"
+ ],
+ "es": [
+  "no consigo despertarla",
+  "no logro despertarlo",
+  "no hay manera de despertarla",
+  "está jadeando",
+  "se le hunden las costillas al respirar",
+  "está temblando mucho y puso los ojos en blanco",
+  "está gris",
+  "se está poniendo muy azul",
+  "la respiración es muy rápida",
+  "sigue muy flojo",
+  "se despertó muy flojo",
+  "tiene el cuerpo muy flojo",
+  "no se mueve"
+ ],
+ "fr": [
+  "je ne peux pas la réveiller",
+  "je n'arrive plus à le réveiller",
+  "sa respiration est très rapide",
+  "il est tout gris",
+  "ses côtes se creusent quand il respire",
+  "il tremble beaucoup et ses yeux se révulsent",
+  "il est inanimé",
+  "il est très essoufflé",
+  "il ne bouge plus",
+  "il reste très mou",
+  "il s'est réveillé très mou"
+ ]
+};
+// (o verificador 11: um sítio, a posição, quem o conta ou o que estava a fazer nunca calam o aviso)
+const ONDE = {
+  pt: ['na cama está muito mole', 'ele no sofá está muito mole', 'na cama não reage', 'a dormir na cama não reage', 'na cama ficou roxo', 'na cama ficou azul', 'no sofá ficou roxo', 'de barriga para baixo não reage', 'deitado de barriga para baixo está roxo', 'a mãe diz que ele está muito mole', 'a avó diz que está muito mole', 'a mãe acha que ele está roxo', 'a mãe viu-o muito mole', 'está na cama muito mole', 'está ao colo da mãe muito mole', 'de olhos fechados, muito mole', 'fralda seca e muito mole', 'a fralda está seca e ele muito mole', 'fez cocó às 12 está muito mole', 'mudei a fralda está muito mole', 'no banho ficou muito mole', 'depois do banho ficou muito mole', 'no carro ficou muito mole', 'bebeu 90 ml de leite às 10 está muito mole', 'no banho não reage', 'no carro ficou roxo', 'a beber leite ficou azul', 'caiu do sofá não reage', 'caiu da cama ficou mole'],
+  'pt-BR': ['na cama tá muito mole', 'na cama ficou roxo', 'de barriga pra baixo não reage', 'a mãe acha que ele tá muito mole', 'tá na cama muito mole', 'no banho ficou roxo', 'caiu do sofá não reage'],
+  en: ['on the sofa he is not responding', 'lying on his belly not responding', 'on the sofa he went blue', 'on his tummy he went blue', 'mum says he is blue', 'mum thinks he is very floppy', 'in the bath he went blue', 'in the car he is not responding'],
+  es: ['en la cama no reacciona', 'en la cama se puso morado', 'en el sofá no reacciona', 'en el sofá se puso azul', 'boca abajo en la cama no se mueve', 'papá dice que no reacciona'],
+  fr: ['sur le ventre il est tout bleu', 'sur le ventre il ne réagit pas', 'dans son lit il ne réagit pas', "papa dit qu'il est tout bleu"]
+};
+for (const l in ONDE) module.exports.MAIS[l].push(...ONDE[l]);
+for (const [l, L] of Object.entries({ pt: ['não quer o leite está muito mole', 'bebeu o leite ficou roxo', 'fez cocó está muito mole', 'tem a barriga dura não reage', 'as gengivas estão azuis'], 'pt-BR': ['não quer o leite tá muito mole', 'tomou o leite ficou roxo'], en: ['his tummy is hard he is not responding', 'drank his milk went blue', 'his gums are blue'], es: ['bebió la leche se puso morado', 'tiene la barriga dura no reacciona', 'tiene las encías azules'], fr: ['il a bu son lait il est tout bleu', 'il a le ventre dur il ne réagit pas', 'ses gencives sont bleues'] })) module.exports.MAIS[l].push(...L);
+for (const [l, L] of Object.entries({ pt: ['a barriga está mole', 'o sofá é cinzento', 'a almofada está muito mole', 'está ofegante de tanto rir', 'a mãe diz que o cocó está muito mole', 'na fralda o cocó está mole', 'fez cocó muito mole às 12'], 'pt-BR': ['o cocô na fralda tá muito mole'], en: ['she had a fit of giggles', 'he was gasping with laughter', 'I cant wake up in the mornings', 'mum says his poo is very soft'], es: ['no se mueve el móvil', 'está jadeando de la risa', 'la caca en el pañal está muy blanda'], fr: ["il est essoufflé d'avoir ri", 'la compote est toute molle'] })) module.exports.NORMAL[l].push(...L);
+for (const [l, L] of Object.entries({"pt": ["o cocó dele está muito mole", "a papa ficou muito mole", "comeu cenoura bem mole", "a gengiva está mole", "o pai está muito quente e cansado", "cocó mole, bebeu 90 ml às 10", "a barriga está mole", "ainda não acordou", "tem sono e está molinho", "está muito cansado de tanto brincar", "não está mole nem quente", "respira bem e está calmo"], "pt-BR": ["tá com sono e molinho", "o cocô dele tá muito mole", "a banana tá bem mole"], "en": ["he passed out asleep at 9", "the banana was all soft and he ate it", "he did not wake up in the night", "he is breathing well and calm", "the carrots were soft"], "es": ["caca muy blanda a las 9", "el puré está muy blando", "no se despertó en toda la noche", "respira bien y está tranquilo"], "fr": ["caca très mou à 9h", "la purée est très molle", "il ne s'est pas réveillé de la nuit", "la compote est toute molle"]})) exports.NORMAL[l].push(...L);
+// Cada sítio, posição, pessoa que conta ou coisa que estava a fazer, antes e depois do sinal: o aviso aparece sempre. E o que está mole e não é o bebé: nunca
+const SITIO = {pt:{s:['está muito mole','não reage','ficou roxo','está todo mole','ficou azul','não respira','tem os lábios roxos'],a:['na cama','no sofá','no berço','no carrinho','ao colo do pai','no colo da avó','no banho','na banheira','depois do banho','antes do leite','no quarto dela','em cima da cama','ao pé da mãe','no chão','no tapete','na cadeira','no ovo','na creche','na casa da avó','a mãe disse-me que','a avó ligou a dizer que','a educadora diz que','o médico acha que','o pai acabou de dizer que','segundo a mãe','deitado de barriga para baixo','de olhos abertos','de boca aberta','a comer a sopa','a mamar','a beber água','enquanto bebia leite','com o cocó às 10','depois da papa','depois de comer a banana','depois de fazer cocó','desde o cocó das 9','a mudar a fralda','fralda limpa e','com a manta por cima','tirei a roupa,','tem a barriga inchada e','cocó normal mas','com o vestido azul e','a olhar para a parede','com a chupeta na boca']},
+en:{s:['he is very floppy','he is not responding','he went blue','he is limp','she is not breathing'],a:['on the bed','in the cot','on the couch','in his car seat','in the car','in the bath','after his bath','after milk','on the changing table','on mum','on dads lap','mum says','my mum just told me','grandma thinks','the doctor said','the nurse noticed','eyes open and','with his eyes closed','while eating bread','drinking milk','after a poo','since his poo at 9','clean nappy but','changing his nappy','lying on his tummy','his tummy is swollen and','under the blanket','with his dummy in']},
+es:{s:['está muy flojo','no reacciona','se puso morado','no respira'],a:['en la cama','en la cuna','en el sofá','en el coche','en el baño','después del baño','después de la leche','en brazos de la madre','la abuela dice que','el médico cree que','mamá me dijo que','con los ojos cerrados','comiendo pan','bebiendo leche','después de hacer caca','con el pañal limpio','tumbado boca abajo','tiene el vientre hinchado y','bajo la manta']},
+fr:{s:['il est très mou','il ne réagit pas','il est tout bleu','il ne respire pas'],a:['dans son lit','sur le canapé','dans la voiture','dans le bain','après le bain','après le lait','dans les bras de papa','maman dit que','le médecin pense que','la nounou a dit que','les yeux fermés','en mangeant du pain','en buvant son lait','après le caca','couche propre mais','sur le ventre','il a le ventre gonflé et','sous la couverture']}};
+SITIO['pt-BR']={s:['tá muito mole','não reage','ficou roxo','tá todo molinho'],a:SITIO.pt.a.slice(0,30)};
+const SUJEITO = {pt:['o cocó','a sopa','a almofada','a barriga','a gengiva','a banana','o colchão','a massa','o pão','a cenoura','a fralda','a moleirinha','o cocó dele','a papa da avó','o cocó na fralda','a mãe diz que o cocó'].flatMap(x=>[x+' está muito mole',x+' ficou mole']),en:['the poo','his tummy','the bread','the mattress','mum says the poo','the banana in the car'].map(x=>x+' is very soft'),es:['la caca','el pan','el colchón','la caca en el pañal','la barriga'].map(x=>x+' está muy blando'),fr:['le caca','le pain','la purée','le matelas','le ventre'].map(x=>x+' est très mou')};
+module.exports.SITIO = SITIO; module.exports.SUJEITO = SUJEITO;
+// Dois factos seguidos, sem «e» nem vírgula, como saem de um ditado: o segundo é do bebé. E o que é mesmo da coisa, com alguma coisa dita antes
+const FACTO = {pt:{f:['não quer o leite','vomitou o leite','não quer a papa','fez cocó','dói-lhe a barriga','não abre os olhos','perdeu a cor','bebeu o leite','engoliu água','tem a barriga dura','tirei a manta','comeu a sopa toda','deixou a chupeta','molhou a fralda','abriu os olhos','tomou o medicamento','esteve no médico','arrotou o leite','fez xixi na cama','tem os olhos vermelhos','limpei a boca','a fralda está seca','a barriga está inchada'],s:['está muito mole','ficou roxo','não reage','está todo mole']},'pt-BR':{f:['não quer o leite','tomou o leite','fez cocô','tem a barriga dura','trocou a fralda','comeu a papinha'],s:['tá muito mole','ficou roxo','não reage']},en:{f:['his tummy is hard','drank his milk','he did a poo','he will not take his milk','he threw up the milk','his eyes are red','I changed his nappy','took off the blanket','she ate the bread','his nappy is dry'],s:['he is not responding','went blue','he is very floppy','he went blue']},es:{f:['bebió la leche','tiene la barriga dura','tiene el vientre hinchado','no quiere la leche','hizo caca','vomitó la leche','quité la manta','abrió los ojos'],s:['se puso morado','no reacciona','está muy flojo']},fr:{f:['il a bu son lait','il a le ventre dur','il a fait caca','il a vomi le lait','il ne veut pas son lait',"j'ai enlevé la couverture",'il a mangé la purée'],s:['il est tout bleu','il ne réagit pas','il est très mou']}};
+const DELA = {pt:['mudei a fralda o cocó está muito mole','hoje o cocó está muito mole','às 10 o cocó está muito mole','o cocó dele está muito mole','o cocó hoje está muito mole','o cocó da manhã está muito mole','o cocó que fez está muito mole','bebeu o leite todo o cocó está mole','a manta é azul','acho que a barriga está mole','está com a barriga mole','a gengiva dele está mole','ontem à noite o cocó estava muito mole'],'pt-BR':['hoje o cocô tá muito mole','troquei a fralda o cocô tá muito mole'],en:['today his poo is very soft','changed his nappy the poo is very soft'],es:['hoy la caca está muy blanda','cambié el pañal la caca está muy blanda'],fr:["aujourd'hui le caca est très mou"]};
+for (const l in DELA) (SUJEITO[l] = SUJEITO[l] || []).push(...DELA[l]); module.exports.FACTO = FACTO;
+// Depois de um «e» ou de uma vírgula, «muito mole» sem verbo é do bebé, a não ser que antes venha o que pode ser mole; e a cor da barriga ou das gengivas é dele (ronda 13)
+for (const [l, L] of Object.entries({ pt: ['tem os olhos fechados e muito mole', 'tem os olhos fechados, muito mole', 'os olhos quase fechados e muito mole', 'tem os olhos virados e muito mole', 'não abre os olhos e muito mole', 'tem a barriga dura e muito mole', 'tem a barriga inchada e muito mole', 'vomitou o leite e muito mole', 'não quer leite e muito mole', 'larga a chupeta, muito mole', 'o médico já viu está muito mole', 'a água estava quente ficou muito mole', 'não quer a papa e muito mole', 'não come a sopa e muito mole', 'recusou a comida, muito mole', 'vomitou a papa e muito mole', 'não faz xixi, muito mole', 'pouco xixi e muito mole', 'não faz cocó há dias e muito mole', 'tirei a roupa e muito mole', 'tirei a manta e muito mole', 'gengivas brancas e muito mole'], 'pt-BR': ['tem os olhos fechados e muito mole', 'não faz xixi e muito mole', 'não quer a papinha e muito mole'], es: ['no quiere la sopa y muy flojo'] })) module.exports.MAIS[l].push(...L);
+const CORES = { pt: ['a barriga está roxa', 'a barriga está toda roxa', 'a barriga dele ficou roxa', 'a barriga está azul', 'as gengivas dele estão roxas', 'os lábios dele estão roxos'], 'pt-BR': ['a barriga dele tá roxa', 'a barriga tá azul', 'a gengiva dele tá roxa'], en: ['his tummy went blue', 'his belly is purple'], es: ['la barriga está morada', 'la barriga se puso azul'], fr: ['son ventre est bleu', 'son ventre est violet'] };
+for (const l in CORES) FACTO[l].inteiras = CORES[l];
+SUJEITO.pt.push('cocó amarelo e muito mole', 'cocó, muito mole', 'comeu papa, muito mole', 'a papa quente e muito mole', 'a barriga dele está muito mole'); SUJEITO.en.push('his new car seat is grey', 'his new dress is purple', 'the bath water is blue'); SUJEITO.fr.push('mamie dit que la purée est trop molle');
+SUJEITO.es.push('amaneció con el estómago flojito otra vez', 'tiene el estómago flojo'); SUJEITO.pt.push('está com o estômago mole');
+// «… todo, muito mole»: o «todo» é do leite, e «muito mole» é do bebé (ronda 15). E o que é só do cocó não é uma recusa
+for (const [l, L] of Object.entries({ pt: ['vomitou o leite todo, muito mole', 'vomitou o leite todo muito mole', 'vomitou a papa toda, muito mole', 'bolsou o leite todo, muito mole', 'não comeu a sopa toda, muito mole', 'não bebeu o leite todo, muito mole', 'sujou a fralda toda, muito mole', 'deixou a papa e muito mole'], 'pt-BR': ['vomitou o leite todo, muito mole', 'vomitou a sopa toda, muito mole'], es: ['vomitó la leche toda, muy flojo'] })) FACTO[l].inteiras.push(...L);
+SUJEITO.pt.push('fez pouco cocó, muito mole', 'cocó com pouco muco, muito mole', 'cocó não é duro, é muito mole', 'cocó sem sangue, bem mole', 'fez cocó todo, muito mole'); SUJEITO.fr.push('selles sans sang, très molles');

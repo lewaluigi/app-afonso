@@ -365,9 +365,20 @@ function mdHeardTwo() {
   const nums = x => { const R = mdRead(x); return [...R.Q.map(q => q.v), ...R.H.map(h => h.h * 60 + h.m + 1e4)].join('|') + (mdBroken(x) ? '!' : ''); }, t = mdBase();
   return !!(lgCtx && lgCtx.nb || []).some(d => (d.opts || []).some(o => { const i = t.indexOf(d.words); return nums(i < 0 || !d.words ? o : t.slice(0, i) + o + t.slice(i + d.words.length)) !== nums(i < 0 || !d.words ? d.words : t); }));
 }
+// The dose said right next to the name of its medicine ("3 ml de paracetamol acabou o biberão cinco ml") is the one heard, whatever other amounts were said
+function mdGlued(r) {
+  const t = mdSaid(), p = mdDoseParts(r.dose), key = mdKey(r.name || '').trim(); if (!p || !/^(?:ml|gt)$/.test(p.u) || !key || r._dq || r._hv || (lgCtx.said2 || []).length || mdOdd(p) || mdHeardTwo() || mdBroken(t) || typeof qtFlat !== 'function') return '';
+  // …when what was also said is the milk, and there is one medicine only: with two, or with no milk, the rules of mdDose() below decide as always
+  // (with two, when the amount of the bottle was just said to be this medicine's: _mdx is offered, and what was said with the name has to be there too)
+  if (!(mdMilk(t) || lgDraft.some(mdBottle)) || !r._mdx && (new Set(mdNames().list.map(x => x.key)).size > 1 || lgDraft.filter(x => x.k === 'med').length !== 1)) return '';
+  const f = qtFlat(t), k = key.replace(/[^a-z0-9 ]/g, '.'), n = '(\\d+(?:p\\d+)?(?: (?:e|y|and|et) (?:a )?(?:half|mei[oa]|medi[oa]|demie?))?)', u = p.u === 'ml' ? '(?:ml|mls|mil+ilit\\w*)(?: (?:e|y|and|et) (?:a )?(?:half|mei[oa]|medi[oa]|demie?))?' : '(?:gotas?|gotinhas?|gotitas?|drops?|gouttes?)', val = s => +(/^\d+(?:p\d+)?/.exec(s)[0].replace('p', '.')) + (/ (?:half|mei|medi|demi)/.test(s) ? .5 : 0);
+  const A = [...f.matchAll(new RegExp(` (?=${n} (${u}) (?:(?:de|do|da|del?|du|d|of) (?:(?:o|a|el|la|le|l|the) )?)?${k} )`, 'g')), ...f.matchAll(new RegExp(` (?=${k} (?:(?:foram|com|uns|umas|de|with|con|avec) )?${n} (${u}) (?!(?:de|do|da|del?|du|d|of) ))`, 'g'))]; if (!A.length) return '';
+  const near = A.map(m => f.slice(Math.max(0, m.index - 30), m.index + 70)).join(' '); if (mdRead(near).no || MD_UNSURE.test(near) || new RegExp(' (?:' + ({ en: 'no|not|i mean|sorry|actually|or', es: 'no|digo|quiero decir|mejor dicho|o', fr: 'non|pas|je veux dire|pardon|ou' }[mdL()] || 'nao|quer dizer|alias|digo|afinal|ou') + ') ').test(near)) return '';
+  return A.every(m => Math.abs(val(m[1] + (/ (?:e|y|and|et) /.test(m[2]) && !/ (?:e|y|and|et) /.test(m[1]) ? ' half' : '')) - p.v) < 1e-9) ? mdSpelt(r.dose) : '';
+}
 // The amount that can be offered in the button "Ouvi: …"; '' when the person has to write it
 function mdDose(r) {
-  if (!r.dose) return '';
+  if (!r.dose) return ''; const own = mdGlued(r); if (own) return own;
   const t = mdSaid(), R = mdRead(t), p = mdDoseParts(r.dose), names = new Set(mdNames().list.map(x => x.key)), meds = new Set(lgDraft.filter(x => x.k === 'med').map(x => mdKey(x.name)));
   if (r._dq || r._hv || R.many || R.Q.length !== 1 || names.size > 1 || meds.size > 1 || (lgCtx.said2 || []).length || mdOdd(p) || mdHeardTwo() || mdBroken(t)) return '';
   // the sentence is only the medicine, or the other parts are ordinary things of the day ("troquei a fralda" is not a dose that was changed)
