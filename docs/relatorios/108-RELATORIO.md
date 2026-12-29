@@ -38,7 +38,7 @@ Ramo `guarda-108`. Nada foi enviado para o `main`, para os testes nem para o liv
 
 **Verificador independente.** Reprovou o `86ca2ec` por um ponto: uma temperatura por confirmar aparecia no relatório sem dia nem hora. Está corrigido no `fab26f5`, com um ensaio que falha no código antigo. Na segunda ronda aprovou o `38e5d54`, com uma ressalva: «a dose de fórmula foi 90 ml» ainda era oferecida como dose do medicamento. Corrigido no `aa0955a`, que aprovou na terceira. Os relatórios estão, sem alterações, em `108-verificacao-independente-1.md` a `-3.md`.
 
-**GitHub.** «Verificar tudo» no commit `aa0955a3c4feca97a4d05ae7671fb3da4ae306ef`, verde em todas as zonas: [52481875766](https://github.com/lewaluigi/app-afonso/actions/runs/52481875766). Emulador, no mesmo commit: [52481100988](https://github.com/lewaluigi/app-afonso/actions/runs/52481100988). Abre a página publicada, que ainda é a 105: prova o APK e os ensaios, e não os ecrãs da 108. Os commits seguintes do ramo só têm documentos.
+**GitHub.** «Verificar tudo» no commit `e39d9748a84f99ad48416d6404ab1425dc2f7024`, verde em todas as zonas: [52488330113](https://github.com/lewaluigi/app-afonso/actions/runs/52488330113). Emulador verde, no mesmo commit: [52494446102](https://github.com/lewaluigi/app-afonso/actions/runs/52494446102). A app é igual à do `aa0955a`, que o verificador aprovou. Abre a página publicada, que ainda é a 105: prova o APK e os ensaios, e não os ecrãs da 108. Os commits seguintes do ramo só têm documentos.
 
 ## 3. Decisões tomadas e como se desfazem
 
