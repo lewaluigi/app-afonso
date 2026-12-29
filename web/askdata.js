@@ -16,13 +16,23 @@ if (typeof addEventListener === 'function' && typeof document !== 'undefined') a
 
 if (typeof require === 'function' && typeof module === 'object') Object.assign(globalThis, require('./periodos.js')); // (in the tests with node; in the app it is its own script)
 const AD_MIN = 60e3, AD_H = 3600e3, AD_DAY = 864e5;
+// Half an update: a periodos.js of 104 or 105 does not have these three yet (T-106p). The same rules, for as long as it is the old one.
+if (typeof pdIn === 'function' && typeof pdGaps !== 'function') Object.assign(globalThis, {
+  pdIsNight: r => r.type ? r.type === 'night' : (h => h >= 19 || h < 6)(new Date(r.ts).getHours()),
+  pdMedian: a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; },
+  pdGaps(C, a, from, to) {
+    const st = pdIn(C, a, from - 12.5 * AD_H, to).map(r => r.ts).sort((x, y) => x - y), g = [];
+    for (let i = 1; i < st.length; i++) { const ms = st[i] - st[i - 1]; if (st[i] >= from && ms >= 10 * AD_MIN && ms <= 12 * AD_H) g.push({ a: st[i - 1], b: st[i], ms }); }
+    return g;
+  }
+});
 const adDay0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const adAddDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
-const adMedian = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+const adMedian = a => pdMedian(a);
 const adMean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 
 // Night sleep: marked as night, or (unmarked) starting between 19:00 and 05:59.
-const adIsNight = r => r.type ? r.type === 'night' : (h => h >= 19 || h < 6)(new Date(r.ts).getHours());
+const adIsNight = r => pdIsNight(r);
 const AD_BATH = /\b(banho|banhos|bath|bathed|bano|banar|bain|baigne)\b/i;
 
 // Which records a kind means, and whether they last (have a start and an end).
@@ -30,7 +40,7 @@ const AD_KINDS = {
   feed: { src: 'feed' }, breast: { src: 'feed', f: r => r.m === 'breast', span: true }, bottle: { src: 'feed', f: r => r.m === 'bottle' }, solid: { src: 'feed', f: r => r.m === 'solid' },
   nappy: { src: 'nappy' }, wet: { src: 'nappy', f: r => !!r.w }, dirty: { src: 'nappy', f: r => !!r.d },
   sleep: { src: 'sleep', span: true }, nap: { src: 'sleep', f: r => !adIsNight(r), span: true }, night: { src: 'sleep', f: adIsNight, span: true },
-  temp: { src: 'temp' }, med: { src: 'med' }, pump: { src: 'pump' }, tummy: { src: 'tummy', span: true }, note: { src: 'note' }, sym: { src: 'sym' },
+  temp: { src: 'temp', f: r => typeof msTempOk !== 'function' || msTempOk(r.c) }, med: { src: 'med' }, pump: { src: 'pump' }, tummy: { src: 'tummy', span: true }, note: { src: 'note' }, sym: { src: 'sym' },
   weight: { src: 'growth', f: r => typeof msGood === 'function' ? msGood('kg', r.kg, r.ts) : r.kg > 0 }, height: { src: 'growth', f: r => typeof msGood === 'function' ? msGood('cm', r.cm, r.ts) : r.cm > 0 },
   vax: { src: 'appt', f: r => r.cat === 'vax' }, appt: { src: 'appt', f: r => r.cat !== 'vax' },
   bath: { src: 'note', f: r => AD_BATH.test((r.text || '') + ' ' + (r.note || '')), also: 'sym' }
@@ -39,7 +49,8 @@ const adSpan = kind => !!(AD_KINDS[kind] && AD_KINDS[kind].span);
 
 function adCtx(o) {
   const cache = {}, now = o.now;
-  const L = k => cache[k] || (cache[k] = (o.list(k) || []).filter(r => r && !r.x));
+  const wait = r => typeof pdWait === 'function' && pdWait(r); // what is still being timed (tm:1) is not an answer yet
+  const L = k => cache[k] || (cache[k] = (o.list(k) || []).filter(r => r && !r.x && !wait(r)));
   const recs = kind => {
     const d = AD_KINDS[kind]; if (!d) return [];
     const key = '@' + kind; if (cache[key]) return cache[key];
@@ -94,8 +105,7 @@ const adValue = (D, kind, from, to, metric) => { const t = adTotals(D, kind, fro
 // ---------- gaps between records ----------
 // Start-to-start gaps in [from, to). Gaps under 10 minutes (one feed in two records) or over 12 hours (nothing logged) are left out.
 function adGaps(D, kind, from, to) {
-  const st = pdIn(D, D.recs(kind), from, to).map(r => r.ts).sort((a, b) => a - b), g = [];
-  for (let i = 1; i < st.length; i++) { const d = st[i] - st[i - 1]; if (d >= 10 * AD_MIN && d <= 12 * AD_H) g.push({ ms: d, a: st[i - 1], b: st[i] }); }
+  const g = pdGaps(D, D.recs(kind), from, to).filter(x => x.a >= from);
   if (!g.length) return { n: 0 };
   const ms = g.map(x => x.ms), mx = g.reduce((a, b) => b.ms > a.ms ? b : a), mn = g.reduce((a, b) => b.ms < a.ms ? b : a);
   return { n: g.length, mean: adMean(ms), median: adMedian(ms), max: mx.ms, maxAt: [mx.a, mx.b], min: mn.ms, minAt: [mn.a, mn.b] };

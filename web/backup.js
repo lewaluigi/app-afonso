@@ -107,7 +107,7 @@ function importRecs(arr, force, same) {
 }
 const bkName = t => { const d = new Date(t); return BK_MINE + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json'; };
 async function bkMake(k) {
-  const made = Date.now(), all = [...recs.values()];
+  const made = Date.now(), all = paOut([...recs.values()]);
   const body = JSON.stringify({ made, ver: APP_VER, baby: { id: bkBabyId(), ...bkBabyOf(recs.get('settings')) }, recs: all });
   const file = { app: 'bebe-copia', v: 1, made, n: all.length, kdf: { alg: 'PBKDF2-SHA256', it: k.it, salt: k.salt }, chk: await bkSeal(k.key, BK_CHECK), data: await bkSeal(k.key, body) };
   return { name: bkName(made), text: JSON.stringify(file), made, n: all.length };
@@ -188,17 +188,22 @@ const bkDone = n => tx(n === 1 ? '{a} registo reposto' : '{a} registos repostos'
 function bkMerge(arr, keepProfile, fill) {
   adopt(); undone.clear(); undoSay([]); let add = 0, upd = 0, same = 0, left = 0; bkDead = []; const touched = new Set(), was = new Map(), eq = x => JSON.stringify({ ...x, u: 0, by: 0, vt: 0 });
   for (const r0 of arr) {
-    const r = clean(JSON.parse(JSON.stringify(r0))); if (!r) continue;
+    const r = clean(JSON.parse(JSON.stringify(r0))); if (!r || paIs(r.id)) continue;
     if (keepProfile && (r.id === 'settings' || recs.has(r.id))) { if (r.id !== 'settings') r.u > 0 && eq(r) !== eq(recs.get(r.id)) ? left++ : same++; continue; } // another baby's copy only adds: it never renames this baby nor changes a record it already has
-    const l = recs.get(r.id);
+    let l = recs.get(r.id);
     if (l && JSON.stringify(l) === JSON.stringify(r)) { same++; continue; }
+    // of the same record, each value stays as last changed, here or in the copy, as between two phones: what was not sent yet, on either side, is not undone (T-107p)
+    const g = l && r.u > 0 && l.u > 0 && (l.vt || r.vt) && typeof edMerge === 'function' ? edMerge(l, r, cSent(bucketOf(l))[r.id]) : null; if (g) delete g._here;
+    if (g && g !== l && g !== r) { was.has(r.id) || was.set(r.id, l); touched.add(bucketOf(l)); recs.set(r.id, g); touched.add(bucketOf(g)); upd++; if (l.x && !r.x && g.x) bkDead.push(r.id); if (r.id !== 'settings' || !fill) continue; l = g; }
     if (l && (l.u || 0) >= (r.u || 0)) {
       if (l.x && !r.x && r.u > 0) bkDead.push(r.id); // deleted after the copy was made: it stays deleted, and the person is asked
       // the profile filled in at the welcome screens is newer than the copy, but knows less: what was never set here comes from the copy
       const empty = (v, k) => v == null || v === '' || k === 'name' && v === DEF.name, // (a value equal to the one the app starts with can have been chosen: it stays)
         miss = fill && r.id === 'settings' ? Object.keys(r).filter(k => k !== 'u' && k !== 'by' && empty(l[k], k) && !empty(r[k], k)) : [];
       if (!miss.length) { same++; continue; }
-      was.has(r.id) || was.set(r.id, l); const n = { ...l, u: Math.max(Date.now(), (l.u || 0) + 1) }; for (const k of miss) n[k] = r[k]; recs.set(r.id, n); touched.add(bucketOf(n)); upd++; continue;
+      was.has(r.id) || was.set(r.id, l); const n = { ...l, u: Math.max(Date.now(), (l.u || 0) + 1) }; for (const k of miss) n[k] = r[k];
+      if (typeof edNote === 'function') { edNote(l, n); if (n.vt) for (const k of miss) if (n.vt[k]) n.vt[k] = vtGet(vtOf(l), k); } // only that is new, and it is not of now (the copy is not newer than what is here): what another phone chose meanwhile stays (T-107p)
+      recs.set(r.id, n); touched.add(bucketOf(n)); upd++; continue;
     }
     was.has(r.id) || was.set(r.id, l); if (l) touched.add(bucketOf(l)); recs.set(r.id, r); touched.add(bucketOf(r)); l ? upd++ : add++;
   }

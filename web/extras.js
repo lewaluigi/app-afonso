@@ -11,25 +11,25 @@ function bagEnd(b) { const l = bagLoc(b); return l === 'freezer' ? b.ts + 183 * 
 const left = ms => ms >= 2 * DAY ? Math.floor(ms / DAY) + ' dias' : dur(ms);
 function bagState(b) { const ms = bagEnd(b) - Date.now(), l = bagLoc(b); return ms <= 0 ? 'exp' : ms < (l === 'freezer' ? 14 * DAY : l === 'thawed' ? 6 * H : DAY) ? 'soon' : 'ok'; }
 function vStash() {
-  const bs = bags(), tot = l => sum(bs.filter(b => bagLoc(b) === l), 'ml');
-  let h = `<div class="card count" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${tot('fridge')}${UM} ml</b><span>frigorífico</span></div><div><b>${tot('freezer')}${UM} ml</b><span>congelador</span></div><div><b>${tot('thawed')}${UM} ml</b><span>descongelado</span></div></div>
-    <div class="row" style="margin-bottom:.75rem"><button class="btn sm pri" data-a="new" data-v="stash">+ Juntar leite</button><button class="btn sm" data-a="q" data-v="pump">+ Extração</button><button class="btn sm" data-a="kb" data-v="conservar">Prazos de conservação</button></div>`;
+  const bs = bags(), tot = l => dc(r1(sum(bs.filter(b => bagLoc(b) === l), 'ml')));
+  let h = typeof tuCalm === 'function' && tuCalm() ? '' : `<div class="card count" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${tot('fridge')}${UM} ml</b><span>frigorífico</span></div><div><b>${tot('freezer')}${UM} ml</b><span>congelador</span></div><div><b>${tot('thawed')}${UM} ml</b><span>descongelado</span></div></div>`;
+  h += `<div class="row" style="margin-bottom:.75rem"><button class="btn sm pri" data-a="new" data-v="stash">+ Juntar leite</button><button class="btn sm" data-a="q" data-v="pump">+ Extração</button><button class="btn sm" data-a="kb" data-v="conservar">Prazos de conservação</button></div>`;
   h += `<div class="card">${bs.length ? `<ul class="tl">${bs.map(b => { const st = bagState(b), ms = bagEnd(b) - Date.now(); return `<li data-a="bag" data-id="${esc(b.id)}" tabindex="0" role="button"><span class="d" style="--c:var(--pump)">${ic('pump')}</span><span class="b"><b>${esc(dc(b.ml))}${UM} ml · ${STASH_LOC[bagLoc(b)]}</b><span>Extraído a ${dmy(b.ts)} ${hm(b.ts)}</span></span><span class="badge ${st}">${st === 'exp' ? 'Fora do prazo' : 'Usar em ' + left(ms)}</span></li>`; }).join('')}</ul>` : '<div class="empty">A reserva está vazia. Regista uma extração com "Juntar à reserva de leite", ou toca em "Juntar leite".</div>'}</div>
     <p class="mute intro">A lista começa pelo leite a usar primeiro. Prazos de referência do CDC: 4 dias no frigorífico, 6 meses no congelador e 24 horas depois de descongelado.</p>`;
   return h;
 }
 
 // ---------- hand-over: what the other parent logged while this phone was away ----------
-let handFrom = 0, lastSeen = 0;
+let handFrom = 0, handTo = 0, lastSeen = 0;
 function seenTick() { lastSeen = Date.now(); LS.set('seen', lastSeen); }
-function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.now(); if (prev && now - prev >= 2 * H) handFrom = prev; seenTick(); }
-function periodLines(from, to, pick) {
+function checkAway() { const prev = lastSeen || LS.get('seen', 0), now = Date.now(); if (prev && now - prev >= 2 * H) { handFrom = prev; handTo = now; } seenTick(); }
+function periodLines(from, to, pick, brief) { // brief: without how it is now, which whoever calls says already
   const inP = r => r.ts >= from && r.ts < to && (!pick || pick(r)), L = [], one = day0(from) === day0(to - 1), at = t => (one ? '' : dmy(t).slice(0, 5) + ' ') + hm(t);
   const fd = list('feed').filter(inP), br = fd.filter(f => f.m === 'breast'), bo = fd.filter(f => f.m === 'bottle'), so = fd.filter(f => f.m === 'solid');
-  if (fd.length) L.push(['feed', [br.length && tx(br.length === 1 ? '{n} vez ao peito ({a} min)' : '{n} vezes ao peito ({a} min)', { n: br.length, a: Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0))) }), bo.length && tx(bo.length === 1 ? '{n} biberão ({a} ml)' : '{n} biberões ({a} ml)', { n: bo.length, a: sum(bo, 'ml') + UM }), so.length && tx('{n} de sólidos', { n: so.length })].filter(Boolean).join(', ') + '. ' + tx('Última às {a}', { a: hm(fd[0].ts) }) + '.']);
+  if (fd.length) L.push(['feed', [br.length && tx(br.length === 1 ? '{n} vez ao peito ({a} min)' : '{n} vezes ao peito ({a} min)', { n: br.length, a: Math.round(sum(br, f => (f.lm || 0) + (f.rm || 0))) }), bo.length && tx(bo.length === 1 ? '{n} biberão ({a} ml)' : '{n} biberões ({a} ml)', { n: bo.length, a: dc(r1(sum(bo, 'ml'))) + UM }), so.length && tx('{n} de sólidos', { n: so.length })].filter(Boolean).join(', ') + '.' + (brief ? '' : ' ' + tx('Última às {a}', { a: hm(fd[0].ts) }) + '.')]);
   // sleep: the time inside the period, overlaps once, as everywhere else (periodos.js)
   const C = pctx(), sa = list('sleep').filter(r => !pick || pick(r)), sl = pdStretches(C, sa, from, to);
-  if (sl.length) { const run = running('sleep'), on = run && sa.includes(run) && run.ts < to && to >= Date.now() - MIN, z = sl[sl.length - 1][1]; L.push(['sleep', tx(sl.length === 1 ? 'Dormiu {a} em {n} sono' : 'Dormiu {a} em {n} sonos', { a: dur(pdTime(C, sa, from, to)), n: sl.length }) + '. ' + (on ? tx('Está a dormir desde as {a}', { a: hm(run.ts) }) : tx('Acordou às {a}', { a: hm(z) })) + '.']); }
+  if (sl.length) { const run = running('sleep'), on = run && sa.includes(run) && run.ts < to && to >= Date.now() - MIN, z = sl[sl.length - 1][1]; L.push(['sleep', tx(sl.length === 1 ? 'Dormiu {a} em {n} sono' : 'Dormiu {a} em {n} sonos', { a: dur(pdTime(C, sa, from, to)), n: sl.length }) + '.' + (brief ? '' : ' ' + (on ? tx('Está a dormir desde as {a}', { a: hm(run.ts) }) : tx('Acordou às {a}', { a: hm(z) })) + '.')]); }
   const np = list('nappy').filter(inP);
   if (np.length) L.push(['nappy', tx(np.length === 1 ? '{n} fralda: {a} com xixi, {b} com cocó' : '{n} fraldas: {a} com xixi, {b} com cocó', { n: np.length, a: np.filter(n => n.w).length, b: np.filter(n => n.d).length }) + '.']);
   // every dose, with its hour (and the day, when the period has more than one)
@@ -37,15 +37,16 @@ function periodLines(from, to, pick) {
   if (one && md.length) L.push(['med', tx('Dado: {a}', { a: md.map(m => tx('{a} ({b}) às {c}', { a: m.name, b: m.dose, c: hm(m.ts) })).join('; ') }) + '.']);
   else for (const g of medGroups(md)) L.push(['med', tx(g.a.length === 1 ? '{a}: {n} toma' : '{a}: {n} tomas', { a: g.name, n: g.a.length }) + '. ' + g.a.map(m => `${at(m.ts)} (${m.dose})`).join('; ') + '.']);
   const tp = list('temp').filter(inP);
-  if (tp.length) L.push(['temp', tx('Temperatura: {a}', { a: tp.map(x => one ? tx('{a} °C às {b}', { a: dc(x.c, 1) + UM, b: hm(x.ts) }) : `${dc(x.c, 1)}${UM} °C (${at(x.ts)})`).join(', ') }) + '.']);
+  if (tp.length) L.push(['temp', tx('Temperatura: {a}', { a: tp.map(x => (typeof msTempOk !== 'function' || msTempOk(x.c) ? '' : tr('por confirmar') + ': ') + (one ? tx('{a} °C às {b}', { a: dc(x.c, 1) + UM, b: hm(x.ts) }) : `${dc(x.c, 1)}${UM} °C (${at(x.ts)})`)).join(', ') }) + '.']);
   const pm = list('pump').filter(inP);
-  if (pm.length) L.push(['pump', tx('Extração: {a} ml', { a: sum(pm, 'ml') + UM }) + '.']);
-  for (const n of [...list('sym'), ...list('note')].filter(inP)) L.push([n.k, tx(n.k === 'sym' ? 'Sintoma: {a}' : 'Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]);
+  if (pm.length) L.push(['pump', tx('Extração: {a} ml', { a: dc(r1(sum(pm, 'ml'))) + UM }) + '.']);
+  if (typeof saPeriod === 'function') L.push(...saPeriod(from, to, pick)); else for (const n of list('sym').filter(inP)) L.push(['sym', tx('Sintoma: {a}', { a: n.text || '' })]); /* (half an update: an app.js that does not know saude.js) */ for (const n of list('note').filter(inP)) if (n.tp !== 1) L.push([n.k, tx('Nota: {a}', { a: n.text || (n.mood ? tx('Humor: {a}', { a: tr(lab(n.mood)) }) : '') })]); else if (typeof tuNote === 'function' && tuNote(n)) L.push(['note', tr('Passagem de turno') + ', ' + tuWay(n) + ': ' + tuNote(n)]);
   return L;
 }
 function handoverHtml() {
+  if (typeof tuPend === 'function' && tuPend()) return ''; // the shift was handed over: one card for both, under the warnings (tuHandHtml in turno.js)
   if (!handFrom) return '';
-  const L = periodLines(handFrom, Date.now() + MIN, r => r.by && r.by !== me);
+  const L0 = periodLines(handFrom, Date.now() + MIN, r => r.by && r.by !== me), L = typeof tuCalmL === 'function' ? tuCalmL(L0, 1) : L0;
   if (!L.length) return '';
   return `<div class="card hand" data-seen="hand:${handFrom}"><small>Enquanto estiveste fora</small><b>Desde ${day0(handFrom) === day0(Date.now()) ? 'as ' + hm(handFrom) : dmy(handFrom).slice(0, 5) + ' às ' + hm(handFrom)}</b>
     <ul class="handl">${L.map(([k, t]) => `<li><span class="d" style="--c:${colOf(k)}">${ic(k)}</span><span data-t>${esc(t)}</span></li>`).join('')}</ul>
@@ -375,7 +376,8 @@ function voiceStart() {
 
 // ---------- one-tap actions from the app icon shortcuts and the Android widget (?a=...) ----------
 function quickAction(a) {
-  if (!me) return;
+  if (a === 'mic') { if (VIEWER()) return toast('Este telemóvel está em modo Só ver'); if (!me) return; /* (the first screen asks who is here) */ tab = 'home'; render(true); return cvOpen(); } // the widget's microphone: open, already listening
+  if (!me || VIEWER()) return;
   const map = { wet: { a: 'nappy', v: 'w' }, dirty: { a: 'nappy', v: 'd' }, both: { a: 'nappy', v: 'wd' }, repbottle: { a: 'repbottle' }, vitd: { a: 'med', n: 'vitamina' } };
   if (map[a]) { if (!runCommand(map[a])) toast('Não foi possível registar'); }
   else if (['feed', 'nappy', 'sleep'].includes(a)) A.q({ v: a });
@@ -393,17 +395,16 @@ let nnT;
 function scheduleNativeSoon() { clearTimeout(nnT); nnT = setTimeout(scheduleNative, 3000); }
 function plannedReminders() {
   const now = Date.now(), s = S(), age = ageDays(), out = [];
-  if (s.shift && s.shift !== me) return out; // someone else is on duty: this phone stays quiet
   s.meds.filter(m => m.on !== false && m.name && (m.everyH || 24) >= 24).slice(0, 8).forEach((m, i) => {
     const [h, mi] = (m.at || '09:00').split(':').map(Number), given = list('med').some(r => pdMedOf(r, m) && r.ts >= day0(now));
-    for (let d = 0; d < 3; d++) { const t = new Date(addDays(day0(now), d)); t.setHours(h, mi, 0, 0); if (t.getTime() > now + MIN && !(d === 0 && given)) out.push({ id: 2000 + i * 10 + d, at: t.getTime(), title: tr(m.name + ': está na hora'), body: tr('Toca para abrir a app e marcar como dado.') }); }
+    for (let d = 0; d < 3; d++) { const t = new Date(addDays(day0(now), d)); t.setHours(h, mi, 0, 0); if (t.getTime() > now + MIN && !(d === 0 && given)) out.push({ id: 2000 + i * 10 + d, med: 1, at: t.getTime(), title: tr(m.name + ': está na hora'), body: tr('Toca para abrir a app e marcar como dado.') }); }
   });
   const lf = list('feed')[0];
   if (lf && !running('feed') && (age == null || age < s.gapWeeks * 7)) { const at = lf.ts + s.gapH * H; if (at > now + MIN) out.push({ id: 1001, at, title: tr(`Passaram ${dc(s.gapH)} h desde a última refeição`), body: tr('Se já foi registada no outro telemóvel, abre a app para atualizar.') }); }
-  return out;
+  return typeof tuQuiet === 'function' ? out.filter(p => !tuQuiet(p.at, !!p.med)) : out; // who is on duty at the hour of each one, not now (turno.js)
 }
 async function scheduleNative() {
-  lockUpdate();
+  lockUpdate(); if (typeof tuAck === 'function') tuAck();
   const ln = nativeLN(); if (!ln || !LS.get('nativeNotif', false)) return;
   try {
     const old = LS.get('nnIds', []);
@@ -429,15 +430,18 @@ const lockPlugin = () => nativePlugin('LockCard');
 // 'all': always shown; 'timers': only while something is counting; '': off.
 const lockMode = () => !lockPlugin() || !me || VIEWER() || DEMO ? '' : LS.get('lockCard', false) === true ? 'all' : LS.get('timerNotif', true) !== false ? 'timers' : '';
 const lockOn = () => !!lockMode();
-const counting = st => !!(st.f || st.z || st.t);
+const counting = st => !!(st.f || st.z || st.t || st.l || st.i || st.q); // f breast, z sleep, t tummy, l pumping, i bottle, q kind not said yet; h: which of them are on pause
 const lt = s => unitText(tr(s));
 const otherSide = s => s === 'L' ? 'R' : 'L';
 // What the card needs to know, from the records on this phone.
 function lockNow() {
-  const rf = running('feed'), rs = running('sleep'), rt = running('tummy'), fs = list('feed'), lf = fs[0], lb = fs.find(f => f.m === 'bottle' && f.ml > 0);
+  const now = Date.now(), T = {}; for (const x of tmList(now)) if (!T[x.kind]) T[x.kind] = x;
+  const rf = T.breast && T.breast.r, fs = list('feed').filter(f => !f.tm), lf = fs[0], lb = fs.find(f => f.m === 'bottle' && f.ml > 0);
+  // the counter starts where the time without the pauses says: what is seen here is what will be written
+  const from = k => T[k] ? now - T[k].ms : 0;
   return {
-    st: { f: rf ? rf.segs[rf.segs.length - 1].s : '', b: rf ? new Set(rf.segs.map(g => g.s)).size > 1 : false, z: !!rs, t: !!rt, m: 0, n: nextSide() },
-    timers: { last: lf ? lf.ts : 0, feed: rf ? rf.ts : 0, sleep: rs ? rs.ts : 0, tummy: rt ? rt.ts : 0 },
+    st: { f: rf ? rf.segs[rf.segs.length - 1].s : '', b: rf ? new Set(rf.segs.map(g => g.s)).size > 1 : false, z: !!T.sleep, t: !!T.tummy, l: T.pump ? T.pump.both ? 'B' : T.pump.side : '', i: !!T.bottle, q: !!T['?'], h: ['breast', 'pump', 'bottle', 'tummy', '?'].filter(k => T[k] && T[k].paused).join(), m: 0, n: nextSide() },
+    timers: { last: lf ? lf.ts : 0, feed: from('breast'), sleep: from('sleep'), tummy: from('tummy'), pump: from('pump'), bottle: from('bottle'), other: from('?') },
     bottle: lf && lf.m === 'bottle' && lb ? lb.ml : 0
   };
 }
@@ -453,15 +457,22 @@ function lockNext(s, a) {
     case 'sleep': return [{ ...s, z: true }, ['sleep']];
     case 'wake': return [{ ...s, z: false }, []];
     case 'stoptummy': return [{ ...s, t: false }, []];
+    case 'switchpump': return [{ ...s, l: otherSide(s.l) }, []];
+    case 'stoppump': return [{ ...s, l: '' }, []];
   }
   return [s, []];
 }
 // One card: [title, text, timer, buttons as [id, label, what to say after the tap, logs it]].
 function lockView(s, bottle) {
   const nappy = ['nappy', 'Fralda', '', false];
-  if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', s.f ? 'feed' : s.t ? 'tummy' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
+  const top = s.f ? 'breast' : s.l ? 'pump' : s.i ? 'bottle' : s.t ? 'tummy' : s.q ? '?' : '', off = !!top && String(s.h).split(',').includes(top), rest = off ? 'Em pausa. Continua na app.' : ''; // on pause nothing moves here
+  if (s.m) return ['Que fralda?', 'Escolhe o tipo de fralda', off ? '' : s.f ? 'feed' : s.l ? 'pump' : s.i ? 'bottle' : s.t ? 'tummy' : s.q ? 'other' : s.z ? 'sleep' : 'last', [['wet', 'Xixi', 'Xixi registado', true], ['dirty', 'Cocó', 'Cocó registado', true], ['both', 'Ambos', 'Xixi e cocó registados', true]]];
+  if (s.f && off) return [s.f === 'L' ? 'Peito à esquerda' : 'Peito à direita', rest, '', [['stopfeed', 'Parar peito', 'Peito terminado', true], nappy]];
   if (s.f) return [s.f === 'L' ? 'Peito à esquerda' : 'Peito à direita', '', 'feed', [['switch', s.f === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true], ['stopfeed', 'Parar peito', 'Peito terminado', true], nappy]];
-  if (s.t) return ['Tempo de bruços', '', 'tummy', [['stoptummy', 'Parar', 'Tempo de bruços terminado', true], nappy]];
+  if (s.l) return [s.l === 'L' ? 'Tirar leite à esquerda' : s.l === 'R' ? 'Tirar leite à direita' : 'Tirar leite dos dois lados', rest, off ? '' : 'pump', [...s.l === 'B' || off ? [] : [['switchpump', s.l === 'L' ? 'Mudar para a direita' : 'Mudar para a esquerda', 'Lado trocado', true]], ['stoppump', 'Terminar', 'Extração terminada', true], nappy]];
+  if (s.i) return ['Biberão a contar', off ? rest : 'Toca para terminar e dizer a quantidade', off ? '' : 'bottle', [nappy]]; // the amount is asked in the app: without it nothing is written
+  if (s.q) return ['Cronómetro por identificar', off ? rest : 'Toca para dizer de que é', off ? '' : 'other', [nappy]];
+  if (s.t) return ['Tempo de bruços', rest, off ? '' : 'tummy', [['stoptummy', 'Parar', 'Tempo de bruços terminado', true], nappy]];
   if (s.z) return ['A dormir', '', 'sleep', [['wake', 'Acordou', 'Sono terminado', true], nappy]];
   const feed = bottle ? ['repbottle', `Biberão ${dc(bottle)}${UM} ml`, 'Biberão registado', true] : s.n === 'L' ? ['breastl', 'Mama esquerda', 'Peito iniciado', true] : ['breastr', 'Mama direita', 'Peito iniciado', true];
   return ['Desde a última refeição', '', 'last', [feed, nappy, ['sleep', 'Adormeceu', 'Sono iniciado', true]]];
@@ -491,12 +502,14 @@ function lockApply(a, ts, id) { // id: always the same for the same tap, so that
   switch (a) {
     case 'wet': case 'dirty': case 'both': put(at(ev('nappy', { w: a !== 'dirty', d: a !== 'wet' })), true); return true;
     case 'breastl': case 'breastr': if (running('feed')) return false; put(at(ev('feed', { m: 'breast', segs: [{ s: a === 'breastl' ? 'L' : 'R', a: ts }] })), true); return true;
-    case 'switch': { const r = running('feed'); if (!r) return false; const segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; if (ts <= cur.a) return false; cur.b = ts; segs.push({ s: otherSide(cur.s), a: ts }); put({ ...r, segs }, true); return true; }
+    case 'switch': { const r = running('feed'); if (!r) return false; const segs = r.segs.map(g => ({ ...g })), cur = segs[segs.length - 1]; if (ts <= cur.a || cur.b > ts) return false; if (cur.b == null) cur.b = ts; segs.push({ s: otherSide(cur.s), a: ts }); put({ ...r, segs }, true); return true; }
     case 'stopfeed': { const r = running('feed'); if (!r || ts <= r.segs[0].a) return false; stopFeed(r, Math.max(ts, r.segs[r.segs.length - 1].a), true); return true; }
     case 'repbottle': { const lb = list('feed').find(f => f.m === 'bottle' && f.ml > 0); if (!lb) return false; put(at(ev('feed', { m: 'bottle', ml: lb.ml, milk: lb.milk || 'formula' })), true); return true; }
     case 'sleep': { if (running('sleep')) return false; const h = new Date(ts).getHours(); put(at(ev('sleep', { type: h >= 19 || h < 7 ? 'night' : 'nap', loc: (list('sleep')[0] || {}).loc || 'cot' })), true); return true; }
     case 'wake': { const r = running('sleep'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
-    case 'stoptummy': { const r = running('tummy'); if (!r || ts <= r.ts) return false; put({ ...r, end: ts }, true); return true; }
+    case 'stoptummy': { const x = tmRun('tummy'); return !!x && tmStop(x.id, { at: ts }).ok; }
+    case 'switchpump': { const x = tmRun('pump'); return !!x && tmSwitch(x.id, { at: ts }).ok; }
+    case 'stoppump': { const x = tmRun('pump'); return !!x && tmStop(x.id, { at: ts }).ok; }
   }
   return false;
 }
@@ -581,22 +594,30 @@ function pdfWidth(s, size, bold) {
 
 // ---------- PDF report (written by hand: text, lines and simple charts, standard Helvetica) ----------
 function pdfDoc() {
-  const W = 595, Hh = 842, pages = []; let cur = null;
+  const W = 595, Hh = 842, pages = []; let cur = null, nu = null; // nu: with the letters of nunito.js, in three weights (0, 1 and 2)
   const n2 = v => (Math.round(v * 100) / 100).toString(), rgb = c => c.map(v => n2(v / 255)).join(' ');
   const enc = s => { let o = ''; for (const ch of String(s).normalize('NFC')) { let c = ch.charCodeAt(0); if (PDF_CH[ch]) c = PDF_CH[ch]; else if (c > 255 || c < 32) c = 63; o += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : String.fromCharCode(c); } return o; };
   const api = {
     W, H: Hh,
     page() { cur = []; pages.push(cur); return api; },
-    text(x, y, s, size = 10, bold = false, col = [28, 27, 34]) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(col)} rg ${n2(x)} ${n2(Hh - y)} Td (${enc(emText(s))}) Tj ET`); return api; },
+    text(x, y, s, size = 10, bold = false, col = [28, 27, 34], al) { if (al) x -= api.width(s, size, bold) / (al === 'c' ? 2 : 1); cur.push(`BT /F${1 + +bold} ${size} Tf ${rgb(col)} rg ${n2(x)} ${n2(Hh - y)} Td (${enc(emText(s))}) Tj ET`); return api; },
     width: pdfWidth,
-    wrap(s, size, max, bold) { const out = []; let line = ''; for (let w of String(s).split(/\s+/)) { while (api.width(w, size, bold) > max) { let k = w.length - 1; while (k > 1 && api.width(w.slice(0, k), size, bold) > max) k--; if (line) out.push(line); line = ''; out.push(w.slice(0, k)); w = w.slice(k); } if (line && api.width(line + ' ' + w, size, bold) > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(line); return out; },
+    wrap(s, size, max, bold) { s = unitText(String(s)); const out = []; let line = ''; for (let w of String(s).split(/\s+/)) { while (api.width(w, size, bold) > max) { let k = w.length - 1; while (k > 1 && api.width(w.slice(0, k), size, bold) > max) k--; if (line) out.push(line); line = ''; out.push(w.slice(0, k)); w = w.slice(k); } if (line && api.width(line + ' ' + w, size, bold) > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(line); return out; },
     line(x1, y1, x2, y2, w = 0.5, col = [200, 198, 206], dash) { cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ${n2(x1)} ${n2(Hh - y1)} m ${n2(x2)} ${n2(Hh - y2)} l S`); return api; },
     poly(pts, w = 1, col = [90, 90, 100], dash) { if (pts.length > 1) cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ` + pts.map((p, i) => `${n2(p[0])} ${n2(Hh - p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S'); return api; },
     rect(x, y, w, h, col) { cur.push(`${rgb(col)} rg ${n2(x)} ${n2(Hh - y - h)} ${n2(w)} ${n2(h)} re f`); return api; },
     dot(x, y, r, col) { const k = r * 0.5523, Y = Hh - y; cur.push(`${rgb(col)} rg ${n2(x + r)} ${n2(Y)} m ${n2(x + r)} ${n2(Y + k)} ${n2(x + k)} ${n2(Y + r)} ${n2(x)} ${n2(Y + r)} c ${n2(x - k)} ${n2(Y + r)} ${n2(x - r)} ${n2(Y + k)} ${n2(x - r)} ${n2(Y)} c ${n2(x - r)} ${n2(Y - k)} ${n2(x - k)} ${n2(Y - r)} ${n2(x)} ${n2(Y - r)} c ${n2(x + k)} ${n2(Y - r)} ${n2(x + r)} ${n2(Y - k)} ${n2(x + r)} ${n2(Y)} c f`); return api; },
+    // the report (relatorio.js): its letters, the page to write on, and shapes with curves. Y counts from the top, as in the rest
+    nu() { nu = [500, 700, 800].map(w => NUNITO[w]); const T = nu.map(f => f.w.split(' ')); api.width = (s, size, wt) => { let n = 0; const e = enc(emText(String(s))).replace(/\\([()\\])/g, '$1'), w = T[+wt || 0]; for (let i = 0; i < e.length; i++) n += +w[e.charCodeAt(i) - 32] || 0; return n * size / 1000; }; return api; },
+    pages: () => pages.length, go(i) { cur = pages[i]; return api; },
+    path(P, o) { cur.push((o.fill ? rgb(o.fill) + ' rg ' : '') + (o.stroke ? `${rgb(o.stroke)} RG ${n2(o.w || 1)} w [${o.dash || ''}] 0 d ${o.cap ? '1 J 1 j ' : '0 J 0 j '}` : '') + P.map(([k, ...a]) => k === 'Z' ? 'h' : a.map((v, i) => n2(i % 2 ? Hh - v : v)).join(' ') + ' ' + k.toLowerCase()).join(' ') + (o.fill ? ' f' : ' S')); return api; },
+    round(x, y, w, h, r, col) { r = Math.max(0, Math.min(r, w / 2, h / 2)); const k = r * .4477, X = x + w, Y = y + h; return api.path([['M', x + r, y], ['L', X - r, y], ['C', X - k, y, X, y + k, X, y + r], ['L', X, Y - r], ['C', X, Y - k, X - k, Y, X - r, Y], ['L', x + r, Y], ['C', x + k, Y, x, Y - k, x, Y - r], ['L', x, y + r], ['C', x, y + k, x + k, y, x + r, y], ['Z']], { fill: col }); },
     bytes() {
-      const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
-      for (const p of pages) { const body = p.join('\n'); objs.push(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`); objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${Hh}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${objs.length} 0 R >>`); kids.push(objs.length + ' 0 R'); }
+      const objs = ['<< /Type /Catalog /Pages 2 0 R >>', ''], kids = [], at = 5 + 2 * pages.length; // (the files of the letters come after the pages)
+      if (nu) nu.forEach((f, i) => objs.push(`<< /Type /Font /Subtype /TrueType /BaseFont /NUNIT${'ABC'[i]}+Nunito-${['Medium', 'Bold', 'ExtraBold'][i]} /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 255 /Widths [${f.w}] /FontDescriptor ${at + 1 + 2 * i} 0 R >>`)); else for (const b of ['', '-Bold']) objs.push(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica${b} /Encoding /WinAnsiEncoding >>`);
+      const fonts = nu ? '/F1 3 0 R /F2 4 0 R /F3 5 0 R' : '/F1 3 0 R /F2 4 0 R';
+      for (const p of pages) { const body = p.join('\n'); objs.push(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`); objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${Hh}] /Resources << /Font << ${fonts} >> >> /Contents ${objs.length} 0 R >>`); kids.push(objs.length + ' 0 R'); }
+      if (nu) nu.forEach((f, i) => { const z = atob(f.z); objs.push(`<< /Type /FontDescriptor /FontName /NUNIT${'ABC'[i]}+Nunito-${['Medium', 'Bold', 'ExtraBold'][i]} /Flags 32 /FontBBox [${f.bb.join(' ')}] /ItalicAngle 0 /Ascent ${f.a} /Descent ${f.d} /CapHeight ${f.c} /StemV ${[84, 120, 140][i]} /FontFile2 ${at + 2 + 2 * i} 0 R >>`, `<< /Length ${z.length} /Length1 ${f.l} /Filter /FlateDecode >>\nstream\n${z}\nendstream`); });
       objs[1] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
       let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const off = [];
       objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
@@ -606,90 +627,27 @@ function pdfDoc() {
   };
   return api;
 }
-// mode: 'day' (the day on screen), 'week' (7 days) or, without it, the period chosen in Week. Every list is whole: what does not fit goes on to the next page.
-function buildReport(mode) {
-  const d = pdfDoc(), s = S(), now = Date.now(), P = repRange(mode), st = pdDays(pctx(), P.from, P.last), L = 40, R = d.W - 40, MUTE = [93, 91, 102], ACC = [86, 82, 211], END = d.H - 50;
-  let y = 0;
-  const foot = () => d.text(L, d.H - 28, `${tx('Registo feito pelos pais na app')}. ${tx('Apenas informativo')}. ${tx('Gerado a {a} às {b}', { a: dmy(now), b: hm(now) })}.`, 8, false, MUTE);
-  const newPage = title => { d.page(); d.rect(0, 0, d.W, 6, ACC); d.text(L, 44, tr(title), 18, true); d.text(L, 62, d.wrap(s.dob ? tx('{a} · {b} · nascido a {c}', { a: s.name || tx('Bebé'), b: tr(ageText()), c: dmy(dobMs()) }) : `${s.name || tx('Bebé')} · ${tr(ageText())}`, 10, R - L)[0], 10, false, MUTE); foot(); y = 86; };
-  const more = () => newPage('Resumo para a consulta (continuação)');
-  const head = t => { if (y > d.H - 110) more(); d.text(L, y + 4, tr(t), 12, true, ACC); d.line(L, y + 10, R, y + 10, 0.6); y += 26; };
-  const para = (t, size = 10, bold = false, col) => { for (const ln of d.wrap(t, size, R - L, bold)) { if (y > END) more(); d.text(L, y, ln, size, bold, col); y += size + 4; } };
-  const date = t => dmy(t) + ' ' + hm(t);
-  newPage('Resumo para a consulta');
-  head(P.day ? dmy(P.last) : tx('Período: {a} a {b}', { a: dmy(P.from), b: dmy(P.last) }));
-  // the table of days: columns as wide as what is in them, header on every page
-  const NO = tx('sem registos'), rows = st.map(t => { const day = t.today ? tx('{a} (até agora)', { a: dmy(t.d0) }) : dmy(t.d0); return t.rec ? [day, t.feeds, Math.round(t.breastMin), t.ml, dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? dc(t.maxTemp, 1) + ' °C' : ''].map(String) : [day, t.sleep ? tx('sem registos, além de {a} de sono que vinham da véspera', { a: dur(t.sleep) }) : NO]; });
-  const M = k => pdMean(st, k), n = M('feeds').n, avg = n && !P.day ? [tx(n === 1 ? 'Média ({n} dia)' : 'Média ({n} dias)', { n }), dc(r1(M('feeds').v)), Math.round(M('breastMin').v), Math.round(M('ml').v), dur(M('sleep').v), dur(M('longest').v), dc(r1(M('wet').v)), dc(r1(M('dirty').v)), ''].map(String) : null;
-  const cols = ['Dia', 'Refeições', 'Peito (min)', 'Biberão (ml)', 'Sono', 'Mais longo', 'Xixi', 'Cocó', 'Temp. máx.'].map(c => tr(c));
-  let fs = 9.5, w; const measure = () => cols.map((c, k) => Math.max(d.width(c, fs - 1, true), ...rows.filter(x => x.length > 2 || !k).map(x => d.width(x[k], fs)), avg ? d.width(avg[k], fs, true) : 0));
-  for (w = measure(); fs > 6 && w.reduce((a, b) => a + b, 0) + 8 * 6 > R - L; fs -= 0.5) w = measure();
-  const gap = (R - L - w.reduce((a, b) => a + b, 0)) / 8, X = w.map((_, k) => L + w.slice(0, k).reduce((a, b) => a + b + gap, 0));
-  const thead = () => { cols.forEach((c, k) => d.text(X[k], y, c, fs - 1, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13; };
-  thead();
-  rows.forEach((x, i) => { if (y > END) { more(); thead(); } if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); if (x.length === 2) { d.text(X[0], y, x[0], fs); d.text(X[1], y, x[1], fs, false, MUTE); } else x.forEach((v, k) => d.text(X[k], y, v, fs)); y += 15; });
-  d.line(L, y - 8, R, y - 8, 0.5); y += 4;
-  if (avg) { if (y > END) { more(); thead(); } avg.forEach((v, k) => d.text(X[k], y, v, fs, true)); y += 16; }
-  if (!P.day) { for (const t of avgLines(st).slice(n ? 1 : 0)) para(t, 8.5, false, MUTE); }
-  y += 12;
-  // every dose of the period, by medicine: day, hour and dose
-  const doses = medDoses(P.from, P.to), cfg = s.meds.filter(m => m.on !== false && m.name && !doses.some(x => pdMedOf(x.r, m)));
-  head('Medicação e vitaminas');
-  if (!doses.length && !cfg.length) para(tx('Sem medicação registada neste período.'));
-  for (const g of medGroups(doses)) {
-    const it = g.a.map(x => `${date(x.ts)}   ${x.dose}${x.note ? '. ' + x.note : ''}`), wd = Math.max(...it.map(t => d.width(t, 9.5))) + 16, nc = Math.max(1, Math.min(3, Math.floor((R - L + 16) / wd)));
-    if (y > END - 30) more();
-    para(tx(g.a.length === 1 ? '{a}: {n} toma' : '{a}: {n} tomas', { a: g.name, n: g.a.length }), 10, true); y += 1;
-    if (nc === 1) it.forEach(t => para(t, 9.5)); else for (let i = 0; i < it.length; i += nc) { if (y > END) more(); for (let k = 0; k < nc && i + k < it.length; k++) d.text(L + k * (R - L + 16) / nc, y, it[i + k], 9.5); y += 14; }
-    y += 6;
-  }
-  for (const m of cfg) para(tx('{a}: sem tomas registadas neste período', { a: m.name }) + '.');
-  y += 8;
-  const inP = k => pdIn(pctx(), list(k), P.from, P.to), asc = (a, b) => a.ts - b.ts;
-  const ts = [...inP('temp'), ...inP('sym')].sort(asc);
-  if (ts.length) { head('Temperaturas e sintomas'); for (const r of ts) { const [a, b] = describeT(r); para(`${date(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
-  const stools = stoolLines(P.from, P.to);
-  if (stools.length) { head('Cor das fezes'); for (const t of stools) para(t); y += 8; }
-  const notes = inP('note').filter(r => r.text || r.mood).sort(asc);
-  if (notes.length) { head('Notas'); for (const r of notes) para(`${date(r.ts)}   ${r.mood ? tx('Humor: {a}', { a: tr(lab(r.mood)) }) + '. ' : ''}${r.text || ''}`); y += 8; }
-  const qs = list('q').filter(q => !q.done);
-  if (qs.length) { head('Perguntas para a consulta'); for (const q of [...qs].reverse()) para('• ' + q.text); y += 8; }
-  // growth page: the newest measurement at any age, the chart up to 6 months, then all of them
-  const keys = Object.keys(WHO).filter(k => growthLast(k)), pend = typeof msPending === 'function' ? msPending() : [];
-  if (keys.length || pend.length) {
-    newPage('Crescimento'); let chart = false;
-    if (pend.length) { para(msCount(pend.length) + ' ' + tr('O valor não é possível e não entra no gráfico.') + ' ' + pend.map(msLine).join('; ') + '.', 9.5, true); y += 6; }
-    for (const key of keys) {
-      const pts = growthPoints(key), wh = WHO[key].d, last = growthLast(key), u = key === 'kg' ? 'kg' : 'cm';
-      if (y > (pts.length ? d.H - 250 : END - 20)) newPage('Crescimento');
-      d.text(L, y + 4, tr(WHO[key].l), 12, true, ACC); y += 19;
-      para(tx('Última medição: {a} {b}, a {c}', { a: dc(last.v), b: u, c: dmy(last.ts) }) + '. ' + tr(growthWhere(key, last)).replace(/^./, c => c.toUpperCase()) + '.', 9.5);
-      if (!pts.length) { y += 8; continue; } chart = true;
-      const x0 = L + 34, x1 = R - 28, top = y + 2, bot = y + 150, lo = Math.min(wh[0][0], ...pts.map(p => p[1])) * 0.97, hi = Math.max(wh[6][4], ...pts.map(p => p[1])) * 1.02;
-      const PX = m => x0 + m / 6.5 * (x1 - x0), Y = v => top + (hi - v) / (hi - lo) * (bot - top);
-      for (let m = 0; m <= 6; m++) { d.line(PX(m), top, PX(m), bot, 0.4, [226, 224, 232]); d.text(PX(m) - 6, bot + 12, m + ' m', 8, false, MUTE); }
-      for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) / 4 * i; d.text(L, Y(v) + 3, key === 'kg' ? dc(v, 1) : String(Math.round(v)), 8, false, MUTE); d.line(x0, Y(v), x1, Y(v), 0.3, [236, 234, 240]); }
-      PCT.forEach((p, j) => d.poly(wh.map((r, m) => [PX(m), Y(r[j])]), j === 2 ? 1 : 0.6, [150, 148, 160], j !== 2));
-      // the names of the curves, at least 8 apart: the short curves end close to each other
-      let py = Infinity; PCT.forEach((p, j) => { py = Math.min(Y(wh[6][j]) + 3, py - 8); d.text(PX(6) + 4, py, 'P' + p, 7.5, false, MUTE); });
-      d.poly(pts.map(p => [PX(p[0]), Y(p[1])]), 1.6, [207, 46, 46]); pts.forEach(p => d.dot(PX(p[0]), Y(p[1]), 2.6, [207, 46, 46]));
-      y = bot + 32;
-    }
-    if (chart) para(tr(`Linhas cinzentas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.`), 8.5, false, MUTE);
-    const g = [...list('growth')].sort(asc); if (g.length) { y += 10; head('Medições'); for (const r of g) para(`${dmy(r.ts)}   ${describeT(r)[1]}`); }
-  }
-  return d.bytes();
+// Half an update: with the app.js of 104 or 105 there is no alertLines (nor repAt, nor longLine), and the PDF stopped there. The same two
+// lines, in the same words: a PDF without them would not say that there was fever. (T-107u; from 106 on, app.js has its own)
+function exAlertLines(from, to) {
+  const good = r => typeof msTempOk === 'function' ? msTempOk(r.c) : r.c > 0, all = pdIn(pctx(), list('temp'), from, to).sort((a, b) => a.ts - b.ts), T = all.filter(good), F = T.filter(t => t.c >= 38), W = all.filter(r => !good(r)), D = pdIn(pctx(), list('nappy'), from, to).filter(r => r.d && r.col).sort((a, b) => a.ts - b.ts), R = COLS.filter(c => c[3]).map(c => [c[0], D.filter(r => r.col === c[0])]).filter(x => x[1].length), deg = r => dc(r.c, 1) + UM + ' °C', at = r => dmy(r.ts) + ' ' + hm(r.ts);
+  return [tx('Febre ({v} ou mais): {a}', { v: '38' + UM + ' °C', a: F.length ? F.map(t => at(t) + ', ' + deg(t)).join('; ') : tr(T.length ? 'nenhuma registada' : 'sem temperaturas registadas') }) + (W.length ? ' (' + tr('por confirmar') + ': ' + W.map(deg).join('; ') + ')' : ''),
+    tx('Fezes com cor de alerta: {a}', { a: R.length ? R.map(([c, a]) => tr(lab(c)) + ', ' + a.map(at).join('; ')).join('. ') : tr(D.length ? 'nenhuma registada' : 'sem cores registadas') })];
 }
 async function sharePdf(mode) {
-  const bytes = buildReport(mode), name = `resumo-${dmy(repRange(mode).last).replace(/\//g, '-')}.pdf`, C = window.Capacitor;
+  return pdfOut(buildReport(mode), `resumo-${dmy(repRange(mode).last).replace(/\//g, '-')}.pdf`, 'Resumo para a consulta');
+}
+// a PDF that is ready: to share on a phone, to save in a browser (also folha.js)
+async function pdfOut(bytes, name, title) {
+  const C = window.Capacitor;
   try {
     if (NATIVE && C && C.Plugins && C.Plugins.Filesystem && C.Plugins.Share) {
       let b = ''; for (let i = 0; i < bytes.length; i += 0x8000) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
       const f = await C.Plugins.Filesystem.writeFile({ path: name, data: btoa(b), directory: 'CACHE' });
-      await C.Plugins.Share.share({ title: 'Resumo para a consulta', url: f.uri }); return;
+      await C.Plugins.Share.share({ title, url: f.uri }); return;
     }
     const file = new File([bytes], name, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [file] }) && (IOS || /Android/i.test(navigator.userAgent))) { await navigator.share({ files: [file], title: 'Resumo para a consulta' }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && (IOS || /Android/i.test(navigator.userAgent))) { await navigator.share({ files: [file], title }); return; }
     if (NATIVE) return toast('Nesta versão não foi possível criar o PDF: usa o resumo em texto');
     const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); toast('PDF criado');
   } catch (e) { if (!e || e.name !== 'AbortError') toast('Não foi possível criar o PDF: usa o resumo em texto'); }
@@ -727,22 +685,22 @@ const VIEWER = () => LS.get('viewer', false) === true;
 const ghViewWarnHtml = () => syncCfg && !syncCfg.cloud ? `<div class="alert amber" style="margin-top:.6rem"><b>A sincronização por GitHub envia os registos sem cifra</b>Pede a quem te convidou um convite novo, da família cifrada.</div>` : '';
 const VIEW_OK = new Set(['tab', 'tabhist', 'sub', 'asub', 'gtopic', 'gtab', 'day', 'close', 'settheme', 'setsize', 'urgent', 'kb', 'ask', 'askex', 'askclear', 'totips', 'syncnow', 'summary', 'sumcopy', 'sumshare', 'sumdl', 'pdf', 'hideinstall', 'install', 'viewleave', 'viewleaveok', 'who', 'viewer', 'viewjoin', 'setme', 'chip']);
 function viewerHome() {
-  const now = Date.now(), t = dayStats(day0(now)), rs = running('sleep'), rf = running('feed'), lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = list('temp')[0];
+  const calm = typeof tuCalm === 'function' && tuCalm(), now = Date.now(), t = dayStats(day0(now)), rs = running('sleep'), rf = running('feed'), lf = list('feed')[0], ls = list('sleep').find(x => x.end), lw = list('nappy').find(n => n.w), ld = list('nappy').find(n => n.d), lt = (typeof msTemps === 'function' ? msTemps() : list('temp'))[0];
   const stat = (k, l, v, s) => `<div class="stat" style="--c:var(--${k})"><div class="l">${ic(k)}${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const ago = ts => `<span data-ago="${ts}"></span>`, ev = dayEvents(day0(now)).slice(0, 12);
   const gp = rs ? `Está a dormir há ${dur(now - rs.ts)}` : rf ? 'Está a mamar agora' : ls ? `Está acordado há ${dur(now - ls.end)}` : 'Ainda sem registos';
   return (ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : '') + `<p class="gp">${gp}<small>${lf ? 'Comeu há ' + dur(now - lf.ts) : ''}</small></p><div class="alert info" role="status"><b>Modo só de leitura</b>${syncCfg ? (syncSt.last ? 'Atualizado às ' + hm(syncSt.last) + '.' : 'A carregar os registos…') : 'Sem ligação aos registos.'} Aqui só se vê, não se regista.</div>${ghViewWarnHtml()}${syncWarnHtml()}
     ${rf ? `<div class="run" style="--c:var(--feed)"><div class="t"><span>A mamar agora</span><b data-t0="${rf.ts}"></b></div></div>` : ''}${rs ? `<div class="run" style="--c:var(--sleep)"><div class="t"><span>A dormir desde as ${hm(rs.ts)}</span><b data-t0="${rs.ts}"></b></div></div>` : ''}
     <div class="grid2">${stat('feed', 'Última refeição', lf ? agoH(lf.ts) : '<span class="none">Ainda sem registos</span>', lf ? esc(describe(lf)[0]) + ' · ' + hm(lf.ts) : 'Sem registos')}${stat('sleep', rs ? 'A dormir há' : 'Acordado há', rs ? ago(rs.ts) : ls ? ago(ls.end) : '<span class="none">Ainda sem registos</span>', ls ? 'último sono: ' + dur(ls.end - ls.ts) : 'Sem registos')}
-    ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : '<span class="none">Ainda sem registos</span>', `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + UM + ' °C' : '<span class="none">Ainda sem registos</span>', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
-    <h2>Hoje</h2><div class="card count"><div><b>${t.feeds}</b><span>refeições</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${t.ml}</b><span>ml biberão</span></div></div>
+    ${stat('nappy', 'Última fralda', lw || ld ? agoH(Math.max(lw ? lw.ts : 0, ld ? ld.ts : 0)) : '<span class="none">Ainda sem registos</span>', calm ? '' : `Hoje: ${t.wet} xixi, ${t.dirty} cocó`)}${stat('temp', 'Temperatura', lt && now - lt.ts < DAY ? dc(lt.c, 1) + UM + ' °C' : '<span class="none">Ainda sem registos</span>', lt && now - lt.ts < DAY ? 'às ' + hm(lt.ts) : 'Sem medições hoje')}</div>
+    <h2>Hoje</h2>${calm ? '' : `<div class="card count"><div><b>${t.feeds}</b><span>${t.feeds === 1 ? 'refeição' : 'refeições'}</span></div><div><b>${dur(t.sleep)}</b><span>sono</span></div><div><b>${t.wet} / ${t.dirty}</b><span>xixi / cocó</span></div><div><b>${dc(+(+t.ml).toFixed(2)) + UM}</b><span>ml biberão</span></div></div>`}
     <div class="card">${ev.length ? `<ul class="tl ro">${ev.map(r => tlRow(r)).join('')}</ul>` : '<div class="empty">Ainda sem registos hoje.</div>'}</div>`;
 }
 function viewerSettings() {
   const th = LS.get('theme', 'auto'), sz = LS.get('size', '');
   const seg = (act, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  return aboutCard() + `<h2>Este telemóvel</h2><div class="card"><div class="f"><span>Modo noturno</span>${seg('settheme', th, [['auto', 'Auto'], ['day', 'Dia'], ['night', 'Noite']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div></div>
-    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? (syncCfg.cloud ? 'A ver os registos da família.' : 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.') : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p><div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div>${ghViewWarnHtml()}${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;
+  return aboutCard() + (typeof foBtn === 'function' ? foBtn() : '') + `<h2>Este telemóvel</h2><div class="card"><button class="btn wide" data-a="cores" aria-haspopup="dialog" style="margin-bottom:.9rem">Cores da app</button><div class="f"><span>De noite</span>${seg('settheme', th, [['auto', 'Automático'], ['night', 'Sempre'], ['day', 'Nunca']])}</div><div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div>${typeof tuOffHtml === 'function' ? tuOffHtml() : ''}</div>
+    <h2>Modo só de leitura</h2><div class="card"><p>${syncCfg ? (syncCfg.cloud ? 'A ver os registos da família.' : 'A ver os registos de <code>' + esc(syncCfg.repo) + '</code>.') : 'Sem ligação.'} ${syncSt.err ? 'Erro: ' + esc(syncSt.err) : syncSt.last ? 'Atualizado a ' + dmy(syncSt.last) + ' às ' + hm(syncSt.last) + '.' : ''}</p>${paSeeHtml()}<div class="row"><button class="btn sm pri" data-a="syncnow">Atualizar agora</button><button class="btn sm" data-a="viewleave">Sair e apagar os dados deste telemóvel</button></div>${ghViewWarnHtml()}${typeof cloudEraseHtml === 'function' ? cloudEraseHtml() : ''}</div>`;
 }
 
 // ---------- daily backup in the data repo (backups/YYYY-MM-DD.json, newest 14 kept) ----------
@@ -770,10 +728,11 @@ function backupInviteHtml() {
   return `<h2>Cópias de segurança</h2><div class="card"><p>Uma vez por dia, a app guarda uma cópia de todos os registos no repositório de dados e mantém as últimas 14.</p><small>${LS.get('lastBackup', '') ? 'Última cópia feita por este telemóvel: ' + LS.get('lastBackup', '').split('-').reverse().join('/') + '.' : 'Este telemóvel ainda não fez nenhuma cópia.'}</small><div class="row" style="margin-top:.7rem"><button class="btn sm" data-a="backups">Ver e repor cópias</button></div></div>`;
 }
 Object.assign(EXTRA_ACTIONS, {
-  viewer() { openSheet(`<h3>Só ver<button class="btn sm" data-a="who">Voltar</button></h3><p class="mute">Cola o código de convite que te enviaram.</p><label class="f"><span>Código de convite</span><input type="text" id="view-code" placeholder="AV2…" autocomplete="off" autocapitalize="off"></label><button class="btn pri wide" data-a="viewjoin">Entrar</button>`); },
+  viewer() { openSheet(`<h3>Só ver<button class="btn sm" data-a="who">Voltar</button></h3><p class="mute">Cola o código de convite que te enviaram. Se não o tens, pede-o ao Pai ou à Mãe: na app deles está em Mais, Família e partilha.</p><p class="mute">Se também vais registar, volta atrás e escolhe quem és.</p><label class="f"><span>Código de convite</span><input type="text" id="view-code" placeholder="AV2…" autocomplete="off" autocapitalize="off" value="${esc(invDraft)}"></label><button class="btn pri wide" data-a="viewjoin">Entrar</button>`); },
   async viewjoin() {
-    if (await cloudJoin($('#view-code').value, true)) return;
-    toast(/^A[FV]1\./.test($('#view-code').value.trim()) ? GH_GONE : 'Esse código não é válido');
+    const el = $('#sheet #view-code'); if (!el) return; invDraft = el.value.trim(); invView = true; const code = paCode(invDraft); paSay(el, null);
+    if (code && await cloudJoin(code, true)) return;
+    const w = paWhy(invDraft); paSay(el, w); toast(w[1] === GH_GONE ? GH_GONE : 'Esse código não é válido');
   },
   viewleave() { openSheet(`<h3>Sair do modo só de leitura?<button class="btn sm" data-a="close">Fechar</button></h3><p>Os registos guardados neste telemóvel são apagados. Para voltar a ver, é preciso o código de convite.</p><button class="btn red wide" data-a="viewleaveok">Sair e apagar</button>`); },
   async viewleaveok() { const f = bkState().mode === 'folder' && bkFolderOk() && !bkOthers().length; await bkKeyDrop(bkId()); if (f) bkFolder('forget').catch(() => { }); await svWipe(LS.pre); LS.off = true; try { const pre = LS.pre; Object.keys(localStorage).filter(k => k.startsWith(pre)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
@@ -790,12 +749,12 @@ Object.assign(EXTRA_ACTIONS, {
 // ---------- "what this app does": a short tour ----------
 const ABOUT = [
   ['feed', 'Registar em 1 ou 2 toques', 'Peito com cronómetro por lado, biberões, sono, fraldas, temperatura, medicação, extração e notas. Tudo fica com a hora e com quem registou, e pode ser corrigido depois.'],
-  ['hist', 'Ver o dia de relance', 'O Início mostra há quanto tempo foi a última refeição, o sono e a fralda. O Histórico tem a linha do tempo de cada dia e uma barra das 24 horas.'],
+  ['hist', 'Ver o dia de relance', 'Hoje mostra há quanto tempo foi a última refeição, o sono e a fralda. O Diário tem a linha do tempo de cada dia, uma barra das 24 horas e os gráficos.'],
   ['spark', 'Assistente', 'Dá sugestões a partir dos registos (próxima refeição, sinais de sono, peso, vitamina D), responde a perguntas e tem um guia com 37 temas. Funciona só no telemóvel e não faz diagnósticos.'],
   ['health', 'Saúde', 'Curvas de crescimento da OMS, consultas e vacinas, perguntas para o pediatra, marcos do desenvolvimento e reserva de leite com prazos.'],
   ['temp', 'Avisos de segurança', 'Alerta para febre, poucas fraldas molhadas, cor das fezes e intervalos longos sem comer, com botões para ligar ao SNS 24 e ao 112.'],
   ['note', 'Partilha entre os pais', 'Os dois telemóveis veem os mesmos registos. Ao voltar, a app resume o que o outro registou. Há ainda um modo só de leitura para avós e familiares.'],
-  ['chart', 'Para a consulta', 'Resumo dos últimos 7 dias em texto ou PDF, com os gráficos de crescimento.'],
+  ['chart', 'Para a consulta', 'Resumo do período que escolheres, em texto ou PDF, com os gráficos de crescimento.'],
   ['med', 'Seguro e sem rede', 'Funciona sem internet e sincroniza depois. Os dados ficam no telemóvel e num repositório privado, com cópia de segurança diária.']
 ];
 const ABOUT_MORE = ['Registo por voz (Chrome no Android): toca no microfone e diz "fralda xixi" ou "biberão de 90".', 'Na app Android (APK): lembretes com a app fechada e widget de registo rápido no ecrã do telemóvel.', 'Modo noturno automático das 21:00 às 07:00, ainda mais escuro de madrugada.', 'Tamanho do texto ajustável nas Definições.'];
@@ -818,16 +777,13 @@ function langCountryHtml() {
 }
 // What to tell the operator: read aloud, nothing is sent anywhere.
 function emergencyLines() {
-  const now = Date.now(), s = S(), L = [], age = ageDays(), w = weightPoints(), lt = list('temp')[0], lf = list('feed')[0];
+  const now = Date.now(), s = S(), L = [], age = ageDays(), w = weightPoints(), lf = list('feed')[0];
   const when = t => (day0(t) === day0(now) ? tr('hoje') : day0(t) === pdDayAdd(now, -1) ? tr('ontem') : dmy(t)) + ' ' + tr('às ' + hm(t));
   L.push(['Bebé', tr(s.name || 'Bebé') + (age != null ? ', ' + tr(ageText()) : '')]);
-  if (w.length) L.push(['Peso', dc(w[w.length - 1].kg) + UM + ' kg']);
-  if (lt && now - lt.ts < 2 * DAY) L.push(['Última temperatura', `${dc(lt.c, 1)}${UM} °C, ${when(lt.ts)}`]);
-  const md = list('med').filter(m => now - m.ts < DAY);
-  if (md.length) L.push(['Medicação nas últimas 24 horas', md.map(m => `${tr(m.name)} (${m.dose || tr('dose não registada')}) ${when(m.ts)}`).join('; ')]);
-  if (lf) L.push(['Última refeição', `${tr(describe(lf)[0])}, ${when(lf.ts)}`]);
-  const wet = list('nappy').filter(n => n.w && now - n.ts < DAY).length; L.push(['Fraldas com xixi em 24 horas', String(wet)]);
-  const sy = list('sym').filter(x => now - x.ts < 2 * DAY).slice(0, 3); if (sy.length) L.push(['Sintomas registados', sy.map(x => x.text || x.t).filter(Boolean).join('; ')]);
+  const E = typeof saPhone === 'function' ? saPhone(when) : { no: '', sym: list('sym').map(r => r.text).join('; '), temp: '', med: '', alg: '' }; // (symptoms, temperatures and medicines by hour, and what is not recorded: saude.js)
+  L.push(['Peso', w.length ? dc(w[w.length - 1].kg) + UM + ' kg' : E.no], ['Sintomas registados', E.sym], ['Última temperatura', E.temp]); if (E.temps) L.push(['Temperaturas em 48 horas', E.temps]);
+  L.push(['Medicação nas últimas 24 horas', E.med], ['Alergias e doenças crónicas', E.alg], ['Última refeição', lf ? `${tr(describe(lf)[0])}, ${when(lf.ts)}` : E.no]);
+  const np = list('nappy').filter(n => now - n.ts < DAY); L.push(['Fraldas com xixi em 24 horas', np.length ? String(np.filter(n => n.w).length) : E.no]);
   return L;
 }
 Object.assign(EXTRA_ACTIONS, {
@@ -853,9 +809,12 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 105;
+const APP_VER = 108;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [108, ["«Tenho um convite» logo ao abrir a app pela primeira vez, para ler o QR ou colar o código. Em Mais › Família e partilha aparece até que horas o outro telemóvel recebeu tudo, e o que falta enviar", "Passar o turno ao outro, com uma nota e o que está a decorrer. Uma folha com o essencial para quem fica com o bebé, e um modo calmo, com menos números no ecrã", "Sintomas em botões, alergias e doenças num só sítio, e os alimentos já experimentados", "Relatório novo para o pediatra: a febre primeiro, cada refeição com a hora e a quantidade, e o crescimento sobre as curvas da OMS"]],
+  [107, ["Cronómetros novos para peito, sono, bruços, tirar leite e biberão, cada lado com o seu tempo, com pausa, hora de início que se acerta e «Anular». Continuam certos com a app fechada", "Hoje mostra o dia num arco, com o sono, a próxima refeição prevista e um só botão grande. Escolhe a cor em Mais › Cores da app: cada telemóvel tem a sua, e de noite escurece sozinha se quiseres", "A semana num só quadro, no Diário › Gráficos: sete dias lado a lado, com sono, refeições e fraldas. Um dia incompleto não entra na média", "A voz também começa, troca, pausa e termina os cronómetros"]],
+  [106, ["Gráficos novos no Diário: quanto e quando comeu e dormiu, fraldas e temperatura, por dia, 7 dias ou 30 dias. Toca num valor para o ver e desliza para o período anterior. As curvas de crescimento vão agora até aos 24 meses e explicam o percentil numa frase", "Gráficos e resumos também por 14 dias e desde a última consulta. A temperatura traz as tomas de medicação por baixo, e o intervalo entre refeições mostra cada intervalo", "PDF para o pediatra por outra ordem: alertas, medicação, crescimento com percentis, médias, curvas e dia a dia. O resumo abre com seis linhas, e cada uma leva ao seu gráfico", "O botão para ligar ao 112 vem primeiro na ajuda urgente, os erros aparecem junto do campo, nada fica cortado com letra grande, e a app pergunta quando uma mamada passa dos 90 minutos"]],
   [105, ["O ditado percebe melhor o português de todos os dias, com frases de pais e avós. O que não perceber fica em Mais › Ajuda › «Palavras não percebidas», para poderes copiar. Água e chá passam a ficar como nota, e uma queda também", "Caixa negra em Mais › Ajuda: os erros e o que a app fez, com um código para cada um, para se perceber depressa o que falhou. Não guarda registos, nomes nem o que ditas, e só sai do telemóvel se carregares em Copiar ou Partilhar"]],
   [104, ["Um peso escrito em gramas no campo dos quilos já não fica guardado assim: a app pergunta «Querias dizer 2,715 kg?». O mesmo para o comprimento e o perímetro cefálico. Um valor antigo que não seja possível aparece num aviso, com «Corrigir», e não estraga o gráfico.", "O PDF, o resumo e a ligação para o pediatra levam toda a medicação, com dose, data e hora. Podes escolher 7 dias, 30 dias ou as datas.", "As médias contam só os dias completos com registos, e dizem quantos foram. Hoje aparece à parte, como «até agora».", "O assistente respeita o nome do medicamento e percebe «último mês», «em novembro» ou «últimos 10 dias». Se tiver dúvidas, pergunta em vez de adivinhar.", "Se disseres ou escreveres que o bebé bebeu lixívia ou detergente, ou engoliu uma pilha, a app mostra logo o número de emergência.", "Se uma frase tiver mais do que ficou nos registos, a app diz o que falta antes de guardares."]],
   [103, ["A sincronização antiga por GitHub já não pode ser ligada: envia os registos sem cifra. Quem ainda a usa vê um aviso e o botão «Passar para a família cifrada», que envia todos os registos cifrados, confirma no servidor que estão lá todos e só então desliga o GitHub.", "Apagar um registo pede sempre confirmação e tem «Anular». O que apagas fica 30 dias em Mais › Dados e privacidade › Recuperar dados. A app passa a guardar neste telemóvel uma cópia por dia, uma antes de cada atualização e uma antes de importar e, se faltarem registos ao abrir, propõe recuperá-los. Antes de ligar a família, a conta Google ou a ligação para o pediatra, a app diz o que sai do telemóvel.", "Um registo feito mesmo antes de o telemóvel se desligar ou de a app ser fechada à força já não se perde."]],
@@ -976,15 +935,17 @@ function welcome() {
   if (!recs.get('settings') && !LS.get('calDef', '')) { const cc = countryCode(), byLang = { pt: 'PT', 'pt-BR': 'BR', es: 'ES', fr: 'FR' }; LS.set('calDef', cc !== 'XX' ? (CAL_NAME[cc] ? cc : 'XX') : byLang[LANG] || 'XX'); }
   const s = S(), lang = langGet(); LS.set('ver', APP_VER);
   openSheet(`<h3 id="wel">Bem-vindo</h3><p class="mute" style="margin:0 0 .8rem">Três passos e fica pronto. Podes mudar tudo depois nas Definições.</p><div id="wel-no">${svWelHtml()}</div>
+    <div class="inv-wel"><button class="btn wide" data-a="paconv">Tenho um convite</button><small class="mute" style="display:block;margin-top:.4rem">Se já há registos do bebé noutro telemóvel, começa por aqui.</small></div>
     <label class="f"><span>1. Língua</span><select data-lc2="lang" data-notr><option value="auto"${lang === 'auto' ? ' selected' : ''}>Auto (${esc(LANGS[autoLang()])})</option>${Object.keys(LANGS).map(k => `<option value="${k}"${lang === k ? ' selected' : ''}>${esc(LANGS[k])}</option>`).join('')}</select></label>
     <div class="f"><span>2. O bebé</span></div>
     <label class="f"><span>Nome</span><input type="text" data-s="name" value="${esc(s.name === 'Bebé' ? '' : s.name)}" maxlength="40" autocomplete="off"></label>
     <div class="grid2"><label class="f"><span>Data de nascimento</span><input type="date" data-s="dob" value="${esc(s.dob)}"></label>
     <label class="f"><span>Curvas de crescimento</span><select data-s="sex"><option value="m">Rapaz</option><option value="f">Rapariga</option></select></label></div>
     <div class="f"><span>3. Quem está a registar?</span></div>
-    <div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="setme" data-v="${n}">${n}</button>`).join('')}</div>
+    <div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--action)" data-a="setme" data-v="${n}">${n}</button>`).join('')}</div>
     <div class="row" style="margin-top:.8rem;flex-wrap:wrap"><button class="btn sm" data-a="viewer">Só ver (avós e familiares)</button><button class="btn sm" data-a="demo">Ver demonstração</button><button class="btn sm" data-a="svopen">Já usei a app: recuperar dados</button></div>
     <small class="mute" style="display:block;margin-top:.8rem">Os registos ficam neste telemóvel. A app dá orientações gerais e não substitui aconselhamento médico.</small>`);
+  // (108, ponto C: os primeiros dados vêm depois destes três passos, em setme, quando svFirst; nunca para quem entrou com um convite)
 }
 // Two fictional months, the same ones every time, with every kind of record the app keeps, so every screen, graph and PDF has something to show.
 function demoSeed() {
@@ -1115,13 +1076,13 @@ Object.assign(EXTRA_ACTIONS, {
     const row = (c, t, x) => `<div class="stl"><i style="background:${c}"></i><div><b>${t}</b><span>${x}</span></div></div>`;
     openSheet(`<h3>Cores das fezes<button class="btn sm" data-a="close">Fechar</button></h3>
       <div class="card"><h3>Habituais</h3>
-        ${row('#2f3a2a', 'Preto esverdeado', 'Mecónio, nos primeiros dias')}${row('#d9a520', 'Amarelo', 'O mais comum em bebés amamentados')}${row('#8a5a2b', 'Castanho', 'Comum com fórmula')}${row('#5f7d3a', 'Verde', 'Costuma ser normal')}</div>
+        ${row('var(--fz-meconium)', 'Preto esverdeado', 'Mecónio, nos primeiros dias')}${row('var(--fz-yellow)', 'Amarelo', 'O mais comum em bebés amamentados')}${row('var(--fz-brown)', 'Castanho', 'Comum com fórmula')}${row('var(--fz-green)', 'Verde', 'Costuma ser normal')}</div>
       <div class="card"><h3 style="color:var(--red)">Contacta o médico</h3>
-        ${row('#b3261e', 'Vermelho ou com sangue', 'Em qualquer idade')}${row('#161616', 'Preto', 'Depois dos primeiros dias')}${row('#e9e4d4', 'Branco, cinzento ou muito pálido', 'Em qualquer idade, mesmo que o bebé pareça bem')}</div>
+        ${row('var(--fz-red)', 'Vermelho ou com sangue', 'Em qualquer idade')}${row('var(--fz-black)', 'Preto', 'Depois dos primeiros dias')}${row('var(--fz-white)', 'Branco, cinzento ou muito pálido', 'Em qualquer idade, mesmo que o bebé pareça bem')}</div>
       <small class="mute" style="display:block">As cores no ecrã são aproximadas. Se tiveres dúvidas, guarda a fralda e mostra-a ao médico ou ao enfermeiro. Fonte: NHS.</small>`);
   }
 });
-VIEW_OK.add('stoolcard'); VIEW_OK.add('repper'); VIEW_OK.add('morehealth');
+VIEW_OK.add('stoolcard'); VIEW_OK.add('repper'); VIEW_OK.add('govisit'); VIEW_OK.add('sumgo'); VIEW_OK.add('morehealth');
 // the assistant answers questions in view-only mode too; it never logs there (answer.js checks VIEWER())
 ['askopen', 'asksend', 'askmic', 'askp', 'askk', 'askopt', 'askother', 'askmore', 'asknext', 'askspeak', 'askact', 'askmiss', 'askmisses', 'misscopy', 'missclear', 'askforget', 'askforgetok', 'askalertseen'].forEach(a => VIEW_OK.add(a));
 
@@ -1130,16 +1091,14 @@ VIEW_OK.add('stoolcard'); VIEW_OK.add('repper'); VIEW_OK.add('morehealth');
 // in the link fragment, so the server cannot read the summary. No family or account is needed.
 const SHARE_DAYS = 7;
 const shareList = () => LS.get('shares', []).filter(s => s && s.exp > Date.now());
-function shareText() {
-  const L = [summaryText(repRange())], g = list('growth');
-  if (g.length > 1) { L.push('', tx('Medições') + ':'); g.forEach(r => L.push(`- ${dmy(r.ts)}: ${describeT(r)[1]}`)); }
-  return unitText(emText(L.join('\n')));
+function shareText(alg) { // alg: the yes of this very time to the allergies and conditions
+  return unitText(emText(summaryText(repRange(), alg === true)));
 }
-async function shareMake() {
+async function shareMake(alg) {
   const rnd = n => cb64(crypto.getRandomValues(new Uint8Array(n)));
   const id = rnd(18), del = rnd(18), raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, cu8(JSON.stringify({ v: 1, lang: LANG, made: Date.now(), text: shareText() }))));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, cu8(JSON.stringify({ v: 1, lang: LANG, made: Date.now(), text: shareText(alg) }))));
   if (ct.length > 88e3) throw Object.assign(new Error('grande'), { big: true }); // what the server takes; never sent with a part missing
   const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
   const exp = Date.parse(await cloudRpc('share_put', { p_id: id, p_blob: cb64(blob), p_del: del })) || Date.now() + SHARE_DAYS * 864e5;
@@ -1153,14 +1112,14 @@ function shareSheet(fresh) {
       <div class="row"><button class="btn pri" style="flex:1" data-a="sharecopy" data-v="${s.id}">Copiar ligação</button>${navigator.share ? `<button class="btn" style="flex:1" data-a="sharesend" data-v="${s.id}">Partilhar</button>` : ''}</div>
       <p class="mute" style="margin-top:.8rem">Funciona até ${dmy(s.exp)}. Quem tiver a ligação consegue ler o resumo, por isso envia-a só a quem deve vê-lo.</p>`
       : `<p class="mute">Cria uma ligação que abre o resumo do período escolhido e as medições em qualquer telemóvel ou computador, sem instalar nada. O resumo fica igual ao de hoje, deixa de abrir ao fim de 7 dias e podes anulá-lo antes.</p>
-      ${repHtml()}${outHtml(['Cifrado: o resumo do período escolhido, com o nome e a data de nascimento do bebé, os medicamentos e as notas que escreveste, e as medições.', 'A chave para o ler vai só na ligação: quem a tiver lê tudo. O servidor não o consegue ler. Ao fim de 7 dias deixa de o entregar, e elimina-o quando alguém voltar a criar ou abrir uma ligação.'])}<button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
+      ${repHtml()}${typeof sgAsk === 'function' ? sgAsk() : ''}${outHtml(['Cifrado: o resumo do período escolhido, com o nome e a data de nascimento do bebé, os medicamentos e as notas que escreveste, e as medições.', 'A chave para o ler vai só na ligação: quem a tiver lê tudo. O servidor não o consegue ler. Ao fim de 7 dias deixa de o entregar, e elimina-o quando alguém voltar a criar ou abrir uma ligação.'])}<button class="btn pri wide" data-a="sharemake">Criar ligação</button>`}
     ${L.length ? `<h4 style="margin:1.2rem 0 .3rem">Ligações ativas</h4>${L.map(x => `<div class="row" style="align-items:center;margin-top:.4rem"><span style="flex:1">Até ${dmy(x.exp)}</span><button class="btn sm" data-a="sharecopy" data-v="${x.id}">Copiar</button><button class="btn sm" data-a="sharedel" data-v="${x.id}">Apagar</button></div>`).join('')}` : ''}`);
 }
 Object.assign(EXTRA_ACTIONS, {
   sharelink() { if (DEMO) return toast('Indisponível na demonstração'); if (!cloudOn()) return toast('Indisponível neste telemóvel'); shareSheet(false); },
   async sharemake(d, b) {
-    if (DEMO || !cloudOn()) return; if (b) b.disabled = true;
-    try { await shareMake(); shareSheet(true); } catch (e) { if (b) b.disabled = false; toast(e && e.big ? 'O período é grande demais para uma ligação: escolhe um mais curto ou usa o PDF' : navigator.onLine === false ? 'Sem ligação à internet' : 'Não foi possível criar a ligação. Tenta mais tarde'); }
+    if (DEMO || !cloudOn()) return; const alg = typeof sgYes === 'function' && sgYes(); if (b) b.disabled = true;
+    try { await shareMake(alg); shareSheet(true); } catch (e) { if (b) b.disabled = false; toast(e && e.big ? 'O período é grande demais para uma ligação: escolhe um mais curto ou usa o PDF' : navigator.onLine === false ? 'Sem ligação à internet' : 'Não foi possível criar a ligação. Tenta mais tarde'); }
   },
   sharecopy(d) { const s = shareList().find(x => x.id === d.v); if (s) copy(shareUrl(s)); },
   sharesend(d) { const s = shareList().find(x => x.id === d.v); if (s) navigator.share({ title: 'Resumo: ' + S().name, url: shareUrl(s) }).catch(() => { }); },

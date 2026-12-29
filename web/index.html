@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Diário do bebé</title>
-<meta name="theme-color" content="#f3f1f6">
+<meta name="theme-color" content="#f2f2f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,6 +15,9 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="app.css">
+<!-- the language and the colours of this phone, before the first painting: blocking="render" holds only the painting, not the other files (T-107c10) -->
+<script src="i18n.js" defer blocking="render"></script>
+<script src="caixa.js" defer></script>
 </head>
 <body>
 <header id="hdr"></header>
@@ -27,13 +30,11 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <!-- defer: every file is asked for at the same time. Without it the browser sometimes asked for them one by one after an update (T-104v) -->
 <!-- i18n.js first: on a slow network the opening sentence is in the app's language without waiting for any other file (T-104z) -->
-<script src="i18n.js" defer></script>
-<script src="caixa.js" defer></script>
 <script src="lang.js" defer></script><script src="kb-en.js" defer></script><script src="kb-es.js" defer></script><script src="kb-fr.js" defer></script>
 <script src="kb.js" defer></script>
 <script src="periodos.js" defer></script><script src="assist.js" defer></script>
-<script src="qr.js" defer></script><script src="cloud.js" defer></script><script src="extras.js" defer></script><script src="backup.js" defer></script><script src="salvar.js" defer></script><script src="nano.js" defer></script><script src="vosk.js" defer></script>
+<script src="qr.js" defer></script><script src="cloud.js" defer></script><script src="extras.js" defer></script><script src="nunito.js" defer></script><script src="relatorio.js" defer></script><script src="backup.js" defer></script><script src="salvar.js" defer></script><script src="graficos.js" defer></script><script src="cronometros.js" defer></script><script src="temas.js" defer></script><script src="semana.js" defer></script><script src="hoje.js" defer></script><script src="registos.js" defer></script><script src="partilha.js" defer></script><script src="saude.js" defer></script><script src="turno.js" defer></script><script src="folha.js" defer></script><script src="nano.js" defer></script><script src="vosk.js" defer></script>
 <script src="nlu.js" defer></script><script src="askdata.js" defer></script><script src="answer.js" defer></script>
-<script src="falado.js" defer></script><script src="vozfix.js" defer></script><script src="ledger.js" defer></script><script src="lexico.js" defer></script><script src="conversa.js" defer></script><script src="frases.js" defer></script><script src="hipoteses.js" defer></script><script src="aprender.js" defer></script><script src="npal.js" defer></script><script src="corrigir.js" defer></script><script src="palavras.js" defer></script><script src="rede.js" defer></script><script src="medidas.js" defer></script><script src="app.js" defer></script>
+<script src="falado.js" defer></script><script src="vozfix.js" defer></script><script src="ledger.js" defer></script><script src="lexico.js" defer></script><script src="conversa.js" defer></script><script src="frases.js" defer></script><script src="hipoteses.js" defer></script><script src="aprender.js" defer></script><script src="npal.js" defer></script><script src="corrigir.js" defer></script><script src="palavras.js" defer></script><script src="rede.js" defer></script><script src="medidas.js" defer></script><script src="vozacoes.js" defer></script><script src="app.js" defer></script>
 </body>
 </html>

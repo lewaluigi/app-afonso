@@ -43,6 +43,10 @@ const cSent = b => LS.get('cs:' + b, {});
 // as changed by every change made: the last action stays. A record written by a version of the app that does not keep the
 // list counts as changed whole, except over what was changed here and not sent yet.
 // The names of the values: "ml", "mods/feed" (a setting inside another), "meds/id" and "carers/name" (each one by itself).
+// Inside a medicine each field has its own hour too ("meds/id/at"), so that one phone can change the hour and another the interval
+// (T-107r). Up to 106 a medicine is one value only, "meds/id": it still gets the hour of its last change, and "meds/id/$" says that
+// the hours of the fields are of that very change. When it is not, a version that does not keep them changed the medicine after,
+// and they are all of then. "meds/id/*": the hour of the fields that have none of their own.
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const vtOf = r => isObj(r.vt) && r.vt.$ === r.u && r.vt._ >= 0 ? r.vt : { _: r.u || 0 };
 const vtGet = (t, p) => { const q = p.indexOf('/'); let v = Math.max(t[p] || 0, t._ || 0, q > 0 && t[p.slice(0, q)] || 0); if (q < 0) for (const n in t) if (n.startsWith(p + '/')) v = Math.max(v, t[n]); return v; };
@@ -58,11 +62,27 @@ function vtVals(a, b) { // the values of both, by name: Map name -> [value in a,
   if (!out.has('x')) add('x', undefined, undefined);
   return out;
 }
+const vtSub = t => Object.keys(t).filter(p => /^meds\/[^/]+\//.test(p));
+const vtMed = (t, id) => { const p = 'meds/' + id; return t[p] > 0 && t[p + '/$'] === t[p]; }; // are the hours of its fields known?
+const vtMedF = (t, id, f) => { const p = 'meds/' + id; return vtMed(t, id) ? Math.max(t._ || 0, t.meds || 0, t[p + '/*'] || 0, f !== '*' && t[p + '/' + f] || 0) : vtGet(t, p); };
+const vtMedCut = (t, id) => { for (const n of vtSub(t)) if (n.startsWith('meds/' + id + '/')) delete t[n]; };
+const medFields = (...a) => { const o = ['id', 'name', 'everyH', 'at', 'on'], K = new Set(a.flatMap(m => m ? Object.keys(m) : [])); return [...o.filter(f => K.has(f)), ...[...K].filter(f => !o.includes(f)).sort()].filter(f => f !== 'id' && f !== '$' && f !== '*'); };
+// (a record with more than 400 hours loses them all in clean(): with very many medicines, each one goes back to a single hour)
+const vtFit = t => { if (Object.keys(t).length > 320) for (const n of vtSub(t)) delete t[n]; };
 function edNote(was, r) { // a change made here: r replaces was
-  if (!syncCfg || !syncCfg.cloud || VIEWER()) { delete r.vt; return; }
+  // (out of the family for now, the hours go on being kept: coming back, what the others changed meanwhile stays too, T-107q)
+  if (VIEWER() || !(syncCfg ? syncCfg.cloud : LS.get('famWas', ''))) { delete r.vt; return; }
   if (!was) { delete r.vt; return; } const t = { ...vtOf(was) }; delete t['!']; // (new, or changed in place, with nothing to compare: all of it is of now)
-  for (const [p, [x, y]] of vtVals(was, r)) if (!sameV(x, y)) t[p] = r.u;
-  t.x = t.$ = r.u; r.vt = t;
+  for (const [p, [x, y]] of vtVals(was, r)) if (!sameV(x, y)) {
+    if (r.k === 'settings' && p.startsWith('meds/')) {
+      const id = p.slice(5); if (!isObj(x) || !isObj(y)) vtMedCut(t, id); else {
+        if (!vtMed(t, id)) { const base = vtGet(t, p); vtMedCut(t, id); t[p + '/*'] = base; }
+        for (const f of medFields(x, y)) if (!sameV(x[f], y[f])) t[p + '/' + f] = r.u; t[p + '/$'] = r.u;
+      }
+    }
+    t[p] = r.u;
+  }
+  vtFit(t); t.x = t.$ = r.u; r.vt = t;
 }
 const byIds = a => new Map((Array.isArray(a) ? a : []).filter(x => x && x.id).map(x => [x.id, x]));
 // Joins what this phone has (mine) with what came. Returns mine, came, or a new record with something of both.
@@ -71,12 +91,25 @@ function edMerge(mine, came, sent) {
   const V = vtVals(mine, came), a = { ...vtOf(mine) }, b = vtOf(came), u = Math.max(mine.u || 0, came.u || 0) + 1, js = x => x === undefined ? '' : JSON.stringify(x);
   if (isObj(mine.vt) && mine.vt.$ === mine.u && !(isObj(came.vt) && came.vt.$ === came.u) && sent !== undefined && sent !== mine.u) for (const p of V.keys()) if (vtGet(a, p) > sent) a[p] = u; // whoever wrote that could not know these (one of version 101 here says nothing of each value: the last change wins, as there)
   const w = new Map(); let nM = 0, nC = 0; // w: 1 mine, -1 the other's, 0 the same value
-  const at = { _: Math.max(a._ || 0, b._ || 0), $: 0 };
+  const at = { _: Math.max(a._ || 0, b._ || 0), $: 0 }, mixM = new Map(), subs = new Set(); // mixM: medicines with fields of both
   for (const [p, [x, y]] of V) {
+    const id = mine.k === 'settings' && p.startsWith('meds/') ? p.slice(5) : '';
+    if (id && isObj(x) && isObj(y) && (vtMed(a, id) || vtMed(b, id))) {
+      const p1 = vtGet(a, p), p2 = vtGet(b, p), M = { id }; let m = 0, c = 0, d1 = 0, d2 = 0; subs.add(id);
+      const base = Math.max(vtMedF(a, id, '*'), vtMedF(b, id, '*')), F = new Set(medFields(x, y)); for (const n of [...vtSub(a), ...vtSub(b)]) if (n.startsWith(p + '/') && !/\/[$*]$/.test(n)) F.add(n.slice(p.length + 1));
+      for (const f of F) {
+        const t1 = vtMedF(a, id, f), t2 = vtMedF(b, id, f), t = Math.max(t1, t2), e = sameV(x[f], y[f]), one = e || (t1 !== t2 ? t1 > t2 : js(x[f]) > js(y[f])), v = one ? x[f] : y[f];
+        if (v !== undefined) M[f] = v; if (!e) one ? m++ : c++; if (t > base && t > at._) at[p + '/' + f] = t; if (t > t2) d1++; if (t > t1) d2++;
+      }
+      if (base > at._) at[p + '/*'] = base; if (base > vtMedF(b, id, '*')) d1++; if (base > vtMedF(a, id, '*')) d2++;
+      if (m) nM++; if (c) nC++; if (d1) nM++; if (d2) nC++;
+      const v = m && c ? 2 : m ? 1 : c ? -1 : 0, W = v === 2 || v === 1 && p1 <= p2 || v === -1 && p2 <= p1 ? u : Math.max(p1, p2); // a value that is not of the last change is a change of now, or 106 would not take it
+      if (W > p2) nM++; if (W > p1) nC++; if (W > at._) at[p] = at[p + '/$'] = W; if (v === 2) mixM.set(p, M); w.set(p, v); continue;
+    }
     const p1 = vtGet(a, p), p2 = vtGet(b, p), eq = sameV(x, y), v = eq ? 0 : p1 !== p2 ? (p1 > p2 ? 1 : -1) : js(x) > js(y) ? 1 : -1; w.set(p, v);
     const t = Math.max(p1, p2); if (t > at._) at[p] = t; if (v === 1 || t > p2) nM++; if (v === -1 || t > p1) nC++;
   }
-  for (const p of new Set([...Object.keys(a), ...Object.keys(b)])) if (!V.has(p) && !['_', '$', '!'].includes(p)) { // taken out on both sides: when, or a phone that still has it would put it back
+  for (const p of new Set([...Object.keys(a), ...Object.keys(b)])) if (!V.has(p) && !['_', '$', '!'].includes(p) && !(mine.k === 'settings' && /^meds\/[^/]+\//.test(p) && subs.has(p.split('/')[1]))) { // taken out on both sides: when, or a phone that still has it would put it back
     const p1 = vtGet(a, p), p2 = vtGet(b, p), t = Math.max(p1, p2); if (t > at._) at[p] = t; if (t > p2) nM++; if (t > p1) nC++; }
   if (!nM && !nC) return (came.u || 0) > (mine.u || 0) || came.u === mine.u && js({ ...mine, vt: 0 }) !== js({ ...came, vt: 0 }) ? came : mine;
   const x = w.get('x') > 0 ? mine.x : came.x;
@@ -84,7 +117,7 @@ function edMerge(mine, came, sent) {
   if (!nM && came.u >= mine.u) return came;
   if (!nC && mine.u > came.u) return mine;
   const late = mine.u !== came.u ? mine.u > came.u : js([mine.by, ...[...V.keys()].sort().map(p => V.get(p)[0])]) > js([came.by, ...[...V.keys()].sort().map(p => V.get(p)[1])]), L = late ? mine : came, o = { id: mine.id, k: mine.k };
-  const val = p => { const [m, c] = V.get(p); return w.get(p) > 0 ? m : c; };
+  const val = p => { if (mixM.has(p)) return mixM.get(p); const [m, c] = V.get(p); return w.get(p) > 0 ? m : c; };
   for (const k of new Set([...Object.keys(L), ...Object.keys(mine), ...Object.keys(came)])) {
     if (['id', 'k', 'u', 'vt', 'anc'].includes(k)) continue; if (k === 'by') { if (L.by) o.by = L.by; continue; }
     if (V.has(k)) { const v = val(k); if (v !== undefined) o[k] = v; continue; }
@@ -102,14 +135,14 @@ function edMerge(mine, came, sent) {
     if (o.k === 'feed' && (o.m || 'breast') === 'breast' && !o.segs && o.end && sum2 > 0 && o.end !== o.ts + sum2 * MIN) { o.end = o.ts + sum2 * MIN; at.end = u; }
     if (T.includes('segs') || T.includes('dur') || o.end != null && !(o.end > o.ts)) from(top(a) !== top(b) ? (top(a) > top(b) ? mine : came) : late ? mine : came);
   }
-  o.u = at.$ = u; o.vt = at; return clean(o) || came;
+  vtFit(at); o.u = at.$ = u; o.vt = at; return clean(o) || came;
 }
 const REC_MAX = 120000; // the same limit as rec_push in supabase/schema.sql
 const bigHtml = () => { const n = LS.get('recBig', []).length; return n ? `<div class="alert amber" id="rec-big" data-t><b>${tr('Há registos grandes demais para a família')}</b>${tx(n === 1 ? '{a} registo fica só neste telemóvel. Continua na cópia de segurança.' : '{a} registos ficam só neste telemóvel. Continuam na cópia de segurança.', { a: n })}</div>` : ''; };
 async function cloudSync(manual) {
   if (syncSt.busy) return;
   if (!navigator.onLine) { if (manual === true) toast('Sem rede: as alterações ficam guardadas e sincronizam depois'); joinTold(syncCfg, 'Sem rede'); return; }
-  syncSt.busy = true; let changed = false;
+  syncSt.busy = true; let changed = false; const t0 = Date.now(); paSweep(syncCfg);
   // the family can change while the server answers (left, and another one joined): what was asked for the old one is dropped
   const cfg = syncCfg, left = () => syncCfg !== cfg, stay = x => { if (left()) throw new Error('left'); return x; };
   try {
@@ -118,49 +151,53 @@ async function cloudSync(manual) {
     // version reads everything again, which brings back what a phone lost that way; and now and then the last ones are
     // read again, for a record that was still being written on the server when a later one was read.
     let since = LS.get('csince', 0), bad = 0, full = false; const held = new Set(); // held: changed by another phone too, and there was no room to join the two: it waits here instead of going over the other
-     const all = !LS.get('cfull', 0), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
+     const all = !LS.get('cfull', 0) || paFirst(cfg), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
     for (let page = 0; page < 400; page++) {
       const rows = stay(await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since })); if (!rows || !rows.length) break;
-      const touched = new Map(), was = new Map(), got = [];
-      for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = clean(await cloudDec(row.d)); } catch (e) { stay(); bad++; if (joinSeen) joinSeen.bad.add(row.id); continue; } stay(); if (r && r.id === row.id) got.push(r); else if (joinSeen) joinSeen.bad.add(row.id); } // the server cannot swap one record for another
-      if (joinSeen && joinSeen.cfg === cfg) for (const r of got) joinSeen.ids.add(r.id);
+      const touched = new Map(), was = new Map(), got = [], pg = { rc: [], bad: [], ok: [], fresh: [], low: 0 };
+      for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = await cloudDec(row.d); if (paIs(row.id)) { stay(); if (r && r.id === row.id && r.x && r.k === 'q') { pg.rc.push(r); if (r = clean({ ...r })) got.push(r); } continue; } r = clean(r); } catch (e) { stay(); if (paIs(row.id)) continue; bad++; pg.bad.push(row.id); if (joinSeen) joinSeen.bad.add(row.id); continue; } stay(); if (r && r.id === row.id) { got.push(r); pg.ok.push(r.id); } else { pg.bad.push(row.id); if (joinSeen) joinSeen.bad.add(row.id); } } // the server cannot swap one record for another
+      if (joinSeen && joinSeen.cfg === cfg) for (const r of got) if (!paIs(r.id)) joinSeen.ids.add(r.id);
       for (let r of got) {
         const l = recs.get(r.id), cu = r.u; let mixed = false;
+        if (paIs(r.id)) { if (l && l.u >= cu) continue; if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); if (!touched.has('core')) touched.set('core', cSent('core')); touched.get('core')[r.id] = cu; continue; } // (only one phone writes it: the newest is the one)
         if (l && VIEWER()) { if (!((cu || 0) > (l.u || 0) || l.u === cu && !sameV(l, r))) continue; }
-        else if (l) { const g = edMerge(l, r, cSent(bucketOf(l))[r.id]); if (g === l) continue; if (g !== r) { if (g._here) delete g._here; else mixed = true; r = g; } }
+        else if (l) { const g = edMerge(l, r, cSent(bucketOf(l))[r.id]); if (g === l) continue; if (g !== r) { if (g._here) delete g._here; else mixed = true; r = g; if (mixed) pg.low = paMin(pg.low, l.u); } }
+        else if (!all) pg.fresh.push(r); pg.o = 1;
         const b = bucketOf(r); if (!was.has(r.id)) was.set(r.id, l); recs.set(r.id, r); changed = true;
         if (l && bucketOf(l) !== b && !touched.has(bucketOf(l))) touched.set(bucketOf(l), cSent(bucketOf(l))); if (!touched.has(b)) touched.set(b, cSent(b)); touched.get(b)[r.id] = cu; if (mixed) dirty.set(b, (dirty.get(b) || 0) + 1);
       }
       let room = true; for (const [b, sent] of touched) { if (persist(b)) LS.set('cs:' + b, sent); else { room = false; break; } }
       if (!room) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; for (const b of touched.keys()) { persist(b); LS.set('cs:' + b, {}); } for (const [id, l] of was) if (l) held.add(id); full = true; break; } // out of memory too, or the next try would take them as already here. What is only here still has to be sent
+      paPage(cfg, pg); // (the confirmations count only now, with everything before them kept)
       if (touched.size) { cache = {}; render(); } // what came counts at once, without waiting for what this phone still has to send (T-103o)
       if (!unsaved.size) LS.set('csince', Math.max(since, last)); if (rows.length < 500) break; // (with records only on the screen, the place waits: once sent, they are read again from here)
     }
-    if (!full) { cloudSync.over = Date.now(); if (all) LS.set('cfull', 1); if (joinSeen && joinSeen.cfg === cfg) joinSeen.all = true; }
+    if (!full) { cloudSync.over = Date.now(); if (all) { LS.set('cfull', 1); paFull(cfg); } if (joinSeen && joinSeen.cfg === cfg) joinSeen.all = true; }
     // once per start: what was written here and never marked as waiting (the app was killed in between) is sent too
     if (cloudSync.seen !== cfg && !VIEWER()) { cloudSync.seen = cfg; for (const b of new Set([...recs.values()].map(bucketOf))) { const s = cSent(b); if (!dirty.has(b) && bucketRecs(b).some(r => r.u > 0 && s[r.id] !== r.u)) dirty.set(b, 1); } }
-    const big = new Set(LS.get('recBig', [])); // too large for the server, which would leave them out without a word
+    const went = new Map(), big = new Set(LS.get('recBig', [])); // too large for the server, which would leave them out without a word
     if (VIEWER() || !syncCfg.wk) dirty.clear();
     else for (const b of [...dirty.keys()]) {
       const v = dirty.get(b), sent = cSent(b), all = bucketRecs(b).filter(r => r.u > 0 && sent[r.id] !== r.u), todo = all.filter(r => !held.has(r.id));
       for (let i = 0; i < todo.length; i += 50) {
         const part = todo.slice(i, i + 50), rows = [];
         for (const r of part) { const c = { ...r }; let d = stay(await cloudEnc(c)); if (d.length > REC_MAX && r.x) { const s = { x: 1 }; for (const k of ['id', 'k', 'ts', 'u', 'by']) if (r[k] !== undefined) s[k] = r[k]; s.vt = { ...vtOf(r), $: r.u, '!': 1 }; d = stay(await cloudEnc(s)); } /* deleted: only that goes, or the others would never know */ if (d.length > REC_MAX) big.add(c.id); else { big.delete(c.id); rows.push({ id: c.id, u: c.u, d }); } }
-        if (rows.length) stay(await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: rows }));
-        for (const w of rows) sent[w.id] = w.u; LS.set('cs:' + b, sent);
+        if (rows.length) { const hi = await paHello(part, cfg); stay(await cloudRpc('rec_push', { p_fam: cfg.fam, p_wkey: cfg.wk, p_rows: hi ? [...rows, hi.row] : rows })); if (hi) paSent(cfg, hi.r); }
+        for (const w of rows) { sent[w.id] = w.u; went.set(w.id, w.u); } LS.set('cs:' + b, sent);
       }
       if (dirty.get(b) === v && todo.length === all.length) dirty.delete(b);
     }
     if (bad) cx('SYNC-005', { n: bad });
     { const L = [...big].filter(id => recs.has(id)).slice(0, 200); if (L.join() !== LS.get('recBig', []).join()) { LS.set('recBig', L); if (L.length) cx('SYNC-009', { n: L.length }); } }
     if (full) throw new Error('Armazenamento cheio: exporta os dados'); // (after sending)
+    if (!bad) try { await paTell(cfg, went, since, t0, stay); } catch (e) { stay(); } // (the records are there: a confirmation that did not go waits for the next sync)
     if (syncSt.err || manual === true) cx('SYNC-101');
     syncSt.err = ''; syncSt.errSince = 0; syncSt.last = Date.now(); LS.set('lastSync', syncSt.last);
     if (manual === true) toast('Sincronizado');
   } catch (e) { if (!left()) { if (!e.cx && !/fetch|network/i.test(e.message || '')) cxE('SYNC-007', e); syncSt.err = e.forbidden && cfg.sec ? 'Esta família já não existe no servidor' : e.message && !/fetch/i.test(e.message) ? e.message : 'Sem ligação ao servidor'; if (!syncSt.errSince) syncSt.errSince = Date.now(); if (manual === true) toast('Sincronização: ' + syncSt.err); } }
   syncSt.busy = false; LS.set('dirty', [...dirty.keys()]);
   if (changed) { cache = {}; scheduleNativeSoon(); }
-  render(); if (left() && syncCfg) setTimeout(syncNow, 0); else joinTold(cfg, syncSt.err);
+  paNamed(); render(); if (left() && syncCfg) setTimeout(syncNow, 0); else joinTold(cfg, syncSt.err);
 }
 // ---------- after joining: how many records came, or why none did (version 103) ----------
 // ids: what the server gave and this phone could read; bad: what it could not; all: everything there was has been asked for.
@@ -204,14 +241,14 @@ function cloudParse(code) {
 }
 function cloudCardHtml() {
   if (syncCfg && syncCfg.cloud && syncSt.err === 'Esta família já não existe no servidor') return `<div class="alert amber" id="fam-gone"><b>Esta família já não existe no servidor</b>Os registos continuam neste telemóvel, mas já não são partilhados com ninguém. Para os voltar a partilhar, toca em «Desligar este telemóvel» e cria outra família.</div><div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm pri" data-a="unsync">Desligar este telemóvel</button><button class="btn sm" data-a="syncnow">Tentar de novo</button></div>${cloudEraseHtml()}`;
-  if (syncCfg && syncCfg.cloud) return `<p><b>Ligado à família</b></p>${bigHtml()}<small data-t>${syncSt.err ? tx('Erro: {a}', { a: esc(tr(syncSt.err)) }) : syncSt.last ? tx('Última sincronização: {a} {b}', { a: dmy(syncSt.last), b: hm(syncSt.last) }) : tr('Ainda não sincronizou')}${dirty.size ? ' · ' + tr('alterações por enviar') : ''}</small>
+  if (syncCfg && syncCfg.cloud) return `<p><b>Ligado à família</b></p>${bigHtml()}<small data-t>${syncSt.err ? tx('Erro: {a}', { a: esc(tr(syncSt.err)) }) : syncSt.last ? tx('Última sincronização: {a} {b}', { a: dmy(syncSt.last), b: hm(syncSt.last) }) : tr('Ainda não sincronizou')}${dirty.size ? ' · ' + tr('alterações por enviar') : ''}</small>${paHtml()}
     <div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm pri" data-a="syncnow">Sincronizar agora</button><button class="btn sm" data-a="faminvite" data-v="full">Convidar para registar</button><button class="btn sm" data-a="faminvite" data-v="view">Convidar só para ver</button></div>
     ${syncCfg.sec ? `<div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm${LS.get('recSaved', 0) || LS.get('gSaved', '') ? '' : ' pri'}" data-a="gask" data-v="save">${LS.get('gSaved', '') ? 'Atualizar acesso na conta Google' : 'Guardar acesso com Google'}</button><button class="btn sm" data-a="recsave">${LS.get('recSaved', 0) ? 'Alterar nome e frase' : 'Guardar com nome e frase'}</button></div>${LS.get('gSaved', '') ? `<small data-t style="display:block;margin-top:.4rem">${tx('Acesso guardado na conta Google {a}', { a: `<span data-notr>${esc(LS.get('gSaved', ''))}</span>` })}.</small>` : LS.get('recSaved', 0) ? '' : '<small style="display:block;margin-top:.4rem">Sem isto, se perderes o telemóvel e os convites, não há forma de voltar aos registos.</small>'}` : ''}
     <small style="display:block;margin-top:.6rem">Os registos saem deste telemóvel cifrados: o servidor não os consegue ler. Quem tiver o convite consegue, por isso envia-o por um canal privado.</small>
     <div class="row" style="margin-top:.7rem;flex-wrap:wrap"><button class="btn sm" data-a="unsync">Desligar este telemóvel</button><button class="btn sm" data-a="famdelete">Apagar a família do servidor</button></div>${ghWasHtml()}${cloudEraseHtml()}`;
   return `<p>Os dados estão guardados só neste telemóvel. Cria uma família para os partilhar com outro telemóvel, sem contas.</p>
     <button class="btn pri wide" data-a="famask">Criar família</button>
-    <label class="f" style="margin-top:.9rem"><span>Ou cola um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off"></label><div class="row" style="flex-wrap:wrap"><button class="btn sm pri" data-a="usecode">Entrar na família</button><button class="btn sm" data-a="qrread">Ler QR</button></div>${JOIN_OUT}<div class="row" style="margin-top:.6rem;flex-wrap:wrap"><button class="btn sm" data-a="gask" data-v="get">Recuperar com Google</button><button class="btn sm" data-a="recget">Recuperar com nome e frase</button></div>${cloudEraseHtml()}`;
+    <label class="f" style="margin-top:.9rem"><span>Ou cola um convite</span><input type="text" id="sy-code" placeholder="AF2…" autocomplete="off" autocapitalize="off" value="${esc(invDraft)}"></label><div class="row" style="flex-wrap:wrap"><button class="btn sm pri" data-a="usecode">Entrar na família</button><button class="btn sm" data-a="qrread">Ler QR</button></div>${JOIN_OUT}<div class="row" style="margin-top:.6rem;flex-wrap:wrap"><button class="btn sm" data-a="gask" data-v="get">Recuperar com Google</button><button class="btn sm" data-a="recget">Recuperar com nome e frase</button></div>${cloudEraseHtml()}`;
 }
 // what stays on the server besides the family, and how to delete each (version 102): the Google account made by
 // "Guardar acesso com Google" and the access saved with a name and a phrase. Shown with or without a family on this phone.
@@ -254,13 +291,13 @@ const CLOUD_ACTIONS = {
     setTimeout(() => { if (!document.hidden) invMiss(); }, 2500);
   },
   qrread() { qrRead(); }, // (not waited for: it only ends when the camera does)
-  qrpaste() { document.body.classList.remove('open'); const i = $('#view #sy-code'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } },
+  qrpaste() { document.body.classList.remove('open'); const i = $('#view #sy-code'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } else if (!me) paInv(); },
   invweb() { const c = pendingJoin; pendingJoin = ''; if (!c) return; document.body.classList.remove('open'); if (!joinSheet(c) && !me) recs.get('settings') ? A.who() : welcome(); },
-  joinretry() { const j = joinAgain; joinAgain = null; if (!j) return; document.body.classList.remove('open'); return cloudJoin(j.code, j.asViewer, j.onJoin); },
+  joinretry() { const j = joinAgain; joinAgain = null; if (!j) return; document.body.classList.remove('open'); if (!me && j.me && carers().includes(j.me)) { me = j.me; LS.set('me', me); } return paTry(j.code, j.asViewer, j.onJoin, j.me); },
   async linkjoin(d) {
     const code = pendingJoin; pendingJoin = ''; if (!code) return; const view = /^AV2\./.test(code);
-    if (!view && d.v && carers().includes(d.v)) { me = d.v; LS.set('me', me); }
-    document.body.classList.remove('open'); cloudJoin.ok = true; await cloudJoin(code, view);
+    const who1 = !view && !me && carers().includes(d.v) ? d.v : ''; if (!view && d.v && carers().includes(d.v)) { me = d.v; LS.set('me', me); }
+    if (!me) { invDraft = code; invView = view; } document.body.classList.remove('open'); cloudJoin.ok = true; await paTry(code, view, null, who1);
   },
   pjtry() { document.body.classList.remove('open'); return pjTry(); },
   viewapart() { if (viewCode) { const c = viewCode; viewCode = ''; babyNew({ pjoin: c, viewer: true, me: 'Visita' }); } },
@@ -317,10 +354,10 @@ async function cloudJoin(code, asViewer, onJoin) {
   // (another window open waits, and then takes both from the phone: it must not put its own profile back)
   hold(true); const st = recs.get('settings'); const stU = st && st.u; if (st && !same) { diskIn('core'); LS.set('svFam', Date.now()); st.u = 1; recs.set('settings', st); persist('core'); }
   if (!cloudAttach(cfg)) { if (st && !same) { st.u = stU; persist('core'); } hold(false); render(true); return true; }
-  hold(false); if (onJoin) onJoin();
+  hold(false); invDraft = ''; if (onJoin) onJoin();
   if (asViewer) { dirty.clear(); LS.set('viewer', true); me = 'Visita'; LS.set('me', me); tab = 'home'; document.body.classList.remove('open'); }
   else toast('Ligado');
-  render(true); joinAgain = null; joinSeen = { cfg, ids: new Set(), bad: new Set(), all: false }; syncNow(true); return true;
+  render(true); joinAgain = null; joinSeen = { cfg, ids: new Set(), bad: new Set(), all: false }; if (!me) A.who(); syncNow(true); return true;
 }
 
 // ---------- recovery: get the family back on a new phone ----------
@@ -438,7 +475,7 @@ const qrLib = () => window.jsQR ? Promise.resolve(true) : new Promise(ok => { co
 async function qrRead() {
   qrStop(); const n = QRR.n;
   openSheet(`<h3>Ler QR<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Aponta a câmara ao QR do convite. A imagem não sai deste telemóvel.</p>
-    <video id="qr-v" playsinline muted hidden data-notr aria-label="${esc(tr('Imagem da câmara'))}" style="width:100%;max-height:52vh;object-fit:cover;border-radius:var(--r-m,16px);background:#000"></video>
+    <video id="qr-v" playsinline muted hidden data-notr aria-label="${esc(tr('Imagem da câmara'))}" style="width:100%;max-height:52vh;object-fit:cover;border-radius:var(--r-md);background:var(--sombra)"></video>
     <div id="qr-msg" role="status" style="margin-top:var(--s2)"></div>
     <button class="btn pri wide" data-a="qrread" style="display:none">Ligar a câmara</button><button class="btn wide" style="margin-top:.6rem" data-a="qrpaste">Colar o código</button>`);
   // an app installed before 104 has no permission for the camera in it: Android would refuse without asking
@@ -487,9 +524,9 @@ function joinSheet(code) {
   if (/^AV2\./.test(code) && bkHasData() && !(VIEWER() && ghOld())) { viewApart(code); return true; }
   pendingJoin = code; const view = /^AV2\./.test(code), warn = !view && bkHasData();
   openSheet(`<h3>${view ? 'Ver os registos desta família?' : 'Entrar nesta família?'}<button class="btn sm" data-a="close">Agora não</button></h3>
-    <p class="mute">${view ? 'Vais poder ver o dia e o histórico, sem registar.' : 'Este telemóvel passa a partilhar os registos com a família que te convidou.'} Aceita só se o convite veio de alguém que conheces.</p>
+    <p class="mute">${view ? 'Vais poder ver o dia e o histórico, sem registar. Para registar é preciso outro convite: «Convidar para registar».' : 'Este telemóvel passa a partilhar os registos com a família que te convidou.'} Aceita só se o convite veio de alguém que conheces.</p>
     ${view ? '' : outHtml(['Todos os registos deste bebé, cifrados antes de sair. O servidor não os consegue ler.', ...OUT_FAM])}${warn ? joinWarnHtml() : ''}
-    ${view ? '<button class="btn pri wide" data-a="linkjoin">Ver registos</button>' : me ? (warn ? '<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="linkjoin" style="background:var(--red)">Entrar mesmo assim</button></div>' : '<button class="btn pri wide" data-a="linkjoin">Entrar na família</button>') : `<div class="f"><span>${warn ? 'Para entrar mesmo assim: quem está a registar?' : 'Quem está a registar?'}</span></div><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="linkjoin" data-v="${n}">${n}</button>`).join('')}</div>${warn ? '<button class="btn wide apart" data-a="close">Não entrar</button>' : ''}`}`);
+    ${view ? '<button class="btn pri wide" data-a="linkjoin">Ver registos</button>' : me ? (warn ? '<div class="row"><button class="btn" data-a="close">Não entrar</button><button class="btn pri" data-a="linkjoin" style="background:var(--red)">Entrar mesmo assim</button></div>' : '<button class="btn pri wide" data-a="linkjoin">Entrar na família</button>') : `<div class="f"><span>${warn ? 'Para entrar mesmo assim: quem está a registar?' : 'Quem está a registar?'}</span></div><div class="row">${['Pai', 'Mãe'].map(n => `<button class="btn xl" style="--c:var(--sleep)" data-a="linkjoin" data-v="${n}">${n}</button>`).join('')}</div><button class="btn wide" style="margin-top:.6rem" data-a="linkjoin">Outra pessoa: escolho depois de entrar</button>${warn ? '<button class="btn wide apart" data-a="close">Não entrar</button>' : ''}`}`);
   return true;
 }
 
