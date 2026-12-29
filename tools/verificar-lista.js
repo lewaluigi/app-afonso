@@ -86,6 +86,7 @@ module.exports = ({ add, app, A, V }) => {
   app('voz', 't107-voz-hora'); // T-107v47: cada ação da lista dita, do início ao fim, sem tocar no ecrã
   for (const [k, c] of [['1', 'gravacao,pergunta'], ['2', 'frase,claras,controlo'], ['3', 'seguidas,caminhos'], ['4', 'voltas']]) add('voz', 't107-voz-quantidade-' + k, ['node', A('t107-voz-quantidade'), c], { t: 240 }); // T-107v70 a 77: uma quantidade sem nome com um medicamento por perto pergunta sempre; «bebeu 120» e «5 ml de leite» gravam como sempre
   for (const [k, c] of [['1', 'matriz'], ['2', 'pagina'], ['3', 'soltas,claras,nome,falso']]) add('voz', 't107-voz-dose-' + k, ['env', 'SO=' + c, 'node', A('t107-voz-dose')], { t: 420 }); // T-107v80 a 84: a quantidade colada a «de <medicamento>» é a dose, nunca leite; o nome sai limpo; «Corrigido.» só quando mudou
+  add('voz', 't107-ronda10', ['node', A('t107-ronda10')], { t: 240 }); // T-107x: a dose dita com o medicamento é a oferecida; dois medicamentos seguidos; a lista por guardar volta depois do aviso
   // 107 fim: voz
   // 107: android
   add('app', 't107-android', ['node', A('t107-android')]);

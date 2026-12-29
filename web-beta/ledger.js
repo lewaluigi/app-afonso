@@ -1405,6 +1405,8 @@ function lgDoseCut(text) {
     // after it: what ends something, or the milk with its own amount
     const z = f.slice(to), end = new RegExp(`^ ${W[0]}(?:${W[1]}|${W[2]}(?= ${num}))(?![\\p{L}\\d])`, 'u').test(z), next = new RegExp('^ ' + AMT, 'u').test(z), tail = end || next && /(?: [a-ek]\d*|\d)$/.test(x.s) ? ',' : '';
     const flip = !A && !m[3] && (x.odd || / [a-ek]$/.test(x.s)), amt = t.slice(i, j), mid = m[3] ? nm : A || flip ? `${amt} ${W[3]} ${nm}` : t.slice(from, to);
+    // right after another medicine with its own dose, in one breath: two doses ("3 ml de paracetamol 4 ml de ibuprofeno")
+    { const p = E[E.length - 1]; if (!cut && p && /^ (?:(?:e|y|and|et|mais) )?$/.test(f.slice(p[1], from) || ' ') && f[p[1]] === ' ' && f.slice(p[0], p[1]).indexOf(x.s) < 0) { cut = `, ${W[5]} `; a = p[1]; if (p[2].endsWith(',')) p[2] = p[2].slice(0, -1); } }
     if (!cut && !tail && !m[3] && !flip && nm === said) { E.push([from, to, t.slice(from, to)]); continue; }
     E.push([a, to, cut + mid + tail]); }
   // the medicine alone, given, and then what ended something: "dei brufen acabou o biberão" ("o brufen acabou", with nobody giving it, is a bottle that ran out)
@@ -2168,13 +2170,20 @@ function lgBroke(text, e) {
 // "bebeu lixívia", "caiu da cama", "engasgou-se", written or said in the middle of a long talk: who to call comes before anything else. The sentence
 // stays in the box and on the answer, whose button logs it (what was swallowed is a note, never a bottle).
 let lgToxPass = false;
+// The notice takes the place of a list that was open and not saved yet: the list is kept, and comes back when the notice (or what was logged from it) closes
+let lgHeld = null;
+function lgHold() {
+  if (!document.body.classList.contains('open') || !lgCtx || !lgDraft.some(r => !r._unk) || $('#sheet .askans')) return; lgHeld = { d: lgDraft, c: lgCtx };
+  if (!lgHold.on) { lgHold.on = new MutationObserver(() => { const h = lgHeld; if (!h || document.body.classList.contains('open')) return; lgHeld = null; if (!lgCtx) return;
+    lgDraft = h.d; lgCtx = h.c; lgW = null; if (typeof mdCur !== 'undefined') mdCur = null; const n = h.d.filter(r => !r._unk).length; lgSheet(); toast(tx(n === 1 ? 'Ficou 1 registo por guardar.' : 'Ficaram {n} registos por guardar.', { n })); }); lgHold.on.observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
+}
 function lgTox(text, how) {
   if (lgToxPass || typeof askOpen !== 'function') return false;
   const m = typeof toxFind === 'function' && toxFind(text) || typeof hurtFind === 'function' && hurtFind(text) || typeof signAsk === 'function' && signAsk(text); if (!m) return false;
   // the assistant reads 300 letters: in a long talk it gets the ones around the danger, wherever it was said
   const t = text.normalize('NFC'), from = t.length <= 300 ? 0 : Math.max(0, t.lastIndexOf(' ', Math.max(0, m.i - 100)) + 1);
   askState.danger = { q: t.slice(from, from + 300), how: how || {}, grave: !m.kind || !!m.grave };
-  try { askOpen(text); } finally { askState.danger = null; }
+  lgHold(); try { askOpen(text); } finally { askState.danger = null; }
   const el = $('#lgin'); if (el) el.value = text; return true;
 }
 function lgSubmit(text, voice) { try { lgSubmit1(text, voice); } catch (e) { lgBroke(text, e); throw e; } }
