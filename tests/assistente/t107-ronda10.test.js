@@ -19,8 +19,8 @@ const DOIS = { pt: [['dei 3 ml de paracetamol 4 ml de brufen acabou o biberão c
 let n = 0, bad = 0; const ok = (v, m, x) => { n++; if (!v && ++bad <= 30) console.log('  ✗ T-107x ' + m + (x !== undefined ? ' · ' + JSON.stringify(x).slice(0, 300) : '')); };
 // (voz-essencial, corrida 52462589064) mole é o cocó, com a cor ou uma hesitação pelo meio, e «ma mou» é mamou: sem 112 (n). Dito do bebé, o 112 aparece (s)
 const COCO = {
-  pt: { n: ['fralda com cocó castanho mole às três e meia', 'fez cocó verde hum mole', 'ela ma mou na direita há um quarto de hora', 'o bebé ma ahn mou 10 minutos na esquerda'], s: ['fez cocó castanho mole e está muito mole', 'fez cocó castanho, está muito mole', 'mamou e está mole'] },
-  'pt-BR': { n: ['fralda com cocô marrom mole às três e meia', 'ela ma mou uns 20 min às 6 e 40'], s: ['fez cocô marrom mole e tá muito mole'] },
+  pt: { n: ['fralda com cocó castanho mole às três e meia', 'fez cocó verde hum mole', 'ela ma mou na direita há um quarto de hora', 'o bebé ma ahn mou 10 minutos na esquerda'], s: ['fez cocó castanho mole e está muito mole', 'fez cocó castanho, está muito mole', 'mamou e está mole', 'não fez cocó e muito mole', 'não faz cocó e muito mole', 'sem cocó e muito mole', 'não faz xixi nem cocó e muito mole', 'vomitou, fez cocó e muito mole', 'recusou o leite, fez cocó e muito mole', 'não quer comer, fez cocó e muito mole'] },
+  'pt-BR': { n: ['fralda com cocô marrom mole às três e meia', 'ela ma mou uns 20 min às 6 e 40'], s: ['fez cocô marrom mole e tá muito mole', 'não fez cocô e muito mole'] },
   en: { n: ['nappy with brown poo soft at three', 'did a poo green and soft at three'], s: ['did a brown poo and he is all floppy'] },
   es: { n: ['hizo pis y caca marrón y blanda', 'se despertó y hace hora y media hizo pis y caca marrón y blanda'], s: ['hizo caca marrón y blanda y está muy flojo'] },
   fr: { n: ["elle s'est réveillée et a fait pipi et caca pâle et mou à dix heures 55", 'il a fait kaka marron mou mou mou à 17h20', 'bébé a fait hum cacas rouge ben mou'], s: ['il a fait caca marron mou et il est tout mou'] }
