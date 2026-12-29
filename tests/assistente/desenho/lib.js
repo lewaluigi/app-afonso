@@ -38,11 +38,7 @@ function days(n, now) {
   return R;
 }
 // The PDF as it is written: text, page, place, size.
-function pdfText(bytes) {
-  const s = Buffer.from(bytes).toString('latin1'), pages = [], W = { 0x80: '€', 0x85: '…', 0x95: '•', 0x96: '–', 0x97: '—', 0x9c: 'œ', 0x92: '’' };
-  for (const st of s.matchAll(/stream\n([\s\S]*?)\nendstream/g)) { const it = []; for (const m of st[1].matchAll(/BT \/F(\d) ([\d.]+) Tf [\d. ]+ rg (-?[\d.]+) (-?[\d.]+) Td \(((?:\\.|[^\\)])*)\) Tj ET/g)) it.push({ b: m[1] === '2', size: +m[2], x: +m[3], y: 842 - m[4], t: m[5].replace(/\\(.)/g, '$1').replace(/[\x80-\x9f]/g, c => W[c.charCodeAt(0)] || '?') }); pages.push(it); }
-  return pages;
-}
+const pdfText = bytes => { const L = require('../relatorio-ler.js'); return L.antiga(L.pdfText(bytes)); }; // (o relatório de 108 e o resto, lidos do mesmo sítio)
 const pdfLines = pages => { const row = new Map(); pages.forEach((pg, pi) => { for (const i of pg) { const q = pi + ':' + Math.round(i.y); (row.get(q) || row.set(q, []).get(q)).push(i); } }); return [...row.values()].map(r => r.sort((a, c) => a.x - c.x).map(i => i.t).filter(t => t !== '')); };
 const ask = (p, q) => p.evaluate(q => { askState.ctx = null; if (!document.querySelector('#askout')) openSheet(askSheetHtml()); askRun(q); const el = document.querySelector('#askout'); return { all: el.textContent.replace(/\s+/g, ' ').replace(/[\u2060]/g, ''), big: ((el.querySelector('.askbig') || {}).textContent || '').replace(/[\u2060]/g, '') }; }, q);
 // The charts as a person reads them: the number in large, what is under it and the table with every value.

@@ -32,12 +32,8 @@ const ask = (p, q) => p.evaluate(q => {
   const el = document.querySelector('#askout'), c = el.cloneNode(true); c.querySelectorAll('.askq,.askint,.asksugg,.askspeak,.askmiss').forEach(x => x.remove()); c.querySelectorAll('*').forEach(x => x.append(' '));
   return { all: c.textContent.replace(/\s+/g, ' ').replace(/[\u2060]/g, '').trim(), big: (el.querySelector('.askbig') || {}).textContent || '', period: (el.querySelector('.askint small') || {}).textContent || '', opts: [...el.querySelectorAll('.askopts button')].map(x => x.textContent), route: lgRoute(q), n: recs.size };
 }, q);
-// The PDF as it is written: text, page, place, size.
-function pdfText(bytes) {
-  const s = Buffer.from(bytes).toString('latin1'), pages = []; const W = { 0x80: '€', 0x85: '…', 0x95: '•', 0x96: '–', 0x97: '—', 0x9c: 'œ', 0x92: '’' };
-  for (const st of s.matchAll(/stream\n([\s\S]*?)\nendstream/g)) { const it = []; for (const m of st[1].matchAll(/BT \/F(\d) ([\d.]+) Tf [\d. ]+ rg (-?[\d.]+) (-?[\d.]+) Td \(((?:\\.|[^\\)])*)\) Tj ET/g)) it.push({ b: m[1] === '2', size: +m[2], x: +m[3], y: 842 - m[4], t: m[5].replace(/\\(.)/g, '$1').replace(/[\x80-\x9f]/g, c => W[c.charCodeAt(0)] || '?') }); pages.push(it); }
-  return pages;
-}
+// The PDF as it is written: text, page, place, size (the report of 108 is read in relatorio-ler.js, and put in the lines these checks look for)
+const { pdfText: pdfLe, antiga } = require('./relatorio-ler.js'), pdfText = b => antiga(pdfLe(b));
 const pdfOf = async (p, mode) => pdfText(await p.evaluate(m => { let o = null; const f = pdfDoc; return Array.from(buildReport(m)); }, mode));
 const pdfAll = pages => pages.flat().map(i => i.t).join('\n');
 // the cells on the same line of the PDF as the first text that fits
@@ -209,8 +205,8 @@ const CASES = {
     ok(/Vitamina D: 30 tomas/.test(t) && (t.match(/ 09:05\s+3 gotas/g) || []).length === 30, 'T-24 PDF: as 30 tomas da vitamina, sem cortes'); ok((t.match(/36,5 °C/g) || []).length >= 30 && /39,2 °C/.test(t), 'T-24 PDF: todas as temperaturas (antes, só as últimas 24)');
     ok([...Array(30).keys()].every(i => t.includes(`do dia ${-i},`)), 'T-24 PDF: todas as notas (antes, só as últimas 12)');
     // nothing on top of anything: each text against the others of the same line, the margins and the line below
-    const wid = await p.evaluate(a => { const c = document.createElement('canvas').getContext('2d'); return a.map(([s, z, b]) => { c.font = (b ? 'bold ' : '') + '100px "Liberation Sans", Arial, Helvetica, sans-serif'; return c.measureText(s).width * z / 100; }); }, pages.flat().map(i => [i.t, i.size, i.b])); let k = 0, over = [];
-    for (const [pi, pg] of pages.entries()) { for (const i of pg) i.w = wid[k++]; for (const i of pg) { if (i.x + i.w > 595 - 20) over.push(`p${pi + 1} fora da margem: ${i.t}`); if (i.y > 842 - 45 && !/informativo/.test(i.t)) over.push(`p${pi + 1} em cima do rodapé: ${i.t}`); for (const j of pg) if (i !== j && Math.abs(i.y - j.y) < Math.min(i.size, j.size) * 0.85 && j.x >= i.x && j.x < i.x + i.w - 0.5) over.push(`p${pi + 1}: «${i.t}» e «${j.t}»`); } }
+    const R0 = pages.real || pages; let over = []; // (108: as larguras verdadeiras da letra do relatório; o rodapé é a linha dos 818)
+    for (const [pi, pg] of R0.entries()) { for (const i of pg) { if (i.x + i.w > 595 - 20) over.push(`p${pi + 1} fora da margem: ${i.t}`); if (i.y > 818 - 12 && i.y !== 818) over.push(`p${pi + 1} em cima do rodapé: ${i.t}`); for (const j of pg) if (i !== j && Math.abs(i.y - j.y) < Math.min(i.size, j.size) * 0.85 && j.x >= i.x && j.x < i.x + i.w - 0.5) over.push(`p${pi + 1}: «${i.t}» e «${j.t}»`); } }
     ok(pages.length > 1 && !over.length, 'T-24 PDF de 30 dias sem texto por cima de texto: ' + over.slice(0, 4).join(' ; '));
     await p.click('#view [data-a="summary"]'); let s = clean(await p.$eval('#sumtx', e => e.value)); ok(/resumo de 24\/11\/2026 a 23\/12\/2026/.test(s) && /28\/11\/2026 14:20 Paracetamol: 2 ml/.test(s), 'T-24 resumo de 30 dias'); ok(/resumo de 24\/11\/2026 a 23\/12\/2026/.test(clean(await p.evaluate(() => shareText()))), 'T-24 a ligação leva o mesmo período');
     // changing it inside the summary

@@ -43,3 +43,7 @@ Nota: as páginas da Google com os termos (developers.google.com) não estavam a
 ## O que fica no telemóvel
 
 Nada destes componentes envia dados para fora: o som é transformado em texto pelo Vosk no telemóvel e o texto é lido pelo Gemini Nano no telemóvel. A única ligação à internet é a transferência dos modelos de voz, pedida pela pessoa, a partir do GitHub.
+
+## Nunito (letra do relatório do pediatra)
+
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito). Licença SIL Open Font License 1.1, com o texto completo no fim de `web-beta/nunito.js`. Só vão os caracteres de que o relatório precisa; o ficheiro faz-se com `tools/nunito.py`.

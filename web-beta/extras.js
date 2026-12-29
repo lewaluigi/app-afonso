@@ -594,22 +594,30 @@ function pdfWidth(s, size, bold) {
 
 // ---------- PDF report (written by hand: text, lines and simple charts, standard Helvetica) ----------
 function pdfDoc() {
-  const W = 595, Hh = 842, pages = []; let cur = null;
+  const W = 595, Hh = 842, pages = []; let cur = null, nu = null; // nu: with the letters of nunito.js, in three weights (0, 1 and 2)
   const n2 = v => (Math.round(v * 100) / 100).toString(), rgb = c => c.map(v => n2(v / 255)).join(' ');
   const enc = s => { let o = ''; for (const ch of String(s).normalize('NFC')) { let c = ch.charCodeAt(0); if (PDF_CH[ch]) c = PDF_CH[ch]; else if (c > 255 || c < 32) c = 63; o += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : String.fromCharCode(c); } return o; };
   const api = {
     W, H: Hh,
     page() { cur = []; pages.push(cur); return api; },
-    text(x, y, s, size = 10, bold = false, col = [28, 27, 34]) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(col)} rg ${n2(x)} ${n2(Hh - y)} Td (${enc(emText(s))}) Tj ET`); return api; },
+    text(x, y, s, size = 10, bold = false, col = [28, 27, 34], al) { if (al) x -= api.width(s, size, bold) / (al === 'c' ? 2 : 1); cur.push(`BT /F${1 + +bold} ${size} Tf ${rgb(col)} rg ${n2(x)} ${n2(Hh - y)} Td (${enc(emText(s))}) Tj ET`); return api; },
     width: pdfWidth,
     wrap(s, size, max, bold) { s = unitText(String(s)); const out = []; let line = ''; for (let w of String(s).split(/\s+/)) { while (api.width(w, size, bold) > max) { let k = w.length - 1; while (k > 1 && api.width(w.slice(0, k), size, bold) > max) k--; if (line) out.push(line); line = ''; out.push(w.slice(0, k)); w = w.slice(k); } if (line && api.width(line + ' ' + w, size, bold) > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; } if (line) out.push(line); return out; },
     line(x1, y1, x2, y2, w = 0.5, col = [200, 198, 206], dash) { cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ${n2(x1)} ${n2(Hh - y1)} m ${n2(x2)} ${n2(Hh - y2)} l S`); return api; },
     poly(pts, w = 1, col = [90, 90, 100], dash) { if (pts.length > 1) cur.push(`${rgb(col)} RG ${w} w ${dash ? '[3 3] 0 d' : '[] 0 d'} ` + pts.map((p, i) => `${n2(p[0])} ${n2(Hh - p[1])} ${i ? 'l' : 'm'}`).join(' ') + ' S'); return api; },
     rect(x, y, w, h, col) { cur.push(`${rgb(col)} rg ${n2(x)} ${n2(Hh - y - h)} ${n2(w)} ${n2(h)} re f`); return api; },
     dot(x, y, r, col) { const k = r * 0.5523, Y = Hh - y; cur.push(`${rgb(col)} rg ${n2(x + r)} ${n2(Y)} m ${n2(x + r)} ${n2(Y + k)} ${n2(x + k)} ${n2(Y + r)} ${n2(x)} ${n2(Y + r)} c ${n2(x - k)} ${n2(Y + r)} ${n2(x - r)} ${n2(Y + k)} ${n2(x - r)} ${n2(Y)} c ${n2(x - r)} ${n2(Y - k)} ${n2(x - k)} ${n2(Y - r)} ${n2(x)} ${n2(Y - r)} c ${n2(x + k)} ${n2(Y - r)} ${n2(x + r)} ${n2(Y - k)} ${n2(x + r)} ${n2(Y)} c f`); return api; },
+    // the report (relatorio.js): its letters, the page to write on, and shapes with curves. Y counts from the top, as in the rest
+    nu() { nu = [500, 700, 800].map(w => NUNITO[w]); const T = nu.map(f => f.w.split(' ')); api.width = (s, size, wt) => { let n = 0; const e = enc(emText(String(s))).replace(/\\([()\\])/g, '$1'), w = T[+wt || 0]; for (let i = 0; i < e.length; i++) n += +w[e.charCodeAt(i) - 32] || 0; return n * size / 1000; }; return api; },
+    pages: () => pages.length, go(i) { cur = pages[i]; return api; },
+    path(P, o) { cur.push((o.fill ? rgb(o.fill) + ' rg ' : '') + (o.stroke ? `${rgb(o.stroke)} RG ${n2(o.w || 1)} w [${o.dash || ''}] 0 d ${o.cap ? '1 J 1 j ' : '0 J 0 j '}` : '') + P.map(([k, ...a]) => k === 'Z' ? 'h' : a.map((v, i) => n2(i % 2 ? Hh - v : v)).join(' ') + ' ' + k.toLowerCase()).join(' ') + (o.fill ? ' f' : ' S')); return api; },
+    round(x, y, w, h, r, col) { r = Math.max(0, Math.min(r, w / 2, h / 2)); const k = r * .4477, X = x + w, Y = y + h; return api.path([['M', x + r, y], ['L', X - r, y], ['C', X - k, y, X, y + k, X, y + r], ['L', X, Y - r], ['C', X, Y - k, X - k, Y, X - r, Y], ['L', x + r, Y], ['C', x + k, Y, x, Y - k, x, Y - r], ['L', x, y + r], ['C', x, y + k, x + k, y, x + r, y], ['Z']], { fill: col }); },
     bytes() {
-      const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
-      for (const p of pages) { const body = p.join('\n'); objs.push(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`); objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${Hh}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${objs.length} 0 R >>`); kids.push(objs.length + ' 0 R'); }
+      const objs = ['<< /Type /Catalog /Pages 2 0 R >>', ''], kids = [], at = 5 + 2 * pages.length; // (the files of the letters come after the pages)
+      if (nu) nu.forEach((f, i) => objs.push(`<< /Type /Font /Subtype /TrueType /BaseFont /NUNIT${'ABC'[i]}+Nunito-${['Medium', 'Bold', 'ExtraBold'][i]} /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 255 /Widths [${f.w}] /FontDescriptor ${at + 1 + 2 * i} 0 R >>`)); else for (const b of ['', '-Bold']) objs.push(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica${b} /Encoding /WinAnsiEncoding >>`);
+      const fonts = nu ? '/F1 3 0 R /F2 4 0 R /F3 5 0 R' : '/F1 3 0 R /F2 4 0 R';
+      for (const p of pages) { const body = p.join('\n'); objs.push(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`); objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${Hh}] /Resources << /Font << ${fonts} >> >> /Contents ${objs.length} 0 R >>`); kids.push(objs.length + ' 0 R'); }
+      if (nu) nu.forEach((f, i) => { const z = atob(f.z); objs.push(`<< /Type /FontDescriptor /FontName /NUNIT${'ABC'[i]}+Nunito-${['Medium', 'Bold', 'ExtraBold'][i]} /Flags 32 /FontBBox [${f.bb.join(' ')}] /ItalicAngle 0 /Ascent ${f.a} /Descent ${f.d} /CapHeight ${f.c} /StemV ${[84, 120, 140][i]} /FontFile2 ${at + 2 + 2 * i} 0 R >>`, `<< /Length ${z.length} /Length1 ${f.l} /Filter /FlateDecode >>\nstream\n${z}\nendstream`); });
       objs[1] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
       let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const off = [];
       objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
@@ -625,95 +633,6 @@ function exAlertLines(from, to) {
   const good = r => typeof msTempOk === 'function' ? msTempOk(r.c) : r.c > 0, all = pdIn(pctx(), list('temp'), from, to).sort((a, b) => a.ts - b.ts), T = all.filter(good), F = T.filter(t => t.c >= 38), W = all.filter(r => !good(r)), D = pdIn(pctx(), list('nappy'), from, to).filter(r => r.d && r.col).sort((a, b) => a.ts - b.ts), R = COLS.filter(c => c[3]).map(c => [c[0], D.filter(r => r.col === c[0])]).filter(x => x[1].length), deg = r => dc(r.c, 1) + UM + ' °C', at = r => dmy(r.ts) + ' ' + hm(r.ts);
   return [tx('Febre ({v} ou mais): {a}', { v: '38' + UM + ' °C', a: F.length ? F.map(t => at(t) + ', ' + deg(t)).join('; ') : tr(T.length ? 'nenhuma registada' : 'sem temperaturas registadas') }) + (W.length ? ' (' + tr('por confirmar') + ': ' + W.map(deg).join('; ') + ')' : ''),
     tx('Fezes com cor de alerta: {a}', { a: R.length ? R.map(([c, a]) => tr(lab(c)) + ', ' + a.map(at).join('; ')).join('. ') : tr(D.length ? 'nenhuma registada' : 'sem cores registadas') })];
-}
-// mode: 'day' (the day on screen), 'week' (7 days) or, without it, the period chosen in Week. Every list is whole: what does not fit goes on to the next page.
-function buildReport(mode) {
-  const d = pdfDoc(), s = S(), now = Date.now(), P = repRange(mode), st = pdDays(pctx(), P.from, P.last), L = 40, R = d.W - 40, at = typeof repAt === 'function' ? repAt(P) : Math.max(Math.min(now, P.to - 1), Math.min(now, dobMs() ?? 0)), MUTE = [93, 91, 102], ACC = [86, 82, 211], END = d.H - 50;
-  let y = 0;
-  const foot = () => d.text(L, d.H - 28, `${tx('Registo feito pelos pais na app')}. ${tx('Apenas informativo')}. ${tx('Gerado a {a} às {b}', { a: dmy(now), b: hm(now) })}.`, 8, false, MUTE);
-  const newPage = title => { d.page(); d.rect(0, 0, d.W, 6, ACC); d.text(L, 44, tr(title), 18, true); d.text(L, 62, d.wrap(s.dob ? tx('{a} · {b} · nascido a {c}', { a: s.name || tx('Bebé'), b: tr(ageText(at)), c: dmy(dobMs()) }) : `${s.name || tx('Bebé')} · ${tr(ageText())}`, 10, R - L)[0], 10, false, MUTE); foot(); y = 86; };
-  const more = () => newPage('Resumo para a consulta (continuação)');
-  const head = t => { if (y > d.H - 110) more(); d.text(L, y + 4, tr(t), 12, true, ACC); d.line(L, y + 10, R, y + 10, 0.6); y += 26; };
-  const para = (t, size = 10, bold = false, col) => { for (const ln of d.wrap(t, size, R - L, bold)) { if (y > END) more(); d.text(L, y, ln, size, bold, col); y += size + 4; } };
-  const date = t => dmy(t) + ' ' + hm(t);
-  newPage('Resumo para a consulta');
-  head(P.day ? dmy(P.last) : tx('Período: {a} a {b}', { a: dmy(P.from), b: dmy(P.last) }));
-  const Oz = v => IMPERIAL ? U.oz(v) : dc(r1(v));
-  // 1. what a doctor asks first
-  head('Alertas'); for (const t of (typeof alertLines === 'function' ? alertLines : exAlertLines)(P.from, P.to)) para(t); y += 8;
-  if (typeof sgList === 'function') { head('Alergias e doenças crónicas'); for (const t of sgList().map(sgLine)) para('• ' + t); if (!sgList().length) para(tr('sem registo')); y += 8; }
-  // 2. every dose of the period, by medicine: day, hour and dose
-  const doses = medDoses(P.from, P.to), cfg = s.meds.filter(m => m.on !== false && m.name && !doses.some(x => pdMedOf(x.r, m)));
-  head('Medicação e vitaminas');
-  if (!doses.length && !cfg.length) para(tx('Sem medicação registada neste período.'));
-  for (const g of medGroups(doses)) {
-    const it = g.a.map(x => `${date(x.ts)}   ${x.dose}${x.note ? '. ' + x.note : ''}`), wd = Math.max(...it.map(t => d.width(t, 9.5))) + 16, nc = Math.max(1, Math.min(3, Math.floor((R - L + 16) / wd)));
-    if (y > END - 30) more();
-    para(tx(g.a.length === 1 ? '{a}: {n} toma' : '{a}: {n} tomas', { a: g.name, n: g.a.length }), 10, true); y += 1;
-    if (nc === 1) it.forEach(t => para(t, 9.5)); else for (let i = 0; i < it.length; i += nc) { if (y > END) more(); for (let k = 0; k < nc && i + k < it.length; k++) d.text(L + k * (R - L + 16) / nc, y, it[i + k], 9.5); y += 14; }
-    y += 6;
-  }
-  for (const m of cfg) para(tx('{a}: sem tomas registadas neste período', { a: m.name }) + '.');
-  y += 8;
-  // 3. every measurement up to the last day of the period: value and percentile, with the age on that day
-  const GR_ROWS = growthRows(P.to);
-  if (GR_ROWS.length) {
-    head('Crescimento'); const H = ['Idade', 'Data', 'Peso', 'Percentil', 'Comprimento', 'Percentil', 'PC', 'Percentil'].map(c => tr(c)), B = GR_ROWS.map(g => [g.age || '–', dmy(g.ts), ...g.c.flatMap(c => [c.t, c.p])].map(unitText)), w = H.map((h, k) => Math.max(d.width(h, 8.5, true), ...B.map(b => d.width(b[k], 9.5)))), gap = Math.min(24, (R - L - w.reduce((a, b) => a + b, 0)) / 7), X = w.map((_, k) => L + w.slice(0, k).reduce((a, b) => a + b + gap, 0));
-    const gh = () => { H.forEach((h, k) => d.text(X[k], y, h, 8.5, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13; }; gh();
-    for (const b of B) { if (y > END) { more(); gh(); } b.forEach((t, k) => d.text(X[k], y, t, 9.5)); y += 14; }
-    y += 12;
-  }
-  // 4. the averages, and how many days they come from
-  if (!P.day) { head('Por dia, em média'); const [a, ...b] = avgLines(st), Mn = k => pdMean(st, k).v, nd = pdMean(st, 'feeds').n; para(nd ? tx(nd === 1 ? 'De {n} dia completo com registos: {a} refeições · biberão {b} ml, peito {c} min · sono {d} · {e} xixi e {f} cocó' : 'De {n} dias completos com registos: {a} refeições · biberão {b} ml, peito {c} min · sono {d} · {e} xixi e {f} cocó', { n: nd, a: dc(r1(Mn('feeds'))), b: mlN(Mn('ml')), c: Math.round(Mn('breastMin')), d: dur(Mn('sleep')), e: dc(r1(Mn('wet'))), f: dc(r1(Mn('dirty'))) }) : a); for (const t of b) para(t, 8.5, false, MUTE); y += 8; }
-  const qs = list('q').filter(q => !q.done);
-  if (qs.length) { head('Perguntas para a consulta'); for (const q of [...qs].reverse()) para('• ' + q.text); y += 8; }
-  // 5. the curves: the newest measurement at any age, the chart up to 6 months, then all of them
-  const keys = Object.keys(WHO).filter(k => growthLast(k, P.to)), pend = typeof msPending === 'function' ? msPending() : [];
-  if (keys.length || pend.length) {
-    newPage('Curvas de crescimento'); let chart = false;
-    if (pend.length) { para(msCount(pend.length) + ' ' + tr('O valor não é possível e não entra no gráfico.') + ' ' + pend.map(msLine).join('; ') + '.', 9.5, true); y += 6; }
-    for (const key of keys) {
-      const pts = growthPoints(key, P.to), far = Math.max((ageDays(at) || 0) / 30.4375, ...pts.map(p => p[0])), mx = far <= 6 ? 6 : far <= 12 ? 12 : 24, wh = WHO[key].d.slice(0, mx + 1), last = growthLast(key, P.to), u = key === 'kg' ? 'kg' : 'cm';
-      if (y > (pts.length ? d.H - 250 : END - 20)) newPage('Curvas de crescimento');
-      d.text(L, y + 4, uLabel(tr(WHO[key].l)), 12, true, ACC); y += 19;
-      para(tx('Última medição: {a}, a {c}', { a: dc(last.v) + UM + ' ' + u, c: dmy(last.ts) }) + '. ' + tr(growthWhere(key, last)).replace(/^./, c => c.toUpperCase()) + '.', 9.5);
-      if (!pts.length) { y += 8; continue; } chart = true;
-      const x0 = L + 34, x1 = R - 28, top = y + 2, bot = y + 150, lo = Math.min(wh[0][0], ...pts.map(p => p[1])) * 0.97, hi = Math.max(wh[mx][4], ...pts.map(p => p[1])) * 1.02;
-      const PX = m => x0 + m / (mx + mx / 12) * (x1 - x0), Y = v => top + (hi - v) / (hi - lo) * (bot - top);
-      for (let m = 0; m <= mx; m += mx / 6) { d.line(PX(m), top, PX(m), bot, 0.4, [226, 224, 232]); d.text(PX(m) - 6, bot + 12, m + ' m', 8, false, MUTE); }
-      for (const [t, v] of growthAxis(key, lo, hi)) { d.text(L, Y(v) + 3, dc(t), 8, false, MUTE); d.line(x0, Y(v), x1, Y(v), 0.3, [236, 234, 240]); }
-      PCT.forEach((p, j) => d.poly(wh.map((r, m) => [PX(m), Y(r[j])]), j === 2 ? 1 : 0.6, [150, 148, 160], j !== 2));
-      // the names of the curves, at least 8 apart: the short curves end close to each other
-      let py = Infinity; PCT.forEach((p, j) => { py = Math.min(Y(wh[mx][j]) + 3, py - 8); d.text(PX(mx) + 4, py, 'P' + p, 7.5, false, MUTE); });
-      d.poly(pts.map(p => [PX(p[0]), Y(p[1])]), 1.6, [207, 46, 46]); pts.forEach(p => d.dot(PX(p[0]), Y(p[1]), 2.6, [207, 46, 46]));
-      y = bot + 32;
-    }
-    if (chart) para(tr(`Linhas cinzentas: curvas de crescimento da OMS para ${whoSex()} (percentis 3, 15, 50, 85 e 97). Pontos vermelhos: medições registadas.`), 8.5, false, MUTE);
-  }
-  if (!keys.length && y > d.H - 200) more(); else if (keys.length && y > d.H - 220) newPage('Resumo para a consulta (continuação)'); else if (keys.length) y += 14;
-  // 6. the table of days: columns as wide as what is in them, header on every page
-  head('Dia a dia');
-  const NO = tx('sem registos'), rows = st.map(t => { const day = t.today ? tx('{a} (até agora)', { a: dmy(t.d0) }) : dmy(t.d0); return t.rec ? [day, t.feeds, Math.round(t.breastMin), Oz(t.ml), dur(t.sleep), dur(t.longest), t.wet, t.dirty, t.maxTemp != null ? unitText(dc(t.maxTemp, 1) + UM + ' °C') : ''].map(String) : [day, t.sleep ? tx('sem registos, além de {a} de sono que vinham da véspera', { a: dur(t.sleep) }) : NO]; });
-  const M = k => pdMean(st, k), n = M('feeds').n, avg = n && !P.day ? [tx(n === 1 ? 'Média ({n} dia)' : 'Média ({n} dias)', { n }), dc(r1(M('feeds').v)), Math.round(M('breastMin').v), Oz(Math.round(M('ml').v)), dur(M('sleep').v), dur(M('longest').v), dc(r1(M('wet').v)), dc(r1(M('dirty').v)), ''].map(String) : null;
-  const cols = ['Dia', 'Refeições', 'Peito (min)', IMPERIAL ? 'Biberão (oz)' : 'Biberão (ml)', 'Sono', 'Mais longo', 'Xixi', 'Cocó', 'Temp. máx.'].map(c => tr(c));
-  let fs = 9.5, w; const measure = () => cols.map((c, k) => Math.max(d.width(c, fs - 1, true), ...rows.filter(x => x.length > 2 || !k).map(x => d.width(x[k], fs)), avg ? d.width(avg[k], fs, true) : 0));
-  for (w = measure(); fs > 6 && w.reduce((a, b) => a + b, 0) + 8 * 6 > R - L; fs -= 0.5) w = measure();
-  const gap = (R - L - w.reduce((a, b) => a + b, 0)) / 8, X = w.map((_, k) => L + w.slice(0, k).reduce((a, b) => a + b + gap, 0));
-  const thead = () => { cols.forEach((c, k) => d.text(X[k], y, c, fs - 1, true, MUTE)); y += 6; d.line(L, y, R, y, 0.5); y += 13; };
-  thead();
-  rows.forEach((x, i) => { if (y > END) { more(); thead(); } if (i % 2 === 0) d.rect(L - 4, y - 10, R - L + 8, 15, [245, 244, 248]); if (x.length === 2) { d.text(X[0], y, x[0], fs); d.text(X[1], y, x[1], fs, false, MUTE); } else x.forEach((v, k) => d.text(X[k], y, v, fs)); y += 15; });
-  d.line(L, y - 8, R, y - 8, 0.5); y += 4;
-  if (avg) { if (y > END) { more(); thead(); } avg.forEach((v, k) => d.text(X[k], y, v, fs, true)); y += 16; }
-  for (const t of [...(P.day ? [] : avgLines(st).slice(1)), ...(typeof longLine === 'function' ? longLine(st) : [])]) para(t, 8.5, false, MUTE);
-  y += 12;
-  const inP = k => pdIn(pctx(), list(k), P.from, P.to), asc = (a, b) => a.ts - b.ts;
-  const sy = typeof saIn === 'function' ? saIn(P.from, P.to) : inP('sym'), ts = [...inP('temp'), ...sy].sort(asc);
-  { head('Temperaturas e sintomas'); if (!sy.length && typeof saNone === 'function') para(saNone()); for (const r of ts) { const [a, b] = describeT(r); para(`${date(r.ts)}   ${a}${b ? ': ' + b : ''}`); } y += 8; }
-  const stools = stoolLines(P.from, P.to);
-  if (stools.length) { head('Cor das fezes'); for (const t of stools) para(t); y += 8; }
-  const notes = inP('note').filter(r => (r.text || r.mood) && !(r.tp && typeof tuNote === 'function' && !tuNote(r))).sort(asc);
-  if (notes.length) { head('Notas'); for (const r of notes) para(`${date(r.ts)}   ${r.mood ? tx('Humor: {a}', { a: tr(lab(r.mood)) }) + '. ' : ''}${r.text || ''}`); y += 8; }
-  return d.bytes();
 }
 async function sharePdf(mode) {
   return pdfOut(buildReport(mode), `resumo-${dmy(repRange(mode).last).replace(/\//g, '-')}.pdf`, 'Resumo para a consulta');
