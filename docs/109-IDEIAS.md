@@ -2,6 +2,16 @@
 
 Nada disto se faz na 108.
 
+**A 109 ainda não começou (ordem do dono, 29/12).** Primeiro usa-se a app em telemóveis a sério, e o que aparecer decide a 109.
+
+## No topo da lista
+
+1. **Conversa contínua:** «está com a pele azul» e «as mãos estão roxas» não mostram o 112. Escritas ou ditas numa só frase, mostram.
+2. **Febre de 39,8 dita a meio de outra frase:** o 112 não aparece.
+3. **Ensaio do emulador que enche o disco:** por vezes é o Android que rebenta, e não a app. Os pormenores estão no fim desta lista.
+
+## Outras ideias
+
 - **Trazer o histórico de outras apps** (CSV da Nara Baby, Huckleberry e outras), lido só no telemóvel, com pré-visualização. Faz sentido quando a app for pública e precisa de ficheiros de exemplo verdadeiros. Não inventar o formato.
 - **Espaço da mãe**, privado e só no telemóvel dela. Precisa de uma decisão do dono e da mãe.
 - **«Obrigado» num registo do outro**, sem contar quem faz mais.
