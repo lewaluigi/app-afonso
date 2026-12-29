@@ -1,0 +1,88 @@
+name: Prova da 108 num Android (não publica nada)
+# Só neste ramo. Usa o APK de ensaio feito por outra corrida (artefacto, 3 dias), instala por cima do publicado e abre as páginas 104 e
+# 108 servidas na própria máquina. Só leitura: não cria Releases, não publica o site, não usa a chave de assinatura.
+on:
+  push:
+    branches: [prova-android-108]
+    paths: ['.github/workflows/prova-android-108.yml', 'tests/prova-android/**']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: prova-android-108
+  cancel-in-progress: true
+env:
+  APK_RUN: 52607275534
+  APP_SHA: b53f328a232cf3f5642e7bf594a63f9bfcfae9bd
+jobs:
+  prova:
+    name: Android API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [36, 23]
+    env:
+      TZ: Europe/Lisbon
+      GH_TOKEN: ${{ github.token }}
+      PKG: pt.afonso.tracker
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: A app deste ramo é a do b53f328
+        run: git diff --exit-code "$APP_SHA" HEAD -- web web-beta android-src android-src-beta android-src-proximo android-src-testes android-res .github/workflows/apk.yml && echo igual
+      - name: Ferramentas
+        run: |
+          for n in 1 2 3 4 5; do PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.63.0 && npx playwright install android && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q imagemagick poppler-utils e2fsprogs >/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Os APK publicados e os de ensaio
+        run: |
+          mkdir -p apks novo x86
+          gh release download apk -R "$GITHUB_REPOSITORY" -p afonso.apk -D apks; gh release download emulador -R "$GITHUB_REPOSITORY" -p afonso-emulador-x86.apk -D apks
+          # sem o APK de ensaio ainda feito, só se afina o próprio ensaio (com o publicado no lugar dele): esse resultado não conta
+          gh run download "$APK_RUN" -R "$GITHUB_REPOSITORY" -n apk-novo -D novo && gh run download "$APK_RUN" -R "$GITHUB_REPOSITORY" -n apk-emulador-x86 -D x86 || { echo "::warning::APK DE ENSAIO AINDA NÃO EXISTE: esta corrida só afina o ensaio"; cp apks/afonso.apk novo/app-release.apk; cp apks/afonso-emulador-x86.apk x86/app-emulador.apk; }
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1); for f in apks/*.apk novo/*.apk x86/*.apk; do echo "$f $(sha256sum "$f" | cut -c1-16)"; "$AAPT" dump badging "$f" | grep -E "^package|native-code"; done
+      # o Android 6 do emulador traz o WebView 44, de 2015; num telemóvel ele atualiza-se pela loja. Este é o 101, tirado de uma imagem oficial do Android, com a mesma assinatura
+      - name: WebView 101 para o Android 6
+        if: matrix.api == 23
+        run: |
+          curl -sSfL --retry 5 -o a33.zip https://dl.google.com/android/repository/sys-img/android/x86_64-33_r02.zip && unzip -q a33.zip x86_64/system.img && rm a33.zip
+          debugfs -R "dump /app/webview/webview.apk webview101.apk" "x86_64/system.img?offset=1023410176"; rm x86_64/system.img
+          echo "3ec255b34c16370033dde391a1e0f1e9ac1c3971ec26a9e60421e48191b76d1c  webview101.apk" | sha256sum -c
+      # certificado de ensaio, só desta máquina e desta corrida: o APK só abre páginas https. Não é a chave de assinatura, e desaparece com a máquina
+      - name: As páginas 104 e 108, servidas nesta máquina
+        run: |
+          mkdir -p s/104 s/108 && git archive origin/main web | tar x -C s/104 && git archive "$APP_SHA" web | tar x -C s/108
+          grep -h "^const APP_VER" s/104/web/extras.js s/108/web/extras.js | cut -c1-24
+          H=$(echo "$GITHUB_REPOSITORY_OWNER" | tr A-Z a-z).github.io; D="$RUNNER_TEMP/tls"; mkdir -p "$D"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout "$D/k.pem" -out "$D/c.pem" -subj "/CN=$H" -addext "subjectAltName=DNS:$H" -addext "basicConstraints=critical,CA:TRUE" 2>/dev/null
+          echo "SPKI=$(openssl x509 -in "$D/c.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)" >> "$GITHUB_ENV"; echo "HOSTP=$H" >> "$GITHUB_ENV"; echo "TLSD=$D" >> "$GITHUB_ENV"
+          echo "$PWD/s/104/web" > "$RUNNER_TEMP/estado"; : > "$RUNNER_TEMP/pedidos"; sudo sysctl -qw net.ipv4.ip_unprivileged_port_start=443
+          nohup node tests/prova-android/servidor.js "$D/c.pem" "$D/k.pem" "$RUNNER_TEMP/estado" "$RUNNER_TEMP/pedidos" "/${GITHUB_REPOSITORY#*/}/" > servidor.log 2>&1 &
+          sleep 3; cat servidor.log; curl -sS --cacert "$D/c.pem" --resolve "$H:443:127.0.0.1" "https://$H/${GITHUB_REPOSITORY#*/}/extras.js" | grep -m1 -o "^const APP_VER = [0-9]*"
+      - name: Prova no emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disk-size: 6000M
+          disable-animations: true
+          force-avd-creation: true
+          emulator-boot-timeout: 1200
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tests/prova-android/correr.sh ${{ matrix.api }}
+      - name: Capturas e resultado
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: prova-api${{ matrix.api }}
+          path: saida
+          retention-days: 7
