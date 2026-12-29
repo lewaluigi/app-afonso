@@ -809,9 +809,10 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 108;
+const APP_VER = 109;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [109, ["Partilhar demonstração, em Mais: envia uma ligação para mostrar a app a outra pessoa, só com dados inventados"]],
   [108, ["«Tenho um convite» logo ao abrir a app pela primeira vez, para ler o QR ou colar o código. Em Mais › Família e partilha aparece até que horas o outro telemóvel recebeu tudo, e o que falta enviar", "Passar o turno ao outro, com uma nota e o que está a decorrer. Uma folha com o essencial para quem fica com o bebé, e um modo calmo, com menos números no ecrã", "Sintomas em botões, alergias e doenças num só sítio, e os alimentos já experimentados", "Relatório novo para o pediatra: a febre primeiro, cada refeição com a hora e a quantidade, e o crescimento sobre as curvas da OMS"]],
   [107, ["Cronómetros novos para peito, sono, bruços, tirar leite e biberão, cada lado com o seu tempo, com pausa, hora de início que se acerta e «Anular». Continuam certos com a app fechada", "Hoje mostra o dia num arco, com o sono, a próxima refeição prevista e um só botão grande. Escolhe a cor em Mais › Cores da app: cada telemóvel tem a sua, e de noite escurece sozinha se quiseres", "A semana num só quadro, no Diário › Gráficos: sete dias lado a lado, com sono, refeições e fraldas. Um dia incompleto não entra na média", "A voz também começa, troca, pausa e termina os cronómetros"]],
   [106, ["Gráficos novos no Diário: quanto e quando comeu e dormiu, fraldas e temperatura, por dia, 7 dias ou 30 dias. Toca num valor para o ver e desliza para o período anterior. As curvas de crescimento vão agora até aos 24 meses e explicam o percentil numa frase", "Gráficos e resumos também por 14 dias e desde a última consulta. A temperatura traz as tomas de medicação por baixo, e o intervalo entre refeições mostra cada intervalo", "PDF para o pediatra por outra ordem: alertas, medicação, crescimento com percentis, médias, curvas e dia a dia. O resumo abre com seis linhas, e cada uma leva ao seu gráfico", "O botão para ligar ao 112 vem primeiro na ajuda urgente, os erros aparecem junto do campo, nada fica cortado com letra grande, e a app pergunta quando uma mamada passa dos 90 minutos"]],
@@ -926,8 +927,13 @@ function newsCheck() {
   const h = BETA ? newsHtml(seen) : !seen ? live(LIVE_NEWS) : seen < 86 ? live(LIVE_NEWS_VOZ) : seen < 95 ? live(LIVE_NEWS_B) : newsHtml(seen); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
 }
 function moreLinks() {
-  return `<div class="row" style="margin:.2rem 0 1rem;flex-wrap:wrap"><button class="btn sm" data-a="news">Novidades</button>${DEMO ? '' : '<button class="btn sm" data-a="demo">Ver demonstração</button>'}<a class="btn sm" href="https://github.com/lewaluigi/app-afonso/issues/new?labels=sugestao&amp;title=Sugest%C3%A3o" target="_blank" rel="noopener">Enviar sugestão</a></div>`;
+  return `<div class="row" style="margin:.2rem 0 1rem;flex-wrap:wrap"><button class="btn sm" data-a="news">Novidades</button>${DEMO ? '' : '<button class="btn sm" data-a="demo">Ver demonstração</button>'}<button class="btn sm" data-a="demoshare">Partilhar demonstração</button><a class="btn sm" href="https://github.com/lewaluigi/app-afonso/issues/new?labels=sugestao&amp;title=Sugest%C3%A3o" target="_blank" rel="noopener">Enviar sugestão</a></div>`;
 }
+// the small line at the top of Today: nobody should take this for a real baby (T-109d)
+const demoLine = () => DEMO ? '<p class="demoln">Demonstração, dados inventados</p>' : '';
+const DEMO_URL = 'https://lewaluigi.github.io/app-afonso/?demo=1'; // always the published app, written here: nothing of this phone goes in it
+// left open and seen again after the 12 hours: opened again, which starts fresh (i18n.js)
+if (DEMO) document.addEventListener('visibilitychange', () => { if (!document.hidden && demoOld()) location.reload(); });
 function demoBar() { return `<div class="alert info" role="status"><b>Modo de demonstração</b>Dados fictícios, guardados à parte dos teus.<div class="row"><button class="btn sm pri" data-a="demoexit">Sair da demonstração</button></div></div>`; }
 function welcome() {
   // Default vaccine calendar for a new install: kept on the phone, never written to the shared settings
@@ -974,7 +980,7 @@ function demoSeed() {
     if (a >= 10 && a !== 27 && a !== 48) add('med', at(a, 9, 5 + a % 20), { mid: 'vitd', name: 'Vitamina D' }); // two days forgotten
     if (a % 3 === 1) add('note', at(a, 20, 30), { mood: a === 40 || a === 43 ? 'unwell' : any(['calm', 'happy', 'fussy', 'calm', 'unsettled']), text: '' });
     if (a % 6 === 2) add('temp', at(a, 18, 10), { c: 36.5 + Math.round(rnd() * 5) / 10 });
-    if (a >= 8 && a % 2 === 0) { const ts = at(a, 15, 40), keep = a % 4 === 0; add('pump', ts, { ml: 60 + Math.round(rnd() * 6) * 10, side: any(['B', 'B', 'L', 'R']), dur: 12 + Math.round(rnd() * 8), ...(keep ? { stash: true, loc: a % 8 ? 'fridge' : 'freezer', ...(a < 52 ? { used: ts + 2 * Dd } : {}) } : {}) }); }
+    if (a >= 8 && a % 2 === 0) { const ts = at(a, 15, 40), keep = a % 4 === 0; add('pump', ts, { ml: 60 + Math.round(rnd() * 6) * 10, side: any(['B', 'B', 'L', 'R']), dur: 12 + Math.round(rnd() * 8), ...(keep ? { stash: true, loc: a % 8 ? 'fridge' : 'freezer', ...(a < 56 ? { used: ts + 2 * Dd } : {}) } : {}) }); }
   }
   add('stash', at(45, 12), { ml: 120, loc: 'freezer', note: 'Para a avó' }); add('stash', at(60, 11), { ml: 90, loc: 'fridge' });
   // some days unwell, three weeks ago; the medicine and its dose are made up on purpose
@@ -986,13 +992,15 @@ function demoSeed() {
   add('q', at(20, 12), { text: 'Quando começar a vitamina D?', done: true, answer: 'Já começou' }); add('q', at(58, 12), { text: 'É normal acordar mais vezes à noite?' }); add('q', at(60, 22), { text: 'Que vacinas leva na próxima consulta?' });
   for (const r of recs.values()) r.u = r.u || r.ts; cache = {};
   for (const b of new Set([...recs.values()].map(bucketOf))) persist(b, true); // all of it, so a reload after an edit still has the two months
+  LS.set('demoAt', now);
 }
 Object.assign(EXTRA_ACTIONS, {
   news() { openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${BETA ? newsHtml(0) : `<ul class="news">${LIVE_NEWS_B.map(x => `<li>${x}</li>`).join('')}</ul>` + newsHtml(0)}`); },
   demo() { if (stuck()) return; hLeave(() => { location.href = location.pathname + '?demo=1'; }); },
+  demoshare() { fbShare(DEMO_URL, 'Demonstração da app'); },
   demoexit() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { } hLeave(() => location.replace(location.pathname)); }
 });
-['news', 'demo', 'demoexit'].forEach(a => VIEW_OK.add(a));
+['news', 'demo', 'demoexit', 'demoshare'].forEach(a => VIEW_OK.add(a));
 
 if (DEMO) for (const k of ['famnew', 'joinok', 'linkjoin', 'recsaveok', 'recgetok', 'recdelok', 'gdelok']) CLOUD_ACTIONS[k] = () => toast('Não disponível na demonstração');
 CLOUD_ACTIONS.srvdiag.once = true; /* closed and opened again: asks again */ once(CLOUD_ACTIONS); Object.assign(EXTRA_ACTIONS, CLOUD_ACTIONS);
@@ -1288,6 +1296,7 @@ Object.assign(EXTRA_ACTIONS, {
 // APK: at most every 6 hours, the installed version is compared with the GitHub Release (public API, no keys);
 // a newer APK is downloaded and Android's installer is opened. Android always asks the person before installing.
 function updBar(kind, text) {
+  if (DEMO) return; // (who only came to see is not asked for anything)
   let el = $('#updbar'); if (!el) { el = document.createElement('div'); el.id = 'updbar'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
   el.dataset.kind = kind;
   el.innerHTML = text ? `<span>${esc(text)}</span>` : kind === 'apk' ? `<span>Atualização disponível</span><button class="btn sm pri" data-a="apkupd">Atualizar</button>` : `<span>Há uma versão nova.</span><button class="btn sm pri" data-a="updnow">Atualizar</button>`;
@@ -1343,6 +1352,7 @@ function updWatch() {
   setTimeout(() => apkCheck(), 5000);
 }
 function updDone() {
+  if (DEMO) return;
   const el = $('#toast');
   el.innerHTML = `<span>${esc(tx('Atualizado para a versão {a}', { a: APP_VER }))}</span><button data-a="news">${esc(tr('O que há de novo'))}</button>`;
   el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 6000);

@@ -458,8 +458,8 @@ body.open #toast:not(:has(button)){pointer-events:none}
 .tipc.good small{color:color-mix(in srgb,var(--med) 80%,var(--ink))}
 .tipc b{display:block;font-size:var(--t-body);line-height:1.25}
 .tipc p{margin:var(--s2) 0 .1rem}
-.tipc .btn{margin-top:var(--s2);background:var(--fill)}
-.tipc.watch .btn{background:var(--card)}
+.tipc .btn{margin-top:var(--s2)}.tipc .btn:where(:not(.pri,.red)){background:var(--fill)}
+.tipc.watch .btn:where(:not(.pri,.red)){background:var(--card)}
 .tipc.tap{margin-bottom:var(--s2);font:inherit;color:inherit}
 .kbc h3{font-size:var(--t-h2);margin:.1rem 0 var(--s2)}
 .kbc small,.kbl small{color:var(--action);font-weight:700}
@@ -821,7 +821,9 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 @container (max-width:21.5rem){.gr text{font-size:14px}.gr text.alt{display:none}}
 @container (max-width:19rem){.gr text{font-size:16px}}
 .reps .seg{flex-wrap:wrap}.reps .seg button{flex:1 1 auto;white-space:nowrap;padding-inline:var(--s2)}
-.alert.info .btn{margin-top:var(--s3);background:var(--card)}
+.alert.info .btn{margin-top:var(--s3)}
+/* a button inside a coloured card takes the card's plain colour, but never the main or the red one: their letters are made for their own colour (white on white, T-109b) */
+.alert.info .btn:where(:not(.pri,.red)){background:var(--card)}
 /* temperature with the medication under it, and the gaps between feeds */
 .gr .f0{fill:var(--card);stroke:var(--c)}
 .gr .fm{fill:var(--med);stroke:var(--card);stroke-width:1.5}
@@ -949,7 +951,6 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .hj-mid small{font-size:min(.875rem,4.2cqw);color:var(--tema-mute)}
 .hj-mid strong{font-size:min(1.75rem,8cqw);letter-spacing:-.02em;max-width:8em;padding-bottom:.4em}
 .hj-c:has(strong) .hj-mid{bottom:16%}
-.hj .alert.info .btn.pri{background:var(--action)} /* (it was white on white) */
 .hj .nextf,.hj-none{display:block;margin:var(--s2) 0 0;padding:0;text-align:center;font-size:var(--t-sub);line-height:1.35;color:var(--tema-ink)}
 .hj .nextf b,.hj-none span{display:block;font-size:var(--t-sub);font-weight:700;color:inherit}
 .hj .nextf small,.hj-none small{display:block;font-size:var(--t-cap);color:var(--tema-mute)}
@@ -978,6 +979,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .hj-more .btn.wide{flex:1 1 9rem;width:auto;min-height:3.4rem;margin:0}
 :root[data-hoje] #lbar .mic{background:var(--action);color:var(--on);border:0}
 /* at dawn: the same screen in black and red, with the bar and without the tabs; another tab opened from it has them back */
+.demoln{margin:0 0 var(--s2);font-size:var(--t-cap);color:var(--tema-mute)}
 .hj-who{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--s3);margin:0 0 var(--s2)}
 .hj-who b{font-size:var(--t-h1);letter-spacing:-.02em}
 .hj-who small{font-size:var(--t-sub);color:var(--tema-mute)}

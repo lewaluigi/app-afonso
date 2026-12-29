@@ -5,7 +5,11 @@
    to its translation. Anything without a translation stays in Portuguese.
    The country (from the phone's time zone, or chosen in Settings) sets the emergency numbers. */
 const DEMO = /[?&]demo=1/.test(location.search);
-if (!DEMO) try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { }
+// The demonstration lives in its own keys ("btd:") and nothing else is ever touched here. They go away when the real app opens; and
+// in the demonstration, when the made-up records are more than 12 hours old (or of the future, or from the 108, which did not
+// write when), so that it always shows today (T-109c). demoSeed() (extras.js) writes them again, with the time.
+const demoOld = () => { try { const t = +localStorage.getItem('btd:demoAt'), a = Date.now() - t; return !(t > 0 && a >= 0 && a <= 12 * 36e5); } catch (e) { return false; } };
+if (!DEMO || demoOld()) try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { }
 // Each baby is a separate profile with its own storage prefix (bt:, bt2:, bt3:...), records and family.
 const LS_BASE = /\/beta\//.test(location.pathname) ? 'btb' : 'bt';
 let PROFILE = ''; try { PROFILE = localStorage.getItem(LS_BASE + 'p:cur') || ''; } catch (e) { } if (!/^[2-9]$/.test(PROFILE)) PROFILE = '';

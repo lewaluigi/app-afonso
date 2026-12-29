@@ -2526,6 +2526,13 @@ TR.push(
   ["Medicamentos já dados", "Medicines already given", "Medicamentos ya dados", "Médicaments déjà donnés"]
 );
 // 108 fim: geral
+// 109
+TR.push(
+  ["Demonstração, dados inventados", "Demo, made-up data", "Demostración, datos inventados", "Démonstration, données inventées"],
+  ["Partilhar demonstração", "Share the demo", "Compartir la demostración", "Partager la démo"],
+  ["Demonstração da app", "App demo", "Demostración de la app", "Démo de l'app"],
+  ["Partilhar demonstração, em Mais: envia uma ligação para mostrar a app a outra pessoa, só com dados inventados", "Share the demo, in More: sends a link to show the app to someone else, with made-up data only", "Compartir la demostración, en Más: envía un enlace para enseñar la app a otra persona, solo con datos inventados", "Partager la démo, dans Plus : envoie un lien pour montrer l'app à quelqu'un, avec des données inventées uniquement"]
+);
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
 
 // Questions and voice commands: each language maps what was said to the Portuguese form the app understands.
