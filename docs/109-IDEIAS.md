@@ -28,3 +28,4 @@ Nada disto se faz na 108.
 - «A dose do bibe foi 90 ml», «a dose do suplemento foi 90 ml», «breastmilk» e marcas de leite ainda mostram «Ouvi: 90 ml» no medicamento. Nunca vem preenchido nem se grava sem tocar e confirmar. Junta-se ao `QT_MILKW`, em `vozacoes.js`. Em espanhol, «toma» também se diz do medicamento: não entra.
 - «A dose foi 5 mg e bebeu 90 ml»: a app pede a dose, e os 90 ml não entram na lista.
 - Comida sem hora nem quantidade, colada a um sinal de perigo sem vírgula nem «e» («as mãos estão roxas caldinho de carne, três colheres»): fica escrita na nota, não cria a refeição. Com vírgula ou «e» cria.
+- «A moleirinha está afundada às 7h30 fralda molhada», sem vírgula: a hora fica com o sinal e a fralda fica com a hora de agora. É igual ao `e39d9748`; com a hora no meio, não se sabe de quem é.

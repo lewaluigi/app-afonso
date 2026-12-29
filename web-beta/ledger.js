@@ -1455,15 +1455,16 @@ function ledgerParse1(text, now, ctx) {
 const LG_ZZ = ['toxico', 'fumbre', 'wkarla', 'jivgup', 'hopwedy', 'brexnif']; // (one mark for each danger said, unlike one another)
 /* A sign of danger said next to records ("as mãos estão roxas dei-lhe 80 ml às 11", "temperatura 39,8 às 10, a moleirinha está afundada"): what comes before it, the
    sign, and what comes after it are read each on its own, exactly as if they had been said alone, and put together in the order they were said. Nothing is cut by a list of
-   verbs: there is always another way to say it. Null: there is nothing to part, or an hour or a sleep joins the parts, and the sentence is read whole, as before. */
+   verbs: there is always another way to say it. Only for the colour of the body, the limp body, the closed eyes and the soft spot: a choking or a fit is told in a sentence of its own, whose hour can come at the end. Null: there is nothing to part, or an hour or a sleep joins the parts, and the sentence is read whole, as before. */
 const LG_JOIN = /(?:\s*[.;,!?](?!\d)\s*|\s+)(?:(?:e|and|y|et|mas|but|pero|mais)\s+)?/giu, LG_HOURS = /^\s*(?:(?:às|as|at|a las|à|vers|desde as|desde las|since|depuis)\s+\d{1,2}(?:[h:]\d{0,2})?|(?:há|hace|il y a)\s+\d+\s+\p{L}+|\d+\s+\p{L}+\s+ago)(?:\s+(?:(?:da|de la|du|in the)\s+(?:manhã|manha|tarde|noite|madrugada|mañana|noche|matin|soir|morning|afternoon|evening)|e meia|y media|et demie|am|pm))?(?=\s)/iu;
-const LG_LIMP = /(?<![a-z])(?:olhos|olhinhos|eyes|ojos|ojitos|yeux|(?:(?:muito|todo|toda|very|all|muy|tres|tout|toute) )?(?:moles?|molinh[oa]|floppy|limp|bland[oa]|floj[oa]|molle|mou))(?![a-z])/;
+const LG_SIGNSINCE = /^\s*(?:desde|since|depuis)/iu, LG_LIMP = /(?<![a-z])(?:olhos|olhinhos|eyes|ojos|ojitos|yeux|(?:(?:muito|todo|toda|very|all|muy|tres|tout|toute) )?(?:moles?|molinh[oa]|floppy|limp|bland[oa]|floj[oa]|flojit[oa]|blandit[oa]|prostrad[oa]|flacid[oa]|molle|mou|flasque|amorphe|inerte))(?![a-z])/;
 function lgBySign(text, now, ctx) {
   if (ctx._whole || ctx._clauses || typeof hurtAll !== 'function') return null; text = String(text || '').normalize('NFC');
-  const H = hurtAll(text), x = H.find(y => y.grave || y.kind === 'sign'), bud = ctx._bud || { n: 60 }; if (!x || bud.n <= 0) return null;
-  const T = typeof toxFind === 'function' && toxFind(text), next = Math.min(...H.filter(y => y.i > x.j && (y.grave || y.kind === 'sign')).map(y => y.i), text.length);
+  const H = hurtAll(text), body = y => { const f = nluFlat(text.slice(y.i, y.j)); return y.kind === 'sign' || y.kind === 'grave' && (LG_LIMP.test(f) || !!f.match(NLU_BODY.any)); }, x = H.find(body), hue = x && x.kind === 'grave' && /^(?:(?:as|os|a|o|las|los|el|la|ses|les|son|sa|le) )?(?:maos?|pes?|dedos?|manos?|pies?|mains?|pieds?|doigts?|(?:pele|piel|peau) (?!est))(?![a-z])/.test(nluFlat(text.slice(x.i, x.j))), /* (signs that were not known before 108: an hour said beside them was the record's) */ bud = ctx._bud || { n: 60 }; if (!x || bud.n <= 0) return null;
+  const T = typeof toxFind === 'function' && toxFind(text), next = Math.min(...H.filter(y => y.i > x.j && body(y)).map(y => y.i), text.length);
   if (T && T.i <= x.j + 4 && x.i <= T.j + 4 || H.some(y => y !== x && y.i < x.i && HURT_GAP.test(nluFlat(text.slice(y.j, x.i))))) return null; // (one matter with what was swallowed, or with the fall)
-  // (the mark can begin far back, at a verb: "está com seis quilos e meio, olhos fechados e mole". It begins at the eyes, or at the limp body, when that alone is still a danger)
+  if (/^[a-z]+$/.test(nluFlat(text.slice(x.i, x.j)))) return null; // ("mole", alone: a poo or a feed heard badly, "fezcocó mole", "ma ma mou")
+  const xi = x.i; // (the mark can begin far back, at a verb: "está com seis quilos e meio, olhos fechados e mole". It begins at the eyes, or at the limp body, when that alone is still a danger)
   { const m = LG_LIMP.exec(nluFlat(text.slice(x.i, x.j))); if (m && m.index && nluFlat(text.slice(x.i, x.j)).length === x.j - x.i && hurtAll(text.slice(x.i + m.index, x.j)).some(y => y.grave)) x.i += m.index; }
   const L = lgL(), real = l => l.filter(r => !r._unk && !/^(?:note|sym)$/.test(r.k)), sub = { ...ctx, _bud: bud }, read = (q, c) => { bud.n--; const o = ledgerParse1(q, now, { ...sub, ...c }); o.src = q; return o; };
   const NUM = ['ml', 'c', 'kg', 'cm', 'hc', 'dur', 'dose', 'lm', 'rm'], DONE = /(?:^|\s)(?:\S+(?:ou|eu|iu|ió|ed|ept|ank)|dormi|bu|mangé|tété|pris|ate|tomó|durmió)(?=\s|$)/iu;
@@ -1475,15 +1476,27 @@ function lgBySign(text, now, ctx) {
     const cut = [...A0.matchAll(LG_JOIN)].filter(m => /[.;,!?]|\p{L}/u.test(m[0])).pop(), tail = cut && A0.slice(cut.index + cut[0].length); A = '';
     if (tail && !/\d/.test(tail) && bud.n > 0) { const w = read(A0.slice(0, cut.index)), key = l => JSON.stringify(real(l).map(r => ({ ...r, _cs: 0 }))); if (key(w) === key(a) && !real(read(tail)).length) { a = w; A = text.slice(cut.index + cut[0].length, x.i); } } } } }
   // after
-  const Z = text.slice(x.j), lim = next - x.j; let at = -1; { const seg = p => { const q = Z.slice(p, lim); return q.split(/[.;,!?\n](?!\d)/)[0]; }, h = LG_HOURS.exec(Z);
-    if (/^\s+(?!(?:e|and|y|et|quando|when|whenever|cuando|quand|enquanto|while|mientras|pendant|if|si|porque|because)\s)\S/iu.test(Z) && !(lgLc(L) === 'pt' && /^\s+se\s/i.test(Z)) && !(h && h[0].length >= lim)) { const o = h && own(seg(h[0].length)); if (o && o.t) at = h[0].length; else if (own(seg(0))) at = 0; else if (o) at = h[0].length; }
-    let wk = -1; if (at < 0) for (const m of Z.matchAll(LG_JOIN)) { if (m.index >= lim) break; if (!/[.;,!?\p{L}]/u.test(m[0])) continue; const p = m.index + m[0].length; own.weak = 0; if (own(seg(p))) { at = wk >= 0 ? wk : p; break; } if (own.weak && wk < 0) wk = p; /* ("biberão de leite materno, 90 ml") */ if (bud.n <= 0) return null; }
+  const Z = text.slice(x.j), lim = next - x.j; own.weak = 0; let at = -1, wk0 = -1; { const seg = p => { const q = Z.slice(p, lim); return q.split(/[.;,!?\n](?!\d)/)[0]; }, h = LG_HOURS.exec(Z);
+    if (/^\s+(?!(?:e|and|y|et|quando|when|whenever|cuando|quand|enquanto|while|mientras|pendant|if|si|porque|because)\s)\S/iu.test(Z) && !(lgLc(L) === 'pt' && /^\s+se\s/i.test(Z)) && !(h && h[0].length >= lim)) { const o = h && own(seg(h[0].length)); if (o && (o.t || x.kind === 'sign' || LG_SIGNSINCE.test(h[0]))) at = h[0].length; else if (own(seg(0))) at = 0; else if (o) at = h[0].length; else if (own.weak) wk0 = 0; }
+    let wk = wk0; if (at < 0) for (const m of Z.matchAll(LG_JOIN)) { if (m.index >= lim) break; if (!/[.;,!?\p{L}]/u.test(m[0])) continue; const p = m.index + m[0].length; own.weak = 0; if (own(seg(p))) { at = wk >= 0 ? wk : p; break; } if (own.weak && wk < 0) wk = p; /* ("biberão de leite materno, 90 ml") */ if (bud.n <= 0) return null; }
+    if (at < 0 && wk >= 0) at = wk;
     // (nothing up to the next sign, and there is one: it is parted there)
     if (at < 0 && next < text.length) { const m = [...Z.slice(0, lim).matchAll(LG_JOIN)].pop(); at = m && m.index + m[0].length === lim ? lim : -1; } }
   if (!a && at < 0) return null;
   const c = at < 0 ? null : read(Z.slice(at), a && 'sl' in a ? { sleep: a.sl } : {}), mid = A + text.slice(x.i, x.j) + (at < 0 ? Z : Z.slice(0, at)).replace(/[\s,;]*(?:\s(?:e|and|y|et|mas|but|pero|mais))?[\s,;]*$/iu, '');
   if (c && !real(c).some(r => r._t) && (!a && /\d/.test(A) || a && a.led)) return null; // the hour said first is of them all
   if (a && c && real(a).some(r => r.k === 'sleep' && !r.end) && c.some(r => r._woke || r._upd)) return null; // fell asleep, and woke up
+  const min = t => Math.abs(t - now) < 2 * MIN ? 'now' : Math.round(t / 6e4);
+  { // an hour said beside the sign, and a record left without one ("dei 80 ml as mãos estão roxas às 11"): the record has the hour it would have with the sign not said, as before 108
+    const like = r => [r.k, r.m, r.ml, r.c, r.kg, r.cm, r.hc, r.dose, r.w, r.d, r.s0].join(), none = r => !r._t && min(r.ts) === 'now' || !r._t && r.end && min(r.end) === 'now', left = [...a || [], ...c || []].some(none);
+    const F = left && (hue || !a && /^(?:olhos|olhinhos|ojos|ojitos|yeux)(?![a-z])/.test(nluFlat(text.slice(xi, x.j)))) ? real(read((q => LG_HOURS.test(q + ' ') ? text.slice(0, x.i).replace(/(^|[\s,;.])(?:as|os|a|o|las|los|el|la|sus|su|ses|son|sa|les|le)\s+$/iu, '$1').replace(/[\s,;.]*$/, '') + ' ' + q.trim() : text.slice(0, x.i) + q)(text.slice(x.j).replace(/^[\s,;]+/, ' ')), { _whole: 1 })).filter(r => !none(r)) : [];
+    const wh = r => like(r) + min(r.ts) + '-' + (r.end ? min(r.end) : ''); for (const l of [a, c]) if (l && F.length) for (const r of real(l)) { const k = F.findIndex(w => wh(w) === wh(r)); if (k >= 0) F.splice(k, 1); } // (one that the parts already have)
+    for (const l of [a, c]) if (l && F.length) real(l).forEach(r => { if (!none(r)) return; const k = F.findIndex(w => like(w) === like(r)); if (k < 0) return; const w = F.splice(k, 1)[0]; for (const f of ['ts', 'end', '_t', '_clk', '_fx', '_hq', '_tail', '_head']) if (w[f] !== undefined) r[f] = w[f]; else delete r[f]; }); }
+  { // read whole, as always, when that gives the same records and no name took words of the sign: the parts are only for what the whole reading loses
+    const W = ledgerParse1(text, now, { ...ctx, _whole: 1 }), q = l => real(l).map(r => [r.k, r.m, r.ml, r.c, r.kg, r.cm, r.hc, r.dose, r.w, r.d, r.col, r.s0, r.lm, r.rm, r._t ? 1 : 0, min(r.ts), r.end ? min(r.end) : ''].join()).sort().join('|');
+    const sg = new Set(nluFlat(text.slice(Math.max(0, x.i - 5), x.j)).split(/[^a-z0-9]+/).filter(w => w.length > 2)), nm = l => real(l).map(r => r.name || r.food || '').sort().join('|');
+    if (q(W) === q([...a || [], ...c || []]) && (nm(W) === nm([...a || [], ...c || []]) || !nluFlat(nm(W)).split(/[^a-z0-9]+/).some(w => sg.has(w)))) return W;
+  }
   const out = [], P = [a, read(mid, { _whole: 1 }), c].filter(Boolean); out.words = []; out.alts = []; out.led = P.some(l => l.led); out.sl = P[P.length - 1].sl;
   const put = L => { const o = []; let n = 0; L.forEach((l, k) => { for (const r of l) o.push(r._cs && n ? { ...r, _cs: r._cs.map(q => q + n) } : r); n += (P[k].words || []).length; }); return o; };
   out.push(...put(P)); for (const l of P) out.words.push(...l.words || []);
