@@ -1425,7 +1425,24 @@ function lgNameEnd(out) {
   const W = LG_CUTW[lgLc(lgL())] || LG_CUTW.pt; for (const r of out) { if (r.k !== 'med' || !r.name || typeof mdNamed !== 'function') continue;
     const f = [...r.name.normalize('NFC')].map(c => { const x = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return x.length === c.length ? x : c; }).join(''), m = new RegExp(`(?<=\\p{L}\\S*) ${W[0]}${W[1]}(?![\\p{L}\\d])`, 'u').exec(f); if (m && f.length === r.name.normalize('NFC').length) r.name = r.name.normalize('NFC').slice(0, m.index); }
 }
-function ledgerParse(text, now, ctx) {
+/* An amount said with the bottle is never the heard dose of a medicine ("biberão de 60 e quer dizer 40 ml dei-lhe paracetamol"). The "e" before
+   the words that correct an amount does not begin another matter, and the hesitations next to it are not words. */
+const LG_FIXW = { pt: 'quer dizer|quero dizer|ali[aá]s|ou melhor|ou antes|digo', en: 'i mean|or rather|sorry', es: 'quiero decir|mejor dicho|digo|perd[oó]n', fr: "je veux dire|plut[oô]t|pardon|enfin" }, LG_HUM = '(?:[aeou]?h+[mn]+|[aeu]h+|hu+m+|um+(?= +\\d)|er+m?|euh+|em)';
+function lgFixAnd(text) {
+  const lc = lgLc(lgL()), H = lc === 'pt' || lc === 'es' ? LG_HUM.replace('|er+m?', '').replace(lc === 'pt' ? '|um+(?= +\\d)' : '', '') : LG_HUM;
+  return String(text || '').replace(new RegExp(`(?<![\\p{L}\\d])(?:e|y|and|et) (?=(?:${LG_FIXW[lc] || LG_FIXW.pt})(?:[ ,]+${H})*[ ,]+(?:\\d|\\p{L}+(?: \\p{L}+){0,3} (?:ml|mil+ilit)))`, 'giu'), '');
+}
+// whose is the amount of a dose: the nearest one said before it, unless a medicine comes right after it. When it is the bottle's, or the milk's, no dose was heard
+function lgMilkDose(text, out) {
+  const M = out.filter(r => r.k === 'med' && /^\d+(?:[.,]\d+)? ml$/.test(r.dose || '')); if (!M.length || !out.some(r => r.k === 'feed') || typeof qtFlat !== 'function' || typeof mdNamed !== 'function') return;
+  const lc = lgLc(lgL()), f = qtFlat(String(text).replace(new RegExp(`(?<![\\p{L}\\d])(?:${LG_HUM})(?![\\p{L}\\d])(?=[ ,]*(?:\\d|ml|mil+ilit))`, 'giu'), ' ')), milk = / (?:\S*(?:[bv]iber|mamad[ei]|bottle)\S*|leit\S*|leche|milk|lait\S*|formula|bibe) (?!.* (?:\S*(?:[bv]iber|mamad[ei]|bottle)\S*|leit\S*|leche|milk|lait\S*|formula|bibe) )/, fix = new RegExp(` (?:${LG_FIXW[lc] || LG_FIXW.pt}|nao|no|non)(?= )`), any = s => MD_GEN[mdL()].test(s) || s.split(' ').some(w => w && MD_GAVE[mdL()].test(w)) || mdNamed(s).list.some(m => !m.odd);
+  for (const r of M) { const v = +r.dose.replace(',', '.').replace(/ ml$/, ''), at = [...f.matchAll(/ (\d+(?:p\d+)?) (?:ml|mls|mil+ilit\S*)(?= )/g)].filter(m => +m[1].replace('p', '.') === v); if (!at.length) continue;
+    const his = at.every(m => { const a = f.slice(0, m.index) + ' ', b = f.slice(m.index + m[0].length), k = milk.exec(a); if (!k) return false; const mid = a.slice(k.index + k[0].length - 1);
+      return !any(mid) && (!/\d/.test(mid.replace(fix, '')) || fix.test(mid)) && !(/^(?: (?:de|do|da|del|du|of|para|for))? \S/.test(b) && mdNamed(b.trim().split(' ').slice(0, 3).join(' ')).list.some(x => !x.odd) && !b.trim().split(' ').slice(0, 2).some(w => MD_GAVE[mdL()].test(w))); });
+    if (!his) continue; delete r.dose; delete r._dq; const B = out.filter(x => x.k === 'feed' && x.m === 'bottle'); if (B.length === 1 && !(B[0].ml > 0)) B[0].ml = v; }
+}
+function ledgerParse(text, now, ctx) { text = lgFixAnd(text); const out = ledgerParse1(text, now, ctx); lgMilkDose(text, out); return out; }
+function ledgerParse1(text, now, ctx) {
   const cut = lgDoseCut(text), d = lgDad(cut.text), out = ledgerRead(d ? d.text : cut.text, now, ctx), B = cut.back || []; if (!d && !B.length) { lgNameEnd(out); return out; }
   const was = x => { if (typeof x !== 'string') return x; if (d) x = d.back(x); for (const [w, own] of B) x = x.replace(new RegExp('(?<![\\p{L}])' + w + '(?![\\p{L}])', 'giu'), (m, at) => at ? own : own.charAt(0).toUpperCase() + own.slice(1)); return x; };
   for (const r of out) for (const f of ['text', 'note', 'name', 'food']) if (r[f]) r[f] = was(r[f]); lgNameEnd(out); return out;
