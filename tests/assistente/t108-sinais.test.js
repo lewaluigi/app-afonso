@@ -55,6 +55,15 @@ const F = {
     a: ['la fontanelle est creusée', 'il a la fontanelle enfoncée'], f: ['il a 39,8 de fièvre'], fn: ['température 36,8'],
     n: ['le canapé est bleu', 'la nouvelle chaise est bleue', "j'ai acheté une couverture bleue", 'ses yeux sont bleus', 'la poussette est grise', "la peau n'est pas bleue"] }
 };
+/* (verificador, 4.ª volta) O sinal colado a um registo, com ou sem vírgula ou «e», antes ou depois: grava-se exatamente o que a frase grava dita sozinha (tipo, valor, hora e nome),
+   e o 112 aparece sempre. Não depende da forma do verbo: o que vem antes, o sinal e o que vem depois são lidos cada um por si. */
+const COLA = {
+  pt: { e: ' e ', s: ['as mãos estão roxas', 'a moleirinha está afundada', 'olhos fechados e mole'], r: ['dei-lhe 80 ml às 11', 'mudei a fralda às 9', 'está com 38,9 às 10', 'esteve a dormir das 13 às 14', 'dei 5 gotas de vitamina D às 9', 'dei duas gotas', 'mamou da esquerda', 'banho às 10, depois mamou da direita', 'está com seis quilos e meio', 'dormiu uma hora e um quarto e acordou agora'] },
+  'pt-BR': { e: ' e ', s: ['as mãos tão roxas', 'os lábios tão azuis'], r: ['dei dipirona 6 gotas', 'troquei a fralda às 9', 'tomou mamadeira de leite materno, 90 ml, faz uma hora', 'dei vitamina D duas gotas'] },
+  en: { e: ' and ', s: ['his hands are purple', 'his lips are blue'], r: ['I gave him 80 ml at 11', 'gave him 2.5 ml of infant tylenol', 'changed his nappy at 9', 'he slept from 1pm to 2pm', 'gave 5 ml of calpol half an hour ago'] },
+  es: { e: ' y ', s: ['las manos están moradas', 'la fontanela está hundida'], r: ['le he dado 80 ml a las 11', 'se despertó a las 5 y mamó del derecho 15 minutos', 'mamó del derecho', 'a las 4 de la mañana tomó 120 ml', 'le di la vitamina d dos gotas'] },
+  fr: { e: ' et ', s: ['ses mains sont violettes', 'ses lèvres sont bleues'], r: ["je lui ai donné 80 ml à 11h", "j'ai changé la couche à 9h", 'tétée à droite', 'doliprane donné il y a une demi-heure', 'il a dormi de 13h à 14h'] }
+};
 let n = 0, bad = 0; const ok = (v, m, x) => { n++; if (!v && ++bad <= 200) console.log('  ✗ T-108s ' + m + (x !== undefined ? ' · ' + JSON.stringify(x).slice(0, 260) : '')); };
 (async () => {
   const srv = await servir(), b = await chromium.launch();
@@ -72,6 +81,12 @@ let n = 0, bad = 0; const ok = (v, m, x) => { n++; if (!v && ++bad <= 200) conso
     for (const t of [...D.n, ...D.fn]) for (const x of [t, D.m[0] + t]) { await novo(); const v = await diz(x); ok(!v.aviso && !v.liga, `sem alarme (${l}) «${x}»`, v); }
     if (l === 'pt') for (const k of [false, true]) { await novo(); await diz('as mãos ficaram cinzentas fez xixi e cocó às 9', k); await toca('askact'); const w = await p.evaluate(() => lgDraft.filter(r => r.k === 'nappy').map(r => [r.w, r.d].join()).join('+')); ok(w === '1,1', 'colado ao sinal, «fez xixi e cocó» é uma fralda com os dois', w); }
     for (const [t, q] of D.r) for (const k of [false, true]) { await novo(); await diz(t, k); await toca('askact'); const w = await p.evaluate(() => lgDraft.map(r => r.k).filter(k => k !== 'note' && k !== 'sym').join('+')); ok(w === q, `registos (${l}${k ? ', conversa' : ''}) «${t}»: ${q}`, w); }
+    for (const x of COLA[l].r) for (const k of [false, true]) {
+      const le = t => p.evaluate(([t, k]) => { const m = x => x && Math.round(x / 3e5); return lgPlan(t, Date.now(), k ? { talk: true } : {}).recs.filter(r => !r._unk && r.k !== 'note' && r.k !== 'sym').map(r => [r.k, r.m, r.ml, r.c, r.kg, r.name, r.dose, r.w, r.d, r.s0, r._t ? m(r.ts) : '', m(r.end)].join()).sort().join(' | '); }, [t, k]), so = await le(x);
+      ok(!!so, `colado (${l}) «${x}»: sozinha é um registo`); for (const g of COLA[l].s) for (const t of [g + ' ' + x, g + ', ' + x, g + COLA[l].e + x, x + ' ' + g, x + ', ' + g, x + COLA[l].e + g]) { const w = await le(t); ok(w === so, `colado (${l}${k ? ', conversa' : ''}) «${t}»: grava o mesmo`, [so, w]); if (!k) ok(await p.evaluate(t => hurtAll(t).some(x => x.grave || x.kind === 'sign'), t), `colado (${l}) «${t}»: o sinal vê-se`); }
+    }
+    // em conversa, as mãos e os pés também, com uma coisa a seguir
+    if (l === 'pt') for (const t of ['as mãos estão roxas fralda suja', 'os pés estão azuis biberão recusado']) { await novo(); const v = await diz(t, true); ok(v.aviso && v.liga, `conversa (pt) «${t}»: mostra o 112`, v); }
     // o limite é o do guia: 38 antes dos 3 meses, 39 depois; sem data de nascimento, conta como pequeno
     if (l === 'pt') for (const [dob, t, q] of [['2026-05-01', 'temperatura 38', true], ['2026-05-01', 'temperatura 37,9', false], ['2026-01-10', 'temperatura 38,9', false], ['2026-01-10', 'temperatura 39', true], ['', 'temperatura 38', true]]) { await novo(dob); const v = await diz(t); ok(v.febre === q, `febre, limite do guia: «${t}», nascido a ${dob || 'data por dizer'}`, v); }
     if (l === 'pt') { const g = await p.evaluate(() => { const b = 'as mãos dele estão muito muito muito e o pé da boca da cara está muito todo todo '.repeat(75).slice(0, 5900), a = performance.now(); hurtAll(b); return performance.now() - a; }); ok(g < 1000, 'um texto repetido, no maior tamanho, lê-se em menos de 1 s', g); }
