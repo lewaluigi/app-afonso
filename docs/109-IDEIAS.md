@@ -30,3 +30,12 @@ Nada disto se faz na 108.
 - Comida sem hora nem quantidade, colada a um sinal de perigo sem vírgula nem «e» («as mãos estão roxas caldinho de carne, três colheres»): fica escrita na nota, não cria a refeição. Com vírgula ou «e» cria.
 - «A moleirinha está afundada às 7h30 fralda molhada», sem vírgula: a hora fica com o sinal e a fralda fica com a hora de agora. É igual ao `e39d9748`; com a hora no meio, não se sabe de quem é.
 - «Tem uma meia azul», escrito, mostra o 112 sem razão. É igual ao `e39d9748`: um alarme a mais, não a menos.
+
+## Leitura nova do sinal de perigo (ramo `guarda-108-leitura`, reprovada na 8.ª ronda)
+
+Fica inteira para a 109. O relatório está em `docs/relatorios/108-verificacao-independente-8.md`. Falta resolver:
+
+- Um acontecimento com hora que não é registo, depois do sinal, dá a sua hora ao registo seguinte: «os lábios estão azuis, telefonei ao médico às 8, bebeu 80 ml às 11» grava às 08:00. No `e39d9748` grava às 11:00.
+- O mesmo com «medi 36,9 às 8», e em francês com «il pesait 6,2 kg à 10h».
+- Causa comum: sem o sinal, estas frases já saem erradas no `e39d9748`. É esse erro antigo que se corrige primeiro.
+- «Il pesait 6,2 kg à 10h. Il a pris du paracétamol à 14h», em conversa, inventa uma toma às 10:00, também sem sinal e também no `e39d9748`. É o mais importante desta lista.
