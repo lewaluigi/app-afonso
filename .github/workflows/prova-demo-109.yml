@@ -1,0 +1,50 @@
+name: Prova da demonstração 109 (não publica nada)
+# Só neste ramo. Corre a demonstração no motor do iPhone (WebKit) e no Chrome de um Android, e escreve as capturas no registo. Só leitura.
+on:
+  push:
+    branches: [prova-demo-109]
+permissions:
+  contents: read
+concurrency:
+  group: prova-demo-109
+  cancel-in-progress: true
+jobs:
+  iphone:
+    name: iPhone (WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { TZ: Europe/Lisbon, MOTOR: webkit }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: git diff --exit-code origin/guarda-109 HEAD -- web web-beta tests/assistente && echo "a app e os ensaios são os do guarda-109"
+      - run: for n in 1 2 3 4 5; do npm install --no-save playwright@1.63.0 && npx playwright install --with-deps webkit && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
+      - run: set -o pipefail; for k in convites contraste frescos linha leite partilhar; do node tests/assistente/t109-demo.test.js $k > r-$k.txt 2>&1 & done; wait; cat r-*.txt; [ "$(grep -lE '^Demonstração da 109: ([0-9]+)/\1$' r-*.txt | wc -l)" = 6 ]
+      - if: always()
+        run: sudo apt-get install -y -q imagemagick >/dev/null; mkdir -p cap; RAIZ=$PWD OUT=cap node tests/prova-demo/capturas.js; bash tests/prova-demo/fotos.sh cap
+  android:
+    name: Android (Chrome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: |
+          for n in 1 2 3 4 5; do PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright@1.63.0 && npx playwright install android && break; [ $n -lt 5 ] || exit 1; sleep $((n * 20)); done
+          sudo apt-get install -y -q imagemagick >/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 1200
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: timeout 20m node tests/prova-demo/android.js cap
+      - if: always()
+        run: bash tests/prova-demo/fotos.sh cap
