@@ -1138,3 +1138,5 @@ body{margin-left:var(--sal);margin-right:var(--sar)}
 .hjc.nx .hjc-h>svg{width:2.2rem;height:2.2rem}
 .dg{display:flex;flex-direction:column;gap:var(--s2)}.dg h3{margin:0 0 var(--s1)}.dg .btn{width:100%;margin:0}.dg small{display:block;margin-bottom:var(--s2)}.dg small:last-child{margin:0}
 .dg2 .btn{padding-inline:var(--s1)}.dg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:var(--s2)}
+/* os dois números de telefone lado a lado: o do 112 ocupa só o que precisa, para o outro caber numa linha */
+.row>a.btn.red[href^="tel:"]{flex:1 1 auto!important;padding-inline:var(--s2);text-wrap:balance}
