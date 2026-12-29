@@ -16,5 +16,5 @@ Nada disto se faz na 108.
 - Alarmes a mais: «o sofá é azul», «comeu a banana estava muito mole», «comeu amoras e tem as gengivas roxas», «pus creme azul na barriga», «a cadeira nova é azul», «anda flojito de la panza».
 - Nunca tiveram o 112: «olhos fechados e mole», «no hace pipí y muy flojo», «as mãos estão roxas», «está com a pele azul».
 - Febre de 39,8 °C ou moleirinha afundada, ditas a meio de outra frase, nem sempre mostram logo o 112 (igual na 107).
-- Relatório: em °F, o número grande da febre toca nas etiquetas do gráfico. Uma nota muito comprida dentro de uma toma, só possível com dados importados, sai da folha.
+- Relatório: uma nota muito comprida dentro de uma toma, só possível com dados importados, sai da folha.
 - Em telemóveis com a 104 a 107, algumas coisas da 108 aparecem com menos texto. Nenhum registo se perde.
