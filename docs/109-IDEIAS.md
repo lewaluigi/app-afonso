@@ -15,7 +15,7 @@ Nada disto se faz na 108.
 - «Biberão 5 ml paracetamol 3 ml», respondendo «Medicamento», só oferece os 5 ml. A dose fica sempre por escolher.
 - Alarmes a mais: «pintei as paredes de azul», «a cor do quarto é azul», «bebeu 90 ml do biberão azul», «a chupeta azul caiu do berço», «a moleirinha está normal», «a moleirinha não está afundada», «comeu a banana estava muito mole», «comeu amoras e tem as gengivas roxas», «pus creme azul na barriga», «anda flojito de la panza».
 - Nunca teve o 112: «no hace pipí y muy flojo».
-- Correção (29/12): uma versão anterior desta lista dizia que «as mãos estão roxas» e «está com a pele azul» nunca tinham tido o 112. Está errado: já o mostravam no `e39d9748`.
+- Correção (29/12): uma versão anterior desta lista dizia que «as mãos estão roxas» e «está com a pele azul» nunca tinham tido o 112. Está errado: no `e39d9748`, escritas ou ditas numa só frase, já o mostravam. Em conversa contínua é que não.
 - Também dão alarme a mais: «mudei a fralda azul às 10», «blue socks» com mais palavras à volta, armário, cortinados, girafa, ursinho, cobertor, macacão, «não tem a pele azul».
 - Engolir um botão ou outro objeto pequeno, sem cor na frase, não tem aviso próprio.
 - «He has never been so blue», «a cor dele é cinzenta» e «está da cor da parede, cinzento», em conversa contínua, não mostram o 112 (igual na 107).
