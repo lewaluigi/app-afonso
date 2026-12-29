@@ -187,7 +187,7 @@ const CASES = {
     await p.evaluate(() => { LS.set('dawn', true); if (typeof applyDawn === 'function') applyDawn(); document.documentElement.setAttribute('data-dawn', ''); tab = 'home'; render(true); }); await p.clock.runFor(1100); let v = await tile();
     ok(/10m/.test(v) && !/3h/.test(v), 'T-13 de madrugada, a última fralda foi há 10 minutos: ' + v);
     await seed(p, [{ k: 'nappy', ts: T(0, 5), w: 1 }, { k: 'nappy', ts: T(0, 2), d: 1 }], SET); await p.clock.runFor(1100); ok(/10m/.test(await tile()), 'T-13 também quando a última é só xixi');
-    await p.evaluate(() => { LS.set('dawn', false); document.documentElement.removeAttribute('data-dawn'); render(true); document.querySelector('.hjc[data-kind="nappy"] .hjc-h').click(); }); await p.clock.runFor(1100); v = await tile(); ok(/Último xixi há 10m/.test(v) && /Último cocó há 3h 10m/.test(v), 'T-13 no ecrã normal continua a separar xixi e cocó: ' + v);
+    await p.evaluate(() => { LS.set('dawn', false); document.documentElement.removeAttribute('data-dawn'); render(true); document.querySelector('.hjc[data-kind="nappy"] .hjc-h').click(); }); await p.clock.runFor(1100); v = await tile(); ok(/Último xixi há 10m/.test(v) && /Cocó há 3h 10m, às 02:00/.test(v), 'T-13 no ecrã normal continua a separar xixi e cocó: ' + v);
     ok(!p.errs.length, 'T-13 sem erros na consola: ' + p.errs[0]); await p.context().close();
   },
   'T-17': async b => {

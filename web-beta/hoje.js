@@ -102,10 +102,10 @@ function hjReset() { hjOpen = 'feed'; }
 const hjAgo = (ts, now) => now - ts < DAY ? agoH(ts) : ts >= pdDayAdd(now, -1) ? 'ontem' : `<span data-t>${dmy(ts).slice(0, 5)}</span>`;
 const hjAt = (what, ts) => tx('{a}, às {b}', { a: tr(what), b: hm(ts) });
 const hjLow = s => { const t = tr(s); return t[0].toLowerCase() + t.slice(1); };
-function hjCard(k, title, sub, val, body) {
+function hjCard(k, title, sub, val, body, more) {
   if (k !== 'med' && typeof tuSee === 'function' && !tuSee(k)) return ''; // ("O que quero acompanhar": turno.js)
   const on = hjOpen === k;
-  return `<section class="hjc" data-kind="${k}" style="--sf:var(--sf-${k});--sk:var(--sk-${k});--si:var(--si-${k});--sl:var(--sl-${k})"><button class="hjc-h" data-a="hjcard" data-v="${k}" aria-expanded="${on}"><svg viewBox="0 0 210 210" aria-hidden="true" fill="currentColor">${HJ_ICO[k]}</svg><span class="hjc-t"><b>${title}</b><small data-t>${sub}</small></span>${val ? `<b class="hjc-v">${val}</b>` : ''}</button>${on ? `<div class="hjc-q">${body}</div>` : ''}</section>`;
+  return `<section class="hjc" data-kind="${k}" style="--sf:var(--sf-${k});--sk:var(--sk-${k});--si:var(--si-${k});--sl:var(--sl-${k})"><button class="hjc-h" data-a="hjcard" data-v="${k}" aria-expanded="${on}"><svg viewBox="0 0 210 210" aria-hidden="true" fill="currentColor">${HJ_ICO[k]}</svg><span class="hjc-t"><b>${title}</b><small data-t>${sub}</small>${more ? `<small class="hjc-d" data-t>${more}</small>` : ''}</span>${val ? `<b class="hjc-v">${val}</b>` : ''}</button>${on ? `<div class="hjc-q">${body}</div>` : ''}</section>`;
 }
 const hjBtn = (a, v, l, first, more) => `<button data-a="${a}"${v ? ` data-v="${v}"` : ''}${first ? ' class="on"' : ''}${more || ''}>${l}</button>`;
 function hjCards(now) {
@@ -116,8 +116,10 @@ function hjCards(now) {
     rf ? `<span data-dur="${rf.ts}" data-notr></span>` : lf ? hjAgo(lf.ts, now) : '',
     (rep ? hjBtn('repbottle', '', `<span data-t>${esc(tx('Repetir {a} ml', { a: dc(lb.ml) + UM }))}</span>`, 1) : hjBtn('hjbottle', '', 'Biberão', 1)) + (rf ? '' : hjBtn('hjbreast', '', 'Peito')) + hjBtn('q', 'feed', 'Outro', 0, ' aria-label="Outra refeição"'));
   const what = n => hjLow(n.w && n.d ? 'Xixi e cocó' : n.d ? 'Cocó' : n.w ? 'Xixi' : 'Fralda'), line = (l, ts) => `<span>${l} ${hjAgo(ts, now)}</span>`;
+  // one card for every nappy (T-109f): the last one in large letters and, under it, always in sight, since when there is no poo
+  const nd = N.filter(n => n.d && n.ts >= day0(now)).length, poo = ld ? `${esc(tr('Cocó'))} ${hjAgo(ld.ts, now).replace(/^ontem$/, () => esc(tr('ontem')))}, ${esc(tx('às {a}', { a: hm(ld.ts) }))}${typeof tuCalm === 'function' && tuCalm() ? '' : ' · ' + esc(tx('{n} hoje', { n: nd }))}` : esc(tr('Cocó: ainda sem registos'));
   h += hjCard('nappy', 'Fralda', la ? esc(hjAt(what(la), la.ts)) : none, la ? hjAgo(la.ts, now) : '',
-    hjBtn('nappy', 'w', 'Xixi', 1) + hjBtn('nappy', 'd', 'Cocó') + hjBtn('nappy', 'wd', 'Os dois') + (lw || ld ? `<p class="hjc-p">${lw ? line('Último xixi', lw.ts) : ''}${ld ? line('Último cocó', ld.ts) : ''}</p>` : '') + hjBtn('stoolcard', '', 'Cores das fezes: o que é normal', 0, ' data-wide'));
+    hjBtn('nappy', 'w', 'Xixi', 1) + hjBtn('nappy', 'd', 'Cocó') + hjBtn('nappy', 'wd', 'Os dois') + (lw ? `<p class="hjc-p">${line('Último xixi', lw.ts)}</p>` : '') + hjBtn('stoolcard', '', 'Cores das fezes: o que é normal', 0, ' data-wide'), poo);
   h += hjCard('temp', 'Temperatura', lt ? esc(hjAt(dc(lt.c, 1) + UM + ' °C', lt.ts)) : none, lt ? hjAgo(lt.ts, now) : '', hjBtn('q', 'temp', 'Medir', 1, ' aria-label="Registar temperatura"') + hjBtn('hjlog', '', 'Ver registos'));
   // medicines: only what was logged and when. Never what to give, how much, or that it is time for another one.
   const M = S().meds.filter(m => m.on !== false && m.name), lm = list('med')[0], n = list('med').filter(r => r.ts >= day0(now)).length, one = M.length === 1 && (!lm || pdMedOf(lm, M[0]) || !n) ? M[0] : null, last = one ? list('med').find(r => pdMedOf(r, one)) : lm, today = last && last.ts >= day0(now);

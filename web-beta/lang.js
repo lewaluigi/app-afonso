@@ -2528,9 +2528,14 @@ TR.push(
 // 108 fim: geral
 // 109
 TR.push(
+  ["Cocó: ainda sem registos", "Poo: no entries yet", "Caca: aún sin registros", "Selles : pas encore de notes"],
+  ["{n} hoje", "{n} today", "{n} hoy", "{n} aujourd'hui"],
+  ["Nota / humor", "Note / mood", "Nota / ánimo", "Note / humeur"],
+  ["+ Nota", "+ Note", "+ Nota", "+ Note"],
   ["Demonstração, dados inventados", "Demo, made-up data", "Demostración, datos inventados", "Démonstration, données inventées"],
   ["Partilhar demonstração", "Share the demo", "Compartir la demostración", "Partager la démo"],
   ["Demonstração da app", "App demo", "Demostración de la app", "Démo de l'app"],
+  ["Hoje: o cartão Fralda mostra sempre há quanto tempo foi o último cocó, a hora e quantos hoje. O humor está em Mais registos", "Today: the Nappy card always shows how long ago the last poo was, the time and how many today. Mood is in More entries", "Hoy: la tarjeta Pañal muestra siempre cuánto hace de la última caca, la hora y cuántas hoy. El ánimo está en Más registros", "Aujourd'hui : la carte Couche montre toujours depuis quand datent les dernières selles, l'heure et combien aujourd'hui. L'humeur est dans Plus de notes"],
   ["Partilhar demonstração, em Mais: envia uma ligação para mostrar a app a outra pessoa, só com dados inventados", "Share the demo, in More: sends a link to show the app to someone else, with made-up data only", "Compartir la demostración, en Más: envía un enlace para enseñar la app a otra persona, solo con datos inventados", "Partager la démo, dans Plus : envoie un lien pour montrer l'app à quelqu'un, avec des données inventées uniquement"]
 );
 for (const [pt, en, es, fr] of TR) { (I18N.en = I18N.en || {})[pt] = en; (I18N.es = I18N.es || {})[pt] = es; (I18N.fr = I18N.fr || {})[pt] = fr; }
