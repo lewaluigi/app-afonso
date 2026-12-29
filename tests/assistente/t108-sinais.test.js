@@ -10,28 +10,38 @@ const { chromium } = require('playwright'), { servir } = require('./t107-servir.
 const F = {
   pt: {
     m: ['bebeu 90 ml às 10 e ', 'mudei a fralda às 9, ', 'dormiu das 13 às 14 e agora '],
-    g: ['está com a pele azul', 'as mãos estão roxas', 'olhos fechados e mole', 'os pés estão azuis', 'tem os lábios cinzentos', 'a cara dele está cinzenta', 'a língua está roxa', 'tem a pele acinzentada', 'as mãos dele estão muito azuis', 'está mole e de olhos fechados', 'tem as mãos e os pés roxos', 'os lábios ficaram azulados', 'caiu da cadeira e está azul', 'está na cadeira azul e mole', 'no sofá está todo roxo'],
-    a: ['a moleirinha está afundada', 'tem a moleirinha funda', 'a moleirinha está saliente'],
+    // (verificador, 29/12) escritas mostravam o 112 antes desta ronda: a cor ou é do bebé ou está em dúvida
+    d: ['tirei a chupeta azul à volta da boca', 'mudei a fralda roxo e frio', 'não está todo azul, só as mãos e os pés', 'não está muito azul só um bocado', 'não está azul está roxo', 'não está roxo mas os lábios estão', 'está cada vez mais azul', 'engoliu um botão azul'],
+    g: ['a cara começou a ficar cinzenta', 'os lábios também estão azuis', 'os lábios já estão a ficar roxos', 'mole e de olhos fechados', 'está com a pele azul', 'as mãos estão roxas', 'olhos fechados e mole', 'os pés estão azuis', 'tem os lábios cinzentos', 'a cara dele está cinzenta', 'a língua está roxa', 'tem a pele acinzentada', 'as mãos dele estão muito azuis', 'está mole e de olhos fechados', 'tem as mãos e os pés roxos', 'os lábios ficaram azulados', 'caiu da cadeira e está azul', 'está na cadeira azul e mole', 'no sofá está todo roxo'],
+    a: ['a moleirinha está afundada', 'a moleirinha ficou para dentro', 'tem a moleirinha funda', 'a moleirinha está saliente'],
     f: ['tem febre de 39,8', 'está com 39,8 de febre', 'temperatura 39,8'], fn: ['temperatura 36,8', 'está com 37,2'],
     n: ['o sofá é azul', 'a cadeira nova é azul', 'o carrinho dele é cinzento', 'comprei uma manta roxa', 'os olhos dele são azuis', 'vesti o body azul', 'a parede do quarto é azul', 'a pele não está azul', 'as meias azuis estão lavadas'] },
   'pt-BR': {
     m: ['bebeu 90 ml às 10 e ', 'troquei a fralda às 9, '],
-    g: ['tá com a pele azul', 'as mãos estão roxas', 'olhos fechados e mole', 'os pés tão roxos', 'a boca tá cinza', 'a língua tá azul'],
+    // (verificador, 29/12) escritas mostravam o 112 antes desta ronda: a cor ou é do bebé ou está em dúvida
+    d: ['tirei a chupeta azul em volta da boca'],
+    g: ['os lábios ainda tão roxos', 'tá com a pele azul', 'as mãos estão roxas', 'olhos fechados e mole', 'os pés tão roxos', 'a boca tá cinza', 'a língua tá azul'],
     a: ['a moleira tá afundada', 'tá com a moleira funda'], f: ['tá com febre de 39,8'], fn: ['temperatura 36,8'],
     n: ['o sofá é azul', 'a cadeira nova é azul', 'comprei uma manta azul', 'os olhos dela são azuis'] },
   en: {
     m: ['he drank 90 ml at 10 and ', 'no bottle today. '],
-    g: ['his skin is blue', 'his hands are purple', 'eyes closed and limp', 'his feet are blue', 'he has grey lips', 'her face looks grey', 'his tongue is purple', 'her skin looks greyish', 'he has blue hands', 'he is on the sofa and is blue', 'he is floppy with his eyes closed'],
+    // (verificador, 29/12) escritas mostravam o 112 antes desta ronda: a cor ou é do bebé ou está em dúvida
+    d: ['finished his bottle blue lips', 'he dropped his dummy blue lips', 'changed the nappy grey skin', 'changed his nappy blue hands and feet', 'he is not all blue just his hands', 'the sofa is blue and so is he', 'swallowed a blue button'],
+    g: ['his lips also look blue', 'his skin is slightly grey', 'floppy and eyes closed', 'his skin is blue', 'his hands are purple', 'eyes closed and limp', 'his feet are blue', 'he has grey lips', 'her face looks grey', 'his tongue is purple', 'her skin looks greyish', 'he has blue hands', 'he is on the sofa and is blue', 'he is floppy with his eyes closed'],
     a: ['his soft spot is sunken', 'the soft spot is bulging'], f: ['he has a fever of 39.8', 'temperature 39.8'], fn: ['temperature 36.8'],
     n: ['the sofa is blue', 'the new chair is blue', 'I bought a blue blanket', 'his eyes are blue', 'the pram is grey', 'his skin is not blue'] },
   es: {
     m: ['bebió 90 ml a las 10 y ', 'cambié el pañal a las 9, '],
-    g: ['tiene la piel azul', 'las manos están moradas', 'ojos cerrados y flojo', 'los pies están azules', 'tiene los labios grises', 'la cara está gris', 'la lengua está morada', 'tiene las manos y los pies morados'],
+    // (verificador, 29/12) escritas mostravam o 112 antes desta ronda: a cor ou é do bebé ou está em dúvida
+    d: ['le quité el chupete azul alrededor de los labios', 'la piel no está azul está morada'],
+    g: ['los labios también están azules', 'la cara está otra vez gris', 'flojo y ojos cerrados', 'tiene la piel azul', 'las manos están moradas', 'ojos cerrados y flojo', 'los pies están azules', 'tiene los labios grises', 'la cara está gris', 'la lengua está morada', 'tiene las manos y los pies morados'],
     a: ['tiene la fontanela hundida', 'la mollera está hundida'], f: ['tiene fiebre de 39,8'], fn: ['temperatura 36,8'],
     n: ['el sofá es azul', 'la silla nueva es azul', 'compré una manta morada', 'los ojos son azules', 'el cochecito es gris', 'la piel no está azul'] },
   fr: {
     m: ['il a bu 90 ml à 10h et ', 'changé la couche à 9h, '],
-    g: ['il a la peau bleue', 'ses mains sont violettes', 'yeux fermés et mou', 'les pieds sont bleus', 'il a les lèvres grises', 'son visage est gris', 'la langue est violette', 'il a les mains bleues', 'il a la peau violacée'],
+    // (verificador, 29/12) escritas mostravam o 112 antes desta ronda: a cor ou é do bebé ou está em dúvida
+    d: ['il est de plus en plus bleu', 'il est encore plus bleu', 'il a lâché la tétine bleu autour des lèvres'],
+    g: ['son visage est encore gris', 'ses lèvres sont de plus en plus bleues', 'mou et yeux fermés', 'il a la peau bleue', 'ses mains sont violettes', 'yeux fermés et mou', 'les pieds sont bleus', 'il a les lèvres grises', 'son visage est gris', 'la langue est violette', 'il a les mains bleues', 'il a la peau violacée'],
     a: ['la fontanelle est creusée', 'il a la fontanelle enfoncée'], f: ['il a 39,8 de fièvre'], fn: ['température 36,8'],
     n: ['le canapé est bleu', 'la nouvelle chaise est bleue', "j'ai acheté une couverture bleue", 'ses yeux sont bleus', 'la poussette est grise', "la peau n'est pas bleue"] }
 };
@@ -46,6 +56,7 @@ let n = 0, bad = 0; const ok = (v, m, x) => { n++; if (!v && ++bad <= 200) conso
     const diz = async (t, conversa) => { await p.evaluate(([t, k]) => k ? lgTalk(t) : lgSubmit(t, true), [t, conversa]); await p.clock.runFor(900); return ve(); }, toca = async a => { await p.evaluate(a => { const e = document.querySelector(`#sheet [data-a="${a}"]`); if (e) e.click(); }, a); await p.clock.runFor(700); };
     const D = F[l], frases = t => ['', ...D.m].map(m => m + t);
     for (const t of D.g) for (const x of frases(t)) for (const k of x === t ? [false] : [false, true]) { await novo(); const v = await diz(x, k); ok(v.aviso && v.liga, `perigo (${l}${k ? ', conversa' : ''}) «${x}»: mostra o 112`, v); }
+    for (const t of D.d) for (const x of frases(t)) { await novo(); const v = await diz(x); ok(v.aviso && v.liga, `dúvida (${l}) «${x}»: mostra o 112`, v); }
     for (const t of D.a) for (const x of frases(t)) for (const k of x === t ? [false] : [false, true]) { await novo(); const v = await diz(x, k); ok(v.aviso && v.liga, `moleirinha (${l}${k ? ', conversa' : ''}) «${x}»: mostra o 112`, v); if (x !== t && !k) { await toca('askact'); const w = await ve(); ok(/molei|soft spot|fontan|mollera/i.test(w.tudo), `moleirinha (${l}) «${x}»: ao registar, fica escrita`, w); } }
     for (const t of D.f) for (const x of frases(t)) for (const k of x === t ? [false] : [false, true]) { await novo(); const v = await diz(x, k); ok(v.liga && v.febre && v.visto, `febre (${l}${k ? ', conversa' : ''}) «${x}»: o 112 vê-se no cimo da lista`, v); ok(v.lista.includes('temp|39.8') && v.lista.length === (x === t ? 1 : 2), `febre (${l}) «${x}»: a lista fica toda`, v); }
     for (const t of [...D.n, ...D.fn]) for (const x of [t, D.m[0] + t]) { await novo(); const v = await diz(x); ok(!v.aviso && !v.liga, `sem alarme (${l}) «${x}»`, v); }

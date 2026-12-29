@@ -15,6 +15,10 @@ Nada disto se faz na 108.
 - «Biberão 5 ml paracetamol 3 ml», respondendo «Medicamento», só oferece os 5 ml. A dose fica sempre por escolher.
 - Alarmes a mais: «pintei as paredes de azul», «a cor do quarto é azul», «bebeu 90 ml do biberão azul», «a chupeta azul caiu do berço», «a moleirinha está normal», «a moleirinha não está afundada», «comeu a banana estava muito mole», «comeu amoras e tem as gengivas roxas», «pus creme azul na barriga», «anda flojito de la panza».
 - Nunca teve o 112: «no hace pipí y muy flojo».
+- Também dão alarme a mais: «mudei a fralda azul às 10», «blue socks» com mais palavras à volta, armário, cortinados, girafa, ursinho, cobertor, macacão, «não tem a pele azul».
+- Engolir um botão ou outro objeto pequeno, sem cor na frase, não tem aviso próprio.
+- «He has never been so blue», «a cor dele é cinzenta» e «está da cor da parede, cinzento», em conversa contínua, não mostram o 112 (igual na 107).
+- «His temp is 103.6», «às 14 tinha 39,8 e às 16 38,2» e «il a bu 60 ml à 11h et il a 39,8» não criam a temperatura.
 - Relatório: uma nota muito comprida dentro de uma toma, só possível com dados importados, sai da folha.
 - Num telemóvel com a 104 a 107, corrigir a hora de um sintoma já passado para depois do fim é recusado sem mostrar esse fim. Nada se perde.
 - «A dose do bibe foi 90 ml», «a dose do suplemento foi 90 ml», «breastmilk» e marcas de leite ainda mostram «Ouvi: 90 ml» no medicamento. Nunca vem preenchido nem se grava sem tocar e confirmar. Junta-se ao `QT_MILKW`, em `vozacoes.js`. Em espanhol, «toma» também se diz do medicamento: não entra.
