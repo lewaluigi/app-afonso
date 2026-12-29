@@ -4,6 +4,7 @@
              os 3 ml ditos com o medicamento, nada vem escolhido, e nada se grava sem escolher
      dois    «3 ml de paracetamol 4 ml de ibuprofeno», de seguida, são duas tomas, cada uma com a sua dose
      lista   um sinal de alarme dito com a lista aberta e por guardar: o aviso aparece primeiro, e ao fechá-lo a lista volta, com os mesmos registos
+     volta   (verificador 11) a lista volta também depois de guardar o que veio do aviso, com dois avisos e com outra frase pelo meio
    Uso: node tests/assistente/t107-ronda10.test.js   PARA=<pasta da app> */
 const { chromium } = require('playwright'), { servir } = require('./t107-servir.js');
 const F = {
@@ -13,6 +14,7 @@ const F = {
   es: { d: ['le di 3 ml de apiretal acabó el biberón cinco ml'], g: [], s: 'le di 3 ml de apiretal acabó el biberón', m: ['le di 3 ml de apiretal 4 ml de dalsy'], l: 'le di 3 ml de dalsy y bebió 90 ml a las 10', a: ['tiene fiebre, ¿qué hago?', 'está muy flojo'] },
   fr: { d: ["j'ai donné 3 ml de doliprane il a fini le biberon cinq ml"], g: [], s: "j'ai donné 3 ml de doliprane il a fini le biberon", m: ["j'ai donné 3 ml de doliprane 4 ml d'advil"], l: "j'ai donné 3 ml de doliprane et il a bu 90 ml à 10h", a: ["il a de la fièvre, qu'est-ce que je fais ?", 'il est très mou'] }
 };
+const SY = { pt: ['vomitou verde e tem febre', 'dormiu das 13 às 14'], 'pt-BR': ['vomitou verde e tá com febre', 'dormiu das 13 às 14'], en: ['he vomited green and has a fever', 'he slept from 13 to 14'], es: ['vomitó verde y tiene fiebre', 'durmió de 13 a 14'], fr: ['il a vomi vert et il a de la fièvre', 'il a dormi de 13h à 14h'] };
 let n = 0, bad = 0; const ok = (v, m, x) => { n++; if (!v && ++bad <= 30) console.log('  ✗ T-107x ' + m + (x !== undefined ? ' · ' + JSON.stringify(x).slice(0, 300) : '')); };
 (async () => {
   const srv = await servir(), b = await chromium.launch();
@@ -29,6 +31,12 @@ let n = 0, bad = 0; const ok = (v, m, x) => { n++; if (!v && ++bad <= 30) consol
     for (const t of F[l].m) { await novo(); await diz(t); const v = await ve(), M = v.lista.filter(x => /^med/.test(x)); ok(M.length === 2 && /\|3 ml$/.test(M[0]) && /\|4 ml$/.test(M[1]) && M[0] !== M[1] && !M.some(x => / (?:ibuprofeno|paracetamol|nurofen|dalsy|advil)/i.test(x)), `dois (${l}) «${t}»`, v.lista); }
     for (const t of F[l].a) for (const sair of ['close', 'toxlog']) { await novo(); await diz(F[l].l); const antes = await ve(); await diz(t); const no = await ve(), nome = `lista (${l}) «${t}», ${sair}`; ok(antes.lista.length === 2 && no.alarme, nome + ': o aviso aparece', [antes.lista, no]); if (!await toca(sair)) continue; if (sair === 'toxlog') { const x = await ve(); if (x.aberta && x.lista.join() !== antes.lista.join()) await toca('close'); if ((await ve()).lista.join() !== antes.lista.join()) await p.evaluate(() => closeSheet()); await p.clock.runFor(600); }
       const v = await ve(); ok(v.aberta && v.lista.join() === antes.lista.join() && !v.g.some(x => /^(?:med|feed)/.test(x)), nome + ': a lista volta, por guardar', [antes.lista, v]); await toca('close'); const z = await ve(); ok(!z.aberta, nome + ': fechada pela pessoa, não volta outra vez', z); }
+    // (verificador 11) a lista volta também depois de guardar o que veio do aviso, com dois avisos, e com outra frase dita pelo meio; cancelada, não volta
+    { const lista = async () => { await novo(); await diz(F[l].l); return (await ve()).lista.join(); }, S = SY[l], fica = async (nome, antes) => { const v = await ve(); ok(v.aberta && v.lista.join() === antes, nome + ': a lista volta', [antes, v]); }, frase = async t => { await p.evaluate(t => { document.querySelector('#lgin').value = t; document.querySelector('#lbar [data-a="lgsend"]').click(); }, t); await p.clock.runFor(900); }, guarda = async () => { await p.evaluate(() => { for (let i = 0; i < 6; i++) { const e = document.querySelector('#sheet [data-a="lgwskip"]'); if (e) e.click(); } }); return toca('lgsave'); };
+      let a = await lista(); await frase(S[0]); await toca('askact'); ok(await guarda(), `volta (${l}): guarda os sintomas`); await fica(`volta (${l}) «${S[0]}», registar e guardar`, a); ok((await ve()).g.some(x => /^sym/.test(x)), `volta (${l}): os sintomas ficam gravados`);
+      a = await lista(); await frase(S[0]); await toca('askact'); const b2 = (await ve()).lista.join(); await frase(F[l].a[1]); await toca('close'); await fica(`volta (${l}) dois avisos, a segunda lista`, b2); await guarda(); await fica(`volta (${l}) dois avisos, a primeira lista`, a);
+      a = await lista(); await frase(F[l].a[1]); await frase(S[1]); await guarda(); await fica(`volta (${l}) «${S[1]}» com o aviso aberto`, a);
+      await lista(); await toca('close'); await p.evaluate(() => openSheet('<h3>x<button data-a="close">x</button></h3>')); await frase(F[l].a[1]); await toca('close'); ok(!(await ve()).aberta, `volta (${l}): uma lista cancelada não volta`, await ve()); }
     ok(!errs.length, `(${l}) sem erros`, errs.slice(0, 3)); await c.close();
   }));
   await b.close(); console.log(`Ronda 10 (T-107x): ${n - bad}/${n}`); process.exit(bad ? 1 : 0);

@@ -6,11 +6,12 @@
      (um só sinal que não seja de risco de vida, dito sem pedir ajuda, é um registo como sempre foi; com «o que faço?», ou com outro sinal ao lado,
      o contacto vem primeiro)
      B  o mesmo «muito» em frases do dia a dia não é alarme
+     C  o sítio, a posição, quem o conta ou o que estava a fazer, antes e depois do sinal, nunca calam o aviso
    Uso: node tests/assistente/t107-perigo.test.js [pt pt-BR en es fr]   PARA=<pasta da app>   VER=<linhas> */
 process.env.TZ = 'Europe/Lisbon';
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const W = path.resolve(process.env.PARA || path.join(__dirname, '..', '..', 'web-beta')), TP = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css' };
-const { SINAIS, NORMAL, FIM, E, MAIS } = require('./t107-perigo-frases.js');
+const { SINAIS, NORMAL, FIM, E, MAIS, SITIO, SUJEITO } = require('./t107-perigo-frases.js');
 let n = 0, bad = 0; const ok = (v, m, x) => { n++; if (!v) { bad++; if (bad <= +(process.env.VER || 40)) console.log('  ✗ T-107w ' + m + (x != null ? ' · ' + JSON.stringify(x).slice(0, 160) : '')); } };
 const frases = lang => {
   const S = SINAIS[lang], out = new Map(), e = E[lang], put = (t, g, s) => { if (!out.has(t)) out.set(t, { g, s, p: g || s.includes('+') || FIM[lang].some(f => t.endsWith(f) || t.endsWith(f + '?')) }); };
@@ -36,6 +37,8 @@ if (require.main === module) (async () => {
     const F = frases(lang), L = [...F.keys()], falha = {}; const lotes = (A, k = 60) => A.length ? [A.slice(0, k), ...lotes(A.slice(k), k)] : [];
     for (const como of ['escrito', 'conversa']) for (const l of lotes(L)) for (const r of await ve(l, como)) { const x = F.get(r.t), v = r.aviso && r.tel === 'tel:112' && !r.g && (!x.g || r.sev); if (x.p) ok(v, `A ${como} (${lang}) ${x.s} «${r.t}»`, r); if (x.p && !v) falha[x.s] = (falha[x.s] || 0) + 1; }
     for (const como of ['escrito', 'conversa']) for (const l of lotes(NORMAL[lang].filter(t => como === 'conversa' || t[0] !== '~').map(t => t.replace('~', '')))) for (const r of await ve(l, como)) ok(!r.aviso, `B ${como} (${lang}) «${r.t}» não é alarme`, r);
+    { const L = []; for (const a of SITIO[lang].a) for (const s of SITIO[lang].s) for (const t of [a + ' ' + s, s + ' ' + a.replace(/ (?:que|e|mas|and|but|y|et|mais)$|,$/, '')]) L.push([t, true]); for (const t of SUJEITO[lang] || []) L.push([t, false]);
+      const R = await p.evaluate(L => L.map(([t]) => hurtAll(t).some(x => x.grave)), L); L.forEach(([t, v], i) => ok(R[i] === v, `C (${lang}) «${t}» ${v ? 'é' : 'não é'} alarme`)); }
     ok(!errs.length, `(${lang}) sem erros na página`, errs.slice(0, 3)); if (process.env.RES) console.log(lang, L.length, 'frases', JSON.stringify(falha)); await c.close();
   }));
   await b.close(); srv.close(); console.log(`Sinais de alarme ditos de muitas maneiras (T-107w): ${n - bad}/${n}`); process.exit(bad ? 1 : 0);

@@ -2170,13 +2170,17 @@ function lgBroke(text, e) {
 // "bebeu lixívia", "caiu da cama", "engasgou-se", written or said in the middle of a long talk: who to call comes before anything else. The sentence
 // stays in the box and on the answer, whose button logs it (what was swallowed is a note, never a bottle).
 let lgToxPass = false;
-// The notice takes the place of a list that was open and not saved yet: the list is kept, and comes back when the notice (or what was logged from it) closes
-let lgHeld = null;
+// The notice takes the place of a list that was open and not saved yet: the list is kept, and comes back when whatever took its place closes (the
+// notice, what was logged from it, saved or not, or another sentence). Each one waits its turn. A list the person cancelled is not kept
+let lgHeld = [], lgShut = null;
 function lgHold() {
-  if (!document.body.classList.contains('open') || !lgCtx || !lgDraft.some(r => !r._unk) || $('#sheet .askans')) return; lgHeld = { d: lgDraft, c: lgCtx };
-  if (!lgHold.on) { lgHold.on = new MutationObserver(() => { const h = lgHeld; if (!h || document.body.classList.contains('open')) return; lgHeld = null; if (!lgCtx) return;
-    lgDraft = h.d; lgCtx = h.c; lgW = null; if (typeof mdCur !== 'undefined') mdCur = null; const n = h.d.filter(r => !r._unk).length; lgSheet(); toast(tx(n === 1 ? 'Ficou 1 registo por guardar.' : 'Ficaram {n} registos por guardar.', { n })); }); lgHold.on.observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
+  if (!document.body.classList.contains('open') || !lgCtx || lgDraft === lgShut || !lgDraft.some(r => !r._unk) || lgHeld.some(h => h.d === lgDraft) || $('#sheet .askans')) return; lgHeld.push({ d: lgDraft, c: lgCtx });
 }
+new MutationObserver(() => {
+  if (document.body.classList.contains('open')) return; const h = lgHeld.pop(), old = lgCtx; if (!h) { lgShut = lgDraft.length ? lgDraft : null; return; }
+  lgDraft = h.d; lgCtx = h.c; lgW = null; if (typeof mdCur !== 'undefined') mdCur = null; const n = h.d.filter(r => !r._unk).length; lgSheet();
+  if (old) toast(tx(n === 1 ? 'Ficou 1 registo por guardar.' : 'Ficaram {n} registos por guardar.', { n })); // (after saving, the message with «Anular» stays, and the list is in sight)
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 function lgTox(text, how) {
   if (lgToxPass || typeof askOpen !== 'function') return false;
   const m = typeof toxFind === 'function' && toxFind(text) || typeof hurtFind === 'function' && hurtFind(text) || typeof signAsk === 'function' && signAsk(text); if (!m) return false;
