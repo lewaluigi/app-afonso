@@ -1,0 +1,13 @@
+# Comando: N=41 node tests/assistente/t108-arranque.js (dois meses de registos, 107 contra 108, à vez, processador 4x mais lento)
+# Oito medidas seguidas, 29/12, sem mais nada pesado a correr na máquina. Coluna: mediana dos registos no ecrã.
+1 | 107 279 ms | 108 291 ms | 4.3%
+2 | 107 277 ms | 108 308 ms | 11.3%
+3 | 107 270 ms | 108 305 ms | 12.9%
+4 | 107 286 ms | 108 306 ms | 7.2%
+5 | 107 276 ms | 108 304 ms | 10.1%
+6 | 107 276 ms | 108 299 ms | 8.1%
+7 | 107 287 ms | 108 304 ms | 6.2%
+8 | 107 288 ms | 108 311 ms | 8.0%
+# Mediana das oito: 8,05%. Três das oito passam os 10%.
+# Causa (perfil do navegador): carregar e ler mais seis ficheiros; o código da app gasta quase o mesmo.
+# Experimentado sem ganho: ler a letra e o relatório só depois de abrir (9,6%, 6,4%, 10,6%) e abrir sem a letra (10,7%, 12,9%, 8,6%).

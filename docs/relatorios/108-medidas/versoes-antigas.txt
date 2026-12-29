@@ -1,0 +1,190 @@
+— le104
+✓ T-108-34 dados da 108 na 104: a 108 guarda-os como o contrato os escreve, também depois de fechar e abrir
+✓ T-108-34 dados da 108 na 104: não aparece aviso de registo que não se conseguiu ler
+✓ T-108-34 dados da 108 na 104: chegam todos os campos novos, na memória
+✓ T-108-34 dados da 108 na 104: e no telemóvel, depois de fechar e abrir
+✓ T-108-34 dados da 108 na 104: todos os ecrãs e folhas abrem, sem textos impossíveis
+✓ T-108-34 dados da 108 na 104: no Diário leem-se os sintomas por extenso e a nota
+✓ T-108-34 dados da 108 na 104: um sintoma acabado não aparece como cronómetro, sono ou tempo a contar
+✓ T-108-34 dados da 108 na 104: abrir tudo não escreveu nada
+✓ T-108-34 dados da 108 na 104: a 104 corrige o texto de um sintoma e de uma nota
+✓ T-108-34 dados da 108 na 104: depois disso a 108 encontra os campos novos como estavam
+✓ T-108-34 dados da 108 na 104: e o que a 104 mudou
+✓ T-108-34 dados da 108 na 104: apagar, anular e repor uma cópia na 104 também não os perde
+✓ T-108-34 dados da 108 na 104: mudanças ao mesmo tempo, primeiro a 108: ficam as duas (na 108)
+✓ T-108-34 dados da 108 na 104: mudanças ao mesmo tempo, primeiro a 108: ficam as duas (na 104)
+✓ T-108-34 dados da 108 na 104: mudanças ao mesmo tempo, primeiro a 104: ficam as duas (na 108)
+✓ T-108-34 dados da 108 na 104: mudanças ao mesmo tempo, primeiro a 104: ficam as duas (na 104)
+✓ T-108-34 dados da 108 na 104: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 dados da 108 na 104: os outros registos ficam como estavam, e ninguém dá erros
+— le105
+✓ T-108-34 dados da 108 na 105: a 108 guarda-os como o contrato os escreve, também depois de fechar e abrir
+✓ T-108-34 dados da 108 na 105: não aparece aviso de registo que não se conseguiu ler
+✓ T-108-34 dados da 108 na 105: chegam todos os campos novos, na memória
+✓ T-108-34 dados da 108 na 105: e no telemóvel, depois de fechar e abrir
+✓ T-108-34 dados da 108 na 105: todos os ecrãs e folhas abrem, sem textos impossíveis
+✓ T-108-34 dados da 108 na 105: no Diário leem-se os sintomas por extenso e a nota
+✓ T-108-34 dados da 108 na 105: um sintoma acabado não aparece como cronómetro, sono ou tempo a contar
+✓ T-108-34 dados da 108 na 105: abrir tudo não escreveu nada
+✓ T-108-34 dados da 108 na 105: a 105 corrige o texto de um sintoma e de uma nota
+✓ T-108-34 dados da 108 na 105: depois disso a 108 encontra os campos novos como estavam
+✓ T-108-34 dados da 108 na 105: e o que a 105 mudou
+✓ T-108-34 dados da 108 na 105: apagar, anular e repor uma cópia na 105 também não os perde
+✓ T-108-34 dados da 108 na 105: mudanças ao mesmo tempo, primeiro a 108: ficam as duas (na 108)
+✓ T-108-34 dados da 108 na 105: mudanças ao mesmo tempo, primeiro a 108: ficam as duas (na 105)
+✓ T-108-34 dados da 108 na 105: mudanças ao mesmo tempo, primeiro a 105: ficam as duas (na 108)
+✓ T-108-34 dados da 108 na 105: mudanças ao mesmo tempo, primeiro a 105: ficam as duas (na 105)
+✓ T-108-34 dados da 108 na 105: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 dados da 108 na 105: os outros registos ficam como estavam, e ninguém dá erros
+— le106
+✓ T-108-34 dados da 108 na 106: a 108 guarda-os como o contrato os escreve, também depois de fechar e abrir
+✓ T-108-34 dados da 108 na 106: não aparece aviso de registo que não se conseguiu ler
+✓ T-108-34 dados da 108 na 106: chegam todos os campos novos, na memória
+✓ T-108-34 dados da 108 na 106: e no telemóvel, depois de fechar e abrir
+✓ T-108-34 dados da 108 na 106: todos os ecrãs e folhas abrem, sem textos impossíveis
+✓ T-108-34 dados da 108 na 106: no Diário leem-se os sintomas por extenso e a nota
+✓ T-108-34 dados da 108 na 106: um sintoma acabado não aparece como cronómetro, sono ou tempo a contar
+✓ T-108-34 dados da 108 na 106: abrir tudo não escreveu nada
+✓ T-108-34 dados da 108 na 106: a 106 corrige o texto de um sintoma e de uma nota
+✓ T-108-34 dados da 108 na 106: depois disso a 108 encontra os campos novos como estavam
+✓ T-108-34 dados da 108 na 106: e o que a 106 mudou
+✓ T-108-34 dados da 108 na 106: apagar, anular e repor uma cópia na 106 também não os perde
+✓ T-108-34 dados da 108 na 106: mudanças ao mesmo tempo, primeiro a 108: ficam as duas (na 108)
+✓ T-108-34 dados da 108 na 106: mudanças ao mesmo tempo, primeiro a 108: ficam as duas (na 106)
+✓ T-108-34 dados da 108 na 106: mudanças ao mesmo tempo, primeiro a 106: ficam as duas (na 108)
+✓ T-108-34 dados da 108 na 106: mudanças ao mesmo tempo, primeiro a 106: ficam as duas (na 106)
+✓ T-108-34 dados da 108 na 106: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 dados da 108 na 106: os outros registos ficam como estavam, e ninguém dá erros
+— le107
+✓ T-108-34 dados da 108 na 107: a 108 guarda-os como o contrato os escreve, também depois de fechar e abrir
+✓ T-108-34 dados da 108 na 107: não aparece aviso de registo que não se conseguiu ler
+✓ T-108-34 dados da 108 na 107: chegam todos os campos novos, na memória
+✓ T-108-34 dados da 108 na 107: e no telemóvel, depois de fechar e abrir
+✓ T-108-34 dados da 108 na 107: todos os ecrãs e folhas abrem, sem textos impossíveis
+✓ T-108-34 dados da 108 na 107: no Diário leem-se os sintomas por extenso e a nota
+✓ T-108-34 dados da 108 na 107: um sintoma acabado não aparece como cronómetro, sono ou tempo a contar
+✓ T-108-34 dados da 108 na 107: abrir tudo não escreveu nada
+✓ T-108-34 dados da 108 na 107: a 107 corrige o texto de um sintoma e de uma nota
+✓ T-108-34 dados da 108 na 107: depois disso a 108 encontra os campos novos como estavam
+✓ T-108-34 dados da 108 na 107: e o que a 107 mudou
+✓ T-108-34 dados da 108 na 107: apagar, anular e repor uma cópia na 107 também não os perde
+✓ T-108-34 dados da 108 na 107: mudanças ao mesmo tempo, primeiro a 108: ficam as duas (na 108)
+✓ T-108-34 dados da 108 na 107: mudanças ao mesmo tempo, primeiro a 108: ficam as duas (na 107)
+✓ T-108-34 dados da 108 na 107: mudanças ao mesmo tempo, primeiro a 107: ficam as duas (na 108)
+✓ T-108-34 dados da 108 na 107: mudanças ao mesmo tempo, primeiro a 107: ficam as duas (na 107)
+✓ T-108-34 dados da 108 na 107: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 dados da 108 na 107: os outros registos ficam como estavam, e ninguém dá erros
+— volta104
+✓ T-108-34 104 → 108: começa na 104 verdadeira
+✓ T-108-34 104 → 108: há dois meses de registos
+✓ T-108-34 104 → 108: ao passar para a 108, nem um registo a menos, a mais ou diferente
+✓ T-108-34 104 → 108: um sintoma antigo, escrito à mão, fica como estava
+✓ T-108-34 104 → 108: a 108 grava os dados novos
+✓ T-108-34 104 → 108: ao voltar à 104, tudo igual, também os campos novos
+✓ T-108-34 104 → 108: de volta à 104, todos os ecrãs abrem com os dados novos lá dentro
+✓ T-108-34 104 → 108: outra vez na 108, tudo igual
+✓ T-108-34 104 → 108: os campos novos sobreviveram ao vaivém; só mudou o texto que a 104 mudou
+✓ T-108-34 104 → 108: sem erros em todo o caminho
+— volta105
+✓ T-108-34 105 → 108: começa na 105 verdadeira
+✓ T-108-34 105 → 108: há dois meses de registos
+✓ T-108-34 105 → 108: ao passar para a 108, nem um registo a menos, a mais ou diferente
+✓ T-108-34 105 → 108: um sintoma antigo, escrito à mão, fica como estava
+✓ T-108-34 105 → 108: a 108 grava os dados novos
+✓ T-108-34 105 → 108: ao voltar à 105, tudo igual, também os campos novos
+✓ T-108-34 105 → 108: de volta à 105, todos os ecrãs abrem com os dados novos lá dentro
+✓ T-108-34 105 → 108: outra vez na 108, tudo igual
+✓ T-108-34 105 → 108: os campos novos sobreviveram ao vaivém; só mudou o texto que a 105 mudou
+✓ T-108-34 105 → 108: sem erros em todo o caminho
+— volta106
+✓ T-108-34 106 → 108: começa na 106 verdadeira
+✓ T-108-34 106 → 108: há dois meses de registos
+✓ T-108-34 106 → 108: ao passar para a 108, nem um registo a menos, a mais ou diferente
+✓ T-108-34 106 → 108: um sintoma antigo, escrito à mão, fica como estava
+✓ T-108-34 106 → 108: a 108 grava os dados novos
+✓ T-108-34 106 → 108: ao voltar à 106, tudo igual, também os campos novos
+✓ T-108-34 106 → 108: de volta à 106, todos os ecrãs abrem com os dados novos lá dentro
+✓ T-108-34 106 → 108: outra vez na 108, tudo igual
+✓ T-108-34 106 → 108: os campos novos sobreviveram ao vaivém; só mudou o texto que a 106 mudou
+✓ T-108-34 106 → 108: sem erros em todo o caminho
+— volta107
+✓ T-108-34 107 → 108: começa na 107 verdadeira
+✓ T-108-34 107 → 108: há dois meses de registos
+✓ T-108-34 107 → 108: ao passar para a 108, nem um registo a menos, a mais ou diferente
+✓ T-108-34 107 → 108: um sintoma antigo, escrito à mão, fica como estava
+✓ T-108-34 107 → 108: a 108 grava os dados novos
+✓ T-108-34 107 → 108: ao voltar à 107, tudo igual, também os campos novos
+✓ T-108-34 107 → 108: de volta à 107, todos os ecrãs abrem com os dados novos lá dentro
+✓ T-108-34 107 → 108: outra vez na 108, tudo igual
+✓ T-108-34 107 → 108: os campos novos sobreviveram ao vaivém; só mudou o texto que a 107 mudou
+✓ T-108-34 107 → 108: sem erros em todo o caminho
+— aberto104
+✗ T-108-34 contrato na 104: a confirmação (rc-) não aparece em «Apagados recentemente» · "Apagados recentemente Voltar O que foi apagado nos últimos 30 dias. Esta lista é só deste telemóvel. Pergunta Apagado em 22/12/2026 10:25 Repor Pergunta Apagado em 22/12/2026 10:25 Repor"
+✗ T-108-34 contrato na 104: ninguém a pode «Repor» e transformar numa pergunta vazia · {"perguntas":1}
+✗ T-108-34 contrato na 104: o resumo para o médico não fica com «undefined» · ["- undefined"]
+✗ T-108-34 contrato na 104: uma passagem de turno sem nota livre diz o que é · ["Nota",""]
+✗ T-108-34 contrato na 104: acertar a hora de um sintoma já passado grava, e o fim continua depois do início · {"r":{"ab":true,"t":"Editar: Sintoma Fechar Hora Agora mesmo Há 5 min Há 10 min Há 15 min Há 30 min Sintoma Registado por Mãe Guardar Apagar O fim tem de ser depois do início"},"s":{"id":"s-9","k":"sym","ts":1797926141600,"end":1797929141600,"sy":["tosse"],"text":"Tosse","u":1797935141600,"by":"Mãe"}}
+— aberto105
+✗ T-108-34 contrato na 105: a confirmação (rc-) não aparece em «Apagados recentemente» · "Apagados recentemente Voltar O que foi apagado nos últimos 30 dias. Esta lista é só deste telemóvel. Pergunta Apagado em 22/12/2026 10:25 Repor Pergunta Apagado em 22/12/2026 10:25 Repor"
+✗ T-108-34 contrato na 105: ninguém a pode «Repor» e transformar numa pergunta vazia · {"perguntas":1}
+✗ T-108-34 contrato na 105: o resumo para o médico não fica com «undefined» · ["- undefined"]
+✗ T-108-34 contrato na 105: uma passagem de turno sem nota livre diz o que é · ["Nota",""]
+✗ T-108-34 contrato na 105: acertar a hora de um sintoma já passado grava, e o fim continua depois do início · {"r":{"ab":true,"t":"Editar: Sintoma Fechar Hora Agora mesmo Há 5 min Há 10 min Há 15 min Há 30 min Sintoma Registado por Mãe Guardar Apagar O fim tem de ser depois do início"},"s":{"id":"s-9","k":"sym","ts":1797926153000,"end":1797929153000,"sy":["tosse"],"text":"Tosse","u":1797935153000,"by":"Mãe"}}
+— aberto106
+✗ T-108-34 contrato na 106: a confirmação (rc-) não aparece em «Apagados recentemente» · "Apagados recentemente Voltar O que foi apagado nos últimos 30 dias. Esta lista é só deste telemóvel. Pergunta Apagado em 22/12/2026 10:26 Repor Pergunta Apagado em 22/12/2026 10:26 Repor"
+✗ T-108-34 contrato na 106: ninguém a pode «Repor» e transformar numa pergunta vazia · {"perguntas":1}
+✗ T-108-34 contrato na 106: o resumo para o médico não fica com «undefined» · ["- undefined"]
+✗ T-108-34 contrato na 106: uma passagem de turno sem nota livre diz o que é · ["Nota",""]
+✗ T-108-34 contrato na 106: acertar a hora de um sintoma já passado grava, e o fim continua depois do início · {"r":{"ab":true,"t":"Editar: Sintoma Fechar Hora Agora mesmo Há 5 min Há 10 min Há 15 min Há 30 min Ontem Sintoma Registado por Mãe Guardar Apagar O fim tem de ser depois do início"},"s":{"id":"s-9","k":"sym","ts":1797926164400,"end":1797929164400,"sy":["tosse"],"text":"Tosse","u":1797935164400,"by":"Mãe"}}
+— aberto107
+✗ T-108-34 contrato na 107: a confirmação (rc-) não aparece em «Apagados recentemente» · "Apagados recentemente Voltar O que foi apagado nos últimos 30 dias. Esta lista é só deste telemóvel. Pergunta Apagado em 22/12/2026 10:26 Repor Pergunta Apagado em 22/12/2026 10:26 Repor"
+✗ T-108-34 contrato na 107: ninguém a pode «Repor» e transformar numa pergunta vazia · {"perguntas":1}
+✗ T-108-34 contrato na 107: o resumo para o médico não fica com «undefined» · ["- undefined"]
+✗ T-108-34 contrato na 107: uma passagem de turno sem nota livre diz o que é · ["Nota",""]
+✗ T-108-34 contrato na 107: acertar a hora de um sintoma já passado grava, e o fim continua depois do início · {"r":{"ab":true,"t":"Editar: Sintoma Fechar Hora Agora mesmo Há 5 min Há 10 min Há 15 min Há 30 min Ontem Sintoma Registado por Mãe Guardar Apagar O fim tem de ser depois do início"},"s":{"id":"s-9","k":"sym","ts":1797926175800,"end":1797929175800,"sy":["tosse"],"text":"Tosse","u":1797935175800,"by":"Mãe"}}
+— proposta104
+✓ T-108-34 confirmação com u pequeno na 104: a 1.ª confirmação chega à 104
+✓ T-108-34 confirmação com u pequeno na 104: a 1.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 104: a 2.ª confirmação chega à 104
+✓ T-108-34 confirmação com u pequeno na 104: a 2.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 104: a 3.ª confirmação chega à 104
+✓ T-108-34 confirmação com u pequeno na 104: a 3.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 104: não aparece em «Apagados recentemente»
+✓ T-108-34 confirmação com u pequeno na 104: continua lá depois de fechar e abrir
+✓ T-108-34 confirmação com u pequeno na 104: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 confirmação com u pequeno na 104: os outros registos ficam como estavam, e ninguém dá erros
+— proposta105
+✓ T-108-34 confirmação com u pequeno na 105: a 1.ª confirmação chega à 105
+✓ T-108-34 confirmação com u pequeno na 105: a 1.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 105: a 2.ª confirmação chega à 105
+✓ T-108-34 confirmação com u pequeno na 105: a 2.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 105: a 3.ª confirmação chega à 105
+✓ T-108-34 confirmação com u pequeno na 105: a 3.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 105: não aparece em «Apagados recentemente»
+✓ T-108-34 confirmação com u pequeno na 105: continua lá depois de fechar e abrir
+✓ T-108-34 confirmação com u pequeno na 105: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 confirmação com u pequeno na 105: os outros registos ficam como estavam, e ninguém dá erros
+— proposta106
+✓ T-108-34 confirmação com u pequeno na 106: a 1.ª confirmação chega à 106
+✓ T-108-34 confirmação com u pequeno na 106: a 1.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 106: a 2.ª confirmação chega à 106
+✓ T-108-34 confirmação com u pequeno na 106: a 2.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 106: a 3.ª confirmação chega à 106
+✓ T-108-34 confirmação com u pequeno na 106: a 3.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 106: não aparece em «Apagados recentemente»
+✓ T-108-34 confirmação com u pequeno na 106: continua lá depois de fechar e abrir
+✓ T-108-34 confirmação com u pequeno na 106: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 confirmação com u pequeno na 106: os outros registos ficam como estavam, e ninguém dá erros
+— proposta107
+✓ T-108-34 confirmação com u pequeno na 107: a 1.ª confirmação chega à 107
+✓ T-108-34 confirmação com u pequeno na 107: a 1.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 107: a 2.ª confirmação chega à 107
+✓ T-108-34 confirmação com u pequeno na 107: a 2.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 107: a 3.ª confirmação chega à 107
+✓ T-108-34 confirmação com u pequeno na 107: a 3.ª confirmação chega à 108
+✓ T-108-34 confirmação com u pequeno na 107: não aparece em «Apagados recentemente»
+✓ T-108-34 confirmação com u pequeno na 107: continua lá depois de fechar e abrir
+✓ T-108-34 confirmação com u pequeno na 107: os telemóveis e o servidor ficam iguais, e os envios param
+✓ T-108-34 confirmação com u pequeno na 107: os outros registos ficam como estavam, e ninguém dá erros
+
+152/172 passaram

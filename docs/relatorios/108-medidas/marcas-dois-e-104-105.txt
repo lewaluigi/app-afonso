@@ -1,0 +1,47 @@
+— mistura
+✓ 108 + 108, semente 1: marcas ligadas, uma por cada 108 e nenhuma das antigas (62 mudanças)
+✓ 108 + 108, semente 1: memória, disco e servidor iguais em todos, com as marcas, e os envios param
+✓ 108 + 108, semente 1, p1/108 na 108: nada se perde, repete, volta ou aparece apagado sozinho (50 registos, 10 apagados)
+✓ 108 + 108, semente 1, p1/108 na 108: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108, semente 1, p1/108 na 108: sem erros na página
+✓ 108 + 108, semente 1, p2/108 na 108: nada se perde, repete, volta ou aparece apagado sozinho (50 registos, 10 apagados)
+✓ 108 + 108, semente 1, p2/108 na 108: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108, semente 1, p2/108 na 108: sem erros na página
+✓ 108 + 108, semente 2: marcas ligadas, uma por cada 108 e nenhuma das antigas (78 mudanças)
+✓ 108 + 108, semente 2: memória, disco e servidor iguais em todos, com as marcas, e os envios param
+✓ 108 + 108, semente 2, p1/108 na 108: nada se perde, repete, volta ou aparece apagado sozinho (54 registos, 19 apagados)
+✓ 108 + 108, semente 2, p1/108 na 108: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108, semente 2, p1/108 na 108: sem erros na página
+✓ 108 + 108, semente 2, p2/108 na 108: nada se perde, repete, volta ou aparece apagado sozinho (54 registos, 19 apagados)
+✓ 108 + 108, semente 2, p2/108 na 108: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108, semente 2, p2/108 na 108: sem erros na página
+✓ 108 + 108 + 104 + 105, semente 1: marcas ligadas, uma por cada 108 e nenhuma das antigas (71 mudanças)
+✓ 108 + 108 + 104 + 105, semente 1: memória, disco e servidor iguais em todos, com as marcas, e os envios param
+✓ 108 + 108 + 104 + 105, semente 1, p1/108 na 108: nada se perde, repete, volta ou aparece apagado sozinho (54 registos, 11 apagados)
+✓ 108 + 108 + 104 + 105, semente 1, p1/108 na 108: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108 + 104 + 105, semente 1, p1/108 na 108: sem erros na página
+✓ 108 + 108 + 104 + 105, semente 1, p2/108 na 108: nada se perde, repete, volta ou aparece apagado sozinho (54 registos, 11 apagados)
+✓ 108 + 108 + 104 + 105, semente 1, p2/108 na 108: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108 + 104 + 105, semente 1, p2/108 na 108: sem erros na página
+✓ 108 + 108 + 104 + 105, semente 1, p3/104 na 104: nada se perde, repete, volta ou aparece apagado sozinho (54 registos, 11 apagados)
+✓ 108 + 108 + 104 + 105, semente 1, p3/104 na 104: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108 + 104 + 105, semente 1, p3/104 na 104: sem erros na página
+✓ 108 + 108 + 104 + 105, semente 1, p4/105 na 105: nada se perde, repete, volta ou aparece apagado sozinho (54 registos, 11 apagados)
+✓ 108 + 108 + 104 + 105, semente 1, p4/105 na 105: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108 + 104 + 105, semente 1, p4/105 na 105: sem erros na página
+✓ 108 + 108 + 104 + 105, semente 2: marcas ligadas, uma por cada 108 e nenhuma das antigas (74 mudanças)
+✓ 108 + 108 + 104 + 105, semente 2: memória, disco e servidor iguais em todos, com as marcas, e os envios param
+✓ 108 + 108 + 104 + 105, semente 2, p1/108 na 108: nada se perde, repete, volta ou aparece apagado sozinho (49 registos, 16 apagados)
+✓ 108 + 108 + 104 + 105, semente 2, p1/108 na 108: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108 + 104 + 105, semente 2, p1/108 na 108: sem erros na página
+✓ 108 + 108 + 104 + 105, semente 2, p2/108 na 108: nada se perde, repete, volta ou aparece apagado sozinho (49 registos, 16 apagados)
+✓ 108 + 108 + 104 + 105, semente 2, p2/108 na 108: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108 + 104 + 105, semente 2, p2/108 na 108: sem erros na página
+✓ 108 + 108 + 104 + 105, semente 2, p3/104 na 104: nada se perde, repete, volta ou aparece apagado sozinho (49 registos, 16 apagados)
+✓ 108 + 108 + 104 + 105, semente 2, p3/104 na 104: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108 + 104 + 105, semente 2, p3/104 na 104: sem erros na página
+✓ 108 + 108 + 104 + 105, semente 2, p4/105 na 105: nada se perde, repete, volta ou aparece apagado sozinho (49 registos, 16 apagados)
+✓ 108 + 108 + 104 + 105, semente 2, p4/105 na 105: histórico, gráficos, PDF, exportação e apagados iguais com e sem as marcas (15 vistas)
+✓ 108 + 108 + 104 + 105, semente 2, p4/105 na 105: sem erros na página
+
+44/44 passaram

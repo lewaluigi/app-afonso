@@ -17,4 +17,4 @@ Nada disto se faz na 108.
 - Nunca tiveram o 112: «olhos fechados e mole», «no hace pipí y muy flojo», «as mãos estão roxas», «está com a pele azul».
 - Febre de 39,8 °C ou moleirinha afundada, ditas a meio de outra frase, nem sempre mostram logo o 112 (igual na 107).
 - Relatório: uma nota muito comprida dentro de uma toma, só possível com dados importados, sai da folha.
-- Em telemóveis com a 104 a 107, algumas coisas da 108 aparecem com menos texto. Nenhum registo se perde.
+- Num telemóvel com a 104 a 107, corrigir a hora de um sintoma já passado para depois do fim é recusado sem mostrar esse fim. Nada se perde.

@@ -1,0 +1,55 @@
+História 1: a Mãe recebe um convite num telemóvel novo e vê os registos do Pai
+  ✓ O Pai abre o convite: 3 toque(s) · h1-01-o-pai-abre-o-convite.png
+  i o código não está escrito no ecrã do Pai, só no QR ou no botão de copiar: usa-se o da família
+  ✓ O primeiro ecrã de um telemóvel novo · h1-02-o-primeiro-ecra-de-um-telemovel-novo.png
+  ✓ Tenho um convite: 1 toque(s) · h1-03-tenho-um-convite.png
+  ✓ Um código errado: 2 toque(s) · h1-04-um-codigo-errado.png
+  ✓ Diz porque falhou e o que fazer · h1-05-diz-porque-falhou-e-o-que-fazer.png
+  ✓ um código errado não cria uma família em silêncio
+  ✓ Colar o código e entrar: 2 toque(s) · h1-06-colar-o-codigo-e-entrar.png
+  ✓ Escolher quem regista: 1 toque(s) · h1-07-escolher-quem-regista.png
+  ✓ Abrir o Diário: 1 toque(s) · h1-08-abrir-o-diario.png
+  ✓ A Mãe vê o que o Pai registou · h1-09-a-mae-ve-o-que-o-pai-registou.png
+  ✓ O Pai vê se ela recebeu: 2 toque(s) · h1-10-o-pai-ve-se-ela-recebeu.png
+  ✓ A Mãe recebeu tudo até · h1-11-a-mae-recebeu-tudo-ate.png
+  história 1: 12 toques, 0 por resolver
+
+História 2: o Pai passa o turno às 03:00, com um biberão a contar e um medicamento dado à 01:10
+  ✓ Dar um medicamento, com a dose: 6 toque(s) · h2-01-dar-um-medicamento-com-a-dose.png
+  ✓ Pôr o biberão a contar: 4 toque(s) · h2-02-por-o-biberao-a-contar.png
+  ✓ Passar o turno: 1 toque(s), deslizar 1 · h2-03-passar-o-turno.png
+  ✓ A folha da passagem · h2-04-a-folha-da-passagem.png
+  ✓ Escrever a nota e passar à Mãe: 3 toque(s) · h2-05-escrever-a-nota-e-passar-a-mae.png
+  ✓ O biberão continua a contar no telemóvel do Pai · h2-06-o-biberao-continua-a-contar-no-telemovel-do-pai.png
+  ✓ passar o turno não acabou o cronómetro
+  ✓ A Mãe abre a app e vê a passagem · h2-07-a-mae-abre-a-app-e-ve-a-passagem.png
+  ✓ A Mãe acaba o biberão: 2 toque(s) · h2-08-a-mae-acaba-o-biberao.png
+  ✓ acabado num telemóvel, acaba no outro
+  história 2: 16 toques, 0 por resolver
+
+as histórias pedidas fazem-se do princípio ao fim
+capturas em /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/hist/1
+História 3: o bebé fica com tosse e 38,2 °C, e os pais preparam a chamada
+  ✓ Registar tosse: 6 toque(s) · h3-01-registar-tosse.png
+  ✓ Medir 38,2: 3 toque(s) · h3-02-medir-382.png
+  ✓ O aviso, com o botão de telefonar · h3-03-o-aviso-com-o-botao-de-telefonar.png
+  ✓ O Pai abre o que dizer ao telefone: 3 toque(s) · h3-04-o-pai-abre-o-que-dizer-ao-telefone.png
+  ✓ O resumo para a chamada · h3-05-o-resumo-para-a-chamada.png
+  ✓ Já passou: 2 toque(s) · h3-06-ja-passou.png
+  história 3: 14 toques, 0 por resolver
+
+História 4: a avó fica com o bebé uma tarde, só com a folha
+  ✓ Abrir a folha: 3 toque(s) · h4-01-abrir-a-folha.png
+  ✓ Escrever Biberão de 120 ml, sentado: 3 toque(s) · h4-02-escrever-biberao-de-120-ml-sentado.png
+  ✓ Escrever Ao colo, com a luz apagada: 3 toque(s) · h4-03-escrever-ao-colo-com-a-luz-apagada.png
+  ✓ Escrever Música baixinha: 3 toque(s) · h4-04-escrever-musica-baixinha.png
+  ✓ Escrever Mãe: 900 000 000: 3 toque(s) · h4-05-escrever-mae-900-000-000.png
+  ✓ A folha inteira · h4-06-a-folha-inteira.png
+  i altura da folha 975 px, ecrã 842 px, não passa para o lado
+  ✓ Partilhar: 1 toque(s) · h4-08-partilhar.png
+  ✓ Antes de sair, mostra tudo o que leva e pede confirmação · h4-09-antes-de-sair-mostra-tudo-o-que-leva-e-pede-confir.png
+  ✓ há um botão para confirmar e outro para desistir
+  história 4: 16 toques, 0 por resolver
+
+as histórias pedidas fazem-se do princípio ao fim
+capturas em /tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/hist/3
