@@ -2139,7 +2139,7 @@ function lgMerge(plan, nano) {
 const lgPlanOnce = (() => { let k = null, v = null, t = 0; return text => { if (k !== text || Math.abs(Date.now() - t) > 2000 /* also when the clock of the phone went back */) { v = lgPlan(text); k = text; t = Date.now(); } return v; }; })();
 const lgPlanCopy = text => { const p = lgPlanOnce(text); return typeof structuredClone === 'function' ? structuredClone(p) : JSON.parse(JSON.stringify(p)); };
 function lgIsLog(text, P) {
-  const n0 = nluHues(nluFlat(text), text), n = n0.replace(/\b(?:fall(?:en)?|fell) (?=asleep\b)/g, ''); // "had fallen asleep" is no fall
+  const n0 = (typeof nluHues === 'function' ? nluHues : x => x)(nluFlat(text), text), n = n0.replace(/\b(?:fall(?:en)?|fell) (?=asleep\b)/g, ''); // "had fallen asleep" is no fall
   if (P.intent === 'alarm' && n !== n0 && !NLU_CUES.alarm.some(([re]) => re.test(n)) && !NLU_CUES.fever[0][0].test(n)) return lgPlanOnce(text).recs.length > 0;
   if (P.intent === 'alarm' && LG_CALMED(text) && !NLU_CUES.alarm.some(([re]) => re.test(n.replace(LG_NOFEVER, ' ').replace(/\b(febre|febril|fever|fiebre|fievre)\b/g, ' ')))) return lgPlanOnce(text).recs.length > 0;
   if (P.intent === 'alarm' && NLU_CUES.alarm.some(([re]) => re.test(n))) return false;
