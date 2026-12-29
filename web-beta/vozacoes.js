@@ -386,6 +386,8 @@ function qtHold(r, o) {
    asked at once, and until it is answered nothing that was right is lost: the amount the milk had is kept in _ml0. vf0: the correction as it was */
 const qtNew = (q, text) => ({ k: 'feed', m: 'bottle', ml: qtMlOf(q), ts: Date.now(), _t: 1, _qt: text, _qn: 1 });
 const QT_DOSE = /\b(?:dose|doses|dosis)\b/, QT_UNITW = /\b(?:oz|ounces?|oncas?|onzas?|onces?|ml|mls|mililitros?|millilit\w*)\b/;
+// "a dose de fórmula foi 90 ml", "the milk dose was 90 ml": words about the milk or the bottle, never the dose heard of a medicine
+const QT_MILKW = /\b(?:leites?|leitinho|formulas?|formule|adaptado|materno|leches?|laits?|milk|maternizada|infantile|biberao|biberoes|biberons?|biberones|mamadeiras?|bottles?|bebeu|bebido|drank|drunk|drinks?|bebio|beber|a bu|bues?|boire)\b/;
 const qtNoName = (text, name, old) => QT_UNITW.test(mdFlat(name || '')) && !QT_UNITW.test(mdFlat(old || '')) || QT_DOSE.test(mdFlat(text)) && !mdNamed(text).list.some(m => !m.odd);
 function qtList(text, vf0) {
   const near = lgCtx && lgDraft.some(r => r.k === 'med'), A = qtRead(text), oz = near && A.length === 1 && A[0].u === 'oz' && !A[0].nm && qtBare(text) && !lgDraft.some(r => r.k === 'pump' || r.k === 'feed' && r.m === 'bottle'); if (oz) { lgDraft.push(qtNew(A[0], text)); mdCur = { bottle: lgDraft.length - 1, list: 1 }; mdAsk(); return true; } /* ("três onças" is no dose, and never part of the name of the medicine) */
@@ -393,7 +395,7 @@ function qtList(text, vf0) {
   const ask = i => { mdCur = { bottle: i, list: 1 }; mdAsk(); return true; }, put = (r, o) => { for (const k in r) delete r[k]; Object.assign(r, o); };
   // "a dose foi 2 onças", "a dose foi pouca", "2 onças": words about the dose, or an amount, are never the new name of a medicine
   const bad = D.filter(([r, o]) => r.k === 'med' && lgDraft.includes(r) && (r.name !== o.name ? qtNoName(text, r.name, o.name) : r.dose && r.dose !== o.dose && QT_DOSE.test(mdFlat(text)) && !mdNamed(text).list.some(m => !m.odd))); if (bad.length) { // (or only the dose is new: "a dose foi 5 mg")
-    let h = ''; for (const [r, o] of bad) { const d = r.dose; put(r, o); if (d && d !== o.dose) { r._mdx = h = d; delete r._mdh; } } // (what was heard is one more button, still to be chosen)
+    let h = ''; for (const [r, o] of bad) { const d = r.dose; put(r, o); if (d && d !== o.dose && !QT_MILKW.test(mdFlat(text))) { r._mdx = h = d; delete r._mdh; } } // (what was heard is one more button, still to be chosen)
     if (lgCtx.vfix) lgCtx.vfix--; lgSheet(); toast(h || QT_DOSE.test(mdFlat(text)) ? tr('Falta a dose. Escolhe-a no ecrã.') : tr('Não sei qual registo corrigir. Diz também o que foi, por exemplo «a fralda foi às dez».')); return true; }
   if (A.length !== 1 || A[0].nm) return done;
   for (const [r, o] of D) { const i = lgDraft.indexOf(r); if (i < 0) continue;
