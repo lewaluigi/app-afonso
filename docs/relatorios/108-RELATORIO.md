@@ -37,7 +37,7 @@ Ramo `guarda-108`. Nada foi enviado para o `main`, para os testes nem para o liv
 
 **Verificador independente.** Reprovou o `86ca2ec` por um ponto: uma temperatura por confirmar aparecia no relatório sem dia nem hora. Está corrigido no `fab26f5`, com um ensaio que falha no código antigo. O relatório dele está, sem alterações, em `108-verificacao-independente-1.md`.
 
-**GitHub.** @@GITHUB@@
+**GitHub.** «Verificar tudo» no commit `38e5d545f75e27ec0160676178cf3fa26594c133`, verde em todas as zonas: [52476485241](https://github.com/lewaluigi/app-afonso/actions/runs/52476485241). Emulador, no mesmo commit: [52481100988](https://github.com/lewaluigi/app-afonso/actions/runs/52481100988). Abre a página publicada, que ainda é a 105: prova o APK e os ensaios, e não os ecrãs da 108. Os commits seguintes do ramo só têm documentos.
 
 ## 3. Decisões tomadas e como se desfazem
 
