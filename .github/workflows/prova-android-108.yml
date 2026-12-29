@@ -45,8 +45,7 @@ jobs:
         run: |
           mkdir -p apks novo x86
           gh release download apk -R "$GITHUB_REPOSITORY" -p afonso.apk -D apks; gh release download emulador -R "$GITHUB_REPOSITORY" -p afonso-emulador-x86.apk -D apks
-          # sem o APK de ensaio ainda feito, só se afina o próprio ensaio (com o publicado no lugar dele): esse resultado não conta
-          gh run download "$APK_RUN" -R "$GITHUB_REPOSITORY" -n apk-novo -D novo && gh run download "$APK_RUN" -R "$GITHUB_REPOSITORY" -n apk-emulador-x86 -D x86 || { echo "::warning::APK DE ENSAIO AINDA NÃO EXISTE: esta corrida só afina o ensaio"; cp apks/afonso.apk novo/app-release.apk; cp apks/afonso-emulador-x86.apk x86/app-emulador.apk; }
+          gh run download "$APK_RUN" -R "$GITHUB_REPOSITORY" -n apk-novo -D novo && gh run download "$APK_RUN" -R "$GITHUB_REPOSITORY" -n apk-emulador-x86 -D x86 || { echo "::error::falta o APK de ensaio"; exit 1; }
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1); for f in apks/*.apk novo/*.apk x86/*.apk; do echo "$f $(sha256sum "$f" | cut -c1-16)"; "$AAPT" dump badging "$f" | grep -E "^package|native-code"; done
       # o Android 6 do emulador traz o WebView 44, de 2015; num telemóvel ele atualiza-se pela loja. Este é o 101, tirado de uma imagem oficial do Android, com a mesma assinatura
       - name: WebView 101 para o Android 6

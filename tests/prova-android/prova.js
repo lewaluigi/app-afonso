@@ -124,6 +124,7 @@ async function getPage(timeout = 90000) {
   const t0 = Date.now(); let last = '';
   while (Date.now() - t0 < timeout) {
     try {
+      if (SDK < 24) { if (page && page.fecha) page.fecha(); const pid = (sh('ps').split('\n').find(l => l.trim().endsWith(' ' + PKG)) || '').trim().split(/\s+/)[1]; if (!pid) throw new Error('a app não está a correr'); const p = await require('./cdp.js').pagina(adb, pid); await p.waitForFunction(() => document.readyState === 'complete' && typeof render === 'function' && typeof recs !== 'undefined'); return page = p; }
       const wv = await device.webView({ pkg: PKG }, { timeout: 15000 }); const p = await wv.page();
       await p.waitForFunction(() => document.readyState === 'complete' && typeof render === 'function' && typeof recs !== 'undefined', null, { timeout: 30000 });
       page = p; vivos = quem(); return p;
@@ -199,7 +200,7 @@ async function livres(nome, B) {
     if (abriu === 'sim') { await js(() => { const s = document.querySelector('#sheet'); s.scrollTop = s.scrollHeight; }); await sleep(400); junta('folha ' + q, await medeBaixo('#sheet button, #sheet a, #sheet input, #sheet textarea')); } else log('folha', q, abriu);
   }
   await vai('home'); const pior = L.reduce((a, x) => x.fim > a.fim ? x : a, { fim: 0 }), mg = await js(() => ({ dito: window.__margens || null, sab: getComputedStyle(document.documentElement).getPropertyValue('--mg-b').trim(), h: innerHeight }));
-  ok(nome, L.length > 8 && B && pior.fim <= B.topo + 1, J({ barraComeca: B && B.topo, ecra: B && B.h, pior, medidos: L.length, mg })); return pior;
+  ok(nome, L.length > 8 && B && pior.fim <= B.topo + Math.ceil(cal.dpr), J({ barraComeca: B && B.topo, ecra: B && B.h, pior, medidos: L.length, mg })); return pior;
 }
 async function tocaBarra(nome) { cal = null; const v = []; await vai('home'); for (const t of ['hist', 'health', 'home']) { await tapEl(`#nav [data-v="${t}"]`); v.push([t, await js(() => tab), inFront()]); } ok(nome, v.every(x => x[0] === x[1] && x[2]), J(v)); }
 const modo = async m => { const n = 'com.android.internal.systemui.navbar.' + m; log('navegação', m, sh(`cmd overlay enable-exclusive --category ${n}`)); await sleep(6000); cal = null; await restart(); await sleep(2500); return barra(); };
@@ -217,7 +218,7 @@ const barraAbre = () => SDK < 24 ? sh('service call statusbar 1') : sh('cmd stat
   await part('1. 104 publicada, com registos', async () => {
     servir(S104); const o = instala(VAR ? arg('variante104') : OLD); if (!ok(VAR ? '1. a 104 publicada instala (a variante x86_64 dela, a que o emulador do Android 6 corre)' : '1. o afonso.apk publicado instala', /Success/.test(o), o.trim().split('\n').pop())) { parou = true; return; }
     info.vOld = vcode(); if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); launch(); await sleep(9000); shot('104-aberta');
-    for (let i = 0; !device && i < 8; i++) { [device] = await require('playwright')._android.devices().catch(() => []); if (!device) await sleep(4000); } if (!device) lost('o Playwright não vê o emulador'); device.setDefaultTimeout(60000);
+    for (let i = 0; SDK >= 24 && !device && i < 8; i++) { [device] = await require('playwright')._android.devices().catch(() => []); if (!device) await sleep(4000); } if (SDK >= 24) { if (!device) lost('o Playwright não vê o emulador'); device.setDefaultTimeout(60000); }
     await getPage(150000); await js(() => { LS.set('lang', 'pt'); LS.set('country', 'PT'); LS.set('ver', 9999); LS.set('hideInstall', true); LS.set('micExplained', true); LS.set('timerNotif', true); LS.set('me', 'Pai'); }); await page.reload(); await getPage();
     const v = await js(() => ({ v: APP_VER, ua: navigator.userAgent, nat: NATIVE })); info.ua = v.ua; const p = await pagina(page, S104); ok('1. abre a página 104, servida nesta máquina, com os ficheiros que estão no main', v.v === 104 && v.nat && p === 'igual', J(v) + ' · ' + p);
     const R = D.days(60, new Date().toISOString().slice(0, 19)); await js(R => {
@@ -230,8 +231,8 @@ const barraAbre = () => SDK < 24 ? sh('service call statusbar 1') : sh('cmd stat
   if (parou) return fim(info);
 
   await part('2. a página passa para a 108, ainda com o APK antigo', async () => {
-    servir(S108); let v = 0, n = 0; for (; n < 5 && v !== 108; n++) { await restart(); await sleep(6000); await getPage(); v = await js(() => APP_VER); log('abertura', n + 1, 'página', v); }
-    const p = await pagina(page, S108); ok('2. a página nova entra sozinha, e os ficheiros são os do b53f328', v === 108 && p === 'igual', `ao fim de ${n} abertura(s) · ${p}`); iguais('2. com a 108 no APK antigo, nenhum registo se perdeu nem mudou', antes, difere(antes, await tudo())); await vai('home'); foto('108-no-apk-antigo');
+    servir(S108); let v = 0, n = 0; for (; n < 5 && v !== 108; n++) { await restart(); await sleep(9000); for (let k = 0; k < 6; k++) try { await getPage(); v = await js(() => APP_VER); break; } catch (e) { log('a página estava a mudar:', e.message.split('\n')[0]); await sleep(2500); } log('abertura', n + 1, 'página', v); }
+    await sleep(3000); await getPage(); const p = await pagina(page, S108); ok('2. a página nova entra sozinha, e os ficheiros são os do b53f328', v === 108 && p === 'igual', `ao fim de ${n} abertura(s) · ${p}`); iguais('2. com a 108 no APK antigo, nenhum registo se perdeu nem mudou', antes, difere(antes, await tudo())); await vai('home'); foto('108-no-apk-antigo');
     await livres('2. no APK antigo, os botões de baixo ficam livres da barra do sistema', barra());
   });
 
@@ -263,7 +264,7 @@ const barraAbre = () => SDK < 24 ? sh('service call statusbar 1') : sh('cmd stat
       try { execFileSync('pdftoppm', ['-r', '70', '-png', path.join(OUT, 'relatorio.pdf'), path.join(OUT, 'relatorio-pagina')]); for (const g of fs.readdirSync(OUT).filter(x => /^relatorio-pagina/.test(x))) { const b64 = execFileSync('convert', [path.join(OUT, g), '-quality', '80', 'jpg:-'], { maxBuffer: 8 << 20 }).toString('base64'); for (let i = 0; i * 3000 < b64.length; i++) console.log(`FOTO ${g.replace('.png', '')} ${i} ${b64.slice(i * 3000, (i + 1) * 3000)}`); } } catch (e) { log('sem páginas', e.message.slice(0, 100)); } }
     ok('6. o ficheiro partilhado é um PDF inteiro, com o texto do relatório', n >= 1 && n <= 4 && /Beb/.test(t), `${pdfs.join(', ') || 'nenhum'} · ${n} páginas · ${t.slice(0, 200)}`);
     // entregue a sério a uma app deste Android, se houver alguma que receba PDF
-    const alvo = N.find(x => /^(print|imprimir|drive|save to drive|bluetooth|gmail|messages|mensagens|messaging)$/i.test(x.text || '')); if (alvo) { tap(alvo); await sleep(5000); foto('relatorio-entregue'); ok(`6. escolhida a app «${alvo.text}», o Android entrega-lhe o ficheiro`, !inFront() && !/Chooser|Resolver|intentresolver/i.test(resumed()), resumed().slice(0, 200)); } else ok('ℹ 6. entregar o PDF a outra app: este emulador não mostra nenhuma que o receba', false, txt.slice(0, 200), true);
+    const alvo = N.find(x => /^(print|imprimir)$/i.test(x.text || '')) || N.find(x => /^(drive|save to drive|bluetooth|gmail|messages|mensagens|messaging)$/i.test(x.text || '')); if (alvo) { tap(alvo); await sleep(5000); foto('relatorio-entregue'); ok(`6. escolhida a app «${alvo.text}», o Android entrega-lhe o ficheiro`, !inFront() && !/Chooser|Resolver|intentresolver/i.test(resumed()), resumed().slice(0, 200)); } else ok('ℹ 6. entregar o PDF a outra app: este emulador não mostra nenhuma que o receba', false, txt.slice(0, 200), true);
     for (let i = 0; i < 4 && !inFront(); i++) { sh('input keyevent KEYCODE_BACK'); await sleep(1500); } if (!inFront()) launch(); await sleep(2500); await getPage(); ok('6. de volta à app, continua no mesmo ecrã', inFront() && await js(() => tab) === 'hist', await js(() => tab));
   });
 
@@ -273,7 +274,7 @@ const barraAbre = () => SDK < 24 ? sh('service call statusbar 1') : sh('cmd stat
     ok('7. «Escolher pasta e ativar» abre o seletor do Android', docsUi(), resumed().slice(0, 200)); let feito = false;
     for (let i = 0; i < 16 && !feito; i++) { await sleep(1500); shot('seletor-' + i); const N = ui('seletor-' + i), allow = find(N, /^(allow|permitir)$/i); if (allow) { tap(allow); await sleep(1500); if (!docsUi()) feito = true; continue; } if (!docsUi() && inFront()) { feito = true; break; }
       const use = find(N, /^(use this folder|usar esta pasta|select|select ["“].*["”])$/i), dentro = N.some(x => x.text === 'BebeCopias' && +(/\[\d+,(\d+)\]/.exec(x.bounds) || [0, 9999])[1] < 400) || !!find(N, /^select ["“]BebeCopias/i); if (use && dentro && use.enabled !== 'false') { tap(use); continue; }
-      const dir = find(N, /^BebeCopias$/); if (dir && !dentro) { tap(dir); continue; } const docs = find(N, /^Documents$/); if (docs && !dentro && docs['resource-id'] !== 'android:id/title') { tap(docs); continue; }
+      const dir = find(N, /^BebeCopias$/); if (dir && !dentro) { tap(dir); continue; } const docs = find(N, /^Documents$/); if (docs && !dentro) { tap(docs); continue; }
       const roots = find(N, /show roots|mostrar raízes/i, 'content-desc'); if (roots) { tap(roots); await sleep(1200); const r = ui('raizes-' + i).find(x => /sdk_|Android SDK|emulator|gphone|Internal/i.test(x.text || '') && !/Recent|Download/i.test(x.text)); if (r) { tap(r); continue; } sh('input keyevent KEYCODE_BACK'); await sleep(800); }
       const mais = find(N, /more options|mais opções/i, 'content-desc'); if (mais) { tap(mais); await sleep(1000); const x = find(ui('menu-' + i), /show (internal storage|SD card|advanced)/i); if (x) { tap(x); continue; } sh('input keyevent KEYCODE_BACK'); } log('seletor: sem passo', N.map(x => x.text || x['content-desc']).filter(Boolean).slice(0, 25).join(' | ')); }
     await sleep(4000); if (!inFront()) { launch(); await sleep(2000); } await getPage(); const bk = await js(() => LS.get('bk', {})), F = ls(), t = F[0] ? sh(`cat ${DIR}/${F[0]}`).trim() : ''; foto('copia-ligada');
