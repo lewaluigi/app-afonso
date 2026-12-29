@@ -2139,8 +2139,8 @@ function lgMerge(plan, nano) {
 const lgPlanOnce = (() => { let k = null, v = null, t = 0; return text => { if (k !== text || Math.abs(Date.now() - t) > 2000 /* also when the clock of the phone went back */) { v = lgPlan(text); k = text; t = Date.now(); } return v; }; })();
 const lgPlanCopy = text => { const p = lgPlanOnce(text); return typeof structuredClone === 'function' ? structuredClone(p) : JSON.parse(JSON.stringify(p)); };
 function lgIsLog(text, P) {
-  const n = nluFlat(text).replace(/\b(?:fall(?:en)?|fell) (?=asleep\b)/g, ''); // "had fallen asleep" is no fall
-  if (P.intent === 'alarm' && n !== nluFlat(text) && !NLU_CUES.alarm.some(([re]) => re.test(n)) && !NLU_CUES.fever[0][0].test(n)) return lgPlanOnce(text).recs.length > 0;
+  const n0 = nluHues(nluFlat(text), text), n = n0.replace(/\b(?:fall(?:en)?|fell) (?=asleep\b)/g, ''); // "had fallen asleep" is no fall
+  if (P.intent === 'alarm' && n !== n0 && !NLU_CUES.alarm.some(([re]) => re.test(n)) && !NLU_CUES.fever[0][0].test(n)) return lgPlanOnce(text).recs.length > 0;
   if (P.intent === 'alarm' && LG_CALMED(text) && !NLU_CUES.alarm.some(([re]) => re.test(n.replace(LG_NOFEVER, ' ').replace(/\b(febre|febril|fever|fiebre|fievre)\b/g, ' ')))) return lgPlanOnce(text).recs.length > 0;
   if (P.intent === 'alarm' && NLU_CUES.alarm.some(([re]) => re.test(n))) return false;
   const recs = lgPlanOnce(text).recs;
@@ -2383,7 +2383,7 @@ function lgwNext1() {
   const total = Math.min(LGW_MAX, lgW.n + pend.length - (a.group ? a.group.length : 1)), r = lgDraft[a.i];
   const q = lgwQ(a), opts = lgwLikely(a), free = a.f === 'food' || a.f === 'dose';
   const ctx = a.group ? '' : lgDraft.length > 1 || a.f === 'pick' || a.f === 'kind' ? lgLine(r) : '';
-  openSheet(`<h3>${esc(q)}<button class="btn sm" data-a="close">Cancelar</button></h3>
+  openSheet(`<h3>${esc(q)}<button class="btn sm" data-a="close">Cancelar</button></h3>${lgFeverHtml()}
     ${ctx ? `<p class="mute lgwctx" style="margin-top:0" data-t>${esc(ctx)}</p>` : ''}
     <div class="row lgwopts">${opts.map(([v, l]) => `<button class="btn" data-a="lgwans" data-v="${esc(String(v))}">${esc(l)}</button>`).join('')}</div>
     ${a.group ? `<button class="btn sm" style="margin-top:.5rem" data-a="lgwsplit">Escolher em separado</button>` : ''}
@@ -2558,6 +2558,14 @@ function lgYesNo(text) {
 }
 
 // ---------- the confirmation sheet: every record, the words as heard (to fix and read again), "Percebi mal" ----------
+// A high temperature said in the middle of other things: who to call is seen at once, above the list, which stays whole and asks for nothing more (T-108s).
+// From when, as in the guide: 38 °C under 3 months, or with no date of birth; 39 °C after that. A temperature of more than a day ago is only a record.
+function lgFever() { const a = ageDays(), lim = a == null || a < 91 ? 38 : 39; return lgDraft.find(r => r.k === 'temp' && !r._unk && r.c >= lim && msTempOk(r.c) && Date.now() - (r.ts || Date.now()) < DAY) || null; }
+const lgFeverText = () => tx('Se o bebé parecer doente ou for uma emergência, liga já para o {a}.', { a: EM().e });
+function lgFeverHtml() {
+  if (!lgFever()) return ''; const c = EM();
+  return `<div class="alert red" id="lgfever" role="alert"><b data-notr>${esc(lgFeverText())}</b><div class="row"><a class="btn red" style="flex:1" href="tel:${c.e}" data-notr>${esc(tr('Ligar ' + c.e))}</a>${c.health ? `<a class="btn red" style="flex:1" href="tel:${c.health[1].replace(/\D/g, '')}" data-notr>${esc(c.health[0] === c.health[1] ? c.health[0] : c.health[0] + ' · ' + c.health[1])}</a>` : ''}</div></div>`;
+}
 function lgSheet() {
   if (!lgDraft.length && lgCtx && mdMissing().length) { mdGate(); return; } // no record at all, but a medicine was named
   if (!lgDraft.length) { document.body.classList.remove('open'); if (lgCtx && lgCtx.text) toast('Não percebi nenhum registo'); return; }
@@ -2567,7 +2575,7 @@ function lgSheet() {
     const [a, b] = lgNoStart(r) ? [tr('Acordou'), ''] : describe(r.k === 'med' ? mdShow(r) : r), hq = [r._dq ? tr('Falta a dose. Confirma antes de guardar') : '', r._hq ? tx(LG_WHY[r._hq.why] || LG_WHY.nonum, { a: r._hq.why === 'nonum' ? tr('agora') : hm(r._upd ? r.end : r.ts) }) : '', r._hv ? (r._hv.f === 'nano' ? tr('Só a compreensão avançada encontrou este registo: confirma') : r._hv.f === 'pick' ? tr('As duas leituras não concordam: confirma') : r._hv.f === 'dup' ? tr('Pode ser o mesmo registo que o outro a amarelo: se for, apaga um') : r._hv.f === 'which' ? tr('Este valor é de qual registo? Confirma') : r._hv.f === 'med' ? tr('Isto pode ser um medicamento, e não leite: confirma') : r._hv.f === 'alt' ? tr('Pode ser mais um registo: se não for, apaga') : r._hv.f === 'word' ? '' : tx('Valor deduzido do que ouvi: confirma {a}', { a: r._hv.f === 'each' ? tx('{a} minutos cada', { a: r._hv.v }) : r._hv.v + ' ml' })) : '', typeof msNote === 'function' ? msNote(r) : ''].filter(Boolean).join(' · ');
     return `<div class="lgrow${r._hq ? ' lghq' : hq ? ' lghv' : ''}${lgHue(r)}" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${r.k === 'growth' ? ic('growth') : icR(r)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span>${hq ? `<small class="lgwhy">${esc(hq)}</small>` : ''}</button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; };
   const u = lgDraft.length - n, over = mdOverNow(); // (what was said and is in no record: rede.js)
-  openSheet(`<h3>${!n ? 'Não percebi nenhum registo' : talk ? 'Confirma o que percebi' : n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`}<button class="btn sm" data-a="close">Cancelar</button></h3>
+  openSheet(`<h3>${!n ? 'Não percebi nenhum registo' : talk ? 'Confirma o que percebi' : n === 1 ? 'Percebi 1 registo' : `Percebi ${n} registos`}<button class="btn sm" data-a="close">Cancelar</button></h3>${lgFeverHtml()}
     ${talk && n ? `<p class="lgsum" data-t>${esc(lgSummary())}</p>` : ''}
     ${u ? `<p class="mute lgunkn" style="margin-top:0">${u === 1 ? '1 parte ficou por perceber' : tx('{n} partes ficaram por perceber', { n: u })}</p>` : ''}
     ${t ? `<div class="lghd"><div class="lgheard" data-notr aria-label="O que foi dito">${lgHeard(t)}</div><button class="btn sm" data-a="lgedtx">Corrigir o texto</button></div><div class="lgtx" hidden><textarea id="lgtext" rows="${t.length > 200 ? 6 : 2}" maxlength="6000" aria-label="O que foi dito" data-notr>${esc(t)}</textarea><button class="btn sm" data-a="lgreread">Voltar a ler</button></div>` : ''}
@@ -2580,7 +2588,7 @@ function lgSheet() {
     <div class="row" style="margin-top:.6rem;justify-content:space-between;align-items:center"><small class="mute" style="flex:1">${n ? 'Toca num registo para o corrigir. Confirma as horas.' : 'Toca em Registar para dizer o que foi.'}</small>${n && typeof VC_ON === 'function' && VC_ON() && lgCtx && lgCtx.voice ? '<button class="btn sm" data-a="vfmic">Corrigir a falar</button> ' : ''}<button class="btn sm" data-a="lgwrong">Percebi mal</button></div>`);
   if ($('#valive')) vaDraw();
   if (lgHands()) {
-    const said = (!n ? tr('Não percebi nenhum registo') + '. ' : '') + lgDraft.map(r => r._unk ? tx('Não percebi: «{a}»', { a: r.text }) : r._upd ? tr('Acordou') + ' ' + tx('às {a}', { a: hm(r.end) }) : lgSpoken(r) + (r._hv && r._hv.f === 'med' ? '. ' + tr('Isto pode ser um medicamento, e não leite: confirma') : '')).join('. ') + (over.length ? '. ' + mdOverText(over) : '') + (n ? '. ' + tr('Guardo?') : '');
+    const said = (lgFever() ? lgFeverText() + ' ' : '') + (!n ? tr('Não percebi nenhum registo') + '. ' : '') + lgDraft.map(r => r._unk ? tx('Não percebi: «{a}»', { a: r.text }) : r._upd ? tr('Acordou') + ' ' + tx('às {a}', { a: hm(r.end) }) : lgSpoken(r) + (r._hv && r._hv.f === 'med' ? '. ' + tr('Isto pode ser um medicamento, e não leite: confirma') : '')).join('. ') + (over.length ? '. ' + mdOverText(over) : '') + (n ? '. ' + tr('Guardo?') : '');
     lgSay(said).then(() => { if (!n || !lgDraft.length || !document.body.classList.contains('open') || !$('#sheet [data-a="lgsave"]')) return; micStart({ btn: null, input: null, quiet: true, onEnd: lgHandsEnd }); });
   }
 }

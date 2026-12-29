@@ -567,23 +567,62 @@ const HURT_GAP = /^,?(?: (?:e|and|y|et|mas|but|pero|mais))?(?: (?:tem|esta|ta|os
 const HURT_LIMP = /(?<![a-z0-9'-])((?:(?:muito|mesmo|tao|tod[oa]s?|bem|very|really|so|all|completely|muy|tan|tres|tout|toute|vraiment|tellement)(?:,? ))*)(moles?|molinh[oa]s?|prostrad[oa]|flacid[oa]s?|floj[oa]s?|flojit[oa]s?|floppy|limp|mous?|molles?|flasques?|amorphe|inerte|desfalecid[oa])(?![a-z0-9'-])/g;
 const HURT_BE = new RegExp("(?<![a-z0-9'])(?:" + NLU_HURT.state + "|(?:ha )?(?:tem|tenho|tiene|tengo|has|have|a) (?:o |a |el |la |le |l')?(?:bebe|corpo|cuerpo|body|corps|menin[oa]|filh[oa])|(?:vejo|achei|vi|senti|encontrei)-?[oa]?|ache[iy]|veio|vino|came|chegou|llego|arrived|esteve)(?![a-z0-9'])");
 const HURT_BODY = /(?<![a-z0-9'])(?:bebe|baby|nenem|menin[oa]|filh[oa]|ele|ela|nin[oa]|hij[oa]|ella|he|she|il|elle|corpo|corpinho|cuerpo|body|corps|bracos?|pernas?|pernin\w+|arms?|legs?|brazos?|piernas?|bras|jambes?|cabeca|cabeza|head|tete)(?![a-z0-9'])/;
+// ---------- whose colour it is, and the signs seen on the body (T-108s) ----------
+// Skin, lips, face, tongue, hands or feet that are blue, purple or grey are always the emergency number: the guide has no source that says when
+// blue hands and feet are nothing to worry about, so they count too. "Eyes closed and limp" with no verb is the same sign as with one.
+const NLU_BODY = {
+  col: "(?:rox(?:inh)?[oa]s?|roxead[oa]s?|arroxead[oa]s?|azu(?:l|is|les)|azul(?:ad|inh)[oa]s?|azulit[oa]s?|cinzent[oa]s?|cinzentinh[oa]s?|cinzas?|acinzentad[oa]s?|violace[oa]s?|cianotic[oa]s?|blue|bluish|blueish|purple|purplish|gr[ae]y|gr[ae]yish|morad[oa]s?|moradit[oa]s?|amoratad[oa]s?|gris(?:es?|ace[oa]s?|atres?)?|violetas?|bleu(?:e?s?|tee?s?|atres?)|violet(?:te)?s?|violacee?s?)",
+  part: "(?:pele|pelezinha|skin|piel|peau|labios?|labiozinhos|lips?|levres?|cara|carinha|carita|rosto|face|visage|boca|boquinha|mouth|bouche|lingua|lengua|tongue|langue|unhas?|nails?|unas|ongles?|ma(?:o|os|ozinhas?)|mano?s|manitas|hands?|mains?|pes|pezinhos|pe|feet|foot|pies|piecitos|pieds?|petons|dedos?|dedinhos|deditos|fingers?|toes?|doigts?|orteils?|corpo|corpinho|cuerpo|corps)",
+  link: "(?: (?:d[aeo]s?|del[ea]s?|del|of|du|the|his|her|bebe|baby|menin[oa]|filh[oa]|nin[oa]|el[ea]s?|a|e|y|et|and|os|as|o|el|la|los|las|les?|ses|esta|estao|estava|estavam|estan|estaba|estaban|ta|tao|tava|tavam|ficou|ficaram|ficar|fica|ficam|continuam?|parece[mn]?|acho|que|se|le|ve|ven|ha[ns]?|puesto|puso|pusieron|sont|est|etait|etaient|deviennent|devient|devenue?s?|semblent?|is|are|was|were|has|have|had|gone|went|going|turned|turning|look|looks|looking|getting|com|con|cor|color|colour|um|uma|un|une|bit|all|very|muito|muy|tres|meio|pouco|poco|peu|bocado|tod[oa]s?|toute?s?|demasiado|trop|too|quase|hoje|agora|now|today|ahora|hoy|maintenant|fri[oa]s?|cold|froide?s?|gelad[oa]s?|" + 'PART' + ")){0,8},?",
+  // what has a colour of its own: furniture, clothes, toys, the walls, and the eyes
+  thing: "(?:sofas?|canapes?|couch|settee|cadeir\\w+|chairs?|highchair|sillas?|sillitas?|sillon|chaises?|transats?|fauteuil|poltrona|espreguicadeira|camas?|beds?|cots?|cribs?|cunas?|lits?|berceau|berco|carrinhos?|prams?|strollers?|pushchairs?|buggy|cochecitos?|carritos?|poussettes?|carros?|cars?|coches?|voitures?|parede|paredes|walls?|pared|murs?|quarto|room|cuarto|habitacion|chambre|casa|house|maison|portas?|doors?|puertas?|portes?|mantas?|mantinhas?|blankets?|mantitas?|couvertures?|lencol|lencois|sheets?|sabanas?|draps?|almofadas?|pillows?|cushions?|cojin|cojines|coussins?|tapetes?|rugs?|alfombras?|tapis|toalhas?|towels?|toallas?|serviettes?|cortinas?|curtains?|rideaux|roupas?|clothes|ropa|vetements?|bodies|babygrows?|bodysuits?|onesies?|sleepsuits?|pijamas?|pyjamas?|vestidos?|dress|dresses|robes?|calcas|calcoes|trousers|pantalon(?:es)?|camisolas?|camisas?|camisetas?|shirts?|t-shirts?|tops?|jumpers?|jerseys?|pulls?|casacos?|coats?|jackets?|abrigos?|manteaux?|gorros?|hats?|bonnets?|chapeus?|chapeaux?|luvas?|gloves?|mittens?|guantes?|gants?|meias?|meinhas?|socks?|calcetin(?:es)?|chaussettes?|sapatos?|sapatinhos|shoes?|zapatos?|chaussures?|chaussons?|chuchas?|chupetas?|dumm(?:y|ies)|pacifiers?|chupetes?|tetines?|sucettes?|babetes?|bibs?|baberos?|bavoirs?|fraldas?|nappy|nappies|diapers?|panal|panales|couches?|brinquedos?|toys?|juguetes?|jouets?|peluches?|teddy|teddies|doudous?|bolas?|balls?|pelotas?|balles?|ballons?|bal(?:ao|oes)|balloons?|globos?|livros?|books?|libros?|livres?|copos?|cups?|vasos?|verres?|bacias?|banheiras?|bathtubs?|baneras?|baignoires?|garrafas?|bottles?|frascos?|botellas?|bouteilles?|biberoes|biberao|biberon(?:es|s)?|mamadeiras?|caixas?|box|boxes|cajas?|boites?|tampas?|lids?|tapas?|sacos?|bags?|bolsas?|sacs?|mochilas?|telemovel|celular|phones?|movil|telephone|termometros?|thermometers?|thermometres?|bombas?|pumps?|ceu|sky|cielo|ciel|mar|sea|luz|lights?|luces|lumiere|tinta|tintas|paint|pintura|peinture|canetas?|pens?|lapis|temas?|themes?|fundo|background|ecra|screen|pantalla|ecran|bot(?:ao|oes|on|ones)|buttons?|boutons?|linhas?|riscas?|lines?|stripes?|rayas?|lignes?|(?<=(?:^| )(?:o|os|um|uns|el|los|un|unos|le|les|du|des|meu|seu) )body?s?)",
+  eyes: "(?:olhos|olhinhos|eyes|ojos|ojitos|yeux)"
+};
+NLU_BODY.link = NLU_BODY.link.replace('PART', NLU_BODY.part);
+{ const B = NLU_BODY, limp = "(?:moles?|molinh[oa]s?|prostrad[oa]|flacid[oa]|floj[oa]|flojit[oa]|floppy|limp|mou|molle|flasque|amorphe|inerte)", more = "|" + B.part + B.link + " " + B.col + "|" + B.col + " (?:skin|lips?|face|mouth|tongue|hands?|feet|foot|fingers?|toes?|nails?)|" + B.col + " (?:a volta d[ao]s?|em redor d[ao]s?|around (?:the |his |her )?|alrededor de (?:la|los)|autour d(?:e la|es)) ?(?:boca|labios|mouth|lips|bouche|levres)"
+    + "|" + B.eyes + " (?:(?:sempre|meio|semi|estao|esta|are|sont|estan|tod[oa]s?|bem) ){0,2}(?:semi)?(?:fechad|cerrad|closed|shut|ferme)\\w*,?(?: (?:e|and|y|et|esta|ta|is|est|ele|ela|he|she|il|elle|muito|very|muy|tres|tout|toute|all|todo|toda)){0,4} " + limp + "(?! (?:de|com|with|from) (?:sono|sleep|sueno|sommeil))";
+  const g = NLU_HURT.re.find(x => x[0] === 'grave'); g[1] = new RegExp(g[1].source.replace(/\)\(\?!\[a-z0-9\]\)$/, () => more + ')(?![a-z0-9])'), 'g');
+  // the soft spot, sunken or bulging: who to call, wherever in the sentence it is said, and it stays written ("no bottle today. his soft spot is sunken")
+  const font = "(?:molei\\w+|moller\\w+|fontan\\w+|soft spots?)", how = "(?:afundad|encovad|fund[ao]|metid[ao] para dentro|salient|inchad|abaulad|tens[ao]|sunken|sunk|sinking|dipped|bulg|swollen|raised|hundid|abultad|hinchad|bombad|creus|enfonc|bomb|gonfl|saillant)\\w*";
+  NLU_HURT.re.push(['sign', new RegExp("(?<![a-z0-9'])(?:" + font + "(?: (?!(?:nao|no|not|nunca|never|sem|sin|without|sans|pas|nem|ni|isn'?t|n'\\w+|ne|nada)(?![a-z']))[a-z']+){0,5}? " + how + "|(?:sunken|bulging|swollen) " + font + ")(?![a-z0-9])", 'g')]);
+  const D = "(?:(?:o|a|os|as|um|uma|the|this|that|his|her|its|my|our|an|el|la|los|las|un|una|su|sus|mi|le|les|une|son|sa|ses|ma|mon|mes|notre|seu|sua|meu|minha|noss[oa]|ess[ea]s?|est[ea]s?|aquel[ea]s?|ce|cette) |l')", A = "(?:nov[oa]s?|new|nuev[oa]s?|nouve(?:au|lle)s?|velh[oa]s?|old|viej[oa]s?|vieux|vieille|pequen[oa]s?|grande?s?|little|big|small|petite?s?|outr[oa]s?|other|bonit[oa]s?)",
+    C = "(?:e|es|is|are|sao|son|est|sont|era|eram|was|were|esta|estao|estava|ta|tao|estan|ficou|parece|looks?)", V = "(?:muito|mesmo|tod[oa]|all|very|really|muy|tres|tout|toute|meio|um pouco|mais|more|cor|de cor|azul|cinzent[oa]|blue|bleue?|gris|dark|light|e|and|y|et)", of = "(?: (?:d[aeo]s?|del?|du|of) (?:" + D + ")?[a-z'-]+| del[ea]s?)?",
+    start = "(?:^|[.;:,!?\\n]|(?<![a-z])(?:e|and|y|et|mas|but|pero|mais|porque|because|que|that|agora|now|ahora|maintenant|hoje|today|hoy|afinal|\\d+h?\\d*)(?= )) *", eyeCol = "(?:azu(?:l|is|les)|blue|bleus?|cinzentos|cinza|gr[ae]y|gris)", away = "(?<!(?:^|[^a-z])(?:n[ao]s?|num|numa|em|on|in|at|en|dans|sur|d[ao]s?|de|del|from|off|du|des|pel[ao]s?|under|sob|ao|al|au) (?:" + D + "){0,2}(?:" + A + " )?)";
+  const said = (t, c) => [start + "(?:" + D + "){0,2}(?:" + A + " )?" + t + "(?: " + A + ")?" + of + "(?: " + A + ")? " + C + "(?: " + V + ")* (?=" + c + "(?![a-z]))", "(?<![a-z'-])" + away + t + "(?: " + A + ")?(?:" + of + ")? (?=" + c + "(?![a-z]))"];
+  NLU_BODY.own = [...said(B.thing, B.col), ...said(B.eyes, eyeCol)].map(x => new RegExp(x, 'g'));
+  NLU_BODY.en = new RegExp("(?<!(?<![a-z])(?:he|she|baby|he's|she's|baby's|is|was|turned|turning|went|gone|looks|looking|all|skin|lips|face|hands|feet|mouth|tongue) )(?<![a-z'-])(blue|purple|gr[ae]y)(?= (?:" + A + " )?(?:" + B.thing + "|eyes)(?![a-z]))", 'g');
+  NLU_BODY.not = new RegExp("(?<![a-z'])(?:nao|no|not|nunca|never|isn'?t|aren'?t|n'est pas|n'est plus|ne sont pas|ne sont plus|pas|plus)(?: (?:" + C.slice(3, -1) + "|se|puso|ficaram|turned|gone|nada|" + V.slice(3, -1).replace(/\|e\|and\|y\|et$/, '') + "))* (" + B.col + "(?:,? (?:nem|ni|or|nor|ou|o) " + B.col + ")*)(?![a-z])(?![^.;!\\n]*\\?)", 'g');
+  NLU_BODY.starts = new RegExp('^(?:' + B.part + '|' + B.eyes + ') '); NLU_BODY.any = new RegExp("(?<![a-z])" + B.col + "(?![a-z])", 'g'); NLU_BODY.at = new RegExp(B.col, 'y'); }
+// The text with the colours that belong to a thing ("o sofá é azul", "a blue blanket"), or that were denied ("a pele não está azul"), blotted out; every letter stays in its
+// place. In doubt a colour is the baby's: after "na cadeira", "do sofá", or with nobody named.
+function nluTint(f) {
+  if (!f.match(NLU_BODY.any)) return f; const blot = (s, i, k) => s.slice(0, i) + 'x'.repeat(k) + s.slice(i + k);
+  for (const re of NLU_BODY.own) for (const m of f.matchAll(re)) { const at = m.index + m[0].length; NLU_BODY.at.lastIndex = at; const c = NLU_BODY.at.exec(f); if (c) f = blot(f, at, /^[a-z]*/.exec(f.slice(at))[0].length); }
+  for (const m of f.matchAll(NLU_BODY.en)) f = blot(f, m.index, m[1].length);
+  for (const m of f.matchAll(NLU_BODY.not)) f = blot(f, m.index + m[0].length - m[1].length, m[1].length);
+  return f;
+}
+const nluLetters = s => String(s || '').normalize('NFC').replace(/[^]/g, c => c === '’' ? "'" : (nluFlat(c) || ' ').charAt(0));
+// For the words of alarm that are looked for one by one: when no colour in the sentence is the baby's, none is left in n (the same sentence, already flattened)
+function nluHues(n, raw) { const f = nluLetters(raw), g = nluTint(f); return g === f || g.match(NLU_BODY.any) ? n : n.replace(NLU_BODY.any, x => 'x'.repeat(x.length)); }
+
 /* What is soft here is the poo, in the way people describe it ("cocó castanho mole", "caca pâle et mou", "kaka marron mou"): the poo word and, right after it, only colours, looks and hesitations.
    After an "e", only when a colour came before it, and never with "muito": "fez cocó e muito mole" is still the baby. And "ma mou" is "mamou", said with a stop in the middle (in French "mou" never comes after "ma"). */
 const HURT_UM = '(?:h?u+m+|a+h+n*|e+h+|euh+|uh+|e+r+m*|ben|bah|tipo|pues|like|well)', HURT_LOOK = '(?:castanh[oa]s?|marrom|marrons?|marones?|brown|verdes?|vert(?:e|s|es)?|green|amarel[oa]s?|amarill[oa]s?|yellow|jaunes?|pret[oa]s?|negr[oa]s?|black|noir(?:e|s|es)?|vermelh[oa]s?|roj[oa]s?|red|rouges?|branc[oa]s?|blanc(?:o|a|os|as|s|he|hes)?|white|palid[oa]s?|pales?|clar[oa]s?|clairs?|claires?|light|escur[oa]s?|oscur[oa]s?|dark|fonces?|laranja|naranja|orange|mostarda|mostaza|mustard|moutarde|cinzent[oa]s?|gris(?:es)?|gr[ae]y|liquid[oa]s?|liquides?|normal|normales?)';
 const HURT_POO = new RegExp("(?<![a-z0-9'-])((?:[ck]o[ck]os?|[ck]a[ck]as?|fezes|heces|popo|poos?|poops?|stools?|selles|deposicion\\w*)(?: " + HURT_UM + ')*(?:(?: ' + HURT_LOOK + '(?: ' + HURT_UM + ')*)+(?: (?:e|y|et|and)(?: ' + HURT_UM + ')*)?|(?: (?:muito|bem|very|muy|bien|tres|un peu|um pouco|un poco))?) )((?:moles?|molinh[oa]s?|bland[oa]s?|flojit?[oa]s?|mous?|molles?)(?: (?:moles?|bland[oa]s?|mous?|molles?))*)(?![a-z0-9\'-])', 'g'), HURT_MA = new RegExp("(?<![a-z0-9'-])(ma(?: " + HURT_UM + ')* )(mou)(?![a-z0-9\'-])', 'g');
 const hurtNotBody = f => { for (const re of [HURT_POO, HURT_MA]) f = f.replace(re, (m, a, b) => a + b.replace(/[a-z]/g, 'x')); return f; };
 function hurtAll(text) {
-  const t = String(text || '').normalize('NFC'), f = hurtNotBody(t.replace(/[^]/g, c => c === '’' ? "'" : (nluFlat(c) || ' ').charAt(0))), all = [];
+  const t = String(text || '').normalize('NFC'), f = nluTint(hurtNotBody(nluLetters(t))), all = [];
   const named = x => typeof mdNamed === 'function' && typeof MD_NAMES === 'object' && mdNamed(x).list.some(y => !y.odd);
   const f0 = f; for (const [f, at] of hurtForms(f0)) for (const [kind, re] of NLU_HURT.re) {
-    if (at && kind === 'fall') continue; // (what fell, and where, is read in the sentence as it was said)
+    if (at && (kind === 'fall' || kind === 'sign')) continue; // (what fell, and where, is read in the sentence as it was said)
     re.lastIndex = 0;
     for (let m; (m = re.exec(f));) {
       const a = m.index, b = a + m[0].length, before = f.slice(0, a).split(/[.;:,!?\n]|\s(?:e|and|y|et|mas|but|pero|mais)\s/).pop(), after = f.slice(b);
       const no = NLU_HURT.no.exec(before); if (no && !(kind === 'grave' && /^(?:nao|no|not|ne|sem|sin|can|cant|won|wont|will not|isn|isnt|doesn|doesnt|didn|didnt)\b/.test(m[0]) && /quase|almost|nearly|casi|presque/.test(no[0]))) continue; // ("quase não respira" is no denial)
       if (kind === 'grave') {
         if (!NLU_HURT.starts.test(m[0]) && NLU_HURT.cure[0].test(before + (/\s$/.test(before) ? '' : ' ')) || NLU_HURT.cure[1].test(after)) continue;
-        if (/mole|molinh|rox|azu|morad|bleu|violet|mou|molle|blue|purple|gr[ae]y|cinzent|bland|floj|floppy|limp|gris|cinza|move|mueve|bouge|afund|respond|reage|reacc|reag|react/.test(m[0]) && !/^(?:(?:gengivas?|gums?|encias?|gencives?) .*(?:rox|azu|morad|bleu|violet|blue|purple)|labio|boca|cara|rosto|lingua|lip|mouth|face|tongue|levre|lengua)/.test(m[0]) && NLU_HURT.about((/rox|azu|morad|bleu|violet|blue|purple|gr[ae]y|cinz|gris/.test(m[0]) ? before.replace(NLU_HURT.skin, 'pele') : before) + ' ' + (/^ ?(?:o|a|the|el|la|le) (?!(?:pai|mae|avo|medic|pediatra|doctor|nurse|gp|mum|mom|dad)\w*)/.test(after) ? after.slice(0, 14) : ''), true, true)) continue;
+        if (/mole|molinh|rox|azu|morad|bleu|violet|mou|molle|blue|purple|gr[ae]y|cinzent|bland|floj|floppy|limp|gris|cinza|move|mueve|bouge|afund|respond|reage|reacc|reag|react/.test(m[0]) && !/^(?:(?:gengivas?|gums?|encias?|gencives?) .*(?:rox|azu|morad|bleu|violet|blue|purple)|labio|boca|cara|rosto|lingua|lip|mouth|face|tongue|levre|lengua)/.test(m[0]) && !NLU_BODY.starts.test(m[0]) && NLU_HURT.about((/rox|azu|morad|bleu|violet|blue|purple|gr[ae]y|cinz|gris/.test(m[0]) ? before.replace(NLU_HURT.skin, 'pele') : before) + ' ' + (/^ ?(?:o|a|the|el|la|le) (?!(?:pai|mae|avo|medic|pediatra|doctor|nurse|gp|mum|mom|dad)\w*)/.test(after) ? after.slice(0, 14) : ''), true, true)) continue;
         if (/respond|repond/.test(m[0]) && /^ (?:a[os]?s?|to|with|al?|aux?|com|con|avec|ao) (?!(?:(?:his|her|the|minha|nossa|mi|ma|la|os|a) )?(?:estimul|stimul|voz|voice|voix|toque|touch|eyes|mouth|dummy|ojos|boca|yeux|bouche|olhos|chucha|chupeta|nome|name|nombre|nom\b|nada|anything|nothing|rien))/.test(after)) continue; // ("ne répond pas au téléphone")
         if (/(?:molinh[oa]s?|blandit[oa]|flojit[oa])$/.test(m[0]) && /\b(?:sono|soninho|sleepy|sueno|sommeil)\b/.test((at ? f0.slice(0, at[b - 1]) : f.slice(0, a)).split(/[.;!?\n]/).pop() + after.split(/[.;!?\n]/)[0])) continue; // ("tá com sono e molinho")
         if (/^ (?:de (?:tanto|la) (?:rir|risa|reir\w*|brincar|correr|cantar)|of (?:the )?(?:giggles|laugh\w*|the giggles)|with (?:laughter|laughing|giggles)|d'avoir (?:ri|couru|trop ri)|(?:el|o) (?:movil|telemovel|celular|coche|carro)|the (?:phone|car))\b/.test(after) || /\bi $/.test(before) && /^can'?t wake up$/.test(m[0]) && /^ (?:in|before|at|on)\b/.test(after)) continue; // (out of breath from laughing)
@@ -595,9 +634,9 @@ function hurtAll(text) {
         const pl = NLU_HURT.place.test(after), no2 = NLU_HURT.not.exec(after);
         if (no2 && !(pl && /^ (?:bem|mal|a noite)$/.test(no2[0])) || NLU_HURT.nap(m[0], after) || NLU_HURT.thing(before, after, named)) continue; // ("o Brufen caiu ao chão")
       }
-      const tail = /^(?: (?:da|do|das|dos|de|no|na|nos|nas|ao|com|o|a|um|uma|pelas|pela|off|down|from|over|out|onto|on|of|in|with|the|his|her|a|some|del|la|el|los|las|al|por|con|en|su|du|des|dans|avec|sur|les|le|l'|une?)(?=[ ']|$))+[ ']?(?!as\b|at\b|las\b|\d)[a-z]{3,}/.exec(after), j = b + (tail && kind !== 'grave' && !/ (?:a|as|las|vers) \S+$/.test(tail[0]) ? tail[0].length : 0);
+      const tail = /^(?: (?:da|do|das|dos|de|no|na|nos|nas|ao|com|o|a|um|uma|pelas|pela|off|down|from|over|out|onto|on|of|in|with|the|his|her|a|some|del|la|el|los|las|al|por|con|en|su|du|des|dans|avec|sur|les|le|l'|une?)(?=[ ']|$))+[ ']?(?!as\b|at\b|las\b|\d)[a-z]{3,}/.exec(after), j = b + (tail && kind !== 'grave' && kind !== 'sign' && !/ (?:a|as|las|vers) \S+$/.test(tail[0]) ? tail[0].length : 0);
       const more = kind === 'fall' && /^,? (?:e|and|y|et) (?:bateu (?:com )?a cabeca|(?:hit|bumped|banged) (?:his|her|their|the) head|se golpeo(?: en)? la cabeza|s'est cogne la tete)/.exec(f.slice(j));
-      const z = j + (more ? more[0].length : 0); all.push({ kind, i: at ? at[a] : a, j: at ? at[z - 1] + 1 : z, grave: kind !== 'fall' });
+      const z = j + (more ? more[0].length : 0); all.push({ kind, i: at ? at[a] : a, j: at ? at[z - 1] + 1 : z, grave: kind !== 'fall' && kind !== 'sign' });
     }
   }
   // the state alone, with no verb and nothing else it could be of ("muito mole e quente", "muito mole está ele")
@@ -724,12 +763,12 @@ const NLU_CUES = {
 const NLU_FOLLOW = /^(e|and|y|et|what about|e quanto a|e a|e o|e as|e os|and the|and what about|y el|y la|y los|y las|et le|et la|et les|et pour|e em|and in|y en|et en|e na|e no|e nas|e nos)\b/;
 const NLU_WHY = /^(porque|porque\?|porque e|porque assim|why|why is that|why so|por que|porque|pourquoi|pourquoi ca|como assim|como|how come)$/;
 
-function nluScore(n0, ent, lang, q) {
-  const sc = {};
+function nluScore(n0, ent, lang, q, raw) {
+  const sc = {}, nA = nluHues(n0, raw == null ? n0 : raw);
   // cues are read with the periods taken out, so "last night" or "últimas 6 horas" do not count as "the last one"
   let n = n0; for (const [a, b] of [...(ent.spans || [])].sort((x, y) => y[0] - x[0])) n = n.slice(0, a) + ' '.repeat(b - a) + n.slice(b);
   n = n.replace(/\s+/g, ' ').trim();
-  for (const k in NLU_CUES) for (const [re, w] of NLU_CUES[k]) if (re.test(k === 'alarm' || k === 'fever' || k === 'summary' || k === 'chat_bye' || k === 'chat_hi' ? n0 : n)) sc[k] = (sc[k] || 0) + w;
+  for (const k in NLU_CUES) for (const [re, w] of NLU_CUES[k]) if (re.test(k === 'alarm' ? nA : k === 'fever' || k === 'summary' || k === 'chat_bye' || k === 'chat_hi' ? n0 : n)) sc[k] = (sc[k] || 0) + w;
   if (NLU_TOX.has.test(nluToxFlat(n0)) && toxSaid(n0)) sc.alarm = (sc.alarm || 0) + 12; // (bleach and the like, swallowed)
   // fever words become an alarm only when said as a present problem, not when asking about past records
   if (sc.fever) { if (!sc.last && !sc.total && !sc.trend && !sc.compare && !/\b(ultim|last|registad|recorded|registr)/.test(n)) sc.alarm = (sc.alarm || 0) + sc.fever + (ent.qty.some(x => x.u === 'c' && x.v >= 38) || ent.nums.some(v => v >= 38 && v <= 42.5) ? 4 : 0); delete sc.fever; }
@@ -831,12 +870,12 @@ function nluParse(text, ctx, opt) {
   let q = /\?\s*$/.test(raw) || NLU_Q.test(n) || NLU_REQ.test(n);
   const ent = nluEntities(n, lang, opt.vocab, medAsk);
   if (!q) q = nluNoun(n, ent, raw, lang);
-  let { sc, bare, topic } = nluScore(n, ent, lang, q);
+  let { sc, bare, topic } = nluScore(n, ent, lang, q, raw);
   ent.topic = topic;
   // the signs of danger, however they were said, and the others of the list when the sentence asks for help
   { const h = hurtFind(raw); if (h && h.grave) { sc.alarm = Math.max(sc.alarm || 0, 12); ent.hurt = true; } else if (signAsk(raw)) sc.alarm = Math.max(sc.alarm || 0, 12);
     // "cocó com muito sangue", "tem muita febre": what the same words without "muito" are
-    const pl = !(sc.alarm >= 6) && hurtForms(n)[1], ask = sc.last || sc.total || sc.trend || sc.compare; if (pl && pl[1]) for (const re of [...NLU_CUES.alarm, ...ask || NLU_SIGN_OF.test(n) || /^(?:o |a |el |la |le |the |my |mi |mon |ma )?(?:meu |minha )?(?:pai|mae|avo|papa|mama|padre|madre|abuel[oa]|dad|mum|mom|grandma|grandpa|pere|mere|papy|mamie) (?:esta|ta|is|est)\b/.test(n) ? [] : NLU_CUES.fever.slice(0, 1)]) if (re[0].test(pl[0])) sc.alarm = Math.max(sc.alarm || 0, 12); }
+    const pl = !(sc.alarm >= 6) && hurtForms(n)[1], ask = sc.last || sc.total || sc.trend || sc.compare; if (pl && pl[1]) for (const re of [...NLU_CUES.alarm, ...ask || NLU_SIGN_OF.test(n) || /^(?:o |a |el |la |le |the |my |mi |mon |ma )?(?:meu |minha )?(?:pai|mae|avo|papa|mama|padre|madre|abuel[oa]|dad|mum|mom|grandma|grandpa|pere|mere|papy|mamie) (?:esta|ta|is|est)\b/.test(n) ? [] : NLU_CUES.fever.slice(0, 1)]) if (re[0].test(nluHues(pl[0], raw))) sc.alarm = Math.max(sc.alarm || 0, 12); }
   let chat = null;
   for (const c of ['chat_tired', 'chat_thanks', 'chat_bye', 'chat_hi', 'chat_ok']) if (sc[c]) { chat = chat || c.slice(5); sc.chat = Math.max(sc.chat || 0, sc[c]); delete sc[c]; }
   if (chat) ent.chat = chat;
@@ -895,7 +934,7 @@ function nluParse(text, ctx, opt) {
   let palts = null;
   if (['total', 'compare', 'summary', 'trend', 'medgiven'].includes(top) && !alts.length) palts = nluPeriodDoubt(n, ent);
   if (top === 'alarm' && ent.kinds.includes('temp')) ent.kind = 'temp';
-  if (top === 'alarm' && (ent.hurt || NLU_SEVERE.test(n) || toxSaid(n))) ent.severe = true;
+  if (top === 'alarm' && (ent.hurt || NLU_SEVERE.test(nluHues(n, raw)) || toxSaid(n))) ent.severe = true;
   return { intent: NLU_NAMES[top] || top, conf: Math.round(conf * 100) / 100, alts, palts: palts && palts.length > 1 ? palts : null, ent, lang, n, q, scores: sc };
 }
 

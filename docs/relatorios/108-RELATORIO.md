@@ -8,7 +8,7 @@ Ramo `guarda-108`. Nada foi enviado para o `main`, para os testes nem para o liv
 - **Margens do Android (ponto 1):** o código novo compila com as bibliotecas verdadeiras, mas **não foi testado num Android**. Só entra em ação com um APK novo, que só se constrói ao publicar. Até lá, a página reserva 48 px em baixo (decisão 19).
 - **Num telemóvel com a 104 a 107,** quem corrigir a hora de um sintoma já passado para depois do fim recebe «O fim tem de ser depois do início», sem ver esse fim. Não grava nada nem perde nada. O ensaio `t108-versoes` dá 152 de 172 (`108-medidas/versoes-antigas.txt`): das 20 falhas, 4 são esta e as outras 16 vêm de dados em bruto de um primeiro desenho, que a 108 já não grava. Estas cenas (`aberto104` a `aberto107`) não entram no «Verificar tudo»; as do desenho atual entram.
 - **Relatório do pediatra:** uma semana com muitas refeições pode levar os totais para a página seguinte. Foi preferido a esconder refeições ou a encolher as letras. Uma nota muito comprida dentro de uma toma, só possível com dados importados, pode sair da folha.
-- **Voz, frases ainda mal percebidas:** estão em `docs/109-IDEIAS.md`. Há alguns alarmes a mais, e algumas frases que nunca mostraram o 112, como «olhos fechados e mole» e «as mãos estão roxas». É igual na 107.
+- **Voz, frases ainda mal percebidas:** estão em `docs/109-IDEIAS.md`. Há alguns alarmes a mais, como «bebeu 90 ml do biberão azul», já iguais na 107.
 - **Leite dito com outras palavras:** «a dose do bibe foi 90 ml» ou «a dose do suplemento foi 90 ml» ainda aparecem como «Ouvi: 90 ml» no medicamento. Nada vem preenchido nem se grava sem tocar e confirmar. Com «leite», «fórmula», «biberão» e «mamadeira» já não acontece.
 - **Primeira pergunta depois de abrir (ponto 37):** com a app aberta há 1,5 s, a diferença para a 106 desceu de 27% para 10%. Perguntando logo ao abrir, continua 18% mais lenta, cerca de 7 ms. Testado aqui: `108-medidas/voz-lentidao.txt`.
 
@@ -28,9 +28,10 @@ Ramo `guarda-108`. Nada foi enviado para o `main`, para os testes nem para o liv
 | J. Escrever menos | «Há 5 min» num registo que já existe passa de três para dois toques. Medicamentos e temperaturas continuam a pedir «Guardar» |
 | Voz | As ações novas também se dizem, nas cinco línguas. Partilhar para fora, medicação e apagar pedem confirmação |
 | Leite ou medicamento | Uma quantidade sem nome pergunta sempre, e a quantidade dita com o biberão nunca é a dose do medicamento |
-| Relatório do pediatra | Três páginas, no modelo aprovado |
+| Sinais de perigo | Pele, lábios, cara, língua, mãos ou pés azuis, roxos ou cinzentos, «olhos fechados e mole», moleirinha afundada e febre alta mostram o 112 também a meio de outra frase, nas cinco línguas. O sofá azul já não dá alarme |
+| Relatório do pediatra | Três páginas, no modelo aprovado, e nenhuma página só para repetir a primeira |
 
-**Relatório do pediatra.** A letra Nunito vai dentro da app: 60 KB, 44 KB depois de comprimida, e funciona sem internet. Os mesmos registos dão os mesmos números no antigo e no novo. Testado aqui: 773 verificações em `t108-relatorio`, com 12 e 16 refeições num dia, peito dos dois lados, sólidos, cinco línguas, ml e onças, °C e °F.
+**Relatório do pediatra.** A letra Nunito vai dentro da app: 60 KB, 44 KB depois de comprimida, e funciona sem internet. Os mesmos registos dão os mesmos números no antigo e no novo. Testado aqui: 858 verificações em `t108-relatorio`, com 12 e 16 refeições num dia, peito dos dois lados, sólidos, cinco línguas, ml e onças, °C e °F.
 
 **Partilha entre versões.** Dois telemóveis com a 108, e depois os mesmos com uma 104 e uma 105 verdadeiras na mesma família: nada se perde, se repete ou volta depois de apagado. As marcas de receção não aparecem no histórico, nos gráficos, no PDF nem em «Apagados recentemente». Testado aqui, 44 de 44: `108-medidas/marcas-dois-e-104-105.txt`.
 
@@ -42,7 +43,7 @@ Ramo `guarda-108`. Nada foi enviado para o `main`, para os testes nem para o liv
 
 ## 3. Decisões tomadas e como se desfazem
 
-As 25 decisões, cada uma com a forma de a desfazer, estão em `DECISOES-108.md`. As que mais se notam:
+As 29 decisões, cada uma com a forma de a desfazer, estão em `DECISOES-108.md`. As que mais se notam:
 
 - **Corrigir a hora em dois toques** grava logo, com «Anular». Nos medicamentos e nas temperaturas pede sempre «Guardar» (decisões 11 e 12).
 - **Turno:** um telemóvel só fica calado quando sabe que o outro vai tocar. Na dúvida, tocam os dois (decisões 5 e 6).

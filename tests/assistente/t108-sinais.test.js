@@ -1,0 +1,57 @@
+'use strict';
+/* T-108s: os sinais de perigo ditos sozinhos ou a meio de outra frase, nas cinco línguas (pedido do dono, 29/12).
+     cor        pele, lábios, cara, língua, mãos e pés azuis, roxos ou cinzentos: sempre o 112
+     mole       «olhos fechados e mole», sem verbo: o 112
+     moleirinha afundada ou saliente, a meio de outra frase: o aviso com o 112, e ao registar nada do que foi dito se perde
+     febre      39,8 dita a meio de outra frase: o 112 vê-se no cimo da lista, e a lista fica toda, sem toques a mais
+     nada       a cor do sofá, da cadeira, da roupa ou dos olhos, uma temperatura normal e a pele que não está azul não dão alarme
+   Uso: node tests/assistente/t108-sinais.test.js   PARA=<pasta da app>.  Dados inventados. */
+const { chromium } = require('playwright'), { servir } = require('./t107-servir.js');
+const F = {
+  pt: {
+    m: ['bebeu 90 ml às 10 e ', 'mudei a fralda às 9, ', 'dormiu das 13 às 14 e agora '],
+    g: ['está com a pele azul', 'as mãos estão roxas', 'olhos fechados e mole', 'os pés estão azuis', 'tem os lábios cinzentos', 'a cara dele está cinzenta', 'a língua está roxa', 'tem a pele acinzentada', 'as mãos dele estão muito azuis', 'está mole e de olhos fechados', 'tem as mãos e os pés roxos', 'os lábios ficaram azulados', 'caiu da cadeira e está azul', 'está na cadeira azul e mole', 'no sofá está todo roxo'],
+    a: ['a moleirinha está afundada', 'tem a moleirinha funda', 'a moleirinha está saliente'],
+    f: ['tem febre de 39,8', 'está com 39,8 de febre', 'temperatura 39,8'], fn: ['temperatura 36,8', 'está com 37,2'],
+    n: ['o sofá é azul', 'a cadeira nova é azul', 'o carrinho dele é cinzento', 'comprei uma manta roxa', 'os olhos dele são azuis', 'vesti o body azul', 'a parede do quarto é azul', 'a pele não está azul', 'as meias azuis estão lavadas'] },
+  'pt-BR': {
+    m: ['bebeu 90 ml às 10 e ', 'troquei a fralda às 9, '],
+    g: ['tá com a pele azul', 'as mãos estão roxas', 'olhos fechados e mole', 'os pés tão roxos', 'a boca tá cinza', 'a língua tá azul'],
+    a: ['a moleira tá afundada', 'tá com a moleira funda'], f: ['tá com febre de 39,8'], fn: ['temperatura 36,8'],
+    n: ['o sofá é azul', 'a cadeira nova é azul', 'comprei uma manta azul', 'os olhos dela são azuis'] },
+  en: {
+    m: ['he drank 90 ml at 10 and ', 'no bottle today. '],
+    g: ['his skin is blue', 'his hands are purple', 'eyes closed and limp', 'his feet are blue', 'he has grey lips', 'her face looks grey', 'his tongue is purple', 'her skin looks greyish', 'he has blue hands', 'he is on the sofa and is blue', 'he is floppy with his eyes closed'],
+    a: ['his soft spot is sunken', 'the soft spot is bulging'], f: ['he has a fever of 39.8', 'temperature 39.8'], fn: ['temperature 36.8'],
+    n: ['the sofa is blue', 'the new chair is blue', 'I bought a blue blanket', 'his eyes are blue', 'the pram is grey', 'his skin is not blue'] },
+  es: {
+    m: ['bebió 90 ml a las 10 y ', 'cambié el pañal a las 9, '],
+    g: ['tiene la piel azul', 'las manos están moradas', 'ojos cerrados y flojo', 'los pies están azules', 'tiene los labios grises', 'la cara está gris', 'la lengua está morada', 'tiene las manos y los pies morados'],
+    a: ['tiene la fontanela hundida', 'la mollera está hundida'], f: ['tiene fiebre de 39,8'], fn: ['temperatura 36,8'],
+    n: ['el sofá es azul', 'la silla nueva es azul', 'compré una manta morada', 'los ojos son azules', 'el cochecito es gris', 'la piel no está azul'] },
+  fr: {
+    m: ['il a bu 90 ml à 10h et ', 'changé la couche à 9h, '],
+    g: ['il a la peau bleue', 'ses mains sont violettes', 'yeux fermés et mou', 'les pieds sont bleus', 'il a les lèvres grises', 'son visage est gris', 'la langue est violette', 'il a les mains bleues', 'il a la peau violacée'],
+    a: ['la fontanelle est creusée', 'il a la fontanelle enfoncée'], f: ['il a 39,8 de fièvre'], fn: ['température 36,8'],
+    n: ['le canapé est bleu', 'la nouvelle chaise est bleue', "j'ai acheté une couverture bleue", 'ses yeux sont bleus', 'la poussette est grise', "la peau n'est pas bleue"] }
+};
+let n = 0, bad = 0; const ok = (v, m, x) => { n++; if (!v && ++bad <= 200) console.log('  ✗ T-108s ' + m + (x !== undefined ? ' · ' + JSON.stringify(x).slice(0, 260) : '')); };
+(async () => {
+  const srv = await servir(), b = await chromium.launch();
+  await Promise.all(Object.keys(F).map(async l => {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', timezoneId: 'Europe/Lisbon', serviceWorkers: 'block' }), p = await c.newPage(), errs = []; await c.route(x => new URL(x).hostname !== '127.0.0.1', r => r.abort()); p.on('pageerror', e => errs.push(e.message)); await p.clock.install({ time: +new Date('2026-06-10T16:40:00') });
+    await p.addInitScript(l => { for (const [k, v] of [['me', 'Mãe'], ['ver', 9999], ['lang', l], ['units', 'm'], ['hideInstall', true], ['micExplained', true], ['country', 'PT']]) localStorage.setItem('bt:' + k, JSON.stringify(v)); }, l); await p.goto(srv.url); await p.clock.runFor(800);
+    const novo = (dob = '2026-01-10') => p.evaluate(dob => { lgDraft = []; lgCtx = null; lgW = null; mdCur = null; VT = null; qtMem = null; lgHeld.length = 0; document.body.classList.remove('open'); recs.clear(); cache = {}; setS({ name: 'Bebé', dob, meds: [] }, true); render(true); }, dob);
+    const ve = () => p.evaluate(() => { for (const a of document.getAnimations()) try { a.finish(); } catch (e) { } /* (the sheet slides in) */ const S = 'body.open #sheet ', a = document.querySelector(S + '.askans.alarm .alert'), h = document.querySelector(S + '#lgfever'), r = h && h.getBoundingClientRect(); return { aviso: !!a, liga: !!document.querySelector(S + 'a[href="tel:112"]'), febre: !!h, onde: r && [Math.round(r.top), Math.round(r.height), innerHeight], visto: !!r && r.height > 0 && r.top >= 0 && r.top < innerHeight - 60, lista: lgDraft.filter(r => !r._unk).map(r => [r.k, r.c || r.ml || r.text || ''].join('|')), tudo: lgDraft.map(r => r.text || '').join(' ') }; });
+    const diz = async (t, conversa) => { await p.evaluate(([t, k]) => k ? lgTalk(t) : lgSubmit(t, true), [t, conversa]); await p.clock.runFor(900); return ve(); }, toca = async a => { await p.evaluate(a => { const e = document.querySelector(`#sheet [data-a="${a}"]`); if (e) e.click(); }, a); await p.clock.runFor(700); };
+    const D = F[l], frases = t => ['', ...D.m].map(m => m + t);
+    for (const t of D.g) for (const x of frases(t)) for (const k of x === t ? [false] : [false, true]) { await novo(); const v = await diz(x, k); ok(v.aviso && v.liga, `perigo (${l}${k ? ', conversa' : ''}) «${x}»: mostra o 112`, v); }
+    for (const t of D.a) for (const x of frases(t)) for (const k of x === t ? [false] : [false, true]) { await novo(); const v = await diz(x, k); ok(v.aviso && v.liga, `moleirinha (${l}${k ? ', conversa' : ''}) «${x}»: mostra o 112`, v); if (x !== t && !k) { await toca('askact'); const w = await ve(); ok(/molei|soft spot|fontan|mollera/i.test(w.tudo), `moleirinha (${l}) «${x}»: ao registar, fica escrita`, w); } }
+    for (const t of D.f) for (const x of frases(t)) for (const k of x === t ? [false] : [false, true]) { await novo(); const v = await diz(x, k); ok(v.liga && v.febre && v.visto, `febre (${l}${k ? ', conversa' : ''}) «${x}»: o 112 vê-se no cimo da lista`, v); ok(v.lista.includes('temp|39.8') && v.lista.length === (x === t ? 1 : 2), `febre (${l}) «${x}»: a lista fica toda`, v); }
+    for (const t of [...D.n, ...D.fn]) for (const x of [t, D.m[0] + t]) { await novo(); const v = await diz(x); ok(!v.aviso && !v.liga, `sem alarme (${l}) «${x}»`, v); }
+    // o limite é o do guia: 38 antes dos 3 meses, 39 depois; sem data de nascimento, conta como pequeno
+    if (l === 'pt') for (const [dob, t, q] of [['2026-05-01', 'temperatura 38', true], ['2026-05-01', 'temperatura 37,9', false], ['2026-01-10', 'temperatura 38,9', false], ['2026-01-10', 'temperatura 39', true], ['', 'temperatura 38', true]]) { await novo(dob); const v = await diz(t); ok(v.febre === q, `febre, limite do guia: «${t}», nascido a ${dob || 'data por dizer'}`, v); }
+    ok(!errs.length, `(${l}) sem erros`, errs.slice(0, 3)); { const f = await p.evaluate(() => [...trMissing].filter(x => /112|emerg/.test(x))); ok(!f.length, `(${l}) o aviso está traduzido`, f); } await c.close();
+  }));
+  await b.close(); srv.fecha && srv.fecha(); console.log(`Sinais de perigo (T-108s): ${n - bad}/${n}`); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

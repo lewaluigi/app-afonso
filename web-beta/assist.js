@@ -197,7 +197,7 @@ function vAssist() {
     h += `<div class="card"><label class="f" style="margin:0"><span>Pergunta sobre os registos ou sobre cuidados ao bebé</span><div class="row"><input type="text" id="askq" value="${esc(askQ)}" placeholder="Escreve a tua pergunta" enterkeyhint="search" autocomplete="off" style="flex:1"><button class="btn pri" data-a="ask">Perguntar</button></div></label></div>`;
     if (!askQ) h += `<h2>Experimenta</h2><div class="chips">${ex.map(q => `<button data-a="askex">${esc(q)}</button>`).join('')}</div>`;
     else {
-      const n = kbNorm(askQ), da = dataAnswer(askQ), res = kbSearch(askQ, age), alarm = KB_ALARM.test(n);
+      const n = kbNorm(askQ), da = dataAnswer(askQ), res = kbSearch(askQ, age), alarm = KB_ALARM.test(nluHues(n, askQ));
       if (alarm) h += `<div class="alert red" role="alert"><b>Se o bebé parecer doente ou for uma emergência, não esperes</b>Liga 112 ou contacta o SNS 24. Com menos de 3 meses, 38,0 °C ou mais precisa sempre de avaliação médica rápida.${callRow()}</div>`;
       if (da) h += `<div class="card tipc good" style="--c:var(--sleep)"><div class="tiph"><span class="d">${ic('hist')}</span><div><small>Dos teus registos</small><b>${esc(da.t)}</b></div></div>${da.x ? `<p>${esc(da.x)}</p>` : ''}</div>`;
       if (res.length) h += res.map((e, i) => i === 0 && !da ? `<div class="card kbc"><small>${esc(e.topic)}</small><h3>${esc(e.t)}</h3>${kbBody(e)}${e.urgent && !alarm ? callRow() : ''}${kbFoot(e)}</div>` : `<button class="card kbl" data-a="kb" data-v="${e.id}"><small>${esc(e.topic)}</small><b>${esc(e.t)}</b><span>${esc(e.b[0])}</span></button>`).join('');
