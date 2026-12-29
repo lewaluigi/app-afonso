@@ -13,7 +13,7 @@ Nada disto se faz na 108.
 
 - «Sem cocó hum muito mole», com a hesitação e sem «e», vírgula ou verbo, não mostra o 112. Com «e», vírgula ou verbo mostra.
 - «Biberão 5 ml paracetamol 3 ml», respondendo «Medicamento», só oferece os 5 ml. A dose fica sempre por escolher.
-- Alarmes a mais: «pintei as paredes de azul», «a cor do quarto é azul», «bebeu 90 ml do biberão azul», «a chupeta azul caiu ao chão», «a moleirinha está normal», «a moleirinha não está afundada», «comeu a banana estava muito mole», «comeu amoras e tem as gengivas roxas», «pus creme azul na barriga», «anda flojito de la panza».
+- Alarmes a mais: «pintei as paredes de azul», «a cor do quarto é azul», «bebeu 90 ml do biberão azul», «a chupeta azul caiu do berço», «a moleirinha está normal», «a moleirinha não está afundada», «comeu a banana estava muito mole», «comeu amoras e tem as gengivas roxas», «pus creme azul na barriga», «anda flojito de la panza».
 - Nunca teve o 112: «no hace pipí y muy flojo».
 - Relatório: uma nota muito comprida dentro de uma toma, só possível com dados importados, sai da folha.
 - Num telemóvel com a 104 a 107, corrigir a hora de um sintoma já passado para depois do fim é recusado sem mostrar esse fim. Nada se perde.
