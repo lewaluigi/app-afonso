@@ -17,6 +17,14 @@ const F = {
 const SY = { pt: ['vomitou verde e tem febre', 'dormiu das 13 às 14'], 'pt-BR': ['vomitou verde e tá com febre', 'dormiu das 13 às 14'], en: ['he vomited green and has a fever', 'he slept from 13 to 14'], es: ['vomitó verde y tiene fiebre', 'durmió de 13 a 14'], fr: ['il a vomi vert et il a de la fièvre', 'il a dormi de 13h à 14h'] };
 const DOIS = { pt: [['dei 3 ml de paracetamol 4 ml de brufen acabou o biberão cinco ml', '3 ml']], en: [['gave 3 ml of calpol and 4 ml of nurofen he finished the bottle five ml', '3 ml']], es: [['le di 3 ml de apiretal 4 ml de dalsy acabó el biberón 90 ml', '3 ml']] };
 let n = 0, bad = 0; const ok = (v, m, x) => { n++; if (!v && ++bad <= 30) console.log('  ✗ T-107x ' + m + (x !== undefined ? ' · ' + JSON.stringify(x).slice(0, 300) : '')); };
+// (voz-essencial, corrida 52462589064) mole é o cocó, com a cor ou uma hesitação pelo meio, e «ma mou» é mamou: sem 112 (n). Dito do bebé, o 112 aparece (s)
+const COCO = {
+  pt: { n: ['fralda com cocó castanho mole às três e meia', 'fez cocó verde hum mole', 'ela ma mou na direita há um quarto de hora', 'o bebé ma ahn mou 10 minutos na esquerda'], s: ['fez cocó castanho mole e está muito mole', 'fez cocó castanho, está muito mole', 'mamou e está mole'] },
+  'pt-BR': { n: ['fralda com cocô marrom mole às três e meia', 'ela ma mou uns 20 min às 6 e 40'], s: ['fez cocô marrom mole e tá muito mole'] },
+  en: { n: ['nappy with brown poo soft at three', 'did a poo green and soft at three'], s: ['did a brown poo and he is all floppy'] },
+  es: { n: ['hizo pis y caca marrón y blanda', 'se despertó y hace hora y media hizo pis y caca marrón y blanda'], s: ['hizo caca marrón y blanda y está muy flojo'] },
+  fr: { n: ["elle s'est réveillée et a fait pipi et caca pâle et mou à dix heures 55", 'il a fait kaka marron mou mou mou à 17h20', 'bébé a fait hum cacas rouge ben mou'], s: ['il a fait caca marron mou et il est tout mou'] }
+};
 (async () => {
   const srv = await servir(), b = await chromium.launch();
   await Promise.all(Object.keys(F).map(async l => {
@@ -30,6 +38,8 @@ let n = 0, bad = 0; const ok = (v, m, x) => { n++; if (!v && ++bad <= 30) consol
     for (const [L, quer] of [[F[l].d, /^3 ml$/], [F[l].g, /^5 gotas$/]]) for (const t of L) for (const resp of ['mdyes', 'mdno']) { await novo(); await diz(t); const v = await ateMed(resp), m = `dose (${l}) «${t}», ${resp === 'mdyes' ? 'medicamento' : 'leite'}`; ok(quer.test(v.ouvi[0] || ''), m + ': oferece primeiro a dose dita com o medicamento', v); ok(!v.campo && !v.ouvi.some(x => x.endsWith('!')), m + ': nada vem escolhido', v); await toca('mdok'); ok(!(await ve()).g.some(x => /^med/.test(x)), m + ': sem escolher não se grava', await ve()); }
     // (verificador 15) dois medicamentos e o biberão: a dose colada ao nome continua a ser oferecida, e primeiro que a outra
     for (const [t, q] of DOIS[l] || []) { await novo(); await diz(t); const v = await ateMed('mdyes'); ok((v.ouvi[0] || '') === q && !v.campo, `dois e biberão (${l}) «${t}»: oferece primeiro ${q}`, v); }
+    for (const k of ['n', 's']) for (const t of COCO[l][k]) { await novo(); await diz(t); const v = await ve(); ok(v.alarme === (k === 's'), `cocó (${l}) «${t}»: ${k === 's' ? 'mostra o 112' : 'não é o bebé que está mole'}`, v); if (k === 'n') ok(!v.lista.some(x => /^note/.test(x)), `cocó (${l}) «${t}»: sem nota a mais`, v.lista); }
+    if (l === 'en') { const t = 'threeml threeml threeml of ibuprofen an hour ago'; await novo(); await diz(t); const M = (await ve()).lista; ok(M.length === 1 && /^med\|Ibuprofen\|/i.test(M[0]), `dose (en) «${t}»: um só medicamento`, M); }
     { await novo(); await diz(F[l].s); const v = await ateMed('mdno'); ok(/^3 ml$/.test(v.ouvi.join()), `dose (${l}) «${F[l].s}»: oferece 3 ml`, v); }
     for (const t of F[l].m) { await novo(); await diz(t); const v = await ve(), M = v.lista.filter(x => /^med/.test(x)); ok(M.length === 2 && /\|3 ml$/.test(M[0]) && /\|4 ml$/.test(M[1]) && M[0] !== M[1] && !M.some(x => / (?:ibuprofeno|paracetamol|nurofen|dalsy|advil)/i.test(x)), `dois (${l}) «${t}»`, v.lista); }
     for (const t of F[l].a) for (const sair of ['close', 'toxlog']) { await novo(); await diz(F[l].l); const antes = await ve(); await diz(t); const no = await ve(), nome = `lista (${l}) «${t}», ${sair}`; ok(antes.lista.length === 2 && no.alarme, nome + ': o aviso aparece', [antes.lista, no]); if (!await toca(sair)) continue; if (sair === 'toxlog') { const x = await ve(); if (x.aberta && x.lista.join() !== antes.lista.join()) await toca('close'); if ((await ve()).lista.join() !== antes.lista.join()) await p.evaluate(() => closeSheet()); await p.clock.runFor(600); }
