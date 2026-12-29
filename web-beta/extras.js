@@ -516,7 +516,7 @@ function lockApply(a, ts, id) { // id: always the same for the same tap, so that
 // Reads the taps waiting on the phone and logs the new ones, in order. Returns how many were logged.
 let lockTop = 0; // the last tap read since the app opened, written or not
 async function lockDrain(lc) {
-  if (!me) return 0; // nobody chosen yet: the taps wait on the phone
+  if (!me || DEMO) return 0; // nobody chosen yet: the taps wait on the phone
   let got;
   try { const r = await lc.pending(); got = JSON.parse(r && r.items || '{}'); } catch (e) { return 0; }
   // taps on the card of another baby profile wait for that profile to open
@@ -932,8 +932,13 @@ function moreLinks() {
 // the small line at the top of Today: nobody should take this for a real baby (T-109d)
 const demoLine = () => DEMO ? '<p class="demoln">Demonstração, dados inventados</p>' : '';
 const DEMO_URL = 'https://lewaluigi.github.io/app-afonso/?demo=1'; // always the published app, written here: nothing of this phone goes in it
-// left open and seen again after the 12 hours: opened again, which starts fresh (i18n.js)
-if (DEMO) document.addEventListener('visibilitychange', () => { if (!document.hidden && demoOld()) location.reload(); });
+// What the demonstration does not do, however it is asked (a button, a sentence or the voice): install, update, copies, reminders of
+// the phone, and everything that reads or writes what is of the family (its internal copies, its babies).
+const DEMO_OFF = new Set(['install', 'copyinstall', 'notif', 'updcheck', 'updnow', 'apkupd', 'apkallow', 'bkopen', 'bkon', 'bknow', 'bkoff', 'bkpick', 'bklist', 'bkread', 'bkrestore', 'bkasnew', 'svopen', 'svoffer', 'svskip', 'svget', 'svnew', 'svnow', 'svfolder', 'svpick', 'babies', 'babygo', 'babyadd', 'babydel', 'babydelok', 'nanodl', 'voskget', 'voskdel']);
+// left open and seen again after the 12 hours: opened again, which starts fresh (i18n.js). The hour is kept here too: with the phone
+// full it is not written, and the page would open again at every look
+let demoAt = Date.now(); try { demoAt = +localStorage.getItem('btd:demoAt') || demoAt; } catch (e) { }
+if (DEMO) document.addEventListener('visibilitychange', () => { const a = Date.now() - demoAt; if (!document.hidden && !(a >= 0 && a <= 12 * 36e5)) location.reload(); });
 function demoBar() { return `<div class="alert info" role="status"><b>Modo de demonstração</b>Dados fictícios, guardados à parte dos teus.<div class="row"><button class="btn sm pri" data-a="demoexit">Sair da demonstração</button></div></div>`; }
 function welcome() {
   // Default vaccine calendar for a new install: kept on the phone, never written to the shared settings
@@ -1362,6 +1367,7 @@ const appUpd = (m, o) => cxNat('AppUpdate', m, window.Capacitor.nativePromise('A
 let APKINFO = null;
 const apkVersion = () => APKINFO && APKINFO.versionName || '';
 async function apkCheck(force) {
+  if (DEMO) return 'same';
   if (!NATIVE || !appUpdOk()) return 'none';
   try {
     APKINFO = await appUpd('info');

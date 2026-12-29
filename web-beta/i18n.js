@@ -5,7 +5,7 @@
    to its translation. Anything without a translation stays in Portuguese.
    The country (from the phone's time zone, or chosen in Settings) sets the emergency numbers. */
 const DEMO = /[?&]demo=1/.test(location.search);
-// The demonstration lives in its own keys ("btd:") and nothing else is ever touched here. They go away when the real app opens; and
+// The demonstration lives in its own keys ("btd:") and changes nothing else of the phone (what it may not do: DEMO_OFF, extras.js). They go away when the real app opens; and
 // in the demonstration, when the made-up records are more than 12 hours old (or of the future, or from the 108, which did not
 // write when), so that it always shows today (T-109c). demoSeed() (extras.js) writes them again, with the time.
 const demoOld = () => { try { const t = +localStorage.getItem('btd:demoAt'), a = Date.now() - t; return !(t > 0 && a >= 0 && a <= 12 * 36e5); } catch (e) { return false; } };
@@ -31,6 +31,7 @@ function autoLang() { const n = (navigator.language || 'pt').toLowerCase(); retu
 // versions are folded into it once (the open baby's choice wins) and the per-baby keys are removed.
 const LANG_KEY = LS_BASE + 'p:lang';
 (function langMigrate() {
+  if (DEMO) return;
   try {
     const re = new RegExp('^' + LS_BASE + '[2-9]?:lang$'), old = Object.keys(localStorage).filter(k => re.test(k)); if (!old.length) return;
     const cur = localStorage.getItem(LS_BASE + PROFILE + ':lang'), v = cur != null ? cur : localStorage.getItem(LANG_KEY) == null ? localStorage.getItem(old[0]) : null;
@@ -38,8 +39,9 @@ const LANG_KEY = LS_BASE + 'p:lang';
     old.forEach(k => localStorage.removeItem(k));
   } catch (e) { }
 })();
-const langGet = () => { try { const v = localStorage.getItem(LANG_KEY); return v == null ? 'auto' : JSON.parse(v); } catch (e) { return 'auto'; } };
-const langSet = v => { try { localStorage.setItem(LANG_KEY, JSON.stringify(v)); } catch (e) { } };
+// (the demonstration starts in the language of the phone; one chosen there is only of there)
+const langGet = () => { try { const d = DEMO ? localStorage.getItem('btd:lang') : null, v = d != null ? d : localStorage.getItem(LANG_KEY); return v == null ? 'auto' : JSON.parse(v); } catch (e) { return 'auto'; } };
+const langSet = v => { try { localStorage.setItem(DEMO ? 'btd:lang' : LANG_KEY, JSON.stringify(v)); } catch (e) { } };
 let LANG = (() => { const s = langGet(); return LANGS[s] ? s : autoLang(); })();
 const I18N = {}, KB_L = {}, Q_L = {};
 document.documentElement.lang = LANG === 'pt' ? 'pt-PT' : LANG;
