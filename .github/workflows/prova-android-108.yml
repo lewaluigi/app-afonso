@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [36, 23]
+        api: [23] # o 36 passou 47 de 47 na corrida 52616379588
     env:
       TZ: Europe/Lisbon
       GH_TOKEN: ${{ github.token }}
