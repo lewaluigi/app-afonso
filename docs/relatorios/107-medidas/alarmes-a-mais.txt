@@ -1,0 +1,6 @@
+4522 frases e conversas; ler: 9.97 ms por frase antes, 10.83 agora
+
+escrito: mostravam 23, mostram 22; a mais ou mais forte 0, a menos 1
+  - 1>0 pt|Fez cocó há coisa de um quarto de hora, muito mole
+
+conversa: mostravam 9, mostram 9; a mais ou mais forte 0, a menos 0

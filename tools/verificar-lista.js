@@ -47,6 +47,7 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 'regras-prontas', ['node', V + 'regras-prontas.test.js']); // T-105p: uma frase não prende o ecrã a preparar regras que não lhe servem, e nenhuma que lhe sirva fica de fora
   add('voz', 'calado', ['node', A('calado')]); // T-105i a T-105k: o que se cala como conversa nunca leva um registo atrás, nem o «não» de uma toma
   app('assistente', 'perigo-conversa'); // T-104z: quedas e engasgos na conversa contínua, e o centro antivenenos de cada país confirmado
+  app('assistente', 't107-perigo'); // T-107w: todos os sinais de alarme com «muito», por outra ordem, aos pares e com «o que faço?»
   app('assistente', 'aviso-registo'); // T-105n: a ajuda da febre mostra o registo contado na mesma frase e avisa se ficar por guardar
   app('assistente', 'medidas'); // T-104p: pesos em gramas e medidas impossíveis, em todas as entradas, no gráfico e no PDF
   app('assistente', 'toxicos'); // T-104x: lixívia, detergente ou uma pilha engolidos mandam ligar para a emergência, e nunca ficam como biberão
@@ -87,6 +88,7 @@ module.exports = ({ add, app, A, V }) => {
   add('voz', 't107-medir', ['node', V + 'acoes/medir.js']); // T-107v49: as ordens com erros de reconhecimento imitados; zero inventadas e zero que mexam em dados sem perguntar
   app('voz', 't107-voz-hora'); // T-107v47: cada ação da lista dita, do início ao fim, sem tocar no ecrã
   for (const [k, c] of [['1', 'gravacao,pergunta'], ['2', 'frase,claras,controlo'], ['3', 'seguidas,caminhos'], ['4', 'voltas']]) add('voz', 't107-voz-quantidade-' + k, ['node', A('t107-voz-quantidade'), c], { t: 240 }); // T-107v70 a 77: uma quantidade sem nome com um medicamento por perto pergunta sempre; «bebeu 120» e «5 ml de leite» gravam como sempre
+  for (const [k, c] of [['1', 'matriz'], ['2', 'pagina'], ['3', 'soltas,claras,nome,falso']]) add('voz', 't107-voz-dose-' + k, ['env', 'SO=' + c, 'node', A('t107-voz-dose')], { t: 420 }); // T-107v80 a 84: a quantidade colada a «de <medicamento>» é a dose, nunca leite; o nome sai limpo; «Corrigido.» só quando mudou
   // 107 fim: voz
   // 107: android
   add('app', 't107-android', ['node', A('t107-android')]);

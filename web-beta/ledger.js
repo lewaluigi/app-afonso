@@ -1366,9 +1366,69 @@ function lgDad(text) {
 }
 // who gave it is never part of the name of the medicine ("o pai deu 6 ml de xarope")
 const LG_GIVER = /^(?:pai|mae|papai|mamae|padre|madre|papa|papi|mama|mami|dad|daddy|mum|mom|mummy|mommy|maman|avo|avozinha|vovo|vo|ama|tio|tia|nan|nana|granny|grandma|grandad|grandpa|nanny|abuel[oa]|mamie|papy|papie|nounou|tata|o|os|el|los|meu|minha|seu|sua|mi|su|my|mon|ma|son|sa|ja|ya|already|deja|deu|dio|gave|gives|donne|se|lo)$/;
+/* An amount next to "de <medicine>" is always the dose of that medicine, never milk ("dei 3 ml de paracetamol acabou o biberão cinco ml", in one
+   breath). Before the sentence is read, the medicine with its dose is set apart from what was said around it: a comma where the pause was not
+   made. No amount and no name is made up; ounces, which no dose is written in, are left out of the name, and the dose is asked as always. */
+const LG_CUTW = {
+  pt: ['(?:(?:e|mas|depois|entretanto|agora|ja|quase|ele|ela|[oa] (?:bebe|menin[oa])|so|nao|lhe|se) )*', '(?:acab|termin|larg|deix|par|esvazi|recus|rejeit|sobr)(?:ou|aram|ei|amos)(?:-se)?', '(?:(?:leite|leitinho)(?: (?:de formula|formula|materno|artificial|adaptado|em po|do peito))?|formula)', 'de', 'biberão', 'dei'],
+  en: ['(?:(?:and|but|then|now|just|already|nearly|he|she|they|it|[sh]e s|(?:the |my )?baby|has|have|had|is|was|s|i|we|all|didn t|not) )*', '(?:finished|stopped|ended|emptied|drained|left|refused|done|finishing)', '(?:breast ?milk|formula(?: milk)?|milk)', 'of', 'bottle', 'I gave'],
+  es: ['(?:(?:y|pero|luego|despues|ahora|ya|casi|el|ella|(?:el|la) (?:bebe|nin[oa])|no|se|me|le|lo) )*', '(?:(?:acab|termin|dej|par|solt|vaci|rechaz)(?:o|aron|e|amos)|sobro|sobraron|acaba(?= de ))', '(?:leche(?: (?:de formula|formula|materna|artificial|de pecho|en polvo))?|formula)', 'de', 'biberón', 'le di'],
+  fr: ['(?:(?:et|mais|puis|apres|maintenant|deja|presque|il|elle|on|(?:le|la) bebe|a|ont|est|n|s|j|ai|c|vient de|tout) )*', '(?:fini[er]?|termine[er]?|arrete[er]?|laisse[er]?|vide[er]?|refuse[er]?|lache[er]?)', '(?:lait(?: (?:maternel|infantile?|artificiel|en poudre))?|formule)', 'de', 'biberon', "j'ai donné"]
+};
+const LG_DOSEU = 'mls?|mililitros?|millilit(?:re|er)s?|gotas?|gotinhas?|gotitas?|drops?|gouttes?', LG_DOSEZ = 'oz|ounces?|oncas?|onzas?|onces?';
+// { text, back: [[the name put there, the one that was said]] } (a name the app does not know is read as one it knows, and put back after)
+function lgDoseCut(text) {
+  const t = String(text || '').normalize('NFC'), lc = lgLc(lgL()), W = LG_CUTW[lc] || LG_CUTW.pt, L = lgL(); if (t.length > 2000 || typeof mdNamed !== 'function' || typeof NLU_NUM !== 'object') return { text: t };
+  // the same letters, one for one, without accents and capitals: a place found in it is the same place in the text
+  const f = [...t].map(c => { const x = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return x.length === c.length ? /['’`\n\t]/.test(x) ? ' ' : x : c; }).join(''); if (f.length !== t.length) return { text: t };
+  // (two numbers side by side are one only when they make one: "vinte cinco", never "dois cinco" of "cinco vírgula dois cinco ml")
+  const V = (NLU_NUM[lc] || NLU_NUM.pt).w, any = L => `(?:${L.join('|')})`, half = lc === 'en' ? 'half' : 'mei[oa]|medi[oa]|demie?', N = any([...Object.keys(V), half]), tens = any(Object.keys(V).filter(w => V[w] === 'x100' || V[w] >= 20)), and = '(?:e|y|and|et)', whole = `(?:${tens}(?: ${and} |[ -]))*${N}(?: ${and} (?:a )?(?:${half}))?`, num = `(?:\\d+(?:[.,]\\d+)?|${whole}(?: (?:virgula|ponto|coma|punto|point|virgule) ${N})?)`, rx = s => new RegExp(s, 'gu');
+  const END = rx(`(?<=\\p{L}{3,}|vitamin\\p{L}* [a-ek]\\d*) (?=${W[0]}${W[1]}(?![\\p{L}\\d]))`); if (!rx(`(?<![\\p{L}\\d])${num} ?(?:${LG_DOSEU}|${LG_DOSEZ})(?![\\p{L}\\d])`).test(f) && f.search(END) < 0) return { text: t };
+  // the medicine these words begin (or, back, end) with: how many letters of them it takes; ones the app does not know only when a small dose is said
+  const name = (s, back, small) => { const w = s.trim().split(' ').filter(Boolean), at = k => (back ? w.slice(-k) : w.slice(0, k)).join(' '); let best = 0, key = 0; if (!w.length || /[.,;:!?]/.test(back ? w[w.length - 1] : w[0].slice(0, -1))) return null;
+    for (let k = 1; k <= Math.min(3, w.length); k++) { if (/[.,;:!?] /.test(at(k) + (back ? '' : '').trim())) break; const m = mdNamed(at(k)).list.find(m => !m.odd); if (m && m.key.length > key && !(k > 1 && mdNamed((back ? w.slice(-k, -1) : w.slice(1, k)).join(' ')).list.some(y => y.key === m.key))) { best = k; key = m.key.length; } }
+    if (best) return { s: at(best).replace(/[.,;:!?]+$/, '') }; const x = at(1).replace(/[.,;:!?]+$/, ''); if (MD_GEN[mdL()].test(x) && !new RegExp(`^(?:${LG_DOSEU}|doses?|dosis|medic[oa]s?)$`).test(x)) return { s: x }; return small && /^\p{L}{4,}/u.test(x) && !milky(x) && !LG_NOTMED.test(x) && !lgKindW(L, x) && mdNamed(({ en: 'gave 3 ml of ', es: 'di 3 ml de ', fr: 'donne 3 ml de ' }[lc] || 'dei 3 ml de ') + x).list.some(m => m.odd && m.key === x) ? { s: x, odd: 1 } : null; };
+  // (a word the app does not know is a medicine only with an amount as small as a dose, and never when it is the bottle or the milk badly heard: "bibron de 15 ml", "laitmaternel")
+  const few = x => (/^\d/.test(x) ? lgNum(x) : x.split(/[ -]/).reduce((a, w) => typeof V[w] === 'number' ? a + V[w] : /^(?:e|y|and|et|a)$/.test(w) || new RegExp(`^(?:${half}|virgula|ponto|coma|punto|point|virgule)$`).test(w) ? a : NaN, 0)) <= 20;
+  const milky = w => /bib|[bv]iber|beron|mamad|bottl|botel|milk|l[ae]it|leche|matern|formul/.test(w) || ['biberao', 'biberon', 'bottle', 'leite', 'leche', 'milk', 'formula', 'mamadeira'].some(y => mdNear(w, y));
+  const kind = w => { const k = !LG_ML_UNIT.test(w) && lgKindW(L, w); return k && !/^(?:med|sym|temp)$/.test(k) && !L.med.test(' ' + w + ' ') ? k : null; }, gave = w => typeof MD_GAVE === 'object' && MD_GAVE[mdL()].test(w.replace(/-.*/, ''));
+  // an hour, or how long ago, said just before the dose is the dose's ("a fralda, às 3 e 45 cinco gotas de X"): it is not set apart from it
+  const timed = L0 => L0.some((w, k) => /^(?:ha|hace|ago|il|faz|agora|now|ahora|maintenant|instant|bocado|pouco|noon|midi|minuit|meio-dia|meia-noite|mediodia|medianoche|manha|tarde|noite|madrugada|morning|afternoon|evening|night|manana|noche|matin|soir|alas|\d{1,2}[:h]\d*)$/.test(w) || LG_ML_TIMEP.test(w) && L0[k + 1] && (/^\d/.test(L0[k + 1]) || typeof V[L0[k + 1]] === 'number' && !/^(?:um|uma|un|una|une)$/.test(L0[k + 1]) || /^(?:las|la|as|a)$/.test(L0[k + 1])));
+  const E = [], back = [], free = ['paracetamol', 'ibuprofeno', 'amoxicilina'].filter(w => !f.includes(w.slice(0, 6))), AMT = `${num} ?(?:${LG_DOSEU}|${LG_DOSEZ})(?![\\p{L}\\d])`; // E: [from, to, what goes there]
+  for (const m of f.matchAll(rx(`(?<![\\p{L}\\d.,])(${num}) ?(?:(${LG_DOSEU})|(${LG_DOSEZ}))((?: (?:e|y|and|et) (?:a )?(?:half|mei[oa]|medi[oa]|demie?))?)(?![\\p{L}\\d])`))) {
+    if (/^\p{L}+ (?:e|y|and|et) /u.test(m[1]) && LG_ML_TIMEP.test((/(\S+) $/.exec(f.slice(0, m.index)) || [])[1] || '')) continue; // ("a la una y media gota": it may be the hour)
+    const i = m.index, j = i + m[0].length, of = /^ (?:de|do|da|d|del|du|of)(?: (?:o|a|el|la|le|l|the))? /.exec(f.slice(j)), small = few(m[1]); let from = i, to = j, x = of && name(f.slice(j + of[0].length, j + of[0].length + 60), 0, small), A = !!x;
+    if (x) to = j + of[0].length + x.s.length; else { if (of || new RegExp(`^ ${W[2]}(?! ${AMT})(?![\\p{L}\\d])`, 'u').test(f.slice(j))) continue; const h = f.slice(Math.max(0, i - 60), i), z = /(?: (?:de|com|with|con|avec|foram|uns|umas|about|unos))? $/.exec(h); if (!z || /[.,;:!?]/.test(h.slice(-2))) continue; x = name(h.slice(0, z.index).split(/[.;:!?]|,(?!\d)/).pop(), 1, small); if (!x) continue; from = i - (h.length - z.index) - x.s.length; if (f.slice(from, from + x.s.length) !== x.s) continue; }
+    const said = t.slice(A ? j + of[0].length : from, A ? to : from + x.s.length), before = f.slice(0, from).split(/[.;:!?]|,(?!\d)/).pop(), bw = before.trim().split(' ').filter(Boolean);
+    if (x.odd && !A) { const q = bw.filter(w => !/^(?:o|a|os|as|el|la|le|l|the|lhe|me|e|y|and|et)$/.test(w)); if (/ de $/.test(f.slice(0, i)) || q.length && !gave(q[q.length - 1])) continue; } // ("dei X 3 ml", "X 3 ml"; not "tirecent vingt ml")
+    if (x.odd && (A ? bw.slice(-1) : bw.slice(bw.map(gave).lastIndexOf(true) + 1)).some(w => !gave(w) && kind(w) === 'bottle' && !L.nouns.test(w))) continue; // ("bebeu sumol 30 ml")
+    let nm = said; if (x.odd && free.length) { const k = said.toLowerCase(), o = back.find(b => b[1].toLowerCase() === k); nm = o ? o[0] : free.shift(); if (!o) back.push([nm, said]); }
+    // before it, something that was another matter: "acabou o biberão três ml de X", "biberão de 90 e cinco gotas de X"
+    let cut = '', a = from; { let q = bw.length; while (q > 0 && /^(?:e|y|and|et|mais|also|tambem|tambien|aussi|o|a|el|la|le|the)$/.test(bw[q - 1])) q--; const g = bw.slice(0, q), k = g.map(w => !gave(w) && !!kind(w)).lastIndexOf(true);
+      if (k >= 0 && !g.slice(k + 1).some(gave) && !timed(g.slice(k + 1)) && (k < q - 1 || L.nouns.test(g[k])) && !/^(?:no|na|num|numa|in|into|en|dans|com|with|con|avec)$/.test(g[k - 1] || '') && !/^(?:in|into|en|dans)$/.test(g[k - 2] || '')) { cut = `, ${W[5]} `; const r = /(?: (?:e|y|and|et|mais))? *$/.exec(f.slice(0, from)); a = r.index; } }
+    // after it: what ends something, or the milk with its own amount
+    const z = f.slice(to), end = new RegExp(`^ ${W[0]}(?:${W[1]}|${W[2]}(?= ${num}))(?![\\p{L}\\d])`, 'u').test(z), next = new RegExp('^ ' + AMT, 'u').test(z), tail = end || next && /(?: [a-ek]\d*|\d)$/.test(x.s) ? ',' : '';
+    const flip = !A && !m[3] && (x.odd || / [a-ek]$/.test(x.s)), amt = t.slice(i, j), mid = m[3] ? nm : A || flip ? `${amt} ${W[3]} ${nm}` : t.slice(from, to);
+    if (!cut && !tail && !m[3] && !flip && nm === said) { E.push([from, to, t.slice(from, to)]); continue; }
+    E.push([a, to, cut + mid + tail]); }
+  // the medicine alone, given, and then what ended something: "dei brufen acabou o biberão" ("o brufen acabou", with nobody giving it, is a bottle that ran out)
+  for (const m of f.matchAll(END)) { const i = m.index, w = f.slice(0, i).split(/[.,;:!?]/).pop().trim(); if (E.some(e => e[0] <= i && i <= e[1]) || !w.split(' ').some(gave)) continue; const x = name(w, 1, 0); if (x && w.endsWith(x.s)) E.push([i, i, ',']); }
+  // the milk said next to a medicine, with its own amount: "leite 5 ml", "e 5 ml de leite". It is a bottle, not one more dose, and no part of the name
+  if (E.length || mdNamed(t).list.some(m => !m.odd)) for (const m of f.matchAll(rx(`(?<![\\p{L}\\d.,])(?:(${AMT}) (?:de|do|da|d|del|du|of) (${W[2]})|(${W[2]}) (${AMT}))(?![\\p{L}\\d])`))) {
+    const i = m.index, j = i + m[0].length, own = E.filter(e => e[1] <= i).pop(), h = f.slice(own ? own[1] : 0, i), seg = h.split(/[.;:!?]|,(?!\d)/).pop(), bare = seg.replace(/(?: |^)(?:(?:e|y|and|et|mais|also|tambem|tambien|aussi) *)+$/, '').trim(); if (E.some(e => e[0] < j && i < e[1])) continue;
+    if (bare && !name(bare, 1, 0) || !bare && !own && /[^\s.,;:!?]/.test(h) && !mdNamed(h).list.some(m => !m.odd)) continue; const part = x => { const k = m[0].indexOf(x); return t.slice(i + k, i + k + x.length); }, amt = part(m[1] || m[4]), milk = part(m[2] || m[3]);
+    const g = /(?:(?:^| )(?:e|y|and|et|mais))? *$/.exec(f.slice(0, i)), a = Math.max(g.index, own ? own[1] : 0); E.push([a, j, (/^\s*$/.test(f.slice(0, a)) ? '' : /[.,;:!?]$/.test(f.slice(0, a)) ? ' ' : ', ') + `${W[4]} ${W[3]} ${amt} ${W[3]} ${milk}` + (/^ *(?:[.,;:!?]|$)/.test(f.slice(j)) ? '' : ',')]); }
+  E.sort((x, y) => x[0] - y[0]); let out = '', at = 0; for (const [a, b, s] of E) { if (a < at) continue; out += t.slice(at, a) + s; at = b; } out += t.slice(at); return { text: out, back };
+}
+// what ended something is no part of a name either when nothing else is said of it: "Brufen acabou", "Paracetamol he finished"
+function lgNameEnd(out) {
+  const W = LG_CUTW[lgLc(lgL())] || LG_CUTW.pt; for (const r of out) { if (r.k !== 'med' || !r.name || typeof mdNamed !== 'function') continue;
+    const f = [...r.name.normalize('NFC')].map(c => { const x = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return x.length === c.length ? x : c; }).join(''), m = new RegExp(`(?<=\\p{L}\\S*) ${W[0]}${W[1]}(?![\\p{L}\\d])`, 'u').exec(f); if (m && f.length === r.name.normalize('NFC').length) r.name = r.name.normalize('NFC').slice(0, m.index); }
+}
 function ledgerParse(text, now, ctx) {
-  const d = lgDad(text); if (!d) return ledgerRead(text, now, ctx); const out = ledgerRead(d.text, now, ctx);
-  for (const r of out) for (const f of ['text', 'note', 'name', 'food']) if (r[f]) r[f] = d.back(r[f]); return out;
+  const cut = lgDoseCut(text), d = lgDad(cut.text), out = ledgerRead(d ? d.text : cut.text, now, ctx), B = cut.back || []; if (!d && !B.length) { lgNameEnd(out); return out; }
+  const was = x => { if (typeof x !== 'string') return x; if (d) x = d.back(x); for (const [w, own] of B) x = x.replace(new RegExp('(?<![\\p{L}])' + w + '(?![\\p{L}])', 'giu'), (m, at) => at ? own : own.charAt(0).toUpperCase() + own.slice(1)); return x; };
+  for (const r of out) for (const f of ['text', 'note', 'name', 'food']) if (r[f]) r[f] = was(r[f]); lgNameEnd(out); return out;
 }
 const LG_ZZ = ['toxico', 'fumbre', 'wkarla', 'jivgup', 'hopwedy', 'brexnif']; // (one mark for each danger said, unlike one another)
 function ledgerRead(text, now, ctx) {
@@ -2118,7 +2178,7 @@ function lgBroke(text, e) {
 let lgToxPass = false;
 function lgTox(text, how) {
   if (lgToxPass || typeof askOpen !== 'function') return false;
-  const m = typeof toxFind === 'function' && toxFind(text) || typeof hurtFind === 'function' && hurtFind(text); if (!m) return false;
+  const m = typeof toxFind === 'function' && toxFind(text) || typeof hurtFind === 'function' && hurtFind(text) || typeof signAsk === 'function' && signAsk(text); if (!m) return false;
   // the assistant reads 300 letters: in a long talk it gets the ones around the danger, wherever it was said
   const t = text.normalize('NFC'), from = t.length <= 300 ? 0 : Math.max(0, t.lastIndexOf(' ', Math.max(0, m.i - 100)) + 1);
   askState.danger = { q: t.slice(from, from + 300), how: how || {}, grave: !m.kind || !!m.grave };
