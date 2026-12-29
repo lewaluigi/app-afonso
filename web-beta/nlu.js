@@ -509,7 +509,7 @@ NLU_HURT.thing = (before, after, named) => {
   return !!named(w.slice(-2).join(' ')) && other.length <= 2 && !/^(?:dei|deu|demos|tomou|bebeu|gave|had|took|given|di|dio|tomo|donne|pris|j'ai)$/.test(w[0]);
 };
 // colours, softness and "does not answer" of something that is not the baby
-NLU_HURT.other = /\b(?:coco|cocos|fezes|caca|xixi|chichi|urina|poo|poop|pee|stools?|selles|pipi|popo|deposicion\w*|linha|risca|line|stripe|ligne|raya|fralda|nappy|diaper|panal|couche|fruta|banana|platano|banane|pao|pan|pain|bread|sopa|soup|soupe|pure|puree|papa|comida|carne|legumes|leite|leche|lait|milk|agua|water|eau|banho|colchao|colchon|matelas|mattress|almofada|manta|blanket|tempo|ceu|sky|weather|cielo|ciel|vest|babygrow|shirt|dress|hat|socks?|shoes?|car(?: seat)?|carro|coche|voiture|bath|quarto|parede|vestido|gorro|meias?|cor|color|colour|couleur|roupa|dentes?|olhos|eyes|ojos|yeux|(?:o|um|do|no) body|barriga|barriguinha|belly|tummy|vientre|ventre|gengivas?|gums?|encias?|gencives?|moleirinha|moleira|cenoura|carrot|zanahoria|carotte|compota|compote|massa|pasta|gelatina|bolacha|sofa|cama|brinquedos?|medic[oa]|pediatra|doctor|gp|nurse|app|telemovel|phone|chupeta|dummy|brinquedo|toy|pai|mae|mum|mom|dad|avo)\b/;
+NLU_HURT.other = /\b(?:coco|cocos|fezes|caca|xixi|chichi|urina|poo|poop|pee|stools?|selles|pipi|popo|deposicion\w*|linha|risca|line|stripe|ligne|raya|fralda|nappy|diaper|panal|couche|fruta|banana|platano|banane|pao|pan|pain|bread|sopa|soup|soupe|pure|puree|papa|comida|carne|legumes|leite|leche|lait|milk|agua|water|eau|banho|colchao|colchon|matelas|mattress|almofada|manta|blanket|tempo|ceu|sky|weather|cielo|ciel|vest|babygrow|shirt|dress|hat|socks?|shoes?|car(?: seat)?|carro|coche|voiture|bath|quarto|parede|vestido|gorro|meias?|cor|color|colour|couleur|roupa|dentes?|olhos|eyes|ojos|yeux|(?:o|um|do|no) body|barriga|barriguinha|belly|tummy|stomach|vientre|ventre|estomago|estomac|panza|pancita|gengivas?|gums?|encias?|gencives?|moleirinha|moleira|cenoura|carrot|zanahoria|carotte|compota|compote|massa|pasta|gelatina|bolacha|sofa|cama|brinquedos?|medic[oa]|pediatra|doctor|gp|nurse|app|telemovel|phone|chupeta|dummy|brinquedo|toy|pai|mae|mum|mom|dad|avo)\b/;
 // …and only when it is what the sign is said of. A place ("na cama está muito mole", "on the sofa he is not responding"), a way of lying, what he
 // was drinking, a dry nappy, the hour of the poo, or who is telling it ("a avó diz que está muito mole") never hides a danger: they are taken out first.
 {
@@ -537,9 +537,11 @@ NLU_HURT.about = (part, verb, own) => {
   return false;
 };
 NLU_HURT.det = /(?:(?:^| )(?:o|a|os|as|um|uma|nov[oa]|new|nuev[oa]|nouve(?:au|lle)|the|his|her|my|our|its|some|el|la|los|las|un|una|su|mi|le|les|l'|une|son|sa|ma|mon|seu|sua|meu|minha))+ ?$/;
-// the colour of his belly or gums is his; and what may be told before «… e muito mole» with nothing soft in it: eyes, belly, drinks, people
-NLU_HURT.skin = /\b(?:barriga|barriguinha|belly|tummy|vientre|ventre|gengivas?|gums?|encias?|gencives?)\b/g;
-NLU_HURT.firm = /\b(?:olhos|eyes|ojos|yeux|barriga|barriguinha|belly|tummy|vientre|ventre|leite|leche|lait|milk|agua|water|eau|chupeta|dummy|cor|color|colour|couleur|tempo|weather|dentes?|medic[oa]|pediatra|doctor|gp|nurse|pai|mae|mum|mom|dad|avo)\b/g;
+// the colour of his belly or gums is his. Before «… e muito mole», on the other side of an «e» or a comma, only poo, food or a mattress can be what is soft, and never
+// when it was refused, thrown up or missing: «não quer a sopa e muito mole», «tem os olhos fechados e muito mole» are of the baby
+NLU_HURT.skin = /\b(?:barriga|barriguinha|belly|tummy|stomach|panza|pancita|vientre|ventre|gengivas?|gums?|encias?|gencives?)\b/g;
+NLU_HURT.soft = /^(?:coco|cocos|fezes|caca|poo|poop|stools?|selles|popo|deposicion\w*|fruta|banana|platano|banane|pao|pan|pain|bread|sopa|soup|soupe|pure|puree|papa|comida|carne|legumes|cenoura|carrot|zanahoria|carotte|compota|compote|massa|pasta|gelatina|bolacha|colchao|colchon|matelas|mattress|almofada)$/;
+NLU_HURT.refuse = /(?<![a-z])(?:nao|sem|pouc[oa]|recus\w+|rejeit\w+|vomit\w+|cusp\w+|bolc\w+|gorf\w+|deitou fora|no|not|without|refus\w+|won'?t|spat|spits?|threw|throws|sin|poc[oa]|rechaz\w+|escup\w+|ne|n'|pas|sans|peu|recrach\w+)(?![a-z])/;
 NLU_HURT.starts = new RegExp('^(?:(?:' + NLU_HURT.state + ')|nao|no|not|ne|se) '); // ("tomou o medicamento ficou roxo")
 NLU_HURT.tail = new RegExp('(?: (?:' + NLU_HURT.state + ')(?: (?:muito|mesmo|very|really|muy|tres|tout|toute|trop|too|a|com|with|con|avec))*)+ $');
 NLU_HURT.fact = /(?<![a-z'])(?:esta|estava|estaba|etait|ta|estao|tem|tinha|e|is|are|was|has|had|he|she|it|tiene|es|est|a|il|elle|ele|ela|bebe|baby|nao|no|not|ne|dur[ao]s?|inchad[ao]|hinchad[ao]|gonflee?|hard|swollen|seco|seca|limp[ao]|suj[ao])(?![a-z'])(?! (?:dele|dela)\b)/;
@@ -597,7 +599,7 @@ function hurtAll(text) {
   if (!all.some(x => x.grave)) for (const m of f.matchAll(HURT_LIMP)) {
     const sent = f.slice(0, m.index).split(/[.;!?\n]/).pop(), part = sent.split(/[,:]|\s(?:e|and|y|et|mas|but|pero|mais)(?=\s)/).pop(), after = f.slice(m.index + m[0].length), base = m[2], verb = HURT_BE.test(part);
     if (NLU_HURT.no.test(part.replace(/\s*$/, ' ')) || /^ (?:de|com|with|from|de) (?:sono|sleep|sueno|sommeil)\b/.test(after) || /^(?:molinh|blandit|flojit)/.test(base) && /\b(?:sono|soninho|sleepy|sueno|sommeil)\b/.test(sent + after.split(/[.;!?\n]/)[0])) continue;
-    if (NLU_HURT.about(verb || NLU_HURT.other.test(part) ? part : sent.replace(NLU_HURT.firm, 'x'), verb) || /^ (?:o|a|os|as|la|el|le|the) (?:\w+ )?(?:coco|caca|cocos|poo|fezes|selles|heces|fralda|panal|couche|sopa|papa|pure|banana)\b/.test(after)) continue;
+    if (NLU_HURT.about(verb || NLU_HURT.other.test(part) ? part : sent.replace(new RegExp(NLU_HURT.other.source, 'g'), w => NLU_HURT.soft.test(w) && !NLU_HURT.refuse.test(sent) ? w : 'x'), verb) || /^ (?:o|a|os|as|la|el|le|the) (?:\w+ )?(?:coco|caca|cocos|poo|fezes|selles|heces|fralda|panal|couche|sopa|papa|pure|banana)\b/.test(after)) continue;
     if (!m[1] && !verb && !HURT_BODY.test(part)) continue; const i = m.index; all.push({ kind: 'grave', i, j: i + m[0].length, grave: true }); }
   const out = [];
   // the one it happened to belongs to it ("il a les lèvres bleues")
