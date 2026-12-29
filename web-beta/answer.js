@@ -335,7 +335,7 @@ function askGuide(P, A) {
   const e = res[0];
   A.guide = e; A.lead = e.t; A.src = e.src; A.urgent = !!e.urgent;
   // a warning sign in the question or an urgent topic: the first sentence is who to contact
-  if (e.urgent || KB_ALARM.test((typeof nluHues === 'function' ? nluHues : x => x)(kbNorm(P.raw || P.n || ''), P.raw || P.n || ''))) A.first = 'Se o bebé parecer doente, liga 112 ou contacta o SNS 24.';
+  if (e.urgent || KB_ALARM.test(kbNorm(P.raw || P.n || ''))) A.first = 'Se o bebé parecer doente, liga 112 ou contacta o SNS 24.';
   A.related = res.slice(1, 3).map(x => ({ id: x.id, t: x.t }));
   A.why = 'Vem do guia guardado no telemóvel, com a fonte indicada no fim.';
   A.sugg = res.slice(1, 3).map(x => x.t);
@@ -386,7 +386,7 @@ function askLost(said) {
 // what was told, not asked, can be logged from the notice; in a long talk always, because the rest of it was told too
 function askLogIt(P, A) { if ((!P.q || P.danger.how.talk) && !VIEWER() && typeof lgSubmit === 'function') A.act = { a: 'toxlog', label: 'Registar o que aconteceu' }; }
 // the sentence itself says that the baby is unconscious, has a seizure or breathes badly
-const askGrave = t => NLU_SEVERE.test((typeof nluHues === 'function' ? nluHues : x => x)(nluFlat(t), t)) || typeof hurtFind === 'function' && !!(hurtFind(t) || {}).grave || /\bpassed out\b/i.test(t);
+const askGrave = t => NLU_SEVERE.test(nluFlat(t)) || typeof hurtFind === 'function' && !!(hurtFind(t) || {}).grave || /\bpassed out\b/i.test(t);
 function askAlarm(P, A) {
   // safety first: the first sentence is who to call
   const c = EM();

@@ -8,7 +8,8 @@ Ramo `guarda-108`. Nada foi enviado para o `main`, para os testes nem para o liv
 - **Margens do Android (ponto 1):** o código novo compila com as bibliotecas verdadeiras, mas **não foi testado num Android**. Só entra em ação com um APK novo, que só se constrói ao publicar. Até lá, a página reserva 48 px em baixo (decisão 19).
 - **Num telemóvel com a 104 a 107,** quem corrigir a hora de um sintoma já passado para depois do fim recebe «O fim tem de ser depois do início», sem ver esse fim. Não grava nada nem perde nada. O ensaio `t108-versoes` dá 152 de 172 (`108-medidas/versoes-antigas.txt`): das 20 falhas, 4 são esta e as outras 16 vêm de dados em bruto de um primeiro desenho, que a 108 já não grava. Estas cenas (`aberto104` a `aberto107`) não entram no «Verificar tudo»; as do desenho atual entram.
 - **Relatório do pediatra:** uma semana com muitas refeições pode levar os totais para a página seguinte. Foi preferido a esconder refeições ou a encolher as letras. Uma nota muito comprida dentro de uma toma, só possível com dados importados, pode sair da folha.
-- **Voz, frases ainda mal percebidas:** estão em `docs/109-IDEIAS.md`. Há alguns alarmes a mais, como «bebeu 90 ml do biberão azul», já iguais na 107.
+- **Voz, frases ainda mal percebidas:** estão em `docs/109-IDEIAS.md`. Há alguns alarmes a mais. Em conversa contínua, «está com a pele azul» e «as mãos estão roxas» ainda não mostram o 112; escritas ou ditas numa só frase, mostram. A moleirinha afundada e a febre alta ditas a meio de outra frase também ficam para a 109.
+- **Leitura nova do sinal de perigo:** resolvia essas frases, mas o verificador reprovou-a, porque alguns registos ficavam com a hora errada. Não está na 108. Fica no ramo `guarda-108-leitura`, para a 109.
 - **Leite dito com outras palavras:** «a dose do bibe foi 90 ml» ou «a dose do suplemento foi 90 ml» ainda aparecem como «Ouvi: 90 ml» no medicamento. Nada vem preenchido nem se grava sem tocar e confirmar. Com «leite», «fórmula», «biberão» e «mamadeira» já não acontece.
 - **Primeira pergunta depois de abrir (ponto 37):** com a app aberta há 1,5 s, a diferença para a 106 desceu de 27% para 10%. Perguntando logo ao abrir, continua 18% mais lenta, cerca de 7 ms. Testado aqui: `108-medidas/voz-lentidao.txt`.
 
@@ -28,22 +29,24 @@ Ramo `guarda-108`. Nada foi enviado para o `main`, para os testes nem para o liv
 | J. Escrever menos | «Há 5 min» num registo que já existe passa de três para dois toques. Medicamentos e temperaturas continuam a pedir «Guardar» |
 | Voz | As ações novas também se dizem, nas cinco línguas. Partilhar para fora, medicação e apagar pedem confirmação |
 | Leite ou medicamento | Uma quantidade sem nome pergunta sempre, e a quantidade dita com o biberão nunca é a dose do medicamento |
-| Sinais de perigo | Pele, lábios, cara, língua, mãos ou pés azuis, roxos ou cinzentos, «olhos fechados e mole», moleirinha afundada e febre alta mostram o 112 também a meio de outra frase, nas cinco línguas. O sofá azul já não dá alarme |
-| Relatório do pediatra | Três páginas, no modelo aprovado, e nenhuma página só para repetir a primeira |
+| Relatório do pediatra | Três páginas, no modelo aprovado. A página «(continuação)» só aparece quando há dados que não couberam |
+| Olhos fechados e mole | Dito sem verbo ou a meio de outra frase, mostra o 112 nas cinco línguas |
 
-**Relatório do pediatra.** A letra Nunito vai dentro da app: 60 KB, 44 KB depois de comprimida, e funciona sem internet. Os mesmos registos dão os mesmos números no antigo e no novo. Testado aqui: 858 verificações em `t108-relatorio`, com 12 e 16 refeições num dia, peito dos dois lados, sólidos, cinco línguas, ml e onças, °C e °F.
+**Relatório do pediatra.** A letra Nunito vai dentro da app: 60 KB, 44 KB depois de comprimida, e funciona sem internet. Os mesmos registos dão os mesmos números no antigo e no novo. Testado aqui: 773 verificações em `t108-relatorio`, com 12 e 16 refeições num dia, peito dos dois lados, sólidos, cinco línguas, ml e onças, °C e °F.
 
 **Partilha entre versões.** Dois telemóveis com a 108, e depois os mesmos com uma 104 e uma 105 verdadeiras na mesma família: nada se perde, se repete ou volta depois de apagado. As marcas de receção não aparecem no histórico, nos gráficos, no PDF nem em «Apagados recentemente». Testado aqui, 44 de 44: `108-medidas/marcas-dois-e-104-105.txt`.
 
 **Toques.** Nenhum registo comum piorou em relação à 107. Testado aqui: `108-medidas/toques-final.txt`.
 
-**Verificador independente.** Reprovou o `86ca2ec` por um ponto: uma temperatura por confirmar aparecia no relatório sem dia nem hora. Está corrigido no `fab26f5`, com um ensaio que falha no código antigo. Na segunda ronda aprovou o `38e5d54`, com uma ressalva: «a dose de fórmula foi 90 ml» ainda era oferecida como dose do medicamento. Corrigido no `aa0955a`, que aprovou na terceira. Os relatórios estão, sem alterações, em `108-verificacao-independente-1.md` a `-3.md`.
+**Verificador independente.** Reprovou o `86ca2ec` por um ponto: uma temperatura por confirmar aparecia no relatório sem dia nem hora. Está corrigido no `fab26f5`, com um ensaio que falha no código antigo. Na segunda ronda aprovou o `38e5d54`, com uma ressalva: «a dose de fórmula foi 90 ml» ainda era oferecida como dose do medicamento. Corrigido no `aa0955a`, que aprovou na terceira. Da quarta à oitava ronda reprovou a leitura nova do sinal de perigo, que ficou de fora. Na oitava confirmou o acerto do relatório: a semana pedida passa de quatro para três páginas e, em 1860 relatórios, nenhum dado se perdeu. Os «olhos fechados e mole», na forma que ficou, não passaram por ele: foram comparados aqui com o `e39d9748` em 97.200 leituras, sem nenhum registo diferente. Os relatórios estão, sem alterações, em `108-verificacao-independente-1.md` a `-8.md`.
+
+**Tempos, contra o `e39d9748`.** Abrir com dois meses de registos, com o processador 4 vezes mais lento: 346 e 338 ms, contra 348 e 334 ms. Ler uma frase: cerca de 6 ms nas duas. Testado aqui.
 
 **GitHub.** «Verificar tudo» no commit `e39d9748a84f99ad48416d6404ab1425dc2f7024`, verde em todas as zonas: [52488330113](https://github.com/lewaluigi/app-afonso/actions/runs/52488330113). Emulador verde, no mesmo commit: [52494446102](https://github.com/lewaluigi/app-afonso/actions/runs/52494446102). A app é igual à do `aa0955a`, que o verificador aprovou. Abre a página publicada, que ainda é a 105: prova o APK e os ensaios, e não os ecrãs da 108. Os commits seguintes do ramo só têm documentos.
 
 ## 3. Decisões tomadas e como se desfazem
 
-As 29 decisões, cada uma com a forma de a desfazer, estão em `DECISOES-108.md`. As que mais se notam:
+As 28 decisões, cada uma com a forma de a desfazer, estão em `DECISOES-108.md`. As que mais se notam:
 
 - **Corrigir a hora em dois toques** grava logo, com «Anular». Nos medicamentos e nas temperaturas pede sempre «Guardar» (decisões 11 e 12).
 - **Turno:** um telemóvel só fica calado quando sabe que o outro vai tocar. Na dúvida, tocam os dois (decisões 5 e 6).
