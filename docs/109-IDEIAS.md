@@ -39,3 +39,7 @@ Fica inteira para a 109. O relatório está em `docs/relatorios/108-verificacao-
 - O mesmo com «medi 36,9 às 8», e em francês com «il pesait 6,2 kg à 10h».
 - Causa comum: sem o sinal, estas frases já saem erradas no `e39d9748`. É esse erro antigo que se corrige primeiro.
 - «Il pesait 6,2 kg à 10h. Il a pris du paracétamol à 14h», em conversa, inventa uma toma às 10:00, também sem sinal e também no `e39d9748`. É o mais importante desta lista.
+
+## Ensaio do emulador com o telemóvel cheio
+
+O ensaio enche o disco até ao último byte e, por vezes, é o Android que rebenta e não a app (52582165511; explica também o caso por explicar de 26/12). Falta esperar que o Android volte antes de reabrir a app, para comparar os registos também nesse caso.

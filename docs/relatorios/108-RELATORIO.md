@@ -42,7 +42,7 @@ Ramo `guarda-108`. Nada foi enviado para o `main`, para os testes nem para o liv
 
 **Tempos, contra o `e39d9748`.** Abrir com dois meses de registos, com o processador 4 vezes mais lento: 346 e 338 ms, contra 348 e 334 ms. Ler uma frase: cerca de 6 ms nas duas. Testado aqui.
 
-**GitHub.** «Verificar tudo» no commit `e39d9748a84f99ad48416d6404ab1425dc2f7024`, verde em todas as zonas: [52488330113](https://github.com/lewaluigi/app-afonso/actions/runs/52488330113). Emulador verde, no mesmo commit: [52494446102](https://github.com/lewaluigi/app-afonso/actions/runs/52494446102). A app é igual à do `aa0955a`, que o verificador aprovou. Abre a página publicada, que ainda é a 105: prova o APK e os ensaios, e não os ecrãs da 108. Os commits seguintes do ramo só têm documentos.
+**GitHub.** «Verificar tudo» no commit `32737e500e93b01cf88384e291e08a164f65e339`, verde nas 14 zonas: [52582162010](https://github.com/lewaluigi/app-afonso/actions/runs/52582162010). Emulador verde, no mesmo commit, à segunda: [52585098466](https://github.com/lewaluigi/app-afonso/actions/runs/52585098466). A primeira execução, [52582165511](https://github.com/lewaluigi/app-afonso/actions/runs/52582165511), falhou no ensaio do telemóvel cheio: o próprio Android do emulador rebentou por falta de espaço (`system_server`, às 18:20:07) e a app caiu com ele. Depois disso não se chegou a ver se os registos estavam todos lá. O emulador abre a página publicada, que ainda é a 105: prova o APK e os ensaios, e não os ecrãs da 108. Os commits seguintes do ramo só têm documentos.
 
 ## 3. Decisões tomadas e como se desfazem
 
