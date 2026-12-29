@@ -2,13 +2,26 @@
 
 Nada disto se faz na 108.
 
-**A 109 ainda não começou (ordem do dono, 29/12).** Primeiro usa-se a app em telemóveis a sério, e o que aparecer decide a 109.
+**A 108 está publicada (`b53f328` no `main`, 29/12). A 109 ainda não começou, por ordem do dono.** Primeiro usa-se a app em telemóveis a sério, e o que aparecer decide a 109.
 
 ## No topo da lista
 
 1. **Conversa contínua:** «está com a pele azul» e «as mãos estão roxas» não mostram o 112. Escritas ou ditas numa só frase, mostram.
 2. **Febre de 39,8 dita a meio de outra frase:** o 112 não aparece.
 3. **Ensaio do emulador que enche o disco:** por vezes é o Android que rebenta, e não a app. Os pormenores estão no fim desta lista.
+4. **WebView antigo:** o ecrã Hoje sai desformatado e sem os botões de baixo (visto no 101 e no 104, bem no 106), e as barras do sono ficam pretas nos Gráficos (visto do 101 ao 110, bem no 119). Causas prováveis, por confirmar: a medida `cqw` e a função `color-mix`, que esses navegadores não conhecem. O Hoje desformatado é novo da 108.
+5. **Android 6, o cronómetro fecha a app:** e volta a fechá-la sempre que se abre com ele a contar. O aviso vem ligado de origem. Causa: `areNotificationsEnabled()`, em `android-src-beta/java/LockCard.java` (linhas 38 e 156), só existe a partir do Android 7. Os registos não se perdem. Já vem da 104. Que o dono saiba, ninguém da família usa Android 6.
+6. **Demonstração (`?demo=1`):**
+   - O botão «Sair da demonstração», em Mais, não se lê no modo de noite. De dia também não: é branco sobre branco. Causa: em `app.css`, `.alert.info .btn` troca o fundo do botão principal e deixa a cor do texto.
+   - Esconder o cartão «Instalar no iPhone», que tapa o ecrã a quem só vem ver.
+
+## Visto na prova da 108 num Android (29/12), sem urgência
+
+A prova está no ramo `prova-android-108`: [Android 16, 47 de 47](https://github.com/lewaluigi/app-afonso/actions/runs/52616379588) e [Android 6, 36 de 43](https://github.com/lewaluigi/app-afonso/actions/runs/52619092526).
+
+- A hora e os ícones do topo do telemóvel quase não se leem com fundo claro (já vem da 104).
+- O lembrete de um medicamento pode chegar um a três minutos atrasado.
+- Voltar da 108 para a 104 ficou preso uma vez no «Verificar tudo» e passou nas repetições. Causa provável, por provar: o `sw.js` da 104 não sabe entrar quando a página lhe pede.
 
 ## Outras ideias
 
