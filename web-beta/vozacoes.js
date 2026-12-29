@@ -1259,7 +1259,7 @@ function vaTurn(text) {
 }
 /* One order. Says how it went: '' when the app itself says or shows it. */
 async function vaRun(c) {
-  const R = vaRow(c.k) || { how: 'l', via: [], name: c.a }; if (!me) return tr('Diz primeiro quem está a registar.');
+  const R = vaRow(c.k) || { how: 'l', via: [], name: c.a }; if (DEMO && DEMO_OFF.has(c.a)) return vaMsg(tr('Não disponível na demonstração')); if (!me) return tr('Diz primeiro quem está a registar.');
   if (VIEWER() && !VIEW_OK.has(c.a)) return vaMsg(tr('Este telemóvel está em modo Só ver.')); const was = vaUi(), n0 = recs.size, hor = c.a === 'tuhdel' && vaTurnAsk(c); if (hor === '') return '';
   if (c.ask || R.how === 'C' || R.how === 'c' && (c.a === 'given' || c.a === 'campo' && c.val != null)) { if (!await vaAskFirst(c)) { if (hor) tuHorSheet(true); return vaMsg(tr('Não mudei nada.')); } document.body.classList.remove('open'); }
   if (c.a === 'given') { lgSubmit(({ pt: 'dei ', en: 'gave ', es: 'le di ', fr: "j'ai donné " })[vaLc()] + c.v + (c.more ? ', ' + c.more : ''), !!c.more); return ''; } /* (more: read as something heard, so that a dose said is never filled in) */ // (the sheet of the medicines, with its own confirmation)

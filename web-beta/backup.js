@@ -30,7 +30,7 @@ const bkErr = e => String(e && (e.message || e.code || e) || '');
 // ---------- the key, kept in IndexedDB (one per baby profile) ----------
 // bkKeyGet: the key; null when there is none; undefined when IndexedDB itself failed (not the same as a lost key)
 const BK_DB = 'bebe-copia', BK_ST = 'k', bkId = () => LS_PRE + 'key';
-function bkIdb() { return new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no-idb')); const q = indexedDB.open(BK_DB, 1); q.onupgradeneeded = () => q.result.createObjectStore(BK_ST); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
+function bkIdb() { return new Promise((ok, no) => { if (DEMO || !window.indexedDB) return no(new Error('no-idb')); const q = indexedDB.open(BK_DB, 1); q.onupgradeneeded = () => q.result.createObjectStore(BK_ST); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
 async function bkKeyGet() { try { const db = await bkIdb(); return await new Promise(ok => { const q = db.transaction(BK_ST).objectStore(BK_ST).get(bkId()); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(undefined); }); } catch (e) { return undefined; } }
 // the key of another profile (a baby removed from this phone): deleted with it
 // A key that could not be deleted (the browser's storage failing) is tried again at each start; until then its number is

@@ -7,8 +7,9 @@
 // of each kind: never names.
 const NANO_MS = 2500;
 const devKey = k => LS_BASE + 'p:' + k; // this phone, whatever baby is open
-const devGet = (k, d) => { try { const v = localStorage.getItem(devKey(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-const devSet = (k, v) => { try { localStorage.setItem(devKey(k), JSON.stringify(v)); } catch (e) { } };
+// (the demonstration writes apart; it sees what this phone can do, never the sentences this family taught)
+const devGet = (k, d) => { try { const o = DEMO ? localStorage.getItem('btd:p:' + k) : null, v = o != null ? o : DEMO && k === 'lgEx' ? null : localStorage.getItem(devKey(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const devSet = (k, v) => { try { localStorage.setItem(DEMO ? 'btd:p:' + k : devKey(k), JSON.stringify(v)); } catch (e) { } };
 const nanoBridge = () => { const c = window.Capacitor; return !!(c && typeof c.nativePromise === 'function' && Array.isArray(c.PluginHeaders) && c.PluginHeaders.some(p => p.name === 'Nano')); };
 const nanoCall = (m, o) => cxNat('Nano', m, window.Capacitor.nativePromise('Nano', m, o || {}));
 let nanoSt = devGet('nanoSt', null), nanoBusy = false;
@@ -24,7 +25,7 @@ async function nanoRefresh() {
   catch (e) { nanoSt = { status: 'unavailable', why: String(e && e.message || e), t: Date.now() }; }
   devSet('nanoSt', nanoSt);
   // switched on and the model not yet on the phone: ask Android for it once a day, in the background (never blocks)
-  if (nanoSt.status === 'downloadable' && devGet('nano', true) !== false && devGet('nanoDlAsked', 0) < Date.now() - 864e5) { devSet('nanoDlAsked', Date.now()); nanoDownload(); }
+  if (!DEMO && nanoSt.status === 'downloadable' && devGet('nano', true) !== false && devGet('nanoDlAsked', 0) < Date.now() - 864e5) { devSet('nanoDlAsked', Date.now()); nanoDownload(); }
   return nanoSt;
 }
 function nanoLog(r, ms, why) {
