@@ -87,17 +87,6 @@ const RELEASE = v => ({ assets: [{ name: 'afonso-beta.apk', label: 'v' + v, brow
     await p.evaluate(() => { const el = document.querySelector('#lgin'); if (el) el.value = ''; });
     ok(await reloaded(p), 'o texto foi enviado: atualiza');
 
-    // (corrected in 105: a live from before still has the defect, and the check starts to count by itself when 105 gets there)
-    // 3b. T-105a: the browser leaves the new version installed without letting it in (seen in 1 of 200 updates). Here its first skipWaiting() does nothing
-    if (BASE < 105) console.log(`  ℹ T-105a não se aplica: a ${BASE} ainda tem esse defeito, corrigido na 105`);
-    else {
-      const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT' }), q = await c3.newPage(); await q.addInitScript(init); const antes = VER;
-      await q.goto(url); await q.evaluate(() => navigator.serviceWorker.ready); await q.reload(); await q.waitForTimeout(800); await q.evaluate(() => { setS({ name: 'Bebé', dob: '2026-08-01', meds: [] }, true); put({ id: 'preso1', k: 'nappy', ts: Date.now() - 6e5, w: 1, by: 'Mãe' }, true); closeSheet(); window.__m = 1; });
-      presa = true; VER = antes + 100; await vis(q, 'hidden'); await vis(q, 'visible'); const r = await reloaded(q, 25000);
-      ok(r && await q.evaluate(v => APP_VER === v, VER), 'T-105a: a versão instalada que o browser não deixou entrar entra na mesma', await log(q));
-      ok(await q.evaluate(() => recs.has('preso1')), 'T-105a: e os registos continuam lá'); presa = false; VER = antes; await c3.close();
-    }
-
     // 4. a new version while the person is using the app (no return to the screen): waits for the next return
     await p.evaluate(() => { window.__m = 1; }); await p.keyboard.press('Shift'); VER = BASE + 4;
     await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())); await p.waitForTimeout(5000);
@@ -108,6 +97,19 @@ const RELEASE = v => ({ assets: [{ name: 'afonso-beta.apk', label: 'v' + v, brow
     ok(await p.evaluate(() => JSON.stringify(localStorage).includes('keep1')), 'depois de 4 atualizações, o registo continua lá');
     ok(!errs.length, 'site: sem erros na página', errs.join(' | '));
     await ctx.close();
+
+    // (only with the first page closed: this step serves a much newer version for a while, and the browser, which looks for updates by itself after a
+    // reload, gave it to that page too. It reloaded in the middle of step 4 and the test broke there: run 52481875766)
+    // (corrected in 105: a live from before still has the defect, and the check starts to count by itself when 105 gets there)
+    // 3b. T-105a: the browser leaves the new version installed without letting it in (seen in 1 of 200 updates). Here its first skipWaiting() does nothing
+    if (BASE < 105) console.log(`  ℹ T-105a não se aplica: a ${BASE} ainda tem esse defeito, corrigido na 105`);
+    else {
+      const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT' }), q = await c3.newPage(); await q.addInitScript(init); const antes = VER;
+      await q.goto(url); await q.evaluate(() => navigator.serviceWorker.ready); await q.reload(); await q.waitForTimeout(800); await q.evaluate(() => { setS({ name: 'Bebé', dob: '2026-08-01', meds: [] }, true); put({ id: 'preso1', k: 'nappy', ts: Date.now() - 6e5, w: 1, by: 'Mãe' }, true); closeSheet(); window.__m = 1; });
+      presa = true; VER = antes + 100; await vis(q, 'hidden'); await vis(q, 'visible'); const r = await reloaded(q, 25000);
+      ok(r && await q.evaluate(v => APP_VER === v, VER), 'T-105a: a versão instalada que o browser não deixou entrar entra na mesma', await log(q));
+      ok(await q.evaluate(() => recs.has('preso1')), 'T-105a: e os registos continuam lá'); presa = false; VER = antes; await c3.close();
+    }
   }
 
   // ================= the APK =================

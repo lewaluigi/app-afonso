@@ -18,3 +18,5 @@ Nada disto se faz na 108.
 - Febre de 39,8 °C ou moleirinha afundada, ditas a meio de outra frase, nem sempre mostram logo o 112 (igual na 107).
 - Relatório: uma nota muito comprida dentro de uma toma, só possível com dados importados, sai da folha.
 - Num telemóvel com a 104 a 107, corrigir a hora de um sintoma já passado para depois do fim é recusado sem mostrar esse fim. Nada se perde.
+- «A dose do bibe foi 90 ml», «a dose do suplemento foi 90 ml», «breastmilk» e marcas de leite ainda mostram «Ouvi: 90 ml» no medicamento. Nunca vem preenchido nem se grava sem tocar e confirmar. Junta-se ao `QT_MILKW`, em `vozacoes.js`. Em espanhol, «toma» também se diz do medicamento: não entra.
+- «A dose foi 5 mg e bebeu 90 ml»: a app pede a dose, e os 90 ml não entram na lista.

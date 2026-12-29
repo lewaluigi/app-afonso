@@ -9,6 +9,7 @@ Ramo `guarda-108`. Nada foi enviado para o `main`, para os testes nem para o liv
 - **Num telemóvel com a 104 a 107,** quem corrigir a hora de um sintoma já passado para depois do fim recebe «O fim tem de ser depois do início», sem ver esse fim. Não grava nada nem perde nada. O ensaio `t108-versoes` dá 152 de 172 (`108-medidas/versoes-antigas.txt`): das 20 falhas, 4 são esta e as outras 16 vêm de dados em bruto de um primeiro desenho, que a 108 já não grava. Estas cenas (`aberto104` a `aberto107`) não entram no «Verificar tudo»; as do desenho atual entram.
 - **Relatório do pediatra:** uma semana com muitas refeições pode levar os totais para a página seguinte. Foi preferido a esconder refeições ou a encolher as letras. Uma nota muito comprida dentro de uma toma, só possível com dados importados, pode sair da folha.
 - **Voz, frases ainda mal percebidas:** estão em `docs/109-IDEIAS.md`. Há alguns alarmes a mais, e algumas frases que nunca mostraram o 112, como «olhos fechados e mole» e «as mãos estão roxas». É igual na 107.
+- **Leite dito com outras palavras:** «a dose do bibe foi 90 ml» ou «a dose do suplemento foi 90 ml» ainda aparecem como «Ouvi: 90 ml» no medicamento. Nada vem preenchido nem se grava sem tocar e confirmar. Com «leite», «fórmula», «biberão» e «mamadeira» já não acontece.
 - **Primeira pergunta depois de abrir (ponto 37):** com a app aberta há 1,5 s, a diferença para a 106 desceu de 27% para 10%. Perguntando logo ao abrir, continua 18% mais lenta, cerca de 7 ms. Testado aqui: `108-medidas/voz-lentidao.txt`.
 
 ## 2. O que ficou pronto
@@ -35,13 +36,13 @@ Ramo `guarda-108`. Nada foi enviado para o `main`, para os testes nem para o liv
 
 **Toques.** Nenhum registo comum piorou em relação à 107. Testado aqui: `108-medidas/toques-final.txt`.
 
-**Verificador independente.** Reprovou o `86ca2ec` por um ponto: uma temperatura por confirmar aparecia no relatório sem dia nem hora. Está corrigido no `fab26f5`, com um ensaio que falha no código antigo. O relatório dele está, sem alterações, em `108-verificacao-independente-1.md`.
+**Verificador independente.** Reprovou o `86ca2ec` por um ponto: uma temperatura por confirmar aparecia no relatório sem dia nem hora. Está corrigido no `fab26f5`, com um ensaio que falha no código antigo. Na segunda ronda aprovou o `38e5d54`, com uma ressalva: «a dose de fórmula foi 90 ml» ainda era oferecida como dose do medicamento. Corrigido no `aa0955a`, que aprovou na terceira. Os relatórios estão, sem alterações, em `108-verificacao-independente-1.md` a `-3.md`.
 
-**GitHub.** «Verificar tudo» no commit `38e5d545f75e27ec0160676178cf3fa26594c133`, verde em todas as zonas: [52476485241](https://github.com/lewaluigi/app-afonso/actions/runs/52476485241). Emulador, no mesmo commit: [52481100988](https://github.com/lewaluigi/app-afonso/actions/runs/52481100988). Abre a página publicada, que ainda é a 105: prova o APK e os ensaios, e não os ecrãs da 108. Os commits seguintes do ramo só têm documentos.
+**GitHub.** «Verificar tudo» no commit `aa0955a3c4feca97a4d05ae7671fb3da4ae306ef`, verde em todas as zonas: [52481875766](https://github.com/lewaluigi/app-afonso/actions/runs/52481875766). Emulador, no mesmo commit: [52481100988](https://github.com/lewaluigi/app-afonso/actions/runs/52481100988). Abre a página publicada, que ainda é a 105: prova o APK e os ensaios, e não os ecrãs da 108. Os commits seguintes do ramo só têm documentos.
 
 ## 3. Decisões tomadas e como se desfazem
 
-As 24 decisões, cada uma com a forma de a desfazer, estão em `DECISOES-108.md`. As que mais se notam:
+As 25 decisões, cada uma com a forma de a desfazer, estão em `DECISOES-108.md`. As que mais se notam:
 
 - **Corrigir a hora em dois toques** grava logo, com «Anular». Nos medicamentos e nas temperaturas pede sempre «Guardar» (decisões 11 e 12).
 - **Turno:** um telemóvel só fica calado quando sabe que o outro vai tocar. Na dúvida, tocam os dois (decisões 5 e 6).
