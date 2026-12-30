@@ -123,7 +123,7 @@ async function remGive(id) {
 function remStart() {
   if (!remAlarm()) return; try { window.Capacitor.addListener('Reminders', 'give', () => { remTap(); }); } catch (e) { }
   let id = ''; try { id = sessionStorage.getItem('remtap') || ''; sessionStorage.removeItem('remtap'); } catch (e) { } if (id) remGive(id); else remTap(); remCheck();
-  document.addEventListener('visibilitychange', async () => { if (document.hidden) return; const was = remSt && remSt.exact; await remCheck(); if (remSt && remSt.exact !== was) remPush(); });
+  document.addEventListener('visibilitychange', async () => { if (document.hidden) return remPush(); /* o que se apagou ou deu há menos de 3 s: o telemóvel tem de o saber antes de a app parar */ const was = remSt && remSt.exact; await remCheck(); if (remSt && remSt.exact !== was) remPush(); });
 }
 Object.assign(EXTRA_ACTIONS, {
   async remexact() { document.body.classList.remove('open'); try { await remAlarm().askExact({}); } catch (e) { toast('Não foi possível abrir as definições do Android'); } },
