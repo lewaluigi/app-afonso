@@ -1804,6 +1804,7 @@ function lgAsksQ(recs) { return lgAsks(recs).filter(a => a.f !== 'dose'); }
 function lgAsks(recs) {
   const a = [];
   recs.forEach((r, i) => { if (r._dq && r.k === 'med') a.push({ i, f: 'dose' }); }); // a dose in doubt is asked before anything else, and by its name
+  recs.forEach((r, i) => { if (r._alt2) a.push({ i, f: 'kind', alt: r._alt2, two: 1 }); if (r._pd2 && r.k !== 'med') for (const [f, v] of r._pd2) a.push({ i, f: 'pick', field: f, a: lgVals(r)[f], b: v }); }); // two readings that make sense: the person chooses (pistas.js)
   recs.forEach((r, i) => { if (r._hq && !r._unk) a.push({ i, f: 'when', why: r._hq.why }); });
   recs.forEach((r, i) => {
     if (r._upd) return;
@@ -2222,7 +2223,7 @@ function lgSubmit(text, voice) { try { lgSubmit1(text, voice); } catch (e) { lgB
 function lgTalk(text) { try { lgTalk1(text); } catch (e) { lgBroke(text, e); throw e; } }
 // "ontem, quando o pai veio às 19, tinha feito cocó": it has the words of a question, and tells a whole record with its figures. Never when it is about a danger
 function lgTold(text) {
-  if (/\?\s*$/.test(text) || typeof piWhole !== 'function' || !/\d/.test(lgNorm(typeof vozFix === 'function' ? vozFix(text, LANG) : text))) return false;
+  if (/\?\s*$/.test(text) || typeof piWhole !== 'function' || !/\d|(?<![a-z])(?:mei[ao]|media|half|demi)(?![a-z])/.test(lgNorm(typeof vozFix === 'function' ? vozFix(text, LANG) : text))) return false;
   if (/^(?:e |and |y |et )?(?:quand|quant|a que|que horas|qual|quais|como|porque|sera|posso|devo|how|when|what|which|why|did|does|has|is|was|can|should|cuand|cuant|cual|que hora|cada|combien|quel|comment|pourquoi|est-ce|est ce|foi |ja |ha quanto)/.test(lgNorm(text))) return false;
   const A = typeof nluParse === 'function' ? nluParse(text, null, { vocab: {} }) : null; return !(A && A.intent === 'alarm') && piWhole(text);
 }
@@ -2440,12 +2441,14 @@ function lgwLikely(a) {
   if (step === 'milk') { const o = [['formula', 'Fórmula'], ['breast', 'Leite materno']], lb = fd.find(f => f.m === 'bottle' && f.milk), last = lb ? lb.milk : null; return last === 'breast' ? o.reverse() : o; }
   if (step === 'what') return [['w', 'Xixi'], ['d', 'Cocó'], ['wd', 'Os dois']];
   if (step === 'pick') return [['a', lgShowVal(a.field, a.a)], ['b', lgShowVal(a.field, a.b)]];
+  if (step === 'kind' && a.two) return [['a', lgTwo(lgDraft[a.i])], ['b', lgTwo(a.alt)]];
   if (step === 'kind') return [['b', describe(a.alt)[0]], ['a', describe(lgDraft[a.i])[0]]];
   if (step === 'whom') return [['a', describe(lgwHolder(a.a))[0]], ['b', describe(lgwHolder(a.b))[0]]];
   if (step === 'dose') return [...(lgDraft[a.i].dose ? [['y', tx('Sim, {a}', { a: lgDraft[a.i].dose })]] : []), ['none', 'Deixar sem dose']];
   if (step === 'when') return (a.opts || lgWhenOpts(lgDraft[a.i])).map(([v, l]) => [v, l]);
   return [];
 }
+const lgTwo = r => { const [x, y] = describe(r); return [x, y].filter(Boolean).join(' · '); };
 function lgShowVal(f, v) {
   if (f === 'ts') return hm(v);
   if (f === 'side') return sideName(v);
