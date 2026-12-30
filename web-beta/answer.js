@@ -734,6 +734,8 @@ Object.assign(ASK_ACTIONS, {
 });
 // The words the assistant knows are put together once, with the app idle and not inside the first question (T-104w)
 if (typeof window !== 'undefined' && typeof document !== 'undefined') window.addEventListener('load', () => setTimeout(() => {
-  const go = () => { try { for (const q of ['quando mamou', 'quand a-t-il tété']) nluParse(q); nluMedAsk('dei brufen', ['Paracetamol']); window.askWarm = true; } catch (e) { /* the first question does it */ } };
+  const go = () => { try { for (const q of ['quando mamou', 'quand a-t-il tété']) nluParse(q); nluMedAsk('dei brufen', ['Paracetamol']); window.askWarm = true; } catch (e) { /* the first question does it */ }
+    // and the readers of what is said, one at a time, so that the first sentence is as quick as the others (111)
+    const L = ['bebeu 80 ml de leite às 9', 'mamou 10 minutos à esquerda', 'fez cocó mole às 10'], J = L.flatMap(q => [() => vozFix(q, LANG), () => mdNamed(q), () => snRead(q), () => lgTold(q), () => lgPlan(q)]), step = () => { const j = J.shift(); if (!j) { window.lgWarm = true; return; } try { j(); } catch (e) { /* the first sentence does it */ } later(step); }, later = f => typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 5000 }) : setTimeout(f, 50); later(step); };
   typeof requestIdleCallback === 'function' ? requestIdleCallback(go, { timeout: 3000 }) : go();
 }, 1200));

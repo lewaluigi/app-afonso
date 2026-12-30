@@ -223,7 +223,15 @@ function vfHalf(t, lang) {
   if (L === 'fr') t = t.replace(/(?<!\bil )(?<![\p{L}])y a (?=\d|une?\b|quelques|environ|peu|\p{L}+ (?:min|heure))/giu, 'il y a ').replace(/(?<![\p{L}])(un|1) (?:petit|bon|gros) quart d['’ ]heure/giu, '15 min');
   return t;
 }
-function vozFix(text, lang) { return vfHalf(vfMeas(vozFix2(vfMeas(String(text || '')), lang)), lang)
+/* One sentence is read by eight readers in a row, and each one asks for it put right. The same answer serves for a second, with what is known of the amounts
+   (VF_ASK, VF_BOTTLE, VF_GUESS), which every reader looks at after asking. */
+const VF_MEMO = new Map();
+function vozFix(text, lang) {
+  let fam = ''; try { fam = (S().meds || []).map(m => m.name).join('|'); } catch (e) { } const k = [lang, typeof LANG === 'string' ? LANG : '', fam, text].join('\u0001'), now = typeof performance === 'object' ? performance.now() : Date.now(), c = VF_MEMO.get(k), copy = b => { if (!Array.isArray(b)) return b; const x = b.slice(); if (b.mg) x.mg = b.mg.slice(); return x; };
+  if (c && now - c.t < 1000 && now >= c.t) { VF_ASK = c.a; VF_BOTTLE = copy(c.b); VF_GUESS = c.g.map(x => ({ ...x })); return c.v; }
+  const v = vozFixAll(text, lang); if (VF_MEMO.size > 60) VF_MEMO.clear(); VF_MEMO.set(k, { t: now, v, a: VF_ASK, b: copy(VF_BOTTLE), g: VF_GUESS.map(x => ({ ...x })) }); return v;
+}
+function vozFixAll(text, lang) { return vfHalf(vfMeas(vozFix2(vfMeas(String(text || '')), lang)), lang)
   .replace(/(?<![\d.,:])(3[4-9]|4[0-2]) (?:e|y|et) (\d)(?= (?:graus|grados|degr[eé]s)(?!\p{L}))/gu, '$1.$2') /* «trinta e oito e dois graus»: 38.2, e nunca duas temperaturas */
   .replace(/(?<![\p{L}])mil(?:[ií]metros?|lim[eè]t(?:re|er)s?)(?![\p{L}])/giu, 'mm'); }
 function vozFix2(t, lang) {

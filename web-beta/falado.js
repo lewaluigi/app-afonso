@@ -48,7 +48,7 @@ function falaWarm() {
   if (falaWarm.on) return; falaWarm.on = true; let L;
   falaWarm.list = []; try { ptFala('não respira'); } finally { L = falaWarm.list; falaWarm.list = null; }
   const later = f => setTimeout(f, 12);
-  const step = () => { const t = performance.now(); while (L.length && performance.now() - t < 12) { const [re, fl] = L.shift(); falaRe(re, fl).test(' não respira '); } if (L.length) later(step); else falaWarm.done = true; };
+  const step = () => { const t = performance.now(); while (L.length && performance.now() - t < 12) { const [re, fl] = L.shift(); for (let i = 0; i < 2; i++) falaRe(re, fl).test(' não respira '); } /* twice: the browser only makes the fast form at the second reading */ if (L.length) later(step); else falaWarm.done = true; };
   later(step);
 }
 function ptFala(text) {
