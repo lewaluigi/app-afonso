@@ -54,20 +54,20 @@ function tuAt(at) {
   return { who: g.who, why: '' };
 }
 /* Is this phone silent at that hour? { quiet, why, who }. For medicines the other phone also has to ring with the app closed. */
-function tuSay(at, med) {
+function tuSay(at, med, rem) { // rem: a reminder of 110, that a phone with an older version does not ring (lembretes.js)
   const x = tuAt(at); if (!x.who) return { quiet: false, ...x }; if (x.who === me) return { quiet: false, who: me, why: 'me' };
   if (!syncCfg || !syncCfg.cloud) return { quiet: false, who: x.who, why: 'nosync' };
   const v = tuVer(), now = tuNow(), own = 'p' + tuDev(), t = tuT(), P = Object.keys(t).filter(k => TU_P.test(k) && k !== own && t[k].n === x.who).map(k => t[k]); let why = 'noack';
-  for (const p of P) { const w = p.v !== v ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : !p.r ? 'off' : med && p.r < 2 ? 'open' : ''; if (!w) return { quiet: true, who: x.who, why: '' }; why = w; }
+  for (const p of P) { const w = rem ? p.rv !== remVer() ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : '' : p.v !== v ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : !p.r ? 'off' : med && p.r < 2 ? 'open' : ''; if (!w) return { quiet: true, who: x.who, why: '' }; why = w; }
   return { quiet: false, who: x.who, why };
 }
-const tuQuiet = (at, med) => tuSay(at, med).quiet;
+const tuQuiet = (at, med, rem) => tuSay(at, med, rem).quiet;
 // This phone says what it knows, when the shift is in use: after a change of the choice, and otherwise twice a day at most, with the app open.
 // It never answers to what another phone said of itself (that is not in tuVer), so two phones do not keep each other writing.
 function tuAck() {
   if (DEMO || VIEWER() || !me || !carers().includes(me) || !syncCfg || !syncCfg.cloud || !recs.has('settings') || !tuOn() && !S().shift) return false;
-  const t = tuT(), k = 'p' + tuDev(), now = tuNow(), r = nativeLN() ? LS.get('nativeNotif', false) ? 2 : 0 : 'Notification' in window && Notification.permission === 'granted' ? 1 : 0, w = { n: me, v: tuVer(), r, z: tuZone().slice(0, 48) }, c = t[k];
-  if (c && c.n === w.n && c.v === w.v && c.r === w.r && c.z === w.z && c.t <= now + TU_SKEW && now - c.t < DAY / 2) return false;
+  const t = tuT(), k = 'p' + tuDev(), now = tuNow(), r = nativeLN() ? LS.get('nativeNotif', false) ? 2 : 0 : 'Notification' in window && Notification.permission === 'granted' ? 1 : 0, w = { n: me, v: tuVer(), r, z: tuZone().slice(0, 48), ...(remRings() ? { rv: remVer() } : {}) }, c = t[k];
+  if (c && c.n === w.n && c.v === w.v && c.r === w.r && c.z === w.z && c.rv === w.rv && c.t <= now + TU_SKEW && now - c.t < DAY / 2) return false;
   const n = {}; for (const q in t) if (!TU_P.test(q) || now - t[q].t < 30 * DAY) n[q] = t[q]; n[k] = { ...w, t: now }; setS({ tur: n }, true); return true;
 }
 

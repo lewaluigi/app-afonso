@@ -401,10 +401,11 @@ function plannedReminders() {
   });
   const lf = list('feed')[0];
   if (lf && !running('feed') && (age == null || age < s.gapWeeks * 7)) { const at = lf.ts + s.gapH * H; if (at > now + MIN) out.push({ id: 1001, at, title: tr(`Passaram ${dc(s.gapH)} h desde a última refeição`), body: tr('Se já foi registada no outro telemóvel, abre a app para atualizar.') }); }
-  return typeof tuQuiet === 'function' ? out.filter(p => !tuQuiet(p.at, !!p.med)) : out; // who is on duty at the hour of each one, not now (turno.js)
+  if (!remAlarm()) out.push(...remPlan(now)); // an older APK: without the buttons (lembretes.js)
+  return typeof tuQuiet === 'function' ? out.filter(p => !tuQuiet(p.at, !!p.med, !!p.rem)) : out; // who is on duty at the hour of each one, not now (turno.js)
 }
 async function scheduleNative() {
-  lockUpdate(); if (typeof tuAck === 'function') tuAck();
+  lockUpdate(); await remPush(); if (typeof tuAck === 'function') tuAck();
   const ln = nativeLN(); if (!ln || !LS.get('nativeNotif', false)) return;
   try {
     const old = LS.get('nnIds', []);
@@ -812,6 +813,7 @@ function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String
 const APP_VER = 110;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [110, ["Lembretes de medicamentos: às horas que escolheres, de X em X horas a contar da última toma, ou só uma vez. O + Lembrete está no Hoje"]],
   [109, ["Partilhar demonstração, em Mais: envia uma ligação para mostrar a app a outra pessoa, só com dados inventados", "Hoje mais curto: as últimas quatro refeições, a fralda com o último cocó, o próximo medicamento, a temperatura e o sono, sem ter de deslizar. O arco do dia passa a ser uma opção em Mais › Este telemóvel", "Hoje: o cartão Fralda mostra sempre há quanto tempo foi o último cocó, a hora e quantos hoje. O humor está em Mais registos"]],
   [108, ["«Tenho um convite» logo ao abrir a app pela primeira vez, para ler o QR ou colar o código. Em Mais › Família e partilha aparece até que horas o outro telemóvel recebeu tudo, e o que falta enviar", "Passar o turno ao outro, com uma nota e o que está a decorrer. Uma folha com o essencial para quem fica com o bebé, e um modo calmo, com menos números no ecrã", "Sintomas em botões, alergias e doenças num só sítio, e os alimentos já experimentados", "Relatório novo para o pediatra: a febre primeiro, cada refeição com a hora e a quantidade, e o crescimento sobre as curvas da OMS"]],
   [107, ["Cronómetros novos para peito, sono, bruços, tirar leite e biberão, cada lado com o seu tempo, com pausa, hora de início que se acerta e «Anular». Continuam certos com a app fechada", "Hoje mostra o dia num arco, com o sono, a próxima refeição prevista e um só botão grande. Escolhe a cor em Mais › Cores da app: cada telemóvel tem a sua, e de noite escurece sozinha se quiseres", "A semana num só quadro, no Diário › Gráficos: sete dias lado a lado, com sono, refeições e fraldas. Um dia incompleto não entra na média", "A voz também começa, troca, pausa e termina os cronómetros"]],
@@ -990,6 +992,7 @@ function demoSeed() {
   add('stash', at(45, 12), { ml: 120, loc: 'freezer', note: 'Para a avó' }); add('stash', at(60, 11), { ml: 90, loc: 'fridge' });
   // some days unwell, three weeks ago; the medicine and its dose are made up on purpose
   add('sym', at(40, 13), { text: 'Nariz entupido' }); add('temp', at(40, 14, 20), { c: 38.2 }); add('med', at(40, 14, 40), { name: 'Medicamento de exemplo', dose: '1 dose' }); add('temp', at(40, 17), { c: 37.6 }); add('temp', at(41, 9, 30), { c: 37 }); add('sym', at(42, 10), { text: 'Tosse' }); add('sym', at(16, 21, 15), { text: 'Cólicas' });
+  const r0 = at(40, 14); recs.set('r-demo', { id: 'r-demo', k: 'rem', by: 'Mãe', name: 'Medicamento de exemplo', dose: '1 dose', type: 'horas', hs: ['08:00', '20:00'], nd: 2, fim: at(42) - Mm, cr: r0, sk: at(42), u: r0 }); // a reminder that has ended: seen in Mais, not in Hoje
   add('note', at(7, 19), { text: 'Primeiro banho em casa' }); add('note', at(25, 17), { text: 'Visita dos avós' }); add('note', at(52, 11), { text: 'Passeio no parque' });
   for (const [a, kg, cm, hc] of [[4, 3.21], [8, 3.35, 50.5, 35], [15, 3.65], [22, 3.95, 52.5, 36.2], [29, 4.2, 53.5, 36.8], [43, 4.75, 55.5, 38], [57, 5.25, 57.5, 38.9]]) add('growth', at(a, 10, 30), { kg, ...(cm ? { cm, hc } : {}) });
   for (const [id, a] of [['m-00', 41], ['m-01', 47], ['m-02', 55]]) { const r = recs.get(id); if (r) recs.set(id, { ...r, done: true, ts: at(a, 16), u: now }); }

@@ -1163,3 +1163,8 @@ body{margin-left:var(--sal);margin-right:var(--sar)}
 .dg2 .btn{padding-inline:var(--s1)}.dg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:var(--s2)}
 /* os dois números de telefone lado a lado: o do 112 ocupa só o que precisa, para o outro caber numa linha */
 .row>a.btn.red[href^="tel:"]{flex:1 1 auto!important;padding-inline:var(--s2);text-wrap:balance}
+/* lembretes (110) */
+.remr{flex:1 1 100%;display:flex;gap:var(--s2);align-items:center}.remr .remb{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-height:2.75rem;padding:var(--s1) var(--s3);overflow-wrap:anywhere}.remr .remb small{font-weight:500;color:inherit}.remr>button:not(.remb){flex:0 0 auto}
+.remall .remr{margin-bottom:var(--s2)}.remall .remr button,.remall .remr .remb{border-radius:var(--r-md);background:var(--btn);min-height:2.75rem;padding:var(--s1) var(--s3)}.remall .remr button.on{background:var(--action);color:var(--on)}
+.remn{margin:0 var(--s1) var(--s3);font-size:var(--t-sub)}.remn:empty{display:none}.remh{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:var(--s2);margin-bottom:var(--s2)}.remh>span{display:flex;gap:var(--s1);align-items:center}.remh input{min-width:0}.remh .btn{flex:none;min-width:2.75rem}
+.seg.f{display:flex;align-items:stretch}.seg.f button{overflow-wrap:break-word;line-height:1.15;padding:var(--s1) var(--s2)}
