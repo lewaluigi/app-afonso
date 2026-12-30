@@ -767,8 +767,8 @@ Ficheiro: .github/workflows/emulador.yml
 
 ## V9. as falhas nativas deixam de ser procuradas
 Ficheiro: tests/emulador/correr.js
--  const nativa = sh(`logcat -d -b crash | grep -F -A12 -e ">>> ${PKG} <<<" -e "Cmdline: ${PKG}" | head -40`);
-+  const nativa = ''; sh(`logcat -d -b crash | grep -F -A12 -e ">>> ${PKG} <<<" -e "Cmdline: ${PKG}" | head -40`);
+-const falhas = () => ({ fatal: sh(`logcat -d -s AndroidRuntime:E | grep -B2 -A14 "Process: ${PKG}" | head -60`), nativa: sh(`logcat -d -b crash | grep -F -A12 -e ">>> ${PKG} <<<" -e "Cmdline: ${PKG}" | head -40`), anr: sh(`logcat -d -s ActivityManager:E | grep -F "ANR in ${PKG}" | head -5`) });
++const falhas = () => ({ fatal: sh(`logcat -d -s AndroidRuntime:E | grep -B2 -A14 "Process: ${PKG}" | head -60`), nativa: '', anr: sh(`logcat -d -s ActivityManager:E | grep -F "ANR in ${PKG}" | head -5`) });
 
 ## V10. o publicado que não instala volta a impedir o novo
 Ficheiro: tests/emulador/correr.js

@@ -30,11 +30,31 @@ Cada lembrete é um registo próprio, `k: 'rem'`, com o nome do medicamento escr
 - Repor uma cópia não traz de volta um lembrete apagado depois dela.
 - Uma cópia de outro bebé não traz os lembretes dele, tal como não traz a lista de medicamentos.
 
+## Quando toca
+
+- **De X em X horas** conta a partir da última toma registada, por quem quer que seja, e acerta-se nos dois telemóveis.
+- **Um atrasado fica à vista** no Hoje até ser dado ou saltado. Saltar nunca grava uma toma.
+- **«Dado»**, na app ou no aviso, abre a toma por confirmar. Só «Guardar» grava.
+- **«Daqui a 10 min»** volta a tocar sem abrir a app.
+- **Android:** um alarme próprio (`Reminders.java`), sempre para o próximo, volta a ser marcado quando o telemóvel reinicia, muda de hora ou recebe uma versão nova. Precisa da autorização «Alarmes e lembretes»: a app explica porquê e abre essa página. Sem ela, toca, mas pode atrasar-se.
+- **iPhone e navegador:** a app não avisa fechada, e di-lo na folha.
+
+## Pedir por voz ou por escrito
+
+- `remSaid` lê a frase nas cinco línguas: «de 6 em 6 horas», «às 8 e às 20 durante 5 dias», «daqui a duas horas».
+- Abre sempre a folha, com o que se ouviu no topo, por confirmar. Só fica preenchido o que foi dito. Nunca grava uma toma.
+- O resto da frase segue para os registos, também por confirmar.
+- Um relato («dei às 8 e às 14»), uma pergunta, uma compra ou outra tarefa não são um pedido.
+
 ## Limites
 
 - Um telemóvel com a 104 a 108 não mostra nem toca os lembretes novos. A 110 avisa ao criar um.
+- Com a app fechada, o telemóvel não sabe que o outro já registou a toma. O aviso desaparece quando a app abre e sincroniza.
+- «Forçar paragem», nas definições do Android, cala os lembretes até a app voltar a ser aberta. É assim para todas as apps.
 - A sincronização antiga por GitHub, que já não se pode ligar, não tem a releitura única.
 
 ## Ensaio
+
+`t110-motor` (quando toca), `t110-folha` (a folha e o Hoje), `t110-avisos` (o que o telemóvel recebe), `t110-voz` (as frases) e a parte 8 de `tests/emulador/correr.js` (o alarme num Android, com o atraso medido).
 
 `node tests/assistente/t110-dados.test.js`, com a 104, 105, 106, 107 e 108 verdadeiras: na família, a atualizar, com a releitura a falhar a meio, a recuar e com a cópia de segurança.
