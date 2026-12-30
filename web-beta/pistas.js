@@ -360,7 +360,7 @@ function piTake(text, now, ctx, recs) {
   if (recs.some(r => r.k === 'note' && r._all)) return false; // a danger told: the note says it whole, and "asleep" or "won't wake up" is not a nap
   if (recs.some(r => r._upd)) return false; // (a sleep that is running and ends: ledger.js)
   if (PI_SPAT.test(P.s)) return false; // "bolsou 20 ml": what came up is neither a bottle nor a dose (corrigir.js keeps it as a note)
-  const pm = P.recs.filter(r => r.k === 'med'), rm = recs.filter(r => r.k === 'med' && !r._unk && r.name && !PI_VERB.test(lgNorm(r.name))), fl = lgFlatS(String(text));
+  const pm = P.recs.filter(r => r.k === 'med'), rm = recs.filter(r => r.k === 'med' && !r._unk && r.name && !PI_VERB.test(lgNorm(r.name))), fl = lgFlatS(String(text)).replace(/passar a ferro|remedio santo/g, ' ');
   if (pm.length && !recs.some(r => r.k === 'med') && typeof SC_TALK === 'object' && SC_TALK[vaLc()].later.test(fl)) return false; // "amanhã dou vitamina D": still to be given, and corrigir.js asks
   if (rm.length > pm.length && (rm.length > 1 || rm[0].dose || /\d/.test(P.s)) && rm.every(r => fl.includes(lgFlatS(r.name)))) return false; // a medicine said by its name is never lost, known or not
   if (pm.some(r => r.dose) && recs.some(r => r.m === 'solid' && r.food) && !P.recs.some(r => r.m === 'solid')) return false; // "duas colheres de papa" is what was eaten, and not the dose
