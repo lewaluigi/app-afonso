@@ -151,11 +151,11 @@ async function cloudSync(manual) {
     // version reads everything again, which brings back what a phone lost that way; and now and then the last ones are
     // read again, for a record that was still being written on the server when a later one was read.
     let since = LS.get('csince', 0), bad = 0, full = false; const held = new Set(); // held: changed by another phone too, and there was no room to join the two: it waits here instead of going over the other
-     const all = !LS.get('cfull', 0) || paFirst(cfg), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
+     const all = !LS.get('cfull', 0) || paFirst(cfg) || remMiss(), last = since; if (all) since = 0; else if (Date.now() - (cloudSync.over || 0) > 10 * 60e3) since = Math.max(0, since - 200);
     for (let page = 0; page < 400; page++) {
       const rows = stay(await cloudRpc('rec_pull', { p_fam: cfg.fam, p_since: since })); if (!rows || !rows.length) break;
-      const touched = new Map(), was = new Map(), got = [], pg = { rc: [], bad: [], ok: [], fresh: [], low: 0 };
-      for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = await cloudDec(row.d); if (paIs(row.id)) { stay(); if (r && r.id === row.id && r.x && r.k === 'q') { pg.rc.push(r); if (r = clean({ ...r })) got.push(r); } continue; } r = clean(r); } catch (e) { stay(); if (paIs(row.id)) continue; bad++; pg.bad.push(row.id); if (joinSeen) joinSeen.bad.add(row.id); continue; } stay(); if (r && r.id === row.id) { got.push(r); pg.ok.push(r.id); } else { pg.bad.push(row.id); if (joinSeen) joinSeen.bad.add(row.id); } } // the server cannot swap one record for another
+      const touched = new Map(), was = new Map(), got = [], rems = [], pg = { rc: [], bad: [], ok: [], fresh: [], low: 0 };
+      for (const row of rows) { since = Math.max(since, row.seq); let r; try { r = await cloudDec(row.d); rems.push(...remIn(r)); if (paIs(row.id)) { stay(); if (r && r.id === row.id && r.x && r.k === 'q') { pg.rc.push(r); if (r = clean({ ...r })) got.push(r); } continue; } r = clean(r); } catch (e) { stay(); if (paIs(row.id)) continue; bad++; pg.bad.push(row.id); if (joinSeen) joinSeen.bad.add(row.id); continue; } stay(); if (r && r.id === row.id) { got.push(r); pg.ok.push(r.id); } else { pg.bad.push(row.id); if (joinSeen) joinSeen.bad.add(row.id); } } // the server cannot swap one record for another
       if (joinSeen && joinSeen.cfg === cfg) for (const r of got) if (!paIs(r.id)) joinSeen.ids.add(r.id);
       for (let r of got) {
         const l = recs.get(r.id), cu = r.u; let mixed = false;
@@ -168,11 +168,12 @@ async function cloudSync(manual) {
       }
       let room = true; for (const [b, sent] of touched) { if (persist(b)) LS.set('cs:' + b, sent); else { room = false; break; } }
       if (!room) { for (const [id, l] of was) l ? recs.set(id, l) : recs.delete(id); cache = {}; for (const b of touched.keys()) { persist(b); LS.set('cs:' + b, {}); } for (const [id, l] of was) if (l) held.add(id); full = true; break; } // out of memory too, or the next try would take them as already here. What is only here still has to be sent
+      if (rems.length) { stay(); if (remTake(rems)) changed = true; }
       paPage(cfg, pg); // (the confirmations count only now, with everything before them kept)
       if (touched.size) { cache = {}; render(); } // what came counts at once, without waiting for what this phone still has to send (T-103o)
-      if (!unsaved.size) LS.set('csince', Math.max(since, last)); if (rows.length < 500) break; // (with records only on the screen, the place waits: once sent, they are read again from here)
+      if (!unsaved.size) { LS.set('csince', Math.max(since, last)); if (!all) remMark(); } if (rows.length < 500) break; // (with records only on the screen, the place waits: once sent, they are read again from here)
     }
-    if (!full) { cloudSync.over = Date.now(); if (all) { LS.set('cfull', 1); paFull(cfg); } if (joinSeen && joinSeen.cfg === cfg) joinSeen.all = true; }
+    if (!full) { cloudSync.over = Date.now(); if (all) { LS.set('cfull', 1); paFull(cfg); if (!unsaved.size) remMark(); } if (joinSeen && joinSeen.cfg === cfg) joinSeen.all = true; }
     // once per start: what was written here and never marked as waiting (the app was killed in between) is sent too
     if (cloudSync.seen !== cfg && !VIEWER()) { cloudSync.seen = cfg; for (const b of new Set([...recs.values()].map(bucketOf))) { const s = cSent(b); if (!dirty.has(b) && bucketRecs(b).some(r => r.u > 0 && s[r.id] !== r.u)) dirty.set(b, 1); } }
     const went = new Map(), big = new Set(LS.get('recBig', [])); // too large for the server, which would leave them out without a word
@@ -229,7 +230,7 @@ function cloudAttach(cfg) {
   if (!LS.set('sync', cfg)) return false;
   if (LS.get('famWas', '') !== cfg.fam) { LS.set('recSaved', 0); LS.set('recId', ''); LS.set('recTry', []); LS.set('gSaved', ''); LS.set('gMine', ''); LS.set('gTry', []); } LS.set('famWas', cfg.fam); LS.set('famOk', cfg.fam); LS.set('famAsk', null); // the recovery access saved before is of another family
   ghLeave(); syncCfg = cfg; LS.set('csince', 0); LS.set('cfull', 0); if (LS.get('recBig', []).length) LS.set('recBig', []); // coming in: what the family has is what counts
-  for (const b of LS.get('buckets', [])) LS.set('cs:' + b, {});
+  for (const b of bList()) LS.set('cs:' + b, {});
   new Set([...recs.values()].map(bucketOf)).forEach(b => dirty.set(b, 1)); LS.set('dirty', [...dirty.keys()]);
   return true;
 }

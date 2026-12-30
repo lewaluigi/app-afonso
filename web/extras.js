@@ -401,10 +401,11 @@ function plannedReminders() {
   });
   const lf = list('feed')[0];
   if (lf && !running('feed') && (age == null || age < s.gapWeeks * 7)) { const at = lf.ts + s.gapH * H; if (at > now + MIN) out.push({ id: 1001, at, title: tr(`Passaram ${dc(s.gapH)} h desde a última refeição`), body: tr('Se já foi registada no outro telemóvel, abre a app para atualizar.') }); }
-  return typeof tuQuiet === 'function' ? out.filter(p => !tuQuiet(p.at, !!p.med)) : out; // who is on duty at the hour of each one, not now (turno.js)
+  if (!remAlarm()) out.push(...remPlan(now)); // an older APK: without the buttons (lembretes.js)
+  return typeof tuQuiet === 'function' ? out.filter(p => !tuQuiet(p.at, !!p.med, !!p.rem)) : out; // who is on duty at the hour of each one, not now (turno.js)
 }
 async function scheduleNative() {
-  lockUpdate(); if (typeof tuAck === 'function') tuAck();
+  lockUpdate(); await remPush(); if (typeof tuAck === 'function') tuAck();
   const ln = nativeLN(); if (!ln || !LS.get('nativeNotif', false)) return;
   try {
     const old = LS.get('nnIds', []);
@@ -516,7 +517,7 @@ function lockApply(a, ts, id) { // id: always the same for the same tap, so that
 // Reads the taps waiting on the phone and logs the new ones, in order. Returns how many were logged.
 let lockTop = 0; // the last tap read since the app opened, written or not
 async function lockDrain(lc) {
-  if (!me) return 0; // nobody chosen yet: the taps wait on the phone
+  if (!me || DEMO) return 0; // nobody chosen yet: the taps wait on the phone
   let got;
   try { const r = await lc.pending(); got = JSON.parse(r && r.items || '{}'); } catch (e) { return 0; }
   // taps on the card of another baby profile wait for that profile to open
@@ -809,9 +810,11 @@ function qCanon(q) { const m = Q_L[LANG]; if (!m) return q; const n = String(q).
 function vCanon(raw) { const m = Q_L[LANG]; if (!m) return raw; const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); for (const [re, pt] of m.v || []) { const x = re.exec(n); if (x) return pt.replace('$n', (n.match(/\d+(?:[.,]\d)?/) || [''])[0]).replace('$rest', String(raw).trim().replace(/^\S+[:\s]*/, '')); } return raw; }
 
 // ---------- first run, demo, what's new, feedback ----------
-const APP_VER = 108;
+const APP_VER = 110;
 // Newest first. One short line per change; shown once after an update.
 const NEWS = [
+  [110, ["Lembretes de medicamentos: às horas que escolheres, de X em X horas a contar da última toma, ou só uma vez. O + Lembrete está no Hoje"]],
+  [109, ["Partilhar demonstração, em Mais: envia uma ligação para mostrar a app a outra pessoa, só com dados inventados", "Hoje mais curto: as últimas quatro refeições, a fralda com o último cocó, o próximo medicamento, a temperatura e o sono, sem ter de deslizar. O arco do dia passa a ser uma opção em Mais › Este telemóvel", "Hoje: o cartão Fralda mostra sempre há quanto tempo foi o último cocó, a hora e quantos hoje. O humor está em Mais registos"]],
   [108, ["«Tenho um convite» logo ao abrir a app pela primeira vez, para ler o QR ou colar o código. Em Mais › Família e partilha aparece até que horas o outro telemóvel recebeu tudo, e o que falta enviar", "Passar o turno ao outro, com uma nota e o que está a decorrer. Uma folha com o essencial para quem fica com o bebé, e um modo calmo, com menos números no ecrã", "Sintomas em botões, alergias e doenças num só sítio, e os alimentos já experimentados", "Relatório novo para o pediatra: a febre primeiro, cada refeição com a hora e a quantidade, e o crescimento sobre as curvas da OMS"]],
   [107, ["Cronómetros novos para peito, sono, bruços, tirar leite e biberão, cada lado com o seu tempo, com pausa, hora de início que se acerta e «Anular». Continuam certos com a app fechada", "Hoje mostra o dia num arco, com o sono, a próxima refeição prevista e um só botão grande. Escolhe a cor em Mais › Cores da app: cada telemóvel tem a sua, e de noite escurece sozinha se quiseres", "A semana num só quadro, no Diário › Gráficos: sete dias lado a lado, com sono, refeições e fraldas. Um dia incompleto não entra na média", "A voz também começa, troca, pausa e termina os cronómetros"]],
   [106, ["Gráficos novos no Diário: quanto e quando comeu e dormiu, fraldas e temperatura, por dia, 7 dias ou 30 dias. Toca num valor para o ver e desliza para o período anterior. As curvas de crescimento vão agora até aos 24 meses e explicam o percentil numa frase", "Gráficos e resumos também por 14 dias e desde a última consulta. A temperatura traz as tomas de medicação por baixo, e o intervalo entre refeições mostra cada intervalo", "PDF para o pediatra por outra ordem: alertas, medicação, crescimento com percentis, médias, curvas e dia a dia. O resumo abre com seis linhas, e cada uma leva ao seu gráfico", "O botão para ligar ao 112 vem primeiro na ajuda urgente, os erros aparecem junto do campo, nada fica cortado com letra grande, e a app pergunta quando uma mamada passa dos 90 minutos"]],
@@ -926,8 +929,18 @@ function newsCheck() {
   const h = BETA ? newsHtml(seen) : !seen ? live(LIVE_NEWS) : seen < 86 ? live(LIVE_NEWS_VOZ) : seen < 95 ? live(LIVE_NEWS_B) : newsHtml(seen); if (h) openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${h}`);
 }
 function moreLinks() {
-  return `<div class="row" style="margin:.2rem 0 1rem;flex-wrap:wrap"><button class="btn sm" data-a="news">Novidades</button>${DEMO ? '' : '<button class="btn sm" data-a="demo">Ver demonstração</button>'}<a class="btn sm" href="https://github.com/lewaluigi/app-afonso/issues/new?labels=sugestao&amp;title=Sugest%C3%A3o" target="_blank" rel="noopener">Enviar sugestão</a></div>`;
+  return `<div class="row" style="margin:.2rem 0 1rem;flex-wrap:wrap"><button class="btn sm" data-a="news">Novidades</button>${DEMO ? '' : '<button class="btn sm" data-a="demo">Ver demonstração</button>'}<button class="btn sm" data-a="demoshare">Partilhar demonstração</button><a class="btn sm" href="https://github.com/lewaluigi/app-afonso/issues/new?labels=sugestao&amp;title=Sugest%C3%A3o" target="_blank" rel="noopener">Enviar sugestão</a></div>`;
 }
+// the small line at the top of Today: nobody should take this for a real baby (T-109d)
+const demoLine = () => DEMO ? '<p class="demoln">Demonstração, dados inventados</p>' : '';
+const DEMO_URL = 'https://lewaluigi.github.io/app-afonso/?demo=1'; // always the published app, written here: nothing of this phone goes in it
+// What the demonstration does not do, however it is asked (a button, a sentence or the voice): install, update, copies, reminders of
+// the phone, and everything that reads or writes what is of the family (its internal copies, its babies).
+const DEMO_OFF = new Set(['install', 'copyinstall', 'notif', 'updcheck', 'updnow', 'apkupd', 'apkallow', 'bkopen', 'bkon', 'bknow', 'bkoff', 'bkpick', 'bklist', 'bkread', 'bkrestore', 'bkasnew', 'svopen', 'svoffer', 'svskip', 'svget', 'svnew', 'svnow', 'svfolder', 'svpick', 'babies', 'babygo', 'babyadd', 'babydel', 'babydelok', 'nanodl', 'voskget', 'voskdel']);
+// left open and seen again after the 12 hours: opened again, which starts fresh (i18n.js). The hour is kept here too: with the phone
+// full it is not written, and the page would open again at every look
+let demoAt = Date.now(); try { demoAt = +localStorage.getItem('btd:demoAt') || demoAt; } catch (e) { }
+if (DEMO) document.addEventListener('visibilitychange', () => { const a = Date.now() - demoAt; if (!document.hidden && !(a >= 0 && a <= 12 * 36e5)) location.reload(); });
 function demoBar() { return `<div class="alert info" role="status"><b>Modo de demonstração</b>Dados fictícios, guardados à parte dos teus.<div class="row"><button class="btn sm pri" data-a="demoexit">Sair da demonstração</button></div></div>`; }
 function welcome() {
   // Default vaccine calendar for a new install: kept on the phone, never written to the shared settings
@@ -974,11 +987,12 @@ function demoSeed() {
     if (a >= 10 && a !== 27 && a !== 48) add('med', at(a, 9, 5 + a % 20), { mid: 'vitd', name: 'Vitamina D' }); // two days forgotten
     if (a % 3 === 1) add('note', at(a, 20, 30), { mood: a === 40 || a === 43 ? 'unwell' : any(['calm', 'happy', 'fussy', 'calm', 'unsettled']), text: '' });
     if (a % 6 === 2) add('temp', at(a, 18, 10), { c: 36.5 + Math.round(rnd() * 5) / 10 });
-    if (a >= 8 && a % 2 === 0) { const ts = at(a, 15, 40), keep = a % 4 === 0; add('pump', ts, { ml: 60 + Math.round(rnd() * 6) * 10, side: any(['B', 'B', 'L', 'R']), dur: 12 + Math.round(rnd() * 8), ...(keep ? { stash: true, loc: a % 8 ? 'fridge' : 'freezer', ...(a < 52 ? { used: ts + 2 * Dd } : {}) } : {}) }); }
+    if (a >= 8 && a % 2 === 0) { const ts = at(a, 15, 40), keep = a % 4 === 0; add('pump', ts, { ml: 60 + Math.round(rnd() * 6) * 10, side: any(['B', 'B', 'L', 'R']), dur: 12 + Math.round(rnd() * 8), ...(keep ? { stash: true, loc: a % 8 ? 'fridge' : 'freezer', ...(a < 56 ? { used: ts + 2 * Dd } : {}) } : {}) }); }
   }
   add('stash', at(45, 12), { ml: 120, loc: 'freezer', note: 'Para a avó' }); add('stash', at(60, 11), { ml: 90, loc: 'fridge' });
   // some days unwell, three weeks ago; the medicine and its dose are made up on purpose
   add('sym', at(40, 13), { text: 'Nariz entupido' }); add('temp', at(40, 14, 20), { c: 38.2 }); add('med', at(40, 14, 40), { name: 'Medicamento de exemplo', dose: '1 dose' }); add('temp', at(40, 17), { c: 37.6 }); add('temp', at(41, 9, 30), { c: 37 }); add('sym', at(42, 10), { text: 'Tosse' }); add('sym', at(16, 21, 15), { text: 'Cólicas' });
+  const r0 = at(40, 14); recs.set('r-demo', { id: 'r-demo', k: 'rem', by: 'Mãe', name: 'Medicamento de exemplo', dose: '1 dose', type: 'horas', hs: ['08:00', '20:00'], nd: 2, fim: at(42) - Mm, cr: r0, sk: at(42), u: r0 }); // a reminder that has ended: seen in Mais, not in Hoje
   add('note', at(7, 19), { text: 'Primeiro banho em casa' }); add('note', at(25, 17), { text: 'Visita dos avós' }); add('note', at(52, 11), { text: 'Passeio no parque' });
   for (const [a, kg, cm, hc] of [[4, 3.21], [8, 3.35, 50.5, 35], [15, 3.65], [22, 3.95, 52.5, 36.2], [29, 4.2, 53.5, 36.8], [43, 4.75, 55.5, 38], [57, 5.25, 57.5, 38.9]]) add('growth', at(a, 10, 30), { kg, ...(cm ? { cm, hc } : {}) });
   for (const [id, a] of [['m-00', 41], ['m-01', 47], ['m-02', 55]]) { const r = recs.get(id); if (r) recs.set(id, { ...r, done: true, ts: at(a, 16), u: now }); }
@@ -986,13 +1000,15 @@ function demoSeed() {
   add('q', at(20, 12), { text: 'Quando começar a vitamina D?', done: true, answer: 'Já começou' }); add('q', at(58, 12), { text: 'É normal acordar mais vezes à noite?' }); add('q', at(60, 22), { text: 'Que vacinas leva na próxima consulta?' });
   for (const r of recs.values()) r.u = r.u || r.ts; cache = {};
   for (const b of new Set([...recs.values()].map(bucketOf))) persist(b, true); // all of it, so a reload after an edit still has the two months
+  LS.set('demoAt', now);
 }
 Object.assign(EXTRA_ACTIONS, {
   news() { openSheet(`<h3>Novidades<button class="btn sm" data-a="close">Fechar</button></h3>${BETA ? newsHtml(0) : `<ul class="news">${LIVE_NEWS_B.map(x => `<li>${x}</li>`).join('')}</ul>` + newsHtml(0)}`); },
   demo() { if (stuck()) return; hLeave(() => { location.href = location.pathname + '?demo=1'; }); },
+  demoshare() { fbShare(DEMO_URL, 'Demonstração da app'); },
   demoexit() { try { for (const k of Object.keys(localStorage)) if (k.startsWith('btd:')) localStorage.removeItem(k); } catch (e) { } hLeave(() => location.replace(location.pathname)); }
 });
-['news', 'demo', 'demoexit'].forEach(a => VIEW_OK.add(a));
+['news', 'demo', 'demoexit', 'demoshare'].forEach(a => VIEW_OK.add(a));
 
 if (DEMO) for (const k of ['famnew', 'joinok', 'linkjoin', 'recsaveok', 'recgetok', 'recdelok', 'gdelok']) CLOUD_ACTIONS[k] = () => toast('Não disponível na demonstração');
 CLOUD_ACTIONS.srvdiag.once = true; /* closed and opened again: asks again */ once(CLOUD_ACTIONS); Object.assign(EXTRA_ACTIONS, CLOUD_ACTIONS);
@@ -1011,7 +1027,7 @@ function profName(id) {
 function profPending(id) {
   const g = (k, d) => { try { const v = JSON.parse(localStorage.getItem(LS_BASE + id + ':' + k)); return v == null ? d : v; } catch (e) { return d; } }, c = g('sync', null); if (!c || c.cloud && !c.wk || c.viewer) return false;
   const A = x => Array.isArray(x) ? x : []; if (!c.cloud) return A(g('dirty', [])).length > 0; // (damaged data never stops a baby from being removed)
-  return A(g('buckets', [])).some(b => { const sent = g('cs:' + b, {}); return A(g('b:' + b, [])).some(r => r && r.u > 0 && sent[r.id] !== r.u); });
+  return [...A(g('buckets', [])), 'rem'].some(b => { const sent = g('cs:' + b, {}); return A(g(bKey(b), [])).some(r => r && r.u > 0 && sent[r.id] !== r.u); });
 }
 // this baby is no longer in the list of this phone: removed in another window. No list, or a damaged one, says nothing
 const profGone = () => { if (DEMO || !PROFILE) return false; try { const l = JSON.parse(localStorage.getItem(LS_BASE + 'p:list')); return Array.isArray(l) && l.length > 0 && l.every(x => x === '' || /^[2-9]$/.test(x)) && !l.includes(PROFILE); } catch (e) { return false; } };
@@ -1288,6 +1304,7 @@ Object.assign(EXTRA_ACTIONS, {
 // APK: at most every 6 hours, the installed version is compared with the GitHub Release (public API, no keys);
 // a newer APK is downloaded and Android's installer is opened. Android always asks the person before installing.
 function updBar(kind, text) {
+  if (DEMO) return; // (who only came to see is not asked for anything)
   let el = $('#updbar'); if (!el) { el = document.createElement('div'); el.id = 'updbar'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
   el.dataset.kind = kind;
   el.innerHTML = text ? `<span>${esc(text)}</span>` : kind === 'apk' ? `<span>Atualização disponível</span><button class="btn sm pri" data-a="apkupd">Atualizar</button>` : `<span>Há uma versão nova.</span><button class="btn sm pri" data-a="updnow">Atualizar</button>`;
@@ -1343,6 +1360,7 @@ function updWatch() {
   setTimeout(() => apkCheck(), 5000);
 }
 function updDone() {
+  if (DEMO) return;
   const el = $('#toast');
   el.innerHTML = `<span>${esc(tx('Atualizado para a versão {a}', { a: APP_VER }))}</span><button data-a="news">${esc(tr('O que há de novo'))}</button>`;
   el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 6000);
@@ -1352,6 +1370,7 @@ const appUpd = (m, o) => cxNat('AppUpdate', m, window.Capacitor.nativePromise('A
 let APKINFO = null;
 const apkVersion = () => APKINFO && APKINFO.versionName || '';
 async function apkCheck(force) {
+  if (DEMO) return 'same';
   if (!NATIVE || !appUpdOk()) return 'none';
   try {
     APKINFO = await appUpd('info');

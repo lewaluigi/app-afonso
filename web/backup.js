@@ -30,7 +30,7 @@ const bkErr = e => String(e && (e.message || e.code || e) || '');
 // ---------- the key, kept in IndexedDB (one per baby profile) ----------
 // bkKeyGet: the key; null when there is none; undefined when IndexedDB itself failed (not the same as a lost key)
 const BK_DB = 'bebe-copia', BK_ST = 'k', bkId = () => LS_PRE + 'key';
-function bkIdb() { return new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no-idb')); const q = indexedDB.open(BK_DB, 1); q.onupgradeneeded = () => q.result.createObjectStore(BK_ST); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
+function bkIdb() { return new Promise((ok, no) => { if (DEMO || !window.indexedDB) return no(new Error('no-idb')); const q = indexedDB.open(BK_DB, 1); q.onupgradeneeded = () => q.result.createObjectStore(BK_ST); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); }
 async function bkKeyGet() { try { const db = await bkIdb(); return await new Promise(ok => { const q = db.transaction(BK_ST).objectStore(BK_ST).get(bkId()); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(undefined); }); } catch (e) { return undefined; } }
 // the key of another profile (a baby removed from this phone): deleted with it
 // A key that could not be deleted (the browser's storage failing) is tried again at each start; until then its number is
@@ -107,7 +107,7 @@ function importRecs(arr, force, same) {
 }
 const bkName = t => { const d = new Date(t); return BK_MINE + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json'; };
 async function bkMake(k) {
-  const made = Date.now(), all = paOut([...recs.values()]);
+  const made = Date.now(), all = remPack(paOut([...recs.values()]));
   const body = JSON.stringify({ made, ver: APP_VER, baby: { id: bkBabyId(), ...bkBabyOf(recs.get('settings')) }, recs: all });
   const file = { app: 'bebe-copia', v: 1, made, n: all.length, kdf: { alg: 'PBKDF2-SHA256', it: k.it, salt: k.salt }, chk: await bkSeal(k.key, BK_CHECK), data: await bkSeal(k.key, body) };
   return { name: bkName(made), text: JSON.stringify(file), made, n: all.length };
@@ -187,8 +187,8 @@ const bkLeft = m => m.left ? ' ' + tx(m.left === 1 ? '{a} ficou de fora: é um r
 const bkDone = n => tx(n === 1 ? '{a} registo reposto' : '{a} registos repostos', { a: n }), bkGot = n => tx(n === 1 ? '{a} registo importado' : '{a} registos importados', { a: n });
 function bkMerge(arr, keepProfile, fill) {
   adopt(); undone.clear(); undoSay([]); let add = 0, upd = 0, same = 0, left = 0; bkDead = []; const touched = new Set(), was = new Map(), eq = x => JSON.stringify({ ...x, u: 0, by: 0, vt: 0 });
-  for (const r0 of arr) {
-    const r = clean(JSON.parse(JSON.stringify(r0))); if (!r || paIs(r.id)) continue;
+  for (const r0 of remUnpack(arr)) {
+    const r = clean(JSON.parse(JSON.stringify(r0))); if (!r || paIs(r.id)) continue; if (keepProfile && r.k === 'rem') continue; // (the reminders are of the profile, like the list of medicines)
     if (keepProfile && (r.id === 'settings' || recs.has(r.id))) { if (r.id !== 'settings') r.u > 0 && eq(r) !== eq(recs.get(r.id)) ? left++ : same++; continue; } // another baby's copy only adds: it never renames this baby nor changes a record it already has
     let l = recs.get(r.id);
     if (l && JSON.stringify(l) === JSON.stringify(r)) { same++; continue; }

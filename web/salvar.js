@@ -18,7 +18,7 @@ const svOn = () => !DEMO && !VIEWER();
 // ---------- the store ----------
 // m: what each copy is (small, to list them); t: its text. Always written together, in one transaction.
 // (no version asked: a store left by a later version of the app opens all the same; one that never answers is given up)
-function svDb() { return new Promise((ok, no) => { if (!window.indexedDB || Date.now() - SV.hung < 60e3) return no(new Error('no-idb')); let q, late = false; const T = setTimeout(() => { late = true; SV.hung = Date.now(); no(new Error('timeout')); }, SV_WAIT); try { q = indexedDB.open(SV_DB); } catch (e) { return no(e); } q.onupgradeneeded = () => { q.result.createObjectStore('m', { keyPath: 'key' }); q.result.createObjectStore('t'); }; q.onsuccess = () => { clearTimeout(T); SV.hung = 0; if (late) return q.result.close(); q.result.onversionchange = () => q.result.close(); ok(q.result); }; q.onerror = () => { clearTimeout(T); no(q.error); }; q.onblocked = () => no(new Error('blocked')); }); }
+function svDb() { return new Promise((ok, no) => { if (DEMO /* the copies are of the family */ || !window.indexedDB || Date.now() - SV.hung < 60e3) return no(new Error('no-idb')); let q, late = false; const T = setTimeout(() => { late = true; SV.hung = Date.now(); no(new Error('timeout')); }, SV_WAIT); try { q = indexedDB.open(SV_DB); } catch (e) { return no(e); } q.onupgradeneeded = () => { q.result.createObjectStore('m', { keyPath: 'key' }); q.result.createObjectStore('t'); }; q.onsuccess = () => { clearTimeout(T); SV.hung = 0; if (late) return q.result.close(); q.result.onversionchange = () => q.result.close(); ok(q.result); }; q.onerror = () => { clearTimeout(T); no(q.error); }; q.onblocked = () => no(new Error('blocked')); }); }
 async function svTx(mode, fn) { const db = await svDb(); try { return await new Promise((ok, no) => { const t = db.transaction(['m', 't'], mode); let out; t.oncomplete = () => ok(out && 'result' in out ? out.result : out); t.onerror = t.onabort = () => no(t.error || new Error('abort')); out = fn(t.objectStore('m'), t.objectStore('t')); }); } finally { db.close(); } }
 const svMetas = async () => ((await svTx('readonly', m => m.getAll())) || []).sort((a, b) => b.at - a.at);
 const svText = key => svTx('readonly', (m, t) => t.get(key));
@@ -115,7 +115,7 @@ const svqGet = () => svArr(LS.get('svq', []));
 function svAside(b, raw) { const k = LS.pre + 'q:' + b + ':' + svHash(raw); try { if (localStorage.getItem(k) == null && !svqGet().includes(k)) { localStorage.setItem(k, raw); SV.fresh = true; } return true; } catch (e) { SV.lock.add(b); SV.held = [...(SV.held || []), [k, raw]]; return false; } }
 // every month there is, also those the list lost; each with the records it has
 function svBoot() {
-  const pre = LS.pre, out = new Map(); let raw = null, keys = [], listed = []; try { raw = localStorage.getItem(pre + 'buckets'); keys = Object.keys(localStorage).filter(k => k.startsWith(pre + 'b:')).map(k => k.slice(pre.length + 2)); } catch (e) { return out; }
+  const pre = LS.pre, out = new Map(); let raw = null, keys = [], listed = []; try { raw = localStorage.getItem(pre + 'buckets'); keys = Object.keys(localStorage).filter(k => k.startsWith(pre + 'b:')).map(k => k.slice(pre.length + 2)); if (localStorage.getItem(pre + 'rem') != null) keys.push('rem'); } catch (e) { return out; }
   try { const l = JSON.parse(raw); if (Array.isArray(l)) listed = l.filter(b => typeof b === 'string'); } catch (e) { }
   SV.bad = []; SV.miss = []; SV.rej = 0; SV.rejB = []; SV.got = 0;
   for (const b of new Set([...listed, ...keys])) {
@@ -125,7 +125,7 @@ function svBoot() {
     else { const no = l.filter(r => !clean(r && typeof r === 'object' ? { ...r } : r)); if (no.length && !VIEWER()) { SV.fresh = false; if (!svAside(b, JSON.stringify(no)) || SV.fresh) { SV.rej += no.length; SV.rejB.push(b); } } } // (said once: they stay set aside)
     out.set(b, l);
   }
-  if (raw != null && !listed.length && keys.length || listed.length < out.size) try { localStorage.setItem(pre + 'buckets', JSON.stringify([...out.keys()])); } catch (e) { }
+  { const l = [...out.keys()].filter(b => b !== 'rem'); if (raw != null && !listed.length && l.length || listed.length < l.length) try { localStorage.setItem(pre + 'buckets', JSON.stringify(l)); } catch (e) { } } // ('rem' is never in the list)
   if (SV.bad.length || SV.miss.length) { if (syncCfg) { LS.set('cfull', 0); if (!syncCfg.cloud) LS.set('shas', {}), shas = {}; } } // in a family: everything is asked for again
   if (SV.bad.length || SV.rej) { const o = LS.get('svBad', null) || {}; LS.set('svBad', { at: Date.now(), b: [...new Set([...svArr(o.b), ...SV.bad, ...SV.rejB])], got: SV.bad.length ? SV.got : o.got, rej: (o.rej || 0) + SV.rej, cut: !!(o.cut || SV.bad.length) }); }
   // a new version: the data as the version before left it, taken before this one writes anything
@@ -301,7 +301,7 @@ function svAfter(id, list) {
 // a baby removed from this phone: its last state stays 30 days in "Recuperar dados", marked as removed
 // Gives { ok } only when the copy is written and read back. raw: what it was made of, so that what another window with this
 // baby open wrote after it gets a copy of its own when the baby is erased (svGoneLast).
-const svGoneRaw = pre => { try { return Object.keys(localStorage).filter(k => k.startsWith(pre + 'b:')).sort().map(k => localStorage.getItem(k)); } catch (e) { return []; } };
+const svGoneRaw = pre => { try { return Object.keys(localStorage).filter(k => k.startsWith(pre + 'b:') || k === pre + 'rem').sort().map(k => localStorage.getItem(k)); } catch (e) { return []; } };
 const svGoneRecs = raw => raw.flatMap(s => { let a = null; try { a = JSON.parse(s); } catch (e) { } return (Array.isArray(a) ? a : svRescue(s || '')).filter(r => r && typeof r === 'object'); });
 async function svGone(pre) {
   const viewer = (() => { try { return JSON.parse(localStorage.getItem(pre + 'viewer')) === true; } catch (e) { return false; } })(); if (viewer) return { ok: true };
@@ -317,7 +317,7 @@ const svGoneEnd = (pre, key, id) => svQueue(async () => {
 }).catch(() => { });
 const svWipe = pre => (jrWipe(pre), svQueue(async () => svDrop((await svMetas()).filter(m => m.pre === pre).map(m => m.key))).catch(() => { }));
 // what is really written on the phone, read again from it
-const svDisk = () => LS.get('buckets', []).flatMap(b => LS.get('b:' + b, [])).filter(svLive);
+const svDisk = () => bList().flatMap(b => LS.get(bKey(b), [])).filter(svLive);
 const svDel = () => [...recs.values()].filter(r => r.x && r.id !== 'settings' && (r.u || 0) > Date.now() - SV_TRASH && !(r.vt && r.vt['!'])).sort((a, b) => b.u - a.u);
 async function svSheet() {
   let l = [], err = false; try { l = await svMetas(); } catch (e) { err = true; }
@@ -340,7 +340,7 @@ const svDelBtn = () => `<div class="alert info" id="sv-del" data-t><b>${tx(bkDea
 function svRevive(ids) { let n = 0; for (const id of ids) { const r = recs.get(id); if (!r || !r.x) continue; const { x, ...o } = r; if (o.vt) o.vt = { ...o.vt }; put(o, true); n++; } render(true); return n; }
 function svTrash(n = 300) {
   const l = svDel(); n = +n || 300;
-  openSheet(`<h3>${tr('Apagados recentemente')}<button class="btn sm" data-a="svopen">${tr('Voltar')}</button></h3><p class="mute">${tr('O que foi apagado nos últimos 30 dias. Esta lista é só deste telemóvel.')}</p>
+  openSheet(`<h3>${tr('Apagados recentemente')}${DEMO ? `<button class="btn sm" data-a="close">${tr('Fechar')}</button>` : `<button class="btn sm" data-a="svopen">${tr('Voltar')}</button>`}</h3><p class="mute">${tr('O que foi apagado nos últimos 30 dias. Esta lista é só deste telemóvel.')}</p>
     ${l.length ? `<ul class="list" id="sv-trash">${l.slice(0, n).map(r => { const [a, b] = describe(r); return `<li><div class="b" data-t><div class="t">${esc(a)}</div><div class="s">${r.ts ? esc(bkWhen(r.ts)) : ''}${b ? ' · ' + esc(b) : ''}</div><div class="s">${esc(tx('Apagado em {a}', { a: bkWhen(r.u) }))}</div></div><button class="btn sm" data-a="svone" data-v="${esc(r.id)}" aria-label="${esc(tr('Repor') + ': ' + a + ', ' + bkWhen(r.ts || r.u))}">${tr('Repor')}</button></li>`; }).join('')}</ul>${l.length > n ? `<button class="btn wide" style="margin-top:.6rem" data-a="svtrash" data-v="${n + 300}">${tx('Mostrar mais {a}', { a: Math.min(300, l.length - n) })}</button>` : ''}` : `<div class="empty">${tr('Nada foi apagado nos últimos 30 dias.')}</div>`}`);
 }
 // puts records in as another baby of this phone, in its own place: never mixed with the one that is open
@@ -349,13 +349,13 @@ function svPut(arr, baby) {
   if (own && (own === LS.get('bkBaby', '') && bkHasData() || bkBabyIds().includes(own))) return toast('Esse bebé já está neste telemóvel. Abre-o e recupera aí.');
   const sv = baby && /^[0-9a-f]{16}$/.test(baby.sv) ? baby.sv : ''; if (sv && profIds().some(p => svLs(LS_BASE + p + ':', 'svId') === sv)) return toast('Esse bebé já está neste telemóvel. Abre-o e recupera aí.');
   const id = profFree(); if (!id) return toast(profIds().length >= 6 ? 'Este telemóvel já tem 6 bebés' : 'Reinicia a app e tenta outra vez'); const pre = LS_BASE + id + ':', by = new Map();
-  for (const r0 of arr) { const r = clean(JSON.parse(JSON.stringify(r0 || null))); if (r) { const b = bucketOf(r), m = by.get(b) || new Map(); if (!m.has(r.id) || (m.get(r.id).u || 0) < (r.u || 0)) m.set(r.id, r); by.set(b, m); } }
+  for (const r0 of remUnpack(arr)) { const r = clean(JSON.parse(JSON.stringify(r0 || null))); if (r) { const b = bucketOf(r), m = by.get(b) || new Map(); if (!m.has(r.id) || (m.get(r.id).u || 0) < (r.u || 0)) m.set(r.id, r); by.set(b, m); } }
   if (!by.size) return toast('Esta cópia não tem registos');
   if (typeof profStart !== 'function') return toast('Reinicia a app e tenta outra vez'); // (half an update)
   profStart(pre, sv); try {
-    for (const [b, m] of by) localStorage.setItem(pre + 'b:' + b, JSON.stringify([...m.values()].sort((a, c) => a.id < c.id ? -1 : 1)));
+    for (const [b, m] of by) localStorage.setItem(pre + bKey(b), JSON.stringify([...m.values()].sort((a, c) => a.id < c.id ? -1 : 1)));
     for (const k of ['country', 'theme', 'size', 'ver', 'me']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(pre + k, v); }
-    if (own) localStorage.setItem(pre + 'bkBaby', JSON.stringify(own)); localStorage.setItem(pre + 'buckets', JSON.stringify([...by.keys()]));
+    if (own) localStorage.setItem(pre + 'bkBaby', JSON.stringify(own)); localStorage.setItem(pre + 'buckets', JSON.stringify([...by.keys()].filter(b => b !== 'rem')));
   } catch (e) { profWipe(id); return openSheet(`<h3>${tr('Recuperar dados')}<button class="btn sm" data-a="svback">${tr('Fechar')}</button></h3>${bkFullHtml()}`); }
   jrMark(pre); profSave([...profIds(), id]); jrWipe(pre, 1, sv).then(() => profGo(id));
 }
@@ -451,7 +451,7 @@ const JR_KEEP = 6 * 3600e3, JR_PRE = LS_BASE + 'p:', JR = { db: null, q: new Map
 }
 function jrDb() {
   if (JR.db) return Promise.resolve(JR.db); if (JR.opening) return JR.opening;
-  return JR.opening = new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no-idb')); const T = setTimeout(() => no(new Error('timeout')), SV_WAIT), q = indexedDB.open('bebe-agora-' + LS_BASE); q.onupgradeneeded = () => q.result.createObjectStore('r', { keyPath: 'key' }); q.onerror = () => { clearTimeout(T); no(q.error); }; q.onsuccess = () => { clearTimeout(T); const d = JR.db = q.result; d.onversionchange = () => { d.close(); JR.db = null; }; d.onclose = () => { JR.db = null; }; ok(d); }; }).finally(() => { JR.opening = null; });
+  return JR.opening = new Promise((ok, no) => { if (DEMO || !window.indexedDB) return no(new Error('no-idb')); const T = setTimeout(() => no(new Error('timeout')), SV_WAIT), q = indexedDB.open('bebe-agora-' + LS_BASE); q.onupgradeneeded = () => q.result.createObjectStore('r', { keyPath: 'key' }); q.onerror = () => { clearTimeout(T); no(q.error); }; q.onsuccess = () => { clearTimeout(T); const d = JR.db = q.result; d.onversionchange = () => { d.close(); JR.db = null; }; d.onclose = () => { JR.db = null; }; ok(d); }; }).finally(() => { JR.opening = null; });
 }
 const jrId = () => { let v = LS.get('jrId', ''); if (!v) { v = newId(); if (JR.empty) LS.set('jrV', 1, true); LS.set('jrN', 1, true); LS.set('jrId', v, true); } return v; };
 const jrMark = pre => { try { localStorage.setItem(pre + 'jrId', JSON.stringify(newId())); } catch (e) { } }; // a new baby: its mark is there from the start

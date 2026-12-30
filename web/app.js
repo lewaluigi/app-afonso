@@ -52,7 +52,7 @@ async function halfUp() {
     clearTimeout(slow); say();
   }
 }
-if (typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof pdSleeps !== 'function' || typeof pdWait !== 'function' || typeof tmList !== 'function' || typeof vGraphs !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof msPendTemps !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function' || typeof mlN !== 'function' || typeof thApply !== 'function' || typeof hjCards !== 'function' || typeof rgStrip !== 'function' || typeof smHtml !== 'function' || typeof PA_V === 'undefined' || typeof SA_V === 'undefined' || typeof TU_V === 'undefined' || typeof FO_V === 'undefined' || typeof vaNew !== 'function' || typeof hjTop !== 'function' || typeof buildReport !== 'function' || typeof NUNITO !== 'object' || !pdfDoc().nu) { // (the files of 107: temas.js, hoje.js, registos.js, semana.js, vozacoes.js, and tmList of cronometros.js; from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
+if (typeof demoLine !== 'function' || typeof remClean !== 'function' || typeof remMoreHtml !== 'function' || typeof jrPut !== 'function' || typeof svBoot !== 'function' || typeof svArr !== 'function' || typeof outHtml !== 'function' || typeof bkMerge !== 'function' || typeof pdEnd !== 'function' || typeof pdSleeps !== 'function' || typeof pdWait !== 'function' || typeof tmList !== 'function' || typeof vGraphs !== 'function' || typeof mdGate !== 'function' || typeof LG_NET !== 'number' || LG_NET < 2 || typeof mdChosen !== 'function' || typeof mdOverNow !== 'function' || typeof VF_BOTTLE === 'undefined' || typeof msForm !== 'function' || typeof msGood !== 'function' || typeof msPendTemps !== 'function' || typeof cx !== 'function' || typeof ptFala !== 'function' || typeof npLater !== 'function' || typeof mlN !== 'function' || typeof thApply !== 'function' || typeof hjCards !== 'function' || typeof rgStrip !== 'function' || typeof smHtml !== 'function' || typeof PA_V === 'undefined' || typeof SA_V === 'undefined' || typeof TU_V === 'undefined' || typeof FO_V === 'undefined' || typeof vaNew !== 'function' || typeof hjTop !== 'function' || typeof buildReport !== 'function' || typeof NUNITO !== 'object' || !pdfDoc().nu) { // (the files of 107: temas.js, hoje.js, registos.js, semana.js, vozacoes.js, and tmList of cronometros.js; from mdGate on: the net of medicines, the ledger.js that asks it and the vozfix.js that both need; medidas.js, that asks about impossible weights; the files of 105: caixa.js, falado.js, npal.js)
   halfUp();
   throw new Error('half an update: the page is loaded again');
 }
@@ -149,7 +149,7 @@ if (!(typeof me === 'string' && me.length > 0 && me.length <= 20 && me !== 'Visi
 let cache = {};
 const newId = () => Date.now().toString(36).padStart(9, '0') + Math.random().toString(36).slice(2, 6);
 function bucketOf(r) {
-  if (r.k === 'mile') return 'miles';
+  if (r.k === 'mile') return 'miles'; if (r.k === 'rem') return 'rem';
   if (!EVENT_KINDS.includes(r.k)) return 'core';
   const d = new Date(parseInt(String(r.id).slice(0, 9), 36) || 0);
   return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1);
@@ -168,7 +168,8 @@ if (undoCh) undoCh.onmessage = e => {
   for (const [id] of undone) { const r = recs.get(id); if (wasUndone(r)) { recs.delete(id); bs.add(bucketOf(r)); } }
   if (!bs.size) return; cache = {}; bs.forEach(b => { onDisk.delete(b); persist(b); }); render(); // (what was there before the copy comes back from the disk)
 };
-const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + 'b:' + b); } catch (e) { return null; } };
+const bKey = b => b === 'rem' ? 'rem' : 'b:' + b, bList = () => [...new Set([...LS.get('buckets', []), 'rem'])]; // where each group is kept; the reminders (110) are out of the way of the versions that do not know them (lembretes.js)
+const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + bKey(b)); } catch (e) { return null; } };
 function diskIn(b, sent) { // sent: what another window says it wrote, which may already be gone from the disk
   if (winOld()) return false; // (what is on the disk is of another baby)
   const raw = sent == null ? rawOf(b) : sent; if (raw == null || raw === onDisk.get(b)) return false; if (sent == null) onDisk.set(b, raw);
@@ -193,12 +194,12 @@ addEventListener('storage', e => {
   if (winOld() && !profGone()) return location.reload(); // another baby has this place now
   if (e.key === LS.pre + 'sync') { if (adopt()) location.reload(); return; }
   if (e.key === LS_BASE + 'p:list' && profGone()) { profWipe(PROFILE); return location.reload(); } // this baby was removed in the other window: what this one wrote before knowing goes too
-  if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && LS.get('buckets', []).map(b => diskIn(b)).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
+  if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && bList().map(b => diskIn(b)).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
   // everything of this baby erased in the other window (removed, or left "só ver"): this one starts again, never writes it back
   if (e.key === null || e.key === LS.pre + 'buckets' && e.newValue === null) return location.reload();
   if (['theme', 'deep', 'size'].some(k => e.key === LS.pre + k)) return applyTheme(); // the look chosen in the other window
-  if (!e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held() || Date.now() - heldBy < 15e3) return; // (notices come in order: what was written during a hold may have been undone since, the disk is read when it ends)
-  const b = e.key.slice(LS.pre.length + 2); const now = rawOf(b), lost = now != null && now !== e.newValue && diskIn(b, e.newValue); // this window wrote over it before knowing: its records come from the notice itself (nothing on the disk: erased meanwhile, and stays so)
+  const isRem = e.key === LS.pre + 'rem'; if (!isRem && !e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held() || Date.now() - heldBy < 15e3) return; // (notices come in order: what was written during a hold may have been undone since, the disk is read when it ends)
+  const b = isRem ? 'rem' : e.key.slice(LS.pre.length + 2); const now = rawOf(b), lost = now != null && now !== e.newValue && diskIn(b, e.newValue); // this window wrote over it before knowing: its records come from the notice itself (nothing on the disk: erased meanwhile, and stays so)
   diskIn.has = null; const came = diskIn(b) || lost;
   if (lost || diskIn.has && bucketRecs(b).some(r => r.u > (diskIn.has.get(r.id) || 0))) persist(b); // both wrote at the same moment and the other one won: what it did not have goes back
   if (came) { scheduleNativeSoon(); render(); }
@@ -206,8 +207,8 @@ addEventListener('storage', e => {
 const unsaved = new Set(); let fullAt = 0; // months with records that are only on the screen: the phone has no room for them
 function persist(b, quiet) { // false when the phone has no room and the records of this bucket were not written
   if (SV.lock.has(b)) { unsaved.add(b); return false; } // what was there cannot be read and is not set aside yet: nothing is written over it
-  diskIn(b); let ok = LS.set('b:' + b, bucketRecs(b), quiet); if (ok) { onDisk.set(b, rawOf(b)); unsaved.delete(b); } else unsaved.add(b);
-  const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); ok = LS.set('buckets', bs, quiet) && ok; }
+  diskIn(b); let ok = LS.set(bKey(b), bucketRecs(b), quiet); if (ok) { onDisk.set(b, rawOf(b)); unsaved.delete(b); } else unsaved.add(b);
+  if (b === 'rem') return ok; const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); ok = LS.set('buckets', bs, quiet) && ok; }
   return ok;
 }
 function saveAgain() { const was = unsaved.size; for (const b of [...unsaved]) persist(b, true); if (was && !unsaved.size) render(); } // room was made meanwhile
@@ -306,7 +307,7 @@ const SEED_APPT = [
 ];
 const SEED_MILE = ['Primeiro sorriso social', 'Segue um rosto ou um brinquedo com o olhar', 'Levanta a cabeça quando está de bruços', 'Palra e faz sons', 'Segura bem a cabeça', 'Leva as mãos à boca', 'Dá gargalhadas', 'Apoia-se nos antebraços', 'Estica a mão e agarra um brinquedo', 'Rebola', 'Balbucia', 'Senta-se com apoio', 'Senta-se sem apoio', 'Reage quando chamam pelo nome', 'Primeiro dente', 'Gatinha ou desloca-se pelo chão', 'Põe-se de pé com apoio', 'Acena adeus ou bate palmas', 'Diz "mamã" ou "papá" com sentido', 'Primeiros passos sozinho', 'Diz várias palavras', 'Aponta para mostrar o que quer', 'Corre', 'Junta duas palavras'];
 const MILE_LATE = 12; // from this position on, milestones of the 6 to 24 month stage
-const KINDS = [...EVENT_KINDS, 'growth', 'mile', 'appt', 'q', 'settings'];
+const KINDS = [...EVENT_KINDS, 'growth', 'mile', 'appt', 'q', 'settings', 'rem'];
 const TXTF = ['text', 'note', 'title', 'name', 'food', 'dose', 'reaction', 'answer', 'when', 'cat', 'cons', 'loc', 'milk', 'mood', 's0', 's1', 'side', 'type', 'col', 'mid', 'by'];
 const NUMF = ['ts', 'end', 'u', 'ml', 'lm', 'rm', 'c', 'kg', 'cm', 'hc', 'dur', 'date', 'o', 'used', 'locTs'];
 function clean(r) {
@@ -321,7 +322,7 @@ function clean(r) {
   if (r.segs && !(Array.isArray(r.segs) && r.segs.length && r.segs.every(g => g && (g.s === 'L' || g.s === 'R') && isFinite(g.a) && (g.b == null || isFinite(g.b))))) delete r.segs;
   // Photos were removed from this version. A photo from an older version is kept as it came (never shown),
   // so a family that also uses the older app does not lose it; anything that is not a small image is dropped.
-  saClean(r); if (r.k === 'settings') sgClean(r); // (108: saude.js)
+  saClean(r); if (r.k === 'settings') { sgClean(r); delete r.rems; } remClean(r); // (108: saude.js)
   if (r.photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo)) delete r.photo;
   if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (typeof r.shift !== 'string' || r.shift.length > 20) delete r.shift; if ('fo' in r) { const f = foClean(r.fo); if (f) r.fo = f; else delete r.fo; } if ('tur' in r) { const t = tuClean(r.tur); if (t) r.tur = t; else delete r.tur; } if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
   // text fields must be text: a number or object here (from sync or an import) broke the Today screen on every phone
@@ -333,7 +334,8 @@ function clean(r) {
   return r;
 }
 function load() {
-  for (const [b, l] of svBoot()) { onDisk.set(b, rawOf(b)); for (const r0 of l) { const r = clean(r0); if (r && !(recs.has(r.id) && (recs.get(r.id).u || 0) > (r.u || 0))) recs.set(r.id, r); } }
+  const rems = []; for (const [b, l] of svBoot()) { onDisk.set(b, rawOf(b)); rems.push(...remUnpack(l).slice(l.length)); for (const r0 of l) { const r = clean(r0); if (r && !(recs.has(r.id) && (recs.get(r.id).u || 0) > (r.u || 0))) recs.set(r.id, r); } }
+  if (rems.length) remTake(rems); // (written at once: the settings are kept without them from now on)
   for (const b of SV.bad) persist(b); // the original is set aside: what could still be read takes its place
   let seeded = false;
   SEED_APPT.forEach(([id, cat, title, when, m]) => { if (!recs.has(id)) { recs.set(id, { id, k: 'appt', cat, title, when, m, u: 0 }); seeded = true; } });
@@ -387,7 +389,7 @@ function alerts() {
     if (lf && !running('feed') && t - lf.ts > s.gapH * H) a.push({ id: 'G' + lf.id, lvl: 'info', t: `A última refeição começou há ${dur(t - lf.ts)}`, x: `Lembrete: passaram mais de ${s.gapH}h desde a última refeição.`, notify: 1 });
   }
   for (const m of medList()) if (m.isDue) a.push({ id: 'M' + m.m.id + day0(t), lvl: 'info', t: `${m.m.name}: está na hora`, x: m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) : 'Ainda sem registos', med: m.m.id, notify: 1 });
-  return a;
+  a.push(...remAlerts(t)); return a;
 }
 
 // ---------- UI state ----------
@@ -408,6 +410,7 @@ function themeBar() { $('meta[name=theme-color]').content = getComputedStyle(doc
 let toastT;
 function toast(msg, id, undo) {
   if (Date.now() - fullAt < 1500) { msg = 'Armazenamento cheio: exporta os dados'; id = ''; } // never "registado" for what was not written
+  if (id && undo && undo !== 'del' && !(recs.get(id) || {}).x) tapAt.w = true; // to undo a removal always answers at once: ignoring it would leave the entry deleted
   const el = $('#toast');
   el.innerHTML = `<span>${esc(msg)}</span>` + (id ? (undo ? `<button data-a="undo" data-id="${esc(id)}">Anular</button>` : '') + (undo === 'del' ? '' : `<button data-a="edit" data-id="${esc(id)}">Editar</button>`) : '');
   trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), id ? 6000 : 3000);
@@ -506,9 +509,9 @@ function render(force) {
   renderHdr(); lgBar();
   const V = VIEWER(); if (V && tab === 'health') tab = 'home';
   setHtml($('#view'), V && tab === 'home' ? hjViewer() : V && tab === 'more' ? viewerSettings() : ({ home: vHome, hist: vHist, chart: vAssist, health: vHealth, more: vMore })[tab]());
-  document.documentElement.toggleAttribute('data-hoje', tab === 'home'); document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
+  document.documentElement.toggleAttribute('data-hoje', tab === 'home'); document.documentElement.toggleAttribute('data-arco', tab === 'home' && hjArcOn()); document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
   setHtml($('#nav'), TABS.filter(t => !V || t[0] !== 'health').map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${tab === k || tab === 'chart' && k === 'health' ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(k === 'health' ? 'baby' : k)}${l}</button>`).join(''));
-  tick(); afterRender(); hSync(); lookSoon();
+  tick(); if (tab === 'home') hjFit(); afterRender(); hSync(); lookSoon();
 }
 function renderHdr() {
   const s = S(); document.title = s.name;
@@ -557,13 +560,14 @@ const put1 = (e, t) => { if (e.textContent !== t) e.textContent = t; }; // (ever
 function tick() {
   const now = Date.now(); wakeTick();
   document.querySelectorAll('[data-t0]').forEach(e => { put1(e, clock(now - +e.dataset.t0 + (+e.dataset.base || 0))); });
+  document.querySelectorAll('[data-in]').forEach(e => put1(e, dur(Math.max(0, Math.ceil((+e.dataset.in - now) / MIN) * MIN))));
   document.querySelectorAll('[data-dur]').forEach(e => put1(e, dur(now - +e.dataset.dur)));
   document.querySelectorAll('[data-ago]').forEach(e => { const ms = now - +e.dataset.ago, h = e.dataset.h; put1(e, ms < MIN ? tr('agora mesmo') : h ? AGO[LANG][0] + dur(ms) + AGO[LANG][1] : dur(ms)); e.classList.toggle('now', ms < MIN); });
   hjTick(now);
 }
 
 function alertHtml(a) {
-  return `<div class="alert ${a.lvl}" data-seen="a:${esc(a.id)}" role="${a.lvl === 'info' ? 'status' : 'alert'}"><b>${esc(a.t)}</b>${esc(a.x)}${a.gh ? `<div class="row"><button class="btn pri sm" data-a="ghmove">Passar para a família cifrada</button></div>` : ''}${a.call || a.med ? `<div class="row">${a.call ? `<a class="btn red sm" href="tel:808242424">SNS 24 · 808 24 24 24</a><a class="btn sm" href="tel:112">Ligar 112</a><button class="btn sm" data-a="emcard">O que dizer</button>` : ''}${a.med ? `<button class="btn pri sm" data-a="given" data-v="${esc(a.med)}">Marcar como dado</button>` : ''}</div>` : ''}</div>`;
+  return `<div class="alert ${a.lvl}" data-seen="a:${esc(a.id)}" role="${a.lvl === 'info' ? 'status' : 'alert'}"><b>${esc(a.t)}</b>${esc(a.x)}${a.gh ? `<div class="row"><button class="btn pri sm" data-a="ghmove">Passar para a família cifrada</button></div>` : ''}${a.call || a.med || a.rem ? `<div class="row">${a.call ? `<a class="btn red sm" href="tel:808242424">SNS 24 · 808 24 24 24</a><a class="btn sm" href="tel:112">Ligar 112</a><button class="btn sm" data-a="emcard">O que dizer</button>` : ''}${a.med ? `<button class="btn pri sm" data-a="given" data-v="${esc(a.med)}">Marcar como dado</button>` : ''}${a.rem ? `<button class="btn pri sm" data-a="remgive" data-v="${esc(a.rem)}">Dado</button><button class="btn sm" data-a="remskip" data-v="${esc(a.rem)}">Saltar</button>` : ''}</div>` : ''}</div>`;
 }
 // Today so far in four numbers, always in the same order, from periodos.js like every other number. They only inform: nothing to tap. (plan, section 4)
 // where a running total counts from. It is worked out from «now», so it wobbles by milliseconds: a wobble is not a change, or the list would be drawn again
@@ -576,8 +580,8 @@ function todayNums(t) {
 }
 function vHome() {
   const s = S(), now = Date.now(), al = alerts(), t = dayStats(day0(now));
-  let h = '<div class="hj">';
-  if (!standalone() && !NATIVE && !LS.get('hideInstall', false)) {
+  const arc = hjArcOn(), open0 = `<div class="hj${arc ? '' : ' hj0'}">` + demoLine(); let h = open0;
+  if (!DEMO && !standalone() && !NATIVE && !LS.get('hideInstall', false)) {
     if (IOS) h += `<div class="card install"><b>Instalar no iPhone</b><p>No Safari, toca em <span class="kbd">Partilhar</span> e depois em <span class="kbd">Adicionar ao ecrã principal</span>. Depois configura a sincronização dentro da app instalada: o Safari e a app guardam os dados em separado.</p><button class="btn sm" data-a="hideinstall">Agora não</button></div>`;
     else if (installEvt) h += `<div class="card install"><b>Instalar a app</b><p>Fica no ecrã principal, abre sem o browser e funciona sem rede.</p><div class="row"><button class="btn sm pri" data-a="install">Instalar</button><button class="btn sm" data-a="hideinstall">Agora não</button></div></div>`;
   }
@@ -587,15 +591,15 @@ function vHome() {
   if (al.length) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
   // What is counting stays in view, under the warnings. The sleep has the arc and its button, always in the same place, so
   // that a second tap falls on the same button, which the double-tap guard ignores.
-  h += '<div class="runs">' + rgStrip(now, { skip: ['sleep'] });
+  h += '<div class="runs">' + rgStrip(now, { skip: arc ? ['sleep'] : [] });
   h += '</div>' + tuHandHtml();
   const dawn = LS.get('dawn', false), simple = dawn || LS.get('simple', false);
   document.documentElement.toggleAttribute('data-dawn', dawn); lookSoon();
-  if (dawn) h = h.replace('<div class="hj">', () => `<div class="hj"><p class="hj-who"><b>${nameHtml(s.name)}</b> <small>${esc(ageText())}</small></p>`);
-  h += (tuSee('sleep') || running('sleep') ? hjTop(now, { plain: simple && !dawn }) : '') + '</div>' + hjCards(now) + '<div class="hj-rest">';
-  if (dawn) return h + tuBtn() + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button></div>`;
+  if (dawn) h = h.replace(open0, () => `${open0}<p class="hj-who"><b>${nameHtml(s.name)}</b> <small>${esc(ageText())}</small></p>`);
+  h += (arc && (tuSee('sleep') || running('sleep')) ? hjTop(now, { plain: simple && !dawn }) : '') + '</div>' + hjCards(now, { plain: simple && !dawn }) + '<div class="hj-rest">';
+  if (dawn) return h + tuBtn() + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button>` + hjNext0(now, {}) + `</div>`;
   // Everything that has no card waits behind "Mais registos".
-  h += `<div class="hj-more">${ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : ''}<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button>${tuBtn()}</div>`;
+  h += `<div class="hj-more">${ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : ''}<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button>${tuBtn()}</div>` + hjNext0(now, { plain: simple && !dawn });
   if (simple) return h + `<button class="btn wide urg" data-a="urgent">Quando procurar ajuda urgente</button></div>`;
   if (!s.dob) h += `<button class="btn wide" data-a="setdob">Definir a data de nascimento</button>`;
   const hand = tuPend(), recent = dayEvents(day0(now)).filter(r => !hand || r.id !== hand.id); // (the hand-over not seen yet is in its card, above)
@@ -620,6 +624,7 @@ function describe(r) {
     case 'sleep': return [r.end ? j(L(r.type === 'night' ? 'Sono da noite' : 'Sesta'), r.end > r.ts && dur(r.end - r.ts)) : L(r.type === 'night' ? 'Sono da noite (a dormir)' : 'Sesta (a dormir)'), j(r.end && tx('até às {a}', { a: hm(r.end) }), r.loc && L(lab(r.loc)))];
     case 'nappy': return [L(r.w && r.d ? 'Fralda: xixi e cocó' : r.d ? 'Fralda: cocó' : r.w ? 'Fralda: xixi' : 'Fralda'), j(...[r.col, r.cons].filter(Boolean).map(k => L(lab(k))), r.note)];
     case 'pump': return [j(L('Extração'), r.ml > 0 && dc(r.ml) + UM + ' ml'), j(r.side && L(sideName(r.side)), r.dur && r.dur + ' min', r.stash && tx('reserva: {a}', { a: L(lab(r.loc || 'fridge')) + (r.used ? ', ' + L(r.disc ? 'deitado fora' : 'usado') : '') }))];
+    case 'rem': return [tx('Lembrete: {a}', { a: r.name || L('Medicação') }), j(r.dose, remSay(r))];
     case 'med': return [r.name && L(r.name) || L('Medicação'), j(r.dose, r._mdq ? '' : L('dado'))];
     case 'temp': return [dc(r.c, 1) + UM + ' °C' + (msTempOk(r.c) ? '' : ' (' + L('por confirmar') + ')'), r.c >= 38 && msTempOk(r.c) ? L('Febre') : ''];
     case 'note': if (r.tp === 1) return [L('Passagem de turno'), j(tuWay(r), tuNote(r))]; return [r.mood ? tx('Humor: {a}', { a: L(lab(r.mood)) }) : L('Nota'), r.text || ''];
@@ -744,7 +749,7 @@ function vHealth() {
   if (sub === 'log') {
     h += msWarnHtml('temp') + assistHome();
     const ev = ['temp', 'med', 'sym', 'note'].flatMap(k => list(k)).sort((a, b) => b.ts - a.ts), more = ev.length - healthN;
-    h += `<div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="q" data-v="temp">+ Temperatura</button><button class="btn sm" data-a="q" data-v="med">+ Medicação</button><button class="btn sm" data-a="new" data-v="sym">+ Sintoma</button><button class="btn sm" data-a="q" data-v="note">+ Nota / humor</button></div>${saOpenHtml()}
+    h += `<div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="q" data-v="temp">+ Temperatura</button><button class="btn sm" data-a="q" data-v="med">+ Medicação</button><button class="btn sm" data-a="new" data-v="sym">+ Sintoma</button><button class="btn sm" data-a="q" data-v="note">+ Nota</button></div>${saOpenHtml()}
     <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog hj-m"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda sem registos'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : 'Marcar como dado'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>${saFoodCard()}
     <div class="card">${ev.length ? `<ul class="tl">${ev.slice(0, healthN).map(r => tlRow(r).replace('class="tm_">', 'class="tm_ day">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>${more > 0 ? `<p class="mute intro">A mostrar ${healthN} de ${ev.length} registos.</p><button class="btn wide" data-a="morehealth">Ver mais ${Math.min(more, 40)}</button>` : ''}` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
   } else if (sub === 'growth') {
@@ -820,24 +825,25 @@ function vMoreAll() {
     ${'wakeLock' in navigator ? `<label class="tog" style="margin-bottom:.6rem"><span>Manter a luz do telemóvel acesa enquanto um cronómetro conta<br><small>Só enquanto a app está aberta e há um cronómetro de peito, sono ou tempo de bruços. Gasta mais bateria.</small></span><input type="checkbox" role="switch" data-lc="awake" ${LS.get('awake', false) === true ? 'checked' : ''}></label>` : ''}
     <label class="tog" style="margin-bottom:.6rem"><span>Mãos livres ao registar a falar<br><small>As perguntas e o resumo são lidos em voz alta e respondes a falar. No fim, diz "sim" para guardar.</small></span><input type="checkbox" role="switch" data-lc="handsFree" ${LS.get('handsFree', false) ? 'checked' : ''}></label>
     ${ASK_ON() ? `<label class="tog" style="margin-bottom:.6rem"><span>Avisos do assistente no ecrã Hoje<br><small>Quando algo foge muito do habitual deste bebé, como muitas horas sem fralda molhada</small></span><input type="checkbox" role="switch" data-lc="askAlerts" ${LS.get('askAlerts', true) !== false ? 'checked' : ''}></label>` : ''}
+    <label class="tog" style="margin-bottom:.6rem"><span>Mostrar o arco do dia<br><small>No topo de Hoje, com os sonos e a próxima refeição</small></span><input type="checkbox" role="switch" data-lc="arco" ${LS.get('arco', false) === true ? 'checked' : ''}></label>
     <div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div>
-    <button class="btn sm" data-a="copyinstall">Copiar ligação para instalar noutro telemóvel</button>
+    ${DEMO ? '' : `<button class="btn sm" data-a="copyinstall">Copiar ligação para instalar noutro telemóvel</button>
     <button class="btn sm" data-a="notif">${nativeLN() ? (LS.get('nativeNotif', false) ? 'Lembretes ativos' : 'Ativar lembretes') : 'Notification' in window && Notification.permission === 'granted' ? 'Notificações ativas' : 'Ativar notificações de lembrete'}</button>
-    <small style="display:block;margin-top:.4rem">${nativeLN() ? 'Nesta versão os lembretes de medicação e de intervalo entre refeições tocam mesmo com a app fechada. Baseiam-se no que este telemóvel sabe: se o outro registar entretanto, o aviso só se atualiza quando abrires a app.' : 'Os lembretes aparecem com a app aberta ou há pouco em segundo plano, e estão sempre visíveis no ecrã Início. Para lembretes com a app fechada, usa a versão APK no Android.'}</small>${browserSR() && !NATIVE ? '<small style="display:block;margin-top:.4rem">Registo por voz: o reconhecimento é feito pelo serviço de voz do browser (no Chrome, da Google).</small>' : ''}${lockPlugin() ? `<label class="tog" style="margin-top:.9rem"><span>Cronómetro nas notificações<br><small>Enquanto o peito, o sono ou o tempo de bruços está a contar, mostra o cronómetro nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado.</small></span><input type="checkbox" role="switch" data-lc="timerNotif" ${LS.get('timerNotif', true) !== false ? 'checked' : ''}></label><label class="tog" style="margin-top:.6rem"><span>Manter também quando nada está a contar<br><small>Mostra há quanto tempo foi a última refeição e botões para registar sem desbloquear. Quem pegar no telemóvel também o vê.</small></span><input type="checkbox" role="switch" data-lc="lockCard" ${LS.get('lockCard', false) ? 'checked' : ''}></label>` : ''}</div>
+    <small style="display:block;margin-top:.4rem">${nativeLN() ? 'Nesta versão os lembretes de medicação e de intervalo entre refeições tocam mesmo com a app fechada. Baseiam-se no que este telemóvel sabe: se o outro registar entretanto, o aviso só se atualiza quando abrires a app.' : 'Os lembretes aparecem com a app aberta ou há pouco em segundo plano, e estão sempre visíveis no ecrã Início. Para lembretes com a app fechada, usa a versão APK no Android.'}</small>${browserSR() && !NATIVE ? '<small style="display:block;margin-top:.4rem">Registo por voz: o reconhecimento é feito pelo serviço de voz do browser (no Chrome, da Google).</small>' : ''}`}${lockPlugin() && !DEMO ? `<label class="tog" style="margin-top:.9rem"><span>Cronómetro nas notificações<br><small>Enquanto o peito, o sono ou o tempo de bruços está a contar, mostra o cronómetro nas notificações e no ecrã bloqueado, com botões para parar ou mudar de lado.</small></span><input type="checkbox" role="switch" data-lc="timerNotif" ${LS.get('timerNotif', true) !== false ? 'checked' : ''}></label><label class="tog" style="margin-top:.6rem"><span>Manter também quando nada está a contar<br><small>Mostra há quanto tempo foi a última refeição e botões para registar sem desbloquear. Quem pegar no telemóvel também o vê.</small></span><input type="checkbox" role="switch" data-lc="lockCard" ${LS.get('lockCard', false) ? 'checked' : ''}></label>` : ''}</div>
   <h2>Perfil do bebé</h2><div class="card">${foBtn()}${inp('Nome', 'name', s.name)}${inp('Data de nascimento', 'dob', s.dob, 'date')}
     <div class="f"><span>Curvas de crescimento</span>${seg('setsex', s.sex === 'f' ? 'f' : 'm', [['m', 'Rapaz'], ['f', 'Rapariga']])}</div>
     <div class="grid2">${inp('Peso ao nascer (kg)', 'bw', s.bw, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('Comprimento ao nascer (cm)', 'bl', s.bl, 'text', 'inputmode="decimal" autocomplete="off" data-num')}</div>${msWarnHtml('birth')}</div>${sgCard()}
   <h2>Lembretes e limites</h2><div class="card"><div class="f"><span>Quem está de turno recebe os lembretes</span>${tuOn() ? tuHorHtml() : seg('setshift', s.shift || '', [['', 'Todos'], ...carers().map(n => [esc(n), esc(n)])])}<small data-t>${esc(tuShiftSay())}</small>${tuHorBtns()}</div><div class="grid2">${inp('Lembrete de refeição (horas)', 'gapH', s.gapH, 'text', 'inputmode="decimal" autocomplete="off" data-num')}${inp('…até à idade (semanas)', 'gapWeeks', s.gapWeeks, 'number', 'min="0" inputmode="numeric"')}</div>
     ${inp('Mínimo de fraldas com xixi em 24h (após o 5.º dia)', 'wetMin', s.wetMin, 'number', 'min="0" inputmode="numeric"')}
     <div class="f"><span>Medicação e vitaminas (nome · hora diária · ativo)</span>${s.meds.map((m, i) => `<div class="medrow"><input type="text" data-m="name" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.name)}" placeholder="Nome" aria-label="Nome"><input type="time" data-m="at" data-i="${i}" data-mid="${esc(m.id)}" value="${esc(m.at || '09:00')}"  aria-label="Hora"><label class="tog"><span>Ativo</span><input type="checkbox" role="switch" data-m="on" data-i="${i}" data-mid="${esc(m.id)}" ${m.on !== false ? 'checked' : ''} aria-label="Ativo"></label></div>`).join('')}
-    <button class="btn sm" data-a="addmed">+ Adicionar medicação</button></div></div>
+    <button class="btn sm" data-a="addmed">+ Adicionar medicação</button></div>${remMoreHtml()}</div>
   <h2>Módulos</h2><div class="card">${tg('Sólidos', 'solids', s.solids, 'Normalmente entre os 4 e os 6 meses, com indicação do pediatra')}${tg('Extração de leite', 'mod.pump', s.mods.pump)}${tg('Reserva de leite', 'mod.stash', s.mods.stash)}${tg('Tempo de bruços', 'mod.tummy', s.mods.tummy)}${tg('Crescimento', 'mod.growth', s.mods.growth)}${tg('Consultas e vacinas', 'mod.appts', s.mods.appts)}${tg('Marcos', 'mod.miles', s.mods.miles)}</div>
   <h2>Sincronização entre telemóveis</h2><div class="card">${syncCfg && syncCfg.cloud || !syncCfg && cloudOn() ? cloudCardHtml() : ghCardHtml() + (cloudOn() ? cloudEraseHtml() : '')}</div>
   ${syncCfg && !syncCfg.cloud ? backupInviteHtml() : ''}
-  <h2>Dados</h2><div class="card dg"><h3>Guardar</h3><button class="btn wide" data-a="bkopen">Cópia de segurança cifrada</button><small>${(st => !st.mode ? 'Ainda não há cópias cifradas.' : st.at ? tx('Última cópia: {a}', { a: dmy(st.at) + ' ' + hm(st.at) }) + (Date.now() - st.at >= 7 * DAY ? ` <b style="color:var(--amber)">${tx('Há {a} dias.', { a: Math.floor((Date.now() - st.at) / DAY) })}</b>` : '') : 'Ainda sem nenhuma cópia.')(LS.get('bk', {}) || {})}</small>${VIEWER() ? '' : '<button class="btn wide" data-a="svopen">Recuperar dados</button>'}<label class="btn wide">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label><small><span data-t>${(n => tx(n === 1 ? '{a} registo guardado neste telemóvel' : '{a} registos guardados neste telemóvel', { a: n }))([...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length)}.</span></small></div>
+  <h2>Dados</h2><div class="card dg"><h3>Guardar</h3>${DEMO ? '' : `<button class="btn wide" data-a="bkopen">Cópia de segurança cifrada</button><small>${(st => !st.mode ? 'Ainda não há cópias cifradas.' : st.at ? tx('Última cópia: {a}', { a: dmy(st.at) + ' ' + hm(st.at) }) + (Date.now() - st.at >= 7 * DAY ? ` <b style="color:var(--amber)">${tx('Há {a} dias.', { a: Math.floor((Date.now() - st.at) / DAY) })}</b>` : '') : 'Ainda sem nenhuma cópia.')(LS.get('bk', {}) || {})}</small>`}${VIEWER() || DEMO ? '' : '<button class="btn wide" data-a="svopen">Recuperar dados</button>'}<label class="btn wide">Importar JSON<input type="file" accept=".json,application/json" data-c="import" hidden></label><small><span data-t>${(n => tx(n === 1 ? '{a} registo guardado neste telemóvel' : '{a} registos guardados neste telemóvel', { a: n }))([...recs.values()].filter(r => !r.x && EVENT_KINDS.includes(r.k)).length)}.</span></small></div>
   <div class="card dg"><h3>Exportar</h3><div class="dg2"><button class="btn" data-a="export" data-v="json">Exportar JSON</button><button class="btn" data-a="export" data-v="csv">Exportar CSV</button></div><button class="btn wide" data-a="summary" data-v="week">Resumo semanal</button><button class="btn wide" data-a="lgmisses">Enviar registos mal percebidos (${LS.get('lgMiss', []).length})</button>${ASK_ON() ? `<button class="btn wide" data-a="askmisses">Enviar perguntas mal percebidas (${LS.get('askMiss', []).length})</button>` : ''}</div>
   ${ASK_ON() ? '<div class="card dg"><h3>Apagar</h3><button class="btn wide" data-a="askforget">Apagar o que o assistente aprendeu</button></div>' : ''}
-  <h2>Ajuda</h2><div class="card"><button class="btn sm" data-a="cxopen">Caixa negra</button> <button class="btn sm" data-a="npopen">Palavras não percebidas</button> <button class="btn sm" data-a="micdiag">Diagnóstico do microfone</button> ${typeof cloudOn === 'function' && cloudOn() ? '<button class="btn sm" data-a="srvdiag">Diagnóstico do servidor</button> ' : ''}<button class="btn sm" data-a="updcheck">Procurar atualizações</button> <button class="btn sm" data-a="feedback">Enviar opinião</button>${typeof lrnSheet === 'function' && lrnOn() ? ' <button class="btn sm" data-a="lrnsheet">Reparações aprendidas</button>' : ''}${NATIVE ? ' <button class="btn sm" data-a="vosksheet">Voz sem internet</button>' : ''}${typeof NANO_SUPPORTED === 'function' && (NANO_SUPPORTED() || typeof TEST_ONLY === 'function' && TEST_ONLY()) ? ` <button class="btn sm" data-a="nanosheet">Compreensão avançada</button>${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() && nanoSt.status !== 'available' && devGet('nano', true) !== false ? `<small style="display:block;margin-top:.5rem">Gemini Nano: ${nanoSt.status === 'downloading' ? 'a descarregar no telemóvel' : 'ainda por descarregar'}. Até lá, a app percebe os registos como sempre.</small>` : ''}` : ''}<small style="display:block;margin-top:.5rem">Versão ${APP_VER}${typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + esc(apkVersion()) : ''}</small></div>
+  <h2>Ajuda</h2><div class="card"><button class="btn sm" data-a="cxopen">Caixa negra</button> <button class="btn sm" data-a="npopen">Palavras não percebidas</button> <button class="btn sm" data-a="micdiag">Diagnóstico do microfone</button> ${typeof cloudOn === 'function' && cloudOn() ? '<button class="btn sm" data-a="srvdiag">Diagnóstico do servidor</button> ' : ''}${DEMO ? '' : '<button class="btn sm" data-a="updcheck">Procurar atualizações</button>'} <button class="btn sm" data-a="feedback">Enviar opinião</button>${typeof lrnSheet === 'function' && lrnOn() ? ' <button class="btn sm" data-a="lrnsheet">Reparações aprendidas</button>' : ''}${NATIVE ? ' <button class="btn sm" data-a="vosksheet">Voz sem internet</button>' : ''}${typeof NANO_SUPPORTED === 'function' && (NANO_SUPPORTED() || typeof TEST_ONLY === 'function' && TEST_ONLY()) ? ` <button class="btn sm" data-a="nanosheet">Compreensão avançada</button>${typeof NANO_SUPPORTED === 'function' && NANO_SUPPORTED() && nanoSt.status !== 'available' && devGet('nano', true) !== false ? `<small style="display:block;margin-top:.5rem">Gemini Nano: ${nanoSt.status === 'downloading' ? 'a descarregar no telemóvel' : 'ainda por descarregar'}. Até lá, a app percebe os registos como sempre.</small>` : ''}` : ''}<small style="display:block;margin-top:.5rem">Versão ${APP_VER}${typeof apkVersion === 'function' && apkVersion() ? ' · APK ' + esc(apkVersion()) : ''}</small></div>
   <p class="mute" style="text-align:center;margin:1.2rem 0">Esta app dá apenas orientações gerais e não substitui aconselhamento médico.<br>${privLink()}</p>`;
 }
 
@@ -1074,7 +1080,7 @@ const A = {
     const s = S(), md = medList()[0], rt = running('tummy'), now = Date.now();
     const row = (a, v, k, l, sub2) => `<button class="mrow" data-a="${a}" data-v="${v}"><span class="d" style="--c:var(--${k},var(--action))">${ic(k)}</span><span class="b"><b>${l}</b>${sub2 ? `<span>${sub2}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`;
     const when = md ? (md.isDue ? 'Agora' : (day0(md.due) === day0(now) ? 'Hoje às ' : 'Amanhã às ') + hm(md.due)) : '';
-    openSheet(`<h3>Mais registos<button class="btn sm" data-a="close">Fechar</button></h3><div class="card menu">${row('q', 'med', 'med', 'Medicação', md ? `<span>${esc(md.m.name)}</span> · <span>${when}</span>` : '')}${row('q', 'note', 'note', 'Nota')}${tuMoreRows(row)}${s.mods.pump ? row('q', 'pump', 'pump', 'Extração') : ''}${s.mods.tummy ? row('q', 'tummy', 'tummy', rt ? 'Parar bruços' : 'Bruços', rt ? '' : 'Começa o cronómetro') : ''}${row('addpast', '', 'clock', 'Registo de outra hora')}</div>`);
+    openSheet(`<h3>Mais registos<button class="btn sm" data-a="close">Fechar</button></h3><div class="card menu">${row('q', 'med', 'med', 'Medicação', md ? `<span>${esc(md.m.name)}</span> · <span>${when}</span>` : '')}${row('q', 'note', 'note', 'Nota / humor')}${tuMoreRows(row)}${s.mods.pump ? row('q', 'pump', 'pump', 'Extração') : ''}${s.mods.tummy ? row('q', 'tummy', 'tummy', rt ? 'Parar bruços' : 'Bruços', rt ? '' : 'Começa o cronómetro') : ''}${row('addpast', '', 'clock', 'Registo de outra hora')}</div>`);
   },
   urgent() { openSheet(`<h3 style="color:var(--red)">Quando procurar ajuda urgente<button class="btn sm" data-a="close">Fechar</button></h3>${urgentHtml()}`); },
   q(d, el) {
@@ -1127,7 +1133,7 @@ const A = {
     editSheet(r, true);
   },
   addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Peito'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
-  edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); editSheet(r, false); } },
+  edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); if (r.k === 'rem') return remEdit(r.id); editSheet(r, false); } },
   undo(d) { const r = recs.get(d.id); if (!r) return; $('#toast').classList.remove('on'); tuUndo(d.id); if (tmUndo(d.id)) { render(); return toast('Anulado'); } toast(undoRec(d.id) ? 'Anulado' : 'Removido'); },
   // yesterday, at the hour that is in the field (T-44)
   tagy(d) { const el = $(`#sheet [name="${d.n}"]`), t = el && new Date(el.value).getTime(); if (el) { const n = new Date(t || Date.now()), y = new Date(); el.value = toLocal(el.dataset.t = new Date(y.getFullYear(), y.getMonth(), y.getDate() - 1, n.getHours(), n.getMinutes()).getTime()); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },
@@ -1172,7 +1178,7 @@ const A = {
   sumdl() { download('resumo-' + dmy(Date.now()).replace(/\//g, '-') + '.txt', $('#sumtx').value, 'text/plain'); },
   export(d) {
     const stamp = dmy(Date.now()).replace(/\//g, '-');
-    const csvMode = d.v === 'csv', name = `bebe-${stamp}.${csvMode ? 'csv' : 'json'}`, text = csvMode ? csv() : JSON.stringify(paOut([...recs.values()]), null, 1);
+    const csvMode = d.v === 'csv', name = `bebe-${stamp}.${csvMode ? 'csv' : 'json'}`, text = csvMode ? csv() : JSON.stringify(remPack(paOut([...recs.values()])), null, 1);
     if (NATIVE || IOS && standalone()) return openSheet(`<h3>Exportar ${csvMode ? 'CSV' : 'JSON'}<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Copia o conteúdo e cola-o numa nota ou num email.</p><textarea id="sumtx" readonly style="min-height:40dvh;font-size:.8rem">${esc(text)}</textarea><div class="row" style="margin-top:.6rem"><button class="btn pri" data-a="sumcopy">Copiar</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}</div>`);
     download(name, (csvMode ? '\ufeff' : '') + text, csvMode ? 'text/csv' : 'application/json');
   },
@@ -1181,22 +1187,28 @@ const A = {
   usecode() { return paUse(); },
   unsync() { if (ghOld() && LS.get('ghMark', null)) ghUnclaim(syncCfg); if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); syncSt.run = null; if (!ghMove.busy) syncSt.busy = false; shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
-Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS, ASK_ACTIONS);
-let lastTap = ['', 0];
+Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS, ASK_ACTIONS); if (DEMO) for (const k of DEMO_OFF) A[k] = () => toast('Não disponível na demonstração');
+let lastTap = ['', 0], tapAt = { x: 0, y: 0, t: 0, w: false }; // tapAt: where and when the finger last tapped, and whether that tap logged something
 const ONE_TAP = ['q:sleep', 'q:tummy', 'repbottle', 'given', 'nappy', 'bottle', 'breast', 'stopfeed', 'switch', 'addq'];
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || !A[b.dataset.a]) return;
   const key = b.dataset.a + (b.dataset.a === 'q' ? ':' + b.dataset.v : ''), now = Date.now();
+  // Two quick taps in the same place are one: the screen changes under the finger, and the second would fall on «Anular» or on another
+  // button that has just come there, and undo what the first one logged. When what was tapped goes away (gone: «Anular», or a sheet that closes), what logs waits too. Somewhere else, the next tap counts at once.
+  // The time is that of the finger (timeStamp): a slow phone handles the second tap late, and it is still the same double tap.
+  if (e.isTrusted && (e.clientX || e.clientY)) { if ((tapAt.w || tapAt.gone && ONE_TAP.includes(key)) && e.timeStamp >= tapAt.t && e.timeStamp - tapAt.t < 900 && Math.hypot(e.clientX - tapAt.x, e.clientY - tapAt.y) < 48) return; tapAt = { x: e.clientX, y: e.clientY, t: e.timeStamp, w: ONE_TAP.includes(key), gone: key === 'undo' }; }
   if (ONE_TAP.includes(key)) { if (lastTap[0] === key && now - lastTap[1] < 900) return; lastTap = [key, now]; }
   if (VIEWER() && !VIEW_OK.has(b.dataset.a)) { if (['edit', 'q', 'given'].includes(b.dataset.a)) toast('Modo só de leitura'); return; }
+  const sheet = document.body.classList.contains('open');
   A[b.dataset.a](b.dataset, b, e);
+  if (sheet && !document.body.classList.contains('open')) tapAt.gone = true; // the finger is now over the screen behind the sheet
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-a], [role=button][data-a]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Enter' && e.target.id === 'qtext') A.addq(); if (e.key === 'Enter' && !e.isComposing && !e.repeat && !VIEWER()) { if (e.target.id === 'tv') { e.preventDefault(); A.tsave(); } else if (e.target.id === 'ml-custom') { e.preventDefault(); A.bottle({ v: 'custom' }); } } if (e.key === 'Escape') closeSheet(); });
 document.addEventListener('change', async e => {
   const el = e.target, d = el.dataset;
   if (VIEWER()) return;
   if (d.lc === 'lockCard' || d.lc === 'timerNotif') return lockToggle(d.lc, el.checked);
-  if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); if (d.lc === 'awake') wakeTick(); if (d.lc === 'askNew' || d.lc === 'askAlerts' || d.lc === 'calm') render(true); return; }
+  if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); if (d.lc === 'awake') wakeTick(); if (d.lc === 'askNew' || d.lc === 'askAlerts' || d.lc === 'calm' || d.lc === 'arco') render(true); return; }
   if (d.s) {
     const v = el.type === 'checkbox' ? el.checked : el.type === 'number' || d.num != null ? (el.value.trim() === '' ? '' : pNum(el.value)) : el.value.trim();
     if (Number.isNaN(v)) return toast('Há um número que não percebi');
@@ -1290,10 +1302,10 @@ async function syncNow(manual) {
 // ---------- reminders ----------
 const notified = new Set(svArr(LS.get('notified', [])));
 async function checkNotify() {
-  tuAck();
+  tuAck(); if (DEMO) return; // a made-up reminder is never a real notification
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   for (const a of alerts()) {
-    if (!a.notify || notified.has(a.id) || tuQuiet(Date.now(), !!a.med)) continue; // (someone else is on duty, for sure: turno.js)
+    if (!a.notify || notified.has(a.id) || tuQuiet(Date.now(), !!(a.med || a.rem), !!a.rem)) continue; // (someone else is on duty, for sure: turno.js)
     notified.add(a.id); LS.set('notified', [...notified].slice(-40));
     try { const reg = await navigator.serviceWorker.ready; reg.showNotification(a.t, { body: a.x, tag: a.id, icon: 'icons/icon-192.png' }); } catch (e) { try { new Notification(a.t, { body: a.x }); } catch (e2) { } }
   }
@@ -1303,6 +1315,7 @@ async function checkNotify() {
 if (top !== self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 load(); if (me && me !== 'Visita' && !carers().includes(me)) me = ''; if (DEMO) demoSeed(); applyTheme(); checkAway(); render(true); scheduleNativeSoon(); lockUpdate();
 if (!(SV.linked = !!(googleReturn() || joinFromLink()))) { if (!me) (recs.get('settings') ? A.who() : welcome()); else newsCheck(); }
+if (NATIVE) remStart();
 if (NATIVE && typeof invStart === 'function') invStart(); // (a cloud.js of before, in an update cut halfway, has no invites: the clock and the sync below go on) «Abrir na app» (version 104): the app may have been opened by an invite
 {
   const qa = new URLSearchParams(location.search).get('a');

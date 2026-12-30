@@ -54,20 +54,20 @@ function tuAt(at) {
   return { who: g.who, why: '' };
 }
 /* Is this phone silent at that hour? { quiet, why, who }. For medicines the other phone also has to ring with the app closed. */
-function tuSay(at, med) {
+function tuSay(at, med, rem) { // rem: a reminder of 110, that a phone with an older version does not ring (lembretes.js)
   const x = tuAt(at); if (!x.who) return { quiet: false, ...x }; if (x.who === me) return { quiet: false, who: me, why: 'me' };
   if (!syncCfg || !syncCfg.cloud) return { quiet: false, who: x.who, why: 'nosync' };
   const v = tuVer(), now = tuNow(), own = 'p' + tuDev(), t = tuT(), P = Object.keys(t).filter(k => TU_P.test(k) && k !== own && t[k].n === x.who).map(k => t[k]); let why = 'noack';
-  for (const p of P) { const w = p.v !== v ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : !p.r ? 'off' : med && p.r < 2 ? 'open' : ''; if (!w) return { quiet: true, who: x.who, why: '' }; why = w; }
+  for (const p of P) { const w = rem ? p.v !== v || p.rv !== remVer() ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : '' : p.v !== v ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : !p.r ? 'off' : med && p.r < 2 ? 'open' : ''; if (!w) return { quiet: true, who: x.who, why: '' }; why = w; }
   return { quiet: false, who: x.who, why };
 }
-const tuQuiet = (at, med) => tuSay(at, med).quiet;
+const tuQuiet = (at, med, rem) => tuSay(at, med, rem).quiet;
 // This phone says what it knows, when the shift is in use: after a change of the choice, and otherwise twice a day at most, with the app open.
 // It never answers to what another phone said of itself (that is not in tuVer), so two phones do not keep each other writing.
 function tuAck() {
   if (DEMO || VIEWER() || !me || !carers().includes(me) || !syncCfg || !syncCfg.cloud || !recs.has('settings') || !tuOn() && !S().shift) return false;
-  const t = tuT(), k = 'p' + tuDev(), now = tuNow(), r = nativeLN() ? LS.get('nativeNotif', false) ? 2 : 0 : 'Notification' in window && Notification.permission === 'granted' ? 1 : 0, w = { n: me, v: tuVer(), r, z: tuZone().slice(0, 48) }, c = t[k];
-  if (c && c.n === w.n && c.v === w.v && c.r === w.r && c.z === w.z && c.t <= now + TU_SKEW && now - c.t < DAY / 2) return false;
+  const t = tuT(), k = 'p' + tuDev(), now = tuNow(), r = nativeLN() ? LS.get('nativeNotif', false) ? 2 : 0 : 'Notification' in window && Notification.permission === 'granted' ? 1 : 0, w = { n: me, v: tuVer(), r, z: tuZone().slice(0, 48), ...(remRings() ? { rv: remVer() } : {}) }, c = t[k];
+  if (c && c.n === w.n && c.v === w.v && c.r === w.r && c.z === w.z && c.rv === w.rv && c.t <= now + TU_SKEW && now - c.t < DAY / 2) return false;
   const n = {}; for (const q in t) if (!TU_P.test(q) || now - t[q].t < 30 * DAY) n[q] = t[q]; n[k] = { ...w, t: now }; setS({ tur: n }, true); return true;
 }
 
@@ -197,7 +197,7 @@ const tuTips = L => !tuCalm() ? L : L.filter(i => i.lvl === 'watch' || TU_TIPS.t
    is counting are not in the list, so they cannot be hidden. */
 const TU_SEE = [['sleep', 'Sono'], ['feed', 'Refeição'], ['nappy', 'Fralda'], ['temp', 'Temperatura'], ['next', 'Próxima refeição'], ['nums', 'Números do dia'], ['list', 'Registos de hoje']];
 const tuHid = () => { const h = LS.get('see', []); return Array.isArray(h) ? h.filter(k => TU_SEE.some(x => x[0] === k)) : []; }, tuSee = k => !tuHid().includes(k);
-const tuMoreRows = row => TU_SEE.slice(0, 4).filter(([k]) => !tuSee(k)).map(([k, l]) => row('q', k, k, l)).join('');
+const tuMoreRows = row => TU_SEE.slice(0, 4).filter(([k]) => !tuSee(k) || k === 'sleep' && !hjArcOn() && !hjSleepOn(Date.now())).map(([k, l]) => row('q', k, k, l)).join('');
 Object.assign(EXTRA_ACTIONS, {
   calmo(d) { const v = d && d.v != null ? String(d.v) === '1' : !tuCalm(); LS.set('calm', v); render(true); toast(v ? 'Modo calmo ligado' : 'Modo calmo desligado'); },
   acomp() { openSheet(`<h3>O que quero acompanhar<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Escolhe o que aparece no ecrã Hoje deste telemóvel. Esconder não apaga nada, nem muda o que os outros veem.</p><div class="card">${TU_SEE.map(([k, l]) => `<label class="tog"><span>${l}</span><input type="checkbox" role="switch" data-lsee="${k}" ${tuSee(k) ? 'checked' : ''}></label>`).join('')}</div><p class="mute">A medicação, os avisos e o que está a contar aparecem sempre.</p><p class="mute">O que esconderes continua em «Mais registos» e por voz.</p>`); }

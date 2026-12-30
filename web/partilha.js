@@ -82,14 +82,14 @@ function paPage(cfg, P) {
 }
 const paFull = cfg => { if (paFirst(cfg)) { const s = paS(cfg); s.full = 1; paKeep(s); } };
 async function paRow(s, cfg) {
-  s.u++; s.n = paNewId().slice(0, 8); const rc = {}; for (const d in s.a) rc[d] = s.a[d]; const e = s.E[s.E.length - 1];
+  s.u++; s.v = APP_VER; s.n = paNewId().slice(0, 8); const rc = {}; for (const d in s.a) rc[d] = s.a[d]; const e = s.E[s.E.length - 1];
   const r = { id: 'rc-' + s.d, k: 'q', x: 1, u: s.u, by: me || '', ...(e ? { em: e[0] } : {}), rc, as: s.as, fm: cfg.fam.slice(0, 8), n: s.n, v: APP_VER }; s.q = 1; // until the server answers
   return { r, row: { id: r.id, u: r.u, d: await cloudEnc(r, cfg) } };
 }
 // before these records go: what is about to be sent is noted first (a phone that dies in between tells less, never more).
 // Returns the rc- to send in the same request, when this phone has not shown up yet, or not in one of these names
 async function paHello(part, cfg) {
-  if (DEMO || VIEWER()) return null; const s = paS(cfg), N = [...new Set(part.map(r => r.by).filter(n => typeof n === 'string' && n && n.length <= 20))].filter(n => !s.as.includes(n)), first = !s.u || s.q;
+  if (DEMO || VIEWER()) return null; const s = paS(cfg); if (s.u && s.v !== APP_VER) s.q = 1; /* updated: the others are told (lembretes.js) */ const N = [...new Set(part.map(r => r.by).filter(n => typeof n === 'string' && n && n.length <= 20))].filter(n => !s.as.includes(n)), first = !s.u || s.q;
   for (const r of part) s.lo = paMin(s.lo, r.u); s.np = 1; let row = null;
   if (paOn(s) && (first || N.length && s.as.length < 8)) { s.as = [...s.as, ...N].slice(0, 8); row = await paRow(s, cfg); }
   return paKeep(s) ? row : null;
@@ -99,7 +99,7 @@ async function paHello(part, cfg) {
 // em changes only with records of this phone, and rc only with the em of another.
 async function paTell(cfg, sent, since, t0, stay) {
   if (DEMO || VIEWER() || !cfg.wk || !me || unsaved.size) return;
-  let s = paS(cfg); const now = Date.now(); if (s.w && Math.abs(now - s.w) < PA_EVERY) return;
+  let s = paS(cfg); if (s.u && s.v !== APP_VER) { s.q = 1; paKeep(s); } const now = Date.now(); if (s.w && Math.abs(now - s.w) < PA_EVERY) return;
   const news = s => s.full && !s.bad.length ? Object.keys(s.t).filter(d => s.t[d].em && s.a[d] !== s.t[d].em) : [];
   if (!paOn(s)) return; let tell = !s.E.length || !!s.np && Object.keys(s.t).length > 0; if (!tell && !s.q && !news(s).length) return;
   const big = new Set(LS.get('recBig', [])); if (tell && paPend().some(r => r.u <= t0 && !big.has(r.id))) tell = false; // (what is too large never goes: paUntil stops before it)

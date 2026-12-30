@@ -458,8 +458,8 @@ body.open #toast:not(:has(button)){pointer-events:none}
 .tipc.good small{color:color-mix(in srgb,var(--med) 80%,var(--ink))}
 .tipc b{display:block;font-size:var(--t-body);line-height:1.25}
 .tipc p{margin:var(--s2) 0 .1rem}
-.tipc .btn{margin-top:var(--s2);background:var(--fill)}
-.tipc.watch .btn{background:var(--card)}
+.tipc .btn{margin-top:var(--s2)}.tipc .btn:where(:not(.pri,.red)){background:var(--fill)}
+.tipc.watch .btn:where(:not(.pri,.red)){background:var(--card)}
 .tipc.tap{margin-bottom:var(--s2);font:inherit;color:inherit}
 .kbc h3{font-size:var(--t-h2);margin:.1rem 0 var(--s2)}
 .kbc small,.kbl small{color:var(--action);font-weight:700}
@@ -821,7 +821,9 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 @container (max-width:21.5rem){.gr text{font-size:14px}.gr text.alt{display:none}}
 @container (max-width:19rem){.gr text{font-size:16px}}
 .reps .seg{flex-wrap:wrap}.reps .seg button{flex:1 1 auto;white-space:nowrap;padding-inline:var(--s2)}
-.alert.info .btn{margin-top:var(--s3);background:var(--card)}
+.alert.info .btn{margin-top:var(--s3)}
+/* a button inside a coloured card takes the card's plain colour, but never the main or the red one: their letters are made for their own colour (white on white, T-109b) */
+.alert.info .btn:where(:not(.pri,.red)){background:var(--card)}
 /* temperature with the medication under it, and the gaps between feeds */
 .gr .f0{fill:var(--card);stroke:var(--c)}
 .gr .fm{fill:var(--med);stroke:var(--card);stroke-width:1.5}
@@ -928,7 +930,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 /* they stop in the small hours, with the screen hidden and with little battery (data-quieto, temas.js); with less motion asked for, too */
 :root:is([data-dawn],[data-quieto]) :is(.an-nuvem,.an-boia,.an-pisca,.an-z,.an-onda,.run){animation:none}
 :root:is([data-dawn],[data-quieto]) :is(.an-nivel,button,.btn){transition:none}
-#hdr{transition:none}#lbar .mic{transition:transform .4s var(--spring)} /* they change colour with the screen: half a second of repainting made the next tap wait (T-107c16) */
+#hdr,#nav{transition:none}#lbar .mic{transition:transform .4s var(--spring)} /* they change colour with the screen: half a second of repainting made the next tap wait (T-107c16) */
 :root:is([data-dawn],[data-quieto]) :is(button,.btn):active{transform:none}
 @media (prefers-reduced-motion:reduce){.an-nuvem,.an-boia,.an-pisca,.an-z,.an-onda{animation:none}.an-nivel{transition:none}:is(button,.btn,.tl li):active{transform:none!important}}
 /* 107 fim: temas */
@@ -949,35 +951,55 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .hj-mid small{font-size:min(.875rem,4.2cqw);color:var(--tema-mute)}
 .hj-mid strong{font-size:min(1.75rem,8cqw);letter-spacing:-.02em;max-width:8em;padding-bottom:.4em}
 .hj-c:has(strong) .hj-mid{bottom:16%}
-.hj .alert.info .btn.pri{background:var(--action)} /* (it was white on white) */
 .hj .nextf,.hj-none{display:block;margin:var(--s2) 0 0;padding:0;text-align:center;font-size:var(--t-sub);line-height:1.35;color:var(--tema-ink)}
 .hj .nextf b,.hj-none span{display:block;font-size:var(--t-sub);font-weight:700;color:inherit}
 .hj .nextf small,.hj-none small{display:block;font-size:var(--t-cap);color:var(--tema-mute)}
 .hj-n{display:flow-root;min-height:calc(var(--s2) + 1.35*(var(--t-sub) + var(--t-cap)))}
 .hj-b{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s3)}
 .btn.hj-go{flex:1 1 8rem;min-height:3.5rem;border-radius:var(--r-lg);background:var(--action);color:var(--on);font-size:var(--t-h3);font-weight:700}
-.hj-cards,.hj-rest{position:relative;margin:0 calc(-1 * min(var(--s4),5vw))} /* (what #view has at its sides) */
-.hj-cards{margin-top:-1.6rem}
-.hjc{--sf:var(--card);--sk:var(--ink);--si:var(--action);--sl:transparent;position:relative;background:var(--sf);color:var(--sk);border-radius:1.7rem 1.7rem 0 0;padding:0 min(var(--s4),5vw) 1.7rem;box-shadow:0 0 0 2px var(--sl),0 -3px 0 var(--bg)}
-.hjc+.hjc{margin-top:-1.6rem}
-.hjc-h{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:4.4rem;padding:var(--s2) 2px;text-align:left;color:inherit}
-.hjc-h>svg{flex:none;width:min(2.6rem,14cqw);height:min(2.6rem,14cqw);color:var(--si)}
-.hjc-t{flex:1 1 6rem;min-width:0;line-height:1.3}
-.hjc-t b{display:block;font-size:min(var(--t-h3),8.4cqw);font-weight:700;overflow-wrap:anywhere}
-.hjc-t small{display:block;font-size:var(--t-cap);color:inherit}
-.hjc-v{flex:none;font-size:1.45rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hj0{padding:var(--s1) 0 0}
+@container (min-width: 17.01rem){
+.hj-t .alert{padding:var(--s2) var(--s3);margin-bottom:var(--s2);font-size:.8125rem;line-height:1.25}.hj-t .alert b{font-size:1rem;line-height:1.2}.hj-t .alert .row{margin-top:var(--s1);gap:var(--s1)}.hj-t .alert .btn{margin:0;padding:0 .6rem;font-size:.8125rem}.hj-t .disc{margin:0 0 var(--s1);line-height:1.2}
+.hj-t .alert.info:has(.row){display:grid;grid-template-columns:1fr auto;column-gap:var(--s2)}.hj-t .alert.info:has(.row) b{grid-column:1}.hj-t .alert.info .row{grid-area:1/2/3/3;align-self:center;margin:0}
+}
+:root[data-hoje]:not([data-arco]){--tema:var(--bg);--tema-ink:var(--ink);--tema-mute:var(--mute)}
+.hj-cards{display:flex;flex-direction:column;gap:var(--s2);margin-bottom:var(--s4)}
+.hj:not(.hj0)+.hj-cards{margin-top:calc(-1 * var(--s4))}
+.hjc{--sf:var(--card);--sk:var(--ink);--si:var(--action);--sl:transparent;background:var(--sf);color:var(--sk);border-radius:1.4rem;padding:var(--s2) min(.875rem,4cqw);box-shadow:0 0 0 2px var(--sl)}
+.hjc-h{display:flex;align-items:center;gap:min(.7rem,2.6cqw);width:100%;min-height:2.75rem;padding:0;text-align:left;color:inherit}
+.hjc-h>svg{flex:none;width:min(2.1rem,10cqw);height:min(2.1rem,10cqw);color:var(--si)}
+.hjc-t{flex:1 1 6rem;min-width:0;line-height:1.2}
+.hjc-t b{display:block;font-size:min(1.0625rem,7cqw);font-weight:700;overflow-wrap:anywhere}
+.hjc-t small{display:block;font-size:min(var(--t-cap),3.7cqw);color:inherit}
+.hjc-v{flex:none;font-size:min(1.45rem,6.3cqw);font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hjc-v .now{font-size:var(--t-body)}
-.hjc-q{display:flex;flex-wrap:wrap;gap:var(--s2);padding:2px 0 var(--s3)}
-.hjc-q button{flex:1 1 auto;min-height:3rem;padding:0 var(--s3);border-radius:var(--r-md);background:var(--pill);color:var(--pill-ink);font-size:var(--t-sub);font-weight:600}
-.hjc-q button.on{background:var(--pill1);color:var(--pill1-ink)}
-.hjc-q button[data-wide]{flex:1 1 100%;min-height:2.75rem;font-weight:500}
+.hjl{list-style:none;margin:0;padding:0}
+.hjl li+li{border-top:1px solid color-mix(in srgb,var(--sk) 20%,transparent)}
+.hjl b:first-child{white-space:nowrap}.hjl button{display:grid;grid-template-columns:minmax(2.9rem,max-content) 4.9rem 1fr auto;align-items:center;gap:0 min(.4rem,2cqw);width:100%;min-height:1.6875rem;padding:0;text-align:left;color:inherit;font-size:var(--t-ui);line-height:1.2;font-variant-numeric:tabular-nums}
+.hjl b{font-weight:700}.hjl small{font-size:inherit;color:inherit;text-align:right}
+.hjc-q{display:flex;flex-wrap:wrap;gap:var(--s2);padding:var(--s1) 0 2px}
+.hjc-q button{flex:1 1 auto;min-height:2.75rem;padding:0 var(--s3);border-radius:var(--r-md);background:var(--pill);color:var(--pill-ink);font-size:var(--t-sub);font-weight:600}
+.hjc-q button.on,.hjm-b{background:var(--pill1);color:var(--pill1-ink)}
+.hjc-q button[data-wide]{flex:1 1 100%;font-weight:500}
 .hjc-p{flex:1 1 100%;margin:0;display:flex;flex-wrap:wrap;gap:0 var(--s4);font-size:var(--t-cap)}
+/* one line, always: the letter gives way, never the words */
+.hjc-d{display:flex;align-items:center;justify-content:space-between;gap:min(.6rem,2cqw);margin:var(--s1) 0 2px;min-height:2rem;padding:.3rem min(.75rem,3cqw);border-radius:var(--r-md);background:var(--pill);color:var(--pill-ink);font-size:min(var(--t-ui),3.75cqw);line-height:1.2;white-space:nowrap}
+.hjc-d span{font-variant-numeric:tabular-nums}.hjc-d>span{font-size:.92em}
+.hjm{display:flex;align-items:center;gap:var(--s2)}.hjm .hjc-h{flex:1 1 auto;width:auto;min-width:0}
+.hjm-b{flex:none;min-height:2.75rem;padding:0 min(.7rem,3cqw);border-radius:var(--r-md);font-size:min(var(--t-sub),4cqw);font-weight:700}
+.hjm .hjc-h{gap:min(.5rem,2cqw)}.hjm svg{width:min(1.7rem,8cqw);height:min(1.7rem,8cqw)}.hjm .hjc-t b{font-size:min(1.0625rem,4.6cqw)}
+.hj2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:var(--s2)}
+.hjs{display:block;width:100%;text-align:left;line-height:1.25;font-size:var(--t-ui)}.hjs>b,.hjs>span{display:block}
+.hjs>b{display:flex;flex-wrap:wrap;align-items:center;gap:0 .35rem;font-size:min(1.0625rem,4.7cqw);font-weight:700;min-height:1.6rem}.hjs>b svg{flex:none;width:min(1.5rem,6.5cqw);height:min(1.5rem,6.5cqw);color:var(--si)}
+.hjs strong{font-size:min(1.0625rem,4.7cqw);font-weight:750}.hjs small{font-size:min(var(--t-cap),3.5cqw);color:inherit;white-space:nowrap}
+.hjs2 .hjs{padding:0}.hjc.hjs{position:relative}
+.hj-rest>.nextf{margin:0 0 var(--s3);padding:0 var(--s2);text-align:center;font-size:var(--t-sub)}.hj-rest>.nextf small{display:block;font-size:var(--t-cap);color:var(--mute)}
 .hjc.bump .hjc-v{animation:pop .6s var(--spring)}
-.hj-rest{margin-top:-1.6rem;border-radius:1.7rem 1.7rem 0 0;background:var(--bg);padding:var(--s4) min(var(--s4),5vw) 0}
 .hj-more{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s3)}
 .hj-more .btn.wide{flex:1 1 9rem;width:auto;min-height:3.4rem;margin:0}
 :root[data-hoje] #lbar .mic{background:var(--action);color:var(--on);border:0}
 /* at dawn: the same screen in black and red, with the bar and without the tabs; another tab opened from it has them back */
+.demoln{margin:0 0 var(--s2);font-size:var(--t-cap);color:var(--tema-mute)}
 .hj-who{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--s3);margin:0 0 var(--s2)}
 .hj-who b{font-size:var(--t-h1);letter-spacing:-.02em}
 .hj-who small{font-size:var(--t-sub);color:var(--tema-mute)}
@@ -992,11 +1014,12 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 :root[data-dawn]:not([data-hoje]) #view{display:block}
 .hj.hj-see{margin-bottom:var(--s4);padding-bottom:var(--s3)}
 /* a narrow phone: how long ago gives way to what it was */
-@container (max-width: 20rem){.hjc-v{font-size:1.15rem}.hj-n{min-height:calc(var(--s2) + 1.35*(var(--t-sub) + 2*var(--t-cap)))}}
+@container (max-width: 20rem){.hjc-v{font-size:1.15rem}.hjl button{grid-template-columns:auto auto 1fr auto}.hj-n{min-height:calc(var(--s2) + 1.35*(var(--t-sub) + 2*var(--t-cap)))}}
 /* very large letters: what is in the middle of the arc goes under it, and nothing stays side by side */
 @container (max-width: 17rem){
+  .hjc .hjs strong,.hjc.hjs strong,.hjc.hjs>b{font-size:var(--t-body)}.hjc.hjs small{font-size:var(--t-cap)}
   .hj-mid{position:static;margin-top:var(--s2)}.hj-mid span{font-size:var(--t-body)}.hj-mid b{font-size:min(3rem,19cqw)}.hj-mid small{font-size:var(--t-cap)}.hj-mid strong{font-size:var(--t-h1)}
-  .hjc-h{flex-wrap:wrap}.hjc-t{flex:1 1 5rem}.hjc-v{flex:1 1 100%;white-space:normal}
+  .hjc-h{flex-wrap:wrap}.hjc-t{flex:1 1 5rem}.hjc-v{flex:1 1 100%;white-space:normal}.hjm{flex-wrap:wrap}.hjm-b{flex:1 1 100%}.hjl button{display:flex;flex-wrap:wrap}
 }
 /* Bebé › Registos: «Marcar como dado» goes under the name when both do not fit */
 .tog.hj-m{flex-wrap:wrap}.tog.hj-m>span{flex:1 1 11rem}
@@ -1140,3 +1163,8 @@ body{margin-left:var(--sal);margin-right:var(--sar)}
 .dg2 .btn{padding-inline:var(--s1)}.dg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:var(--s2)}
 /* os dois números de telefone lado a lado: o do 112 ocupa só o que precisa, para o outro caber numa linha */
 .row>a.btn.red[href^="tel:"]{flex:1 1 auto!important;padding-inline:var(--s2);text-wrap:balance}
+/* lembretes (110) */
+.remr{flex:1 1 100%;display:flex;gap:var(--s2);align-items:center}.remr .remb{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-height:2.75rem;padding:var(--s1) var(--s3);overflow-wrap:anywhere}.remr .remb small{font-weight:500;color:inherit}.remr>button:not(.remb){flex:0 0 auto}
+.remall .remr{margin-bottom:var(--s2)}.remall .remr button,.remall .remr .remb{border-radius:var(--r-md);background:var(--btn);min-height:2.75rem;padding:var(--s1) var(--s3)}.remall .remr button.on{background:var(--action);color:var(--on)}
+.remn{margin:0 var(--s1) var(--s3);font-size:var(--t-sub)}.remn:empty{display:none}.remh{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s2)}.remh>span{display:flex;flex:1 1 auto;gap:var(--s1);align-items:center}.remh input{flex:1 1 auto;width:auto}.remh .btn{flex:none;min-width:2.75rem}
+.seg.f{display:flex;align-items:stretch}.seg.f button{overflow-wrap:break-word;line-height:1.15;padding:var(--s1) var(--s2)}
