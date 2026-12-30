@@ -471,3 +471,10 @@ mdskip | passo | não gravar esta quantidade
 paconv | logo | tenho um convite
 pahide | logo | esse telemóvel já não se usa
 paname | passo | usar este nome
+## Ecrãs novos da 110
+remnew | logo | novo lembrete; quero um lembrete
+remsave | passo | guardar lembrete; sim
+remdel | passo | apagar lembrete
+remexact | passo | autorizar
+remlater | passo | agora não
+remhadd | passo | outra hora

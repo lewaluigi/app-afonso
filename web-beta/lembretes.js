@@ -129,7 +129,7 @@ function remSheet() {
     : d.type === 'cada' ? `<div class="${d.go ? '' : 'grid2'}">${F('De quanto em quanto', `<select name="ev"><option value="">${tr('Escolhe')}</option>${[...new Set([...REM_EV, ...(d.ev ? [d.ev / 60] : [])])].sort((a, b) => a - b).map(h => `<option value="${h}"${d.ev === h * 60 ? ' selected' : ''}>${esc(h === 1 ? tr('1 hora') : tx('{a} horas', { a: h % 1 ? dur(h * H) : h }))}</option>`).join('')}</select>`)}${d.go ? '' : F('A primeira às', `<input type="time" name="h1" value="${esc(d.h1 || '')}">`, '<small id="rem-first" data-t></small>')}</div>`
     : F('Quando', `<input type="datetime-local" name="dt" value="${esc(d.dt || '')}">`);
   openSheet(`<h3>${d.isNew ? 'Novo lembrete' : 'Lembrete'}<button class="btn sm" data-a="close">Fechar</button></h3>
-    ${F('Medicamento', `<input type="text" name="name" maxlength="60" autocomplete="off" value="${esc(d.name || '')}">`)}${d.isNew ? remNames() : ''}<p class="mute remn" id="rem-two" data-t role="status"></p>
+    ${d.heard ? `<p class="mute remn" data-t>${esc(tx('Ouvi: «{a}»', { a: d.heard }))}</p>` : ''}${F('Medicamento', `<input type="text" name="name" maxlength="60" autocomplete="off" value="${esc(d.name || '')}">`)}${d.isNew ? remNames() : ''}<p class="mute remn" id="rem-two" data-t role="status"></p>
     ${F('Dose que o médico indicou', `<input type="text" name="dose" maxlength="60" autocomplete="off" value="${esc(d.dose || '')}" placeholder="${esc(tr('Escreve, se quiseres'))}">`)}
     <div class="seg f" role="group" aria-label="${esc(tr('Como repete'))}">${seg}</div>${when}
     ${d.type === 'uma' ? '' : F('Até quando', `<input type="text" name="nd" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(d.nd || '')}" placeholder="${esc(tr('Sem fim, ou número de dias'))}">`)}
@@ -212,3 +212,79 @@ Object.assign(EXTRA_ACTIONS, {
   async remexact() { document.body.classList.remove('open'); try { await remAlarm().askExact({}); } catch (e) { toast('Não foi possível abrir as definições do Android'); } },
   remlater() { LS.set('remLater', true); document.body.classList.remove('open'); }
 });
+
+// ---------- pedir a falar ou a escrever ----------
+/* «Lembra-me do paracetamol de 6 em 6 horas»: abre a folha com o que se ouviu, por confirmar. Nunca grava uma toma, e nada se preenche que não tenha sido dito.
+   Só é um pedido com uma palavra de lembrete, ou quando a frase não tem mais nada além do medicamento e do horário. O resto da frase segue para os registos. */
+const REM_W = {
+  pt: { rem: '(?:lembra|lembre|lembrar|avisa|avise|avisar|recorda|alerta|notifica) (?:me|nos)|(?:me|nos) (?:lembra|lembre|avisa|avise)|(?:cria|criar|crie|poe|por|ponha|faz|faca|fazer|marca|marcar|mete|quero|queria|programa|bota)(?: me)?(?: um| o)?(?: novo)? (?:lembrete|alarme|aviso|despertador)|^(?:um )?(?:novo )?(?:lembrete|alarme|aviso)',
+    ev: ['(?:de |a )?@N(?: em| a) @N horas', '(?:a )?(?:cada|todas as) @N horas'], ev1: 'de hora a hora|de hora em hora|a cada hora', at: '(?:as|ao|a|pelas|para as|a partir das)', and: 'e', half: 'meia', qt: '(?:um )?quarto', h: 'horas?', noon: 'meio dia', mid: 'meia noite', am: '(?:da|de) (?:manha|madrugada)', pm: '(?:da|a) (?:tarde|noite)', night: 'noite',
+    of: '(?:daqui a|dentro de|em)', from: '(?:a )?(?:comecar|comecando|partir|a primeira|primeira|com inicio)', dur: '(?:durante|por|nos proximos)', d: 'dias?', w: 'semanas?', daily: 'todos os dias|todo (?:o )?dia|diariamente|por dia|cada dia|todas as (?:manhas|noites)', tom: 'amanha', tod: 'hoje', m: 'minutos?|min', hh: 'meia hora', units: 'mililitros?|ml|gotas?|miligramas?|mg|colher(?:es)?|comprimidos?|saquetas?|supositorios?', hf: 'mei[oa]', gen: 'remedios?|medicamentos?|medicacao|medicina', word: 'antibioticos?|xarope|vitaminas?|gotas|supositorios?',
+    fill: 'de|do|da|dos|das|o|a|os|as|e|um|uma|para|pra|dar|tomar|lhe|dar lhe|ao|bebe|menino|menina|quando|for|hora|toma|com|se faz favor|por favor|que|tenho|preciso|temos', no: 'nao|dei|demos|deu|tomou|tomei|posso|podemos|quantas?|quanto|comprar|ligar|telefonar|perguntar|pedir|levar|guardar|deitar|marcar|falar' },
+  en: { rem: '(?:remind|alert|warn|tell|notify|ping) (?:me|us)|(?:set|create|add|make|put|i want|i need)(?: up)?(?: me)?(?: an?| the)?(?: new)? (?:reminder|alarm|alert)|^(?:an? )?(?:new )?(?:reminder|alarm)',
+    ev: ['every @N hours?', '@N hourly'], ev1: 'every hour|hourly', at: '(?:at|from)', and: 'and', half: 'half', qt: '(?:a )?quarter', h: 'o clock|hours?', noon: 'noon|midday', mid: 'midnight', am: 'am|a m|in the morning', pm: 'pm|p m|in the (?:afternoon|evening)|at night|tonight', night: 'night',
+    of: '(?:in|within)', from: '(?:starting|beginning|first one|the first)', dur: '(?:for|over)', d: 'days?', w: 'weeks?', daily: 'every ?day|daily|each day|every (?:morning|night)', tom: 'tomorrow', tod: 'today', m: 'minutes?|min', hh: 'half an hour', units: 'millilit(?:er|re)s?|ml|mls|drops?|milligrams?|mg|teaspoons?|spoons?|tablets?|sachets?|suppositor(?:y|ies)', hf: 'half(?: an?)?', gen: 'medicines?|medications?|meds?', word: 'antibiotics?|syrup|vitamins?|drops|suppositor(?:y|ies)',
+    fill: 'to|give|take|the|a|an|for|of|about|and|on|baby|him|her|his|when|it is|it s|time|dose|please|with|s', no: 'not|don t|gave|given|took|had|can i|should|how|buy|get|call|ring|ask|pick up|order|pack|bring|phone|check' },
+  es: { rem: '(?:recuerda|recuerde|avisa|avise|alerta|notifica|recordar|avisar)(?:me|nos| me| nos)|(?:me|nos) (?:recuerda|avisa)s?|(?:crea|crear|pon|poner|haz|anade|programa|quiero)(?:me)?(?: un| el)?(?: nuevo)? (?:recordatorio|alarma|aviso)|^(?:un )?(?:nuevo )?(?:recordatorio|aviso)',
+    ev: ['cada @N horas', 'de @N en @N horas'], ev1: 'cada hora', at: '(?:a las|a la|a|desde las)', and: 'y', half: 'media', qt: 'cuarto', h: 'horas?', noon: 'mediodia', mid: 'medianoche', am: '(?:de|por) la (?:manana|madrugada)', pm: '(?:de|por) la (?:tarde|noche)', night: 'noche',
+    of: '(?:dentro de|en)', from: '(?:empezando|a partir de|a partir|la primera|comenzando)', dur: '(?:durante|por)', d: 'dias?', w: 'semanas?', daily: 'todos los dias|cada dia|diariamente|todas las (?:mananas|noches)', tom: 'manana', tod: 'hoy', m: 'minutos?|min', hh: 'media hora', units: 'mililitros?|ml|gotas?|miligramos?|mg|cucharad(?:a|ita)s?|comprimidos?|pastillas?|sobres?|supositorios?', hf: 'medi[oa]', gen: 'medicinas?|medicamentos?|medicacion|remedios?', word: 'antibioticos?|jarabe|vitaminas?|gotas|supositorios?',
+    fill: 'de|del|el|la|los|las|y|un|una|para|dar|darle|tomar|le|al|bebe|cuando|sea|hora|toma|con|por favor|que|tengo|a', no: 'no|di|dimos|dio|tomo|puedo|cuant[oa]s?|cada cuanto|comprar|llamar|preguntar|pedir|llevar|guardar|hablar' },
+  fr: { rem: '(?:rappelle|rappelez|previens|prevenez|alerte|avertis|rappeler) (?:moi|nous)|(?:mets|mettre|cree|creer|ajoute|fais|programme|je veux|je voudrais)(?: moi)?(?: un| le| une)?(?: nouveau| nouvelle)? (?:rappel|alarme|alerte)|^(?:un )?(?:nouveau )?rappel',
+    ev: ['(?:toutes )?(?:les|chaque) @N heures', 'chaque @N heures'], ev1: 'toutes les heures|chaque heure', at: '(?:a|vers|des)', and: 'et', half: 'demie?', qt: '(?:le )?quart', h: 'heures?', noon: 'midi', mid: 'minuit', am: 'du matin', pm: 'de l apres midi|du soir', night: 'nuit',
+    of: '(?:dans|d ici)', from: '(?:en commencant|a partir de|a partir|la premiere)', dur: '(?:pendant|durant|pour)', d: 'jours?', w: 'semaines?', daily: 'tous les jours|chaque jour|tous les (?:matins|soirs)', tom: 'demain', tod: 'aujourd hui', m: 'minutes?|min', hh: '(?:une )?demi heure', units: 'millilitres?|ml|gouttes?|milligrammes?|mg|cuilleres?|comprimes?|sachets?|suppositoires?', hf: 'demi', gen: 'medicaments?|remedes?', word: 'antibiotiques?|sirop|vitamines?|gouttes|suppositoires?',
+    fill: 'de|du|des|d|le|la|les|l|et|un|une|pour|donner|lui|prendre|au|bebe|quand|ce sera|heure|prise|avec|s il te plait|que|a', no: 'ne|pas|donne|pris|puis je|combien|acheter|appeler|demander|emporter|ranger|parler|commander' }
+};
+// O mesmo comprimento do original: cada sítio encontrado aqui é o mesmo sítio na frase
+const remFlat = t => [...t].map(c => c.length > 1 ? ' '.repeat(c.length) : /[\p{L}\p{N}:.,?]/u.test(c) ? (c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()[0] || ' ') : ' ').join('');
+const REM_RX = {};
+function remRx(lc) {
+  if (REM_RX[lc]) return REM_RX[lc]; const W = REM_W[lc], w = NLU_NUM[lc].w, K = Object.keys(w).filter(k => typeof w[k] === 'number' && w[k] <= 60).sort((a, b) => b.length - a.length), J = NLU_NUM[lc].j, N = `(?:\\d{1,3}|(?:vingt|trinta|treinta|vinte|veinte|trente|twenty|thirty|quarante|quarenta|cuarenta|cinquante|cinquenta|forty|fifty)(?: ${J})? (?:${K.filter(k => w[k] < 10).join('|')})|${K.join('|')})`;
+  const B = (s, f = 'g') => new RegExp('(?<![a-z0-9])(?:' + s.replace(/@N/g, '(' + N + ')') + ')(?![a-z0-9])', f), sp = s => s.replace(/ /g, '\\s+');
+  // uma hora do dia: «8», «8h30», «8:30», «oito e meia», «half past eight», «meio-dia», com a parte do dia
+  const T = `(?:(?<x>${sp(W.noon)})|(?<z>${sp(W.mid)})|(?:(?<hp>half|quarter)\\s+past\\s+)?(?<h>${N})(?:\\s*(?:h|:|\\s${sp(W.h)})\\s*(?<m>\\d\\d)?)?(?:\\s+(?:${W.and}\\s+)?(?:(?<hf>${W.half})(?!\\s+hora)|(?<q>${sp(W.qt)})|(?<mw>\\d\\d(?!\\d)|${K.filter(k => w[k] >= 5).join('|')})(?!\\s*(?:${W.d}|${W.units}|h|:))))?(?:\\s+${sp(W.h)})?(?:\\s*(?:(?<am>${sp(W.am)})|(?<pm>${sp(W.pm)})))?)`;
+  return REM_RX[lc] = { W, N, B, sp, T, num: s => { s = s.trim(); if (/^\d+$/.test(s)) return +s; if (w[s] != null) return w[s]; const p = s.split(/\s+/); return (w[p[0]] || 0) + (w[p[p.length - 1]] || 0); } };
+}
+function remSaid(text, now = Date.now()) {
+  text = String(text || '').normalize('NFC'); const lc = LANG === 'pt-BR' ? 'pt' : LANG, R0 = REM_W[lc]; if (!R0 || text.length > 400) return null; const X = remRx(lc), { W, N, B, sp, T, num } = X; let F = remFlat(text);
+  const isR = B(sp(W.rem).replace(/\^/g, '^\\s*'), '').exec(F), okBefore = isR && !/(?:^|\s)(?:nao|not|don t|no|ne|pas)\s*$/.test(F.slice(0, isR.index)); if (isR && !okBefore) return null;
+  if (!isR && (/\?/.test(F) || F.trim().split(/\s+/).length > 18)) return null;
+  // onde começa o pedido: na palavra de lembrete, ou no tempo dito mesmo antes dela
+  const HALF = `(?:\\s+${W.and}\\s+(?:${W.half}|a half))`, OFF = `${sp(W.of)}\\s+(?:(?<hh>${sp(W.hh)})|(?<n>${N}|an|uma?|una?|une?)\\s*(?:(?<mi>${W.m})|(?:h|hours?|horas?|heures?)(?<hx>${HALF})?(?:\\s+(?:${W.and}\\s+)?(?<mm>${N})\\s+(?:${W.m}))?))`;
+  let a = 0; if (isR) { a = isR.index; const pre = F.slice(0, a), m = new RegExp(`(?:^|[\\s,.])(${OFF}|(?:${sp(W.tom)}|${sp(W.tod)})?(?:\\s*,?\\s*${W.at}\\s+${T.replace(/\?<\w+>/g, '')})?)[\\s,]*$`).exec(pre); if (m && m[1].trim()) a = pre.length - pre.slice(m.index).length + m[0].indexOf(m[1]); }
+  let C = ' '.repeat(a) + F.slice(a); if (isR) C = C.slice(0, isR.index) + ' '.repeat(isR[0].length) + C.slice(isR.index + isR[0].length);
+  { const m = /[.](?!\d)/.exec(C.slice(isR ? isR.index : 0)); if (m && isR) C = C.slice(0, isR.index + m.index); }
+  if (isR && B(sp(W.no), '').test(C) || !isR && B(sp(W.no), '').test(C)) return null;
+  let last = isR ? isR.index + isR[0].length : 0; const eat = m => { last = Math.max(last, m.index + m[0].length); C = C.slice(0, m.index) + '¦'.repeat(m[0].length) + C.slice(m.index + m[0].length); return m; }, take = (s, f = '') => { const m = B(s, f).exec(C); return m ? eat(m) : null; };
+  const d = {}; let ev = 0, m;
+  // a dose, escrita por quem fala
+  if ((m = take(`(?:(?<v>\\d+(?:[.,]\\d+)?)|(?<w>${N})(?<wh>\\s+${W.and}\\s+(?:${W.hf}|a half))?|(?<hv>${W.hf}))\\s*(?<u>${W.units})`))) { const g = m.groups, v = g.v || dc(g.hv ? .5 : num(g.w) + (g.wh ? .5 : 0)); d.dose = v + ' ' + text.slice(m.index + m[0].length - g.u.length, m.index + m[0].length); }
+  for (const e of W.ev) if (!ev && (m = take(sp(e)))) { const L = m.slice(1).filter(Boolean).map(num); ev = L.every(x => x === L[0]) && L[0] > 0 && L[0] <= 72 ? L[0] : -1; } if (!ev && take(sp(W.ev1))) ev = 1;
+  if ((m = take(`${sp(W.dur)}\\s+(${N}|une?|uma?|una?|an?)\\s+(?:(?<d>${W.d})|(?<w>${W.w}))`))) { const n = num(m[1]) || 1, x = n * (m.groups.w ? 7 : 1); if (x > 0 && x < 1000) d.nd = String(x); }
+  const daily = !!take(sp(W.daily)); let off = 0; if (ev <= 0 && (m = take(OFF))) { const g = m.groups; off = g.hh ? 30 : (num(g.n) || 1) * (g.mi ? 1 : 60) + (g.hx ? 30 : 0) + (g.mm ? num(g.mm) : 0); }
+  const day = take(sp(W.tom)) ? 1 : take(sp(W.tod)) ? 0 : -1, hs = [], clock = g => { let h = g.x != null ? 12 : g.z != null ? 0 : num(g.h), mi = g.m ? +g.m : g.hf || g.hp === 'half' ? 30 : g.q || g.hp === 'quarter' ? 15 : g.mw ? num(g.mw) : 0; if (h > 23 || mi > 59) return null; if (g.pm && h < 12) h += 12; else if (h === 12 && (g.am || g.pm && new RegExp(W.night).test(g.pm))) h = 0; return p2(h) + ':' + p2(mi); };
+  const FROM = take(sp(W.from) + '(?=\\s)'), AT = new RegExp(`(?<![a-z0-9])${sp(W.at)}\\s+${T}(?![a-z0-9])`); while (hs.length < 12 && (m = AT.exec(C))) { const c = clock(m.groups); eat(m); if (c && !hs.includes(c)) hs.push(c);
+    for (let k; (k = new RegExp(`^(\\s*(?:,|\\s${W.and}\\s)\\s*)${T}(?![a-z0-9])(?!\\s*(?:${W.d}|${W.w}|${W.m}|${W.units})(?![a-z]))`).exec(C.slice(m.index + m[0].length)));) { const c2 = clock(k.groups); if (!c2) break; k.index += m.index + m[0].length; eat(k); if (!hs.includes(c2)) hs.push(c2); m = k; } }
+  hs.sort(); if (isR && !ev && !hs.length && !off) { const k = take(`${sp(W.pm)}|${sp(W.am)}`); void k; }
+  // o medicamento: o que a app conhece, o da família, ou a palavra dita («o antibiótico»)
+  const orig = [...C].map((c, i) => c === '¦' || c === ' ' || i < a ? ' ' : text[i]).join(''), M = mdNamed(orig), own = M.list.filter(x => !x.odd), L = own.length ? own : isR && new RegExp(`(?<![a-z])(?:${isR ? 'dar|tomar|give|take|darle|donner|prendre' : '$^'})(?![a-z])`).test(C) || M.list.length === 1 && isR && (ev || hs.length) ? M.list : [], gen = B(sp(W.gen), '').exec(C), word = B(sp(W.word), '').exec(C), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  if (L.length === 1) { const fam = mdOwn().find(n => pdName(n) === pdName(L[0].name)), q = L[0].key.replace(/[^a-z0-9]+/g, '[^a-z0-9]+'), s = new RegExp(`(?<![a-z0-9])${q}(?![a-z0-9])`).exec(C); if (s) eat(s); d.name = fam || (s && !/^vitamin/.test(L[0].key) ? cap(text.slice(s.index, s.index + s[0].length)) : L[0].name); } else if (L.length > 1) { if (!isR) return null; } else if (word) { eat(word); d.name = cap(text.slice(word.index, word.index + word[0].length)); } else if (gen) { eat(gen); d.name = ''; }
+  const hasMed = d.name != null || L.length > 1; if (gen && C.slice(gen.index, gen.index + 1) !== '¦') eat(gen);
+  if (ev > 0) { d.type = 'cada'; d.ev = ev * 60; if (hs.length) { d.h1 = hs[0]; d.h1t = true; } } else if (ev < 0) d.type = 'cada'; else if (off) { d.type = 'uma'; d.dt = toLocal(now + off * MIN); }
+  else if (hs.length > 1 || hs.length && (daily || d.nd)) { d.type = 'horas'; d.hs = hs; } else if (hs.length) { d.type = 'uma'; const [h, mi] = hs[0].split(':').map(Number), t = new Date(now); t.setHours(h, mi, 0, 0); if (day === 1 || day < 0 && t.getTime() < now) t.setDate(t.getDate() + 1); d.dt = toLocal(t.getTime()); }
+  if (d.type === 'cada' && !d.ev) delete d.ev; if (d.type === 'uma') delete d.nd;
+  if (!hasMed && !(isR && ev)) return null; const left = s => s.replace(/[¦.,:?]/g, ' ').replace(B(sp(W.fill)), ' ').replace(/\s+/g, ' ').trim();
+  if (!isR) return (ev > 0 || hs.length > 1 && (d.nd || daily)) && !left(C) && !FROM_BAD(C) ? { d, rest: '' } : null;
+  // o que se disse antes e depois segue para os registos
+  const trim = s => s.replace(/^[\s,;.]+|[\s,;.]+$/g, '').replace(new RegExp(`(?:^(?:${W.and})\\s+)|(?:[\\s,]+(?:${W.and}))$`, 'i'), '').trim(), before = trim(text.slice(0, a)), tail = F.slice(last), after = new RegExp(`^\\s*(?:[,.;]|${W.and}\\s)`).test(tail) || /^\s*[.]/.test(tail) ? trim(text.slice(last)) : '';
+  if (new RegExp(`^(?:${W.fill}|\\s)*$`).test(remFlat(after).replace(/[.,?:]/g, ' '))) return { d, rest: before }; return { d, rest: [before, after].filter(Boolean).join('. ') };
+}
+/* De lgSubmit, lgTalk e do assistente, antes de tudo o resto (vozacoes.js). true: era um pedido, a folha está aberta por confirmar, e o que mais se disse
+   espera por ela e segue depois para os registos. */
+function remHeard(text, o) {
+  if (!me || VIEWER() || typeof mdNamed !== 'function') return false; let r = null; try { r = remSaid(text); } catch (e) { return false; } if (!r) return false;
+  try { if (nluParse(text, null, { vocab: {} }).intent === 'alarm') return false; } catch (e) { } micLog('ordem', 'remnew'); o = o || {};
+  vaQueue([{ k: 'remnew', a: 'remnew', text, d: r.d }], r.rest, !!o.voice, o.live != null); return true;
+}
+// o que a folha diz em voz alta, com «Mãos livres»: o que se percebeu, para confirmar
+const remAloud = () => { const d = remD; if (!d || !d.heard) return ''; return [d.name, d.dose, d.type === 'cada' ? d.ev ? remSay(d) : '' : d.type === 'horas' ? remSay({ ...d, hs: d.hs.filter(Boolean) }) : d.dt ? remWhen(new Date(d.dt).getTime(), Date.now(), dur(new Date(d.dt).getTime() - Date.now())) : '', d.nd ? tx('durante {n} dias', { n: d.nd }) : ''].filter(Boolean).join(', ') + '. ' + tr('Guardar lembrete') + '?'; };
+const FROM_BAD = C => /\d/.test(C.replace(/¦/g, ''));

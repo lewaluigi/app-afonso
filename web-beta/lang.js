@@ -2553,6 +2553,8 @@ TR.push(
 );
 // 110
 TR.push(
+  ["Ainda não sei avisar disso, só de medicamentos. Usa o relógio do telemóvel. Não comecei nenhum cronómetro.", "I can only remind you to give medicines. For anything else, use the clock on your phone. I didn't start a timer.", "Solo sé avisar para dar medicamentos. Para lo demás, usa el reloj del móvil. No he empezado ningún cronómetro.", "Je sais seulement rappeler de donner des médicaments. Pour le reste, utilise l'horloge du téléphone. Je n'ai lancé aucun chronomètre."],
+  ["durante {n} dias", "for {n} days", "durante {n} días", "pendant {n} jours"],
   ["Daqui a 10 min", "In 10 min", "En 10 min", "Dans 10 min"],
   ["Tocar à hora certa", "Ring on time", "Sonar a la hora exacta", "Sonner à l'heure exacte"],
   ["O Android só deixa a app tocar à hora certa se autorizares. Sem isso, o lembrete pode tocar vários minutos depois.", "Android only lets the app ring exactly on time if you allow it. Without that, the reminder may ring several minutes late.", "Android solo deja que la app suene a la hora exacta si lo autorizas. Sin eso, el recordatorio puede sonar varios minutos después.", "Android ne laisse l'app sonner à l'heure exacte que si tu l'autorises. Sinon, le rappel peut sonner plusieurs minutes plus tard."],

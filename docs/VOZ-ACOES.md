@@ -2,7 +2,7 @@
 
 Gerado por `node tests/voz/acoes/lista.js --escrever`. Não se muda à mão: as frases estão em `tests/voz/acoes/acoes.txt`.
 
-Ações com frase: **454**. Já se fazem a falar: **454**. Faltam: **0**. Botões que não precisam de frase: 18.
+Ações com frase: **460**. Já se fazem a falar: **460**. Faltam: **0**. Botões que não precisam de frase: 24.
 
 «Já se faz» quer dizer que a app, a correr no navegador, percebeu todas as frases dessa linha. Não é um teste com pessoas nem num telemóvel.
 
@@ -535,6 +535,17 @@ Ações com frase: **454**. Já se fazem a falar: **454**. Faltam: **0**. Botõe
 | `pahide` | «esse telemóvel já não se usa» | faz logo e dá para anular ou voltar | já se faz |
 | `paname` | «usar este nome» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 
+## Ecrãs novos da 110 (6 de 6)
+
+| Ação | Frases | Como | Estado |
+|---|---|---|---|
+| `remnew` | «novo lembrete»<br>«quero um lembrete» | faz logo e dá para anular ou voltar | já se faz |
+| `remsave` | «guardar lembrete»<br>«sim» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `remdel` | «apagar lembrete» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `remexact` | «autorizar» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `remlater` | «agora não» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+| `remhadd` | «outra hora» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
+
 ## Botões que não precisam de frase
 
 | Botão | Porquê |
@@ -557,3 +568,9 @@ Ações com frase: **454**. Já se fazem a falar: **454**. Faltam: **0**. Botõe
 | `vafala` | abre o microfone para responder a uma folha; com «Mãos livres» abre-se sozinho |
 | `famask2` | o mesmo que famask, num aviso; diz-se «cria uma família» |
 | `svoffer` | o mesmo que a página de recuperação, num aviso; diz-se «abre a recuperação» |
+| `remtype` | escolhe na folha o tipo de lembrete; a voz diz o horário na própria frase («lembra-me do paracetamol de 6 em 6 horas») |
+| `remname` | escreve na folha um nome de medicamento já usado; a voz diz o nome na própria frase |
+| `remhdel` | tira uma hora da folha; a voz diz as horas na própria frase («às 8 e às 20») |
+| `remgive` | abre a toma por confirmar; a voz diz «dei o paracetamol», que também fica por confirmar |
+| `remskip` | salta uma toma em atraso; só com o dedo, para nenhuma toma ser saltada por engano de ouvido |
+| `remedit` | abre um lembrete já guardado para o mudar; só com o dedo, para se ver qual é |

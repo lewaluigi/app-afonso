@@ -474,7 +474,7 @@ function vaDo(c, base, tid) {
     if (!r.ok) return vaNo(d, r.why, c.kind); d.id = r.r.id; d.ok = true; d.kind = c.kind; d.side = c.side; vaMissing(d.id, c.kind, c.side, r.ask);
     d.msg = tx('{a} a contar desde as {b}', { a: vaName(c.kind, c.side), b: hm(r.r.ts) }) + (c.bell != null ? '. ' + tr('Não toca no fim: a app conta o tempo, não faz despertador.') : ''); return d;
   }
-  if (c.do === 'remind') { d.no = 'remind'; d.msg = tr('Ainda não sei avisar a uma hora marcada. Usa o relógio do telemóvel. Não comecei nenhum cronómetro.'); return d; }
+  if (c.do === 'remind') { d.no = 'remind'; if (typeof remSaid === 'function' && VT && remSaid(VT.text)) { d.quiet = true; return d; } /* of a medicine: its sheet opens at the end (lembretes.js) */ d.msg = tr('Ainda não sei avisar disso, só de medicamentos. Usa o relógio do telemóvel. Não comecei nenhum cronómetro.'); return d; }
   if (c.do === 'woke') { const q = VT.qs.find(x => x.f === 'woke'); vaDrop(q && q.id, 'woke'); if (!c.yes) { d.ok = true; d.quiet = true; return d; } const s = tmRun('sleep'); if (!s) return vaNo(d, 'gone'); r = tmStop(s.id, { at: Math.max(s.ts, base) }); if (!r.ok) return vaNo(d, r.why); d.ok = true; d.id = s.id; d.was = r.was; d.msg = tr('Acordou') + ' · ' + hm(r.r.end); return d; }
   const q = c.do === 'side' ? VT.qs.find(x => x.f === 'side') : c.do === 'ml' ? VT.qs.find(x => /^(?:ml|big|whose)$/.test(x.f)) : c.do === 'when' ? VT.qs.find(x => x.f === 'when') : null;
   if (/^(?:side|ml|when)$/.test(c.do) && !q) return vaNo(d, 'gone');
@@ -604,6 +604,7 @@ function vaShowEnd() { if (VT.qs.length) vaSheet(); else { document.body.classLi
 function vaText(text, o) {
   qtNote(text);
   { const e = o && o.voice && vaEnd(text, vaLc()); if (e) { text = text.slice(0, e.at).replace(/[\s,;]+$/, ''); if (!text) return ''; } }
+  if (typeof remHeard === 'function' && remHeard(text, o)) return ''; // "lembra-me do paracetamol de 6 em 6 horas": its sheet, still to be confirmed (lembretes.js)
   o = o || {}; if (!vaOn()) return text;
   // most sentences have no word of a timer, nor one that can be said to what is counting: nothing else is worked out
   if (!o.pend && !(VT && VT.live) && !o.t0) { vaNew(); VT.voice = !!o.voice; const f = vaFold(text).replace(/['’`-]/g, ' '); if (!VT.run.some(x => x.kind === '?') && !vaMay(f, vaLc()) && !(VT.run.length && vaMayRun(f, vaLc()))) { VT.text = text; VT.C = []; return text; } }
@@ -800,6 +801,7 @@ pahide¦w¦msub:family¦Já não se usa¦(?:telemovel|telefone|celular) nao se (
 setshift¦l¦msub:remind¦Todos¦(?:(?:@f turno(?: noite)?|(?:lembretes|turno) (?:tocam )?(?:todos|toda gente)|ninguem turno|nao ha turno)|(?:acaba|termina|acabou) turno(?: noite)?)¦(?:(?:@f (?:night )?shift|no shift|reminders everyone|everyone s shift)|(?:@d|end) (?:night )?shift)¦(?:@f turno(?: noche)?|turno todos|recordatorios todos)¦(?:@f (?:tour|garde)(?: nuit)?|rappels tout monde)
 setshift:{w}¦l¦msub:remind¦Quem está de turno recebe os lembretes¦(?:(?:turno(?: noite)?(?: hoje)?(?: e)? {w}|{w} (?:(?:fica|esta|faz)(?: de)? )?turno(?: noite)?|@s turno(?: noite)? {w})|(?:hoje |noite )?fica {w} turno(?: noite)?)¦(?:(?:{w} s (?:night )?shift|{w} is on shift|(?:night )?shift {w}|{w} on shift)|{w} (?:has|does|takes) (?:night )?shift)¦(?:(?:turno(?: noche)? (?:es )?{w}|{w} (?:esta|hace) turno(?: noche)?)|{w} tiene turno(?: noche)?)¦(?:(?:tour(?: nuit)? {w}|garde(?: nuit)? {w}|{w} est garde(?: nuit)?)|{w} (?:a|fait) garde(?: nuit)?)
 notif¦d¦msub:phone¦Ativar notificações de lembrete¦(?:@n )?(?:notificacoes|lembretes telemovel|notificacoes lembrete)¦(?:@n )?notifications¦(?:@n )?notificaciones¦(?:@n )?notifications
+remnew¦w¦¦Novo lembrete¦(?:@o|@a|quero|cria|criar|poe|marca|faz)? ?(?:novo lembrete|lembrete novo|lembrete)¦(?:@o|@a|set|create|make)? ?(?:new )?reminder¦(?:@o|@a|crea|pon|quiero)? ?(?:nuevo recordatorio|recordatorio nuevo|recordatorio)¦(?:@o|@a|cree|mets)? ?(?:nouveau rappel|rappel)
 addmed¦C¦msub:remind¦Adicionar medicação¦(?:@a (?:medicamento|remedio|vitamina|medicacao|lembrete)s?(?: novo)? (?:lembretes?|medicacao|medicamento|remedio)(?: novo)?|lembrete medicacao novo|novo lembrete (?:medicacao|medicamento)|lembrete novo (?:medicacao|medicamento))¦(?:@a (?:medicine|medication|vitamin|new medicine) reminders?|@a reminder (?:medicine|medication)|@a medicine reminders)¦(?:@a (?:(?:recordatorio )(?:medicamento|medicacion)|medicamento recordatorios))¦(?:@a (?:rappel (?:medicament|medicaments)|medicament rappels))
 campo:med.on=0¦c¦msub:remind¦Medicação e vitaminas¦(?:@f lembrete(?: medicamento| medicacao)? {m}|nao lembres {m})¦(?:@f (?:{m} reminder|reminder {m})|don t remind {m})¦(?:@f recordatorio {m}|no recuerdes {m})¦(?:@f rappel {m}|ne rappelle plus {m})
 campo:med.on=1¦c¦msub:remind¦Medicação e vitaminas¦@n lembrete(?: medicamento| medicacao)? {m}¦@n (?:{m} reminder|reminder {m})¦@n recordatorio {m}¦@n rappel {m}
@@ -1206,6 +1208,7 @@ function vaField(c, el) {
 }
 // What a tap alone does not say: which record, what was undone.
 const VA_DO = {
+  remnew(c) { remNew({ ...(c.d || {}), ...(c.d ? { heard: c.text } : {}) }); return ''; },
   undo() {
     const t = $('#toast.on [data-a="undo"], #toast.on [data-a="vaundo"], #toast.on [data-a="lgundo"], #toast.on [data-a="vaback"]'); if (t) { t.click(); return ''; }
     if (VT && VT.did.some(d => d.ok && !d.undone && !d.quiet) && Date.now() - VT.t0 < 6e5) { EXTRA_ACTIONS.vaundo({}); return ''; } if (VU) { const u = VU; VU = null; vaPutBack(u); return tr('Anulado'); }
@@ -1288,7 +1291,7 @@ async function vaQueue(L, rest, voice, talk) {
 // After an order: the sheet can be answered by voice; with "Mãos livres" it is read and the answer is listened to at once.
 function vaFoot(voice, more, m) {
   const sh = $('#sheet'); if (vaOpen() && voice && !cvRun && !sh.querySelector('.mic,[data-a="vafala"],[data-a="vamic"],[data-a="vfmic"],[data-a="lgwmic"],[data-a="cvstop"]')) sh.insertAdjacentHTML('beforeend', `<button class="btn wide" style="margin-top:.8rem" data-a="vafala">${esc(tr('Responder a falar'))}</button>`);
-  if (!voice || !LS.get('handsFree', false) || cvRun || VA_NOLOOP) return; const h = vaOpen() && sh.querySelector('h3'), say = m || (h ? h.firstChild.textContent : ''); (say ? lgSay(say) : Promise.resolve()).then(() => { if (micCur || cvRun) return; if (vaOpen()) EXTRA_ACTIONS.vafala(); else micStart({ btn: $('#lbar .mic'), quiet: true, onEnd(t) { if (t && t.trim()) lgSubmit(t, true); } }); });
+  if (!voice || !LS.get('handsFree', false) || cvRun || VA_NOLOOP) return; const h = vaOpen() && sh.querySelector('h3'), say = m || (typeof remAloud === 'function' && sh.querySelector('[data-a="remsave"]') ? remAloud() : '') || (h ? h.firstChild.textContent : ''); (say ? lgSay(say) : Promise.resolve()).then(() => { if (micCur || cvRun) return; if (vaOpen()) EXTRA_ACTIONS.vafala(); else micStart({ btn: $('#lbar .mic'), quiet: true, onEnd(t) { if (t && t.trim()) lgSubmit(t, true); } }); });
 }
 let VA_NOLOOP = false; // (tests)
 /* From lgSubmit, lgTalk and the assistant. true: there were orders and this file goes on with them, and with the rest. */
@@ -1321,7 +1324,7 @@ let vaLeft = null;
 function vaLeave() { const t = vaLeft; vaLeft = null; if (!t) return; const el = $('#lgin'); if (el) el.value = el.value && el.value !== t ? el.value + '. ' + t : t; vaMsg(tx('Falta registar: «{a}». Está na caixa de escrever.', { a: t })); }
 const vaTableOn = () => !!me && typeof A === 'object' && typeof NLU_NUM === 'object';
 // ----- what is said to an open sheet -----
-const VA_YES = ['vayes', 'del', 'delgo', 'scok', 'mdyes', 'mdok', 'lgsave', 'btsave', 'save', 'tsave', 'babydelok', 'famnew', 'famdeleteok', 'famyes', 'askforgetok', 'recdelok', 'gdelok', 'gsaveok', 'ggetok', 'viewleaveok', 'ghstayok', 'ghmovego', 'joinok', 'linkjoin', 'backupdo', 'msswap', 'mskeep', 'msfix', 'lgeditok', 'hjwokeok', 'tmendat', 'tmwoke', 'askact', 'viewjoin', 'recgetok', 'recsaveok', 'bksame', 'impsame', 'tugo', 'tuhsave', 'fosave', 'sgsave', 'sgdelok', 'msfgo', 'tusend'], VA_NO = ['vano', 'msfno', 'delno', 'mdno', 'msasis', 'famno', 'hjwokeno', 'bkcancel', 'impcancel', 'mddrop', 'close', 'tuback', 'folha'];
+const VA_YES = ['vayes', 'remsave', 'del', 'delgo', 'scok', 'mdyes', 'mdok', 'lgsave', 'btsave', 'save', 'tsave', 'babydelok', 'famnew', 'famdeleteok', 'famyes', 'askforgetok', 'recdelok', 'gdelok', 'gsaveok', 'ggetok', 'viewleaveok', 'ghstayok', 'ghmovego', 'joinok', 'linkjoin', 'backupdo', 'msswap', 'mskeep', 'msfix', 'lgeditok', 'hjwokeok', 'tmendat', 'tmwoke', 'askact', 'viewjoin', 'recgetok', 'recsaveok', 'bksame', 'impsame', 'tugo', 'tuhsave', 'fosave', 'sgsave', 'sgdelok', 'msfgo', 'tusend'], VA_NO = ['vano', 'msfno', 'delno', 'mdno', 'msasis', 'famno', 'hjwokeno', 'bkcancel', 'impcancel', 'mddrop', 'close', 'tuback', 'folha'];
 const vaLabel = e => vaFlat(e.getAttribute('aria-label') || '') ? [vaFlat(e.getAttribute('aria-label') || ''), vaFlat(e.textContent)] : [vaFlat(e.textContent)];
 const VA_NTH = { pt: ['1|primeir[oa]', '2|segund[oa]', '3|terceir[oa]', '4|quart[oa]', '5|quint[oa]', 'ultim[oa]'], en: ['1|first|first one', '2|second|second one', '3|third|third one', '4|fourth|fourth one', '5|fifth|fifth one', 'last|last one'], es: ['1|primer[oa]?', '2|segund[oa]', '3|tercer[oa]?', '4|cuart[oa]', '5|quint[oa]', 'ultim[oa]'], fr: ['1|premiere?', '2|deuxieme|seconde?', '3|troisieme', '4|quatrieme', '5|cinquieme', 'derniere?'] };
 const VA_TAP = { pt: 'carrega|carregar|toca|tocar|clica|clicar|escolhe|seleciona|aperta', en: 'tap|press|click|choose|select|hit', es: 'pulsa|pulsar|toca|tocar|haz clic|elige|selecciona|dale', fr: 'appuie|appuyer|touche|clique|choisis|selectionne' };

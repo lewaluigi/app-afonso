@@ -18,3 +18,9 @@ vfmic | abre o microfone para corrigir; com «Mãos livres» abre-se sozinho
 vafala | abre o microfone para responder a uma folha; com «Mãos livres» abre-se sozinho
 famask2 | o mesmo que famask, num aviso; diz-se «cria uma família»
 svoffer | o mesmo que a página de recuperação, num aviso; diz-se «abre a recuperação»
+remtype | escolhe na folha o tipo de lembrete; a voz diz o horário na própria frase («lembra-me do paracetamol de 6 em 6 horas»)
+remname | escreve na folha um nome de medicamento já usado; a voz diz o nome na própria frase
+remhdel | tira uma hora da folha; a voz diz as horas na própria frase («às 8 e às 20»)
+remgive | abre a toma por confirmar; a voz diz «dei o paracetamol», que também fica por confirmar
+remskip | salta uma toma em atraso; só com o dedo, para nenhuma toma ser saltada por engano de ouvido
+remedit | abre um lembrete já guardado para o mudar; só com o dedo, para se ver qual é
