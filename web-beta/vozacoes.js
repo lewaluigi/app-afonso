@@ -474,7 +474,7 @@ function vaDo(c, base, tid) {
     if (!r.ok) return vaNo(d, r.why, c.kind); d.id = r.r.id; d.ok = true; d.kind = c.kind; d.side = c.side; vaMissing(d.id, c.kind, c.side, r.ask);
     d.msg = tx('{a} a contar desde as {b}', { a: vaName(c.kind, c.side), b: hm(r.r.ts) }) + (c.bell != null ? '. ' + tr('Não toca no fim: a app conta o tempo, não faz despertador.') : ''); return d;
   }
-  if (c.do === 'remind') { d.no = 'remind'; if (typeof remSaid === 'function' && VT && remSaid(VT.text)) { d.quiet = true; return d; } /* of a medicine: its sheet opens at the end (lembretes.js) */ d.msg = tr('Ainda não sei avisar disso, só de medicamentos. Usa o relógio do telemóvel. Não comecei nenhum cronómetro.'); return d; }
+  if (c.do === 'remind') { d.no = 'remind'; if (typeof remSaid === 'function' && VT && remSaid(VT.text)) { d.quiet = true; return d; } /* of a medicine: its sheet opens at the end (lembrar.js) */ d.msg = tr('Ainda não sei avisar disso, só de medicamentos. Usa o relógio do telemóvel. Não comecei nenhum cronómetro.'); return d; }
   if (c.do === 'woke') { const q = VT.qs.find(x => x.f === 'woke'); vaDrop(q && q.id, 'woke'); if (!c.yes) { d.ok = true; d.quiet = true; return d; } const s = tmRun('sleep'); if (!s) return vaNo(d, 'gone'); r = tmStop(s.id, { at: Math.max(s.ts, base) }); if (!r.ok) return vaNo(d, r.why); d.ok = true; d.id = s.id; d.was = r.was; d.msg = tr('Acordou') + ' · ' + hm(r.r.end); return d; }
   const q = c.do === 'side' ? VT.qs.find(x => x.f === 'side') : c.do === 'ml' ? VT.qs.find(x => /^(?:ml|big|whose)$/.test(x.f)) : c.do === 'when' ? VT.qs.find(x => x.f === 'when') : null;
   if (/^(?:side|ml|when)$/.test(c.do) && !q) return vaNo(d, 'gone');
@@ -604,7 +604,7 @@ function vaShowEnd() { if (VT.qs.length) vaSheet(); else { document.body.classLi
 function vaText(text, o) {
   qtNote(text);
   { const e = o && o.voice && vaEnd(text, vaLc()); if (e) { text = text.slice(0, e.at).replace(/[\s,;]+$/, ''); if (!text) return ''; } }
-  if (typeof remHeard === 'function' && remHeard(text, o)) return ''; // "lembra-me do paracetamol de 6 em 6 horas": its sheet, still to be confirmed (lembretes.js)
+  if (typeof remHeard === 'function' && remHeard(text, o)) return ''; // "lembra-me do paracetamol de 6 em 6 horas": its sheet, still to be confirmed (lembrar.js)
   o = o || {}; if (!vaOn()) return text;
   // most sentences have no word of a timer, nor one that can be said to what is counting: nothing else is worked out
   if (!o.pend && !(VT && VT.live) && !o.t0) { vaNew(); VT.voice = !!o.voice; const f = vaFold(text).replace(/['’`-]/g, ' '); if (!VT.run.some(x => x.kind === '?') && !vaMay(f, vaLc()) && !(VT.run.length && vaMayRun(f, vaLc()))) { VT.text = text; VT.C = []; return text; } }
