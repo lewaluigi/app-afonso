@@ -58,3 +58,18 @@ Cada lembrete é um registo próprio, `k: 'rem'`, com o nome do medicamento escr
 `t110-motor` (quando toca), `t110-folha` (a folha e o Hoje), `t110-avisos` (o que o telemóvel recebe), `t110-voz` (as frases) e a parte 8 de `tests/emulador/correr.js` (o alarme num Android, com o atraso medido).
 
 `node tests/assistente/t110-dados.test.js`, com a 104, 105, 106, 107 e 108 verdadeiras: na família, a atualizar, com a releitura a falhar a meio, a recuar e com a cópia de segurança.
+
+## Atraso medido no Android
+
+Emulador com Android 16, autorização para alarmes exatos dada, commit `547fd60`. Limite do ensaio: 60 s.
+
+| Caso | Atraso |
+|---|---|
+| App fechada | 0,2 s |
+| Ecrã bloqueado | 0,2 s |
+| Poupança de bateria | 0,2 s |
+| Bloqueado, poupança de bateria e sono profundo, tudo junto | 0,1 s |
+| Telemóvel reiniciado, por desbloquear | menos de 0,1 s |
+| «Daqui a 10 min» | menos de 0,1 s |
+
+Não prova os telemóveis de cada marca, que podem ter poupanças de bateria próprias. A app avisa o Android de cada alteração 3 segundos depois, ou logo que se sai dela.
