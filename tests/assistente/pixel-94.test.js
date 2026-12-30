@@ -96,13 +96,13 @@ const ROOT = path.join(__dirname, '..', '..', 'web-beta'), TYPES = { html: 'text
   // the last milk used comes first, not selected
   await p.evaluate(() => put({ id: 'lb1', k: 'feed', m: 'bottle', ml: 80, milk: 'breast', ts: Date.now() - 864e5 }, true));
   await p.evaluate(() => { document.body.classList.remove('open'); lgSubmit('biberão de 120 ml', false); }); await p.waitForTimeout(400);
-  const opts = await p.locator('#sheet [data-a="lgwans"]').allInnerTexts();
-  ok(opts[0] === 'Leite materno' && await p.locator('#sheet [data-a="lgwans"].pri').count() === 0, '3. a resposta da última vez é o primeiro botão, sem estar selecionada', JSON.stringify(opts));
+  const opts = await p.locator('#sheet .lgqi:has-text("Que leite") [data-a="lgtq"]').allInnerTexts(); // 111: «Que leite?» está na folha dos registos
+  ok(opts[0] === 'Leite materno' && await p.locator('#sheet [data-a="lgtq"].pri').count() === 0, '3. a resposta da última vez é o primeiro botão, sem estar selecionada', JSON.stringify(opts));
   // the questions one by one: the same for two records, once
   await p.evaluate(() => { document.body.classList.remove('open'); lgW = null; lgSubmit('às 8 biberão de 120 ml. às 10 biberão de 90 ml', false); }); await p.waitForTimeout(400);
-  const h = await p.locator('#sheet h3').innerText();
-  ok(/Que leite nos dois biberões\?/.test(h) && await p.locator('#sheet [data-a="lgwsplit"]').count() === 1, '4. perguntas uma a uma: uma só para os dois', h);
-  await p.click('#sheet [data-a="lgwans"]:has-text("Fórmula")'); await p.waitForTimeout(300);
+  const h = (await p.locator('#sheet .lgqi p').allInnerTexts()).join(' | ');
+  ok(/Que leite nos dois biberões\?/.test(h) && !/Que leite\?/.test(h) && await p.locator('#sheet [data-a="lgtqsplit"]').count() === 1, '4. perguntas uma a uma: uma só para os dois', h);
+  await p.click('#sheet .lgqi:has-text("Que leite nos dois") [data-a="lgtq"]:has-text("Fórmula")'); await p.waitForTimeout(300);
   ok(JSON.stringify(await p.evaluate(() => lgDraft.filter(r => r.ml).map(r => r.milk))) === '["formula","formula"]', '4. perguntas uma a uma: a resposta vale para os dois');
   ok(!p.errs.length, 'sem erros na página', p.errs.join(' | '));
   await p.context().close();

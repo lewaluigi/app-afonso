@@ -404,6 +404,8 @@ function qtList(text, vf0) {
       if (o._dq && A[0].u !== 'gt' && qtMlOf(A[0]) <= 15 && D.some(([x]) => /^(?:feed|pump)$/.test(x.k) && x.ml > 0)) return done; // (the milk is there with its amount, and the dose was the question: a small amount answers it. It is still only offered as heard, and chosen by hand)
       if (A[0].u === 'gt' || !qtBare(text)) { r._mdx = A[0].u === 'gt' ? qtGt(A[0].v) : qtDose(qtMlOf(A[0])); return done; }
       put(r, o); lgDraft.push(qtNew(A[0], text)); return ask(lgDraft.length - 1); } }
+  // nothing took it ("90 ml" with a medicine and a pump of 80 ml): it is asked what it is, never only "I don't know which one"
+  const q0 = qtMlOf(A[0]); if (A[0].u !== 'gt' && qtBare(text) && !/^\W*(?:foram|foi|eram|era|sao|afinal|nao|it was|it s|its|actually|no|fueron|fue|eran|son|al final|c etait|c est|cetait|non|en fait)(?![a-z])/.test(lgNorm(String(text)).replace(/['’]/g, ' ')) /* ("foram 5 ml" puts something right) */ && lgDraft.length === D.length && D.every(([r, o], i) => lgDraft[i] === r && r.ml === o.ml && r.dose === o.dose && r.ts === o.ts && r.end === o.end) && !D.some(([r]) => r.ml === q0 || r.k === 'med' && parseFloat(String(r.dose || '').replace(',', '.')) === q0)) { lgDraft.push(qtNew(A[0], text)); ask(lgDraft.length - 1); const b = $('#sheet .mdbig'); if (b) toast(b.textContent); return true; }
   return done;
 }
 /* Was this bottle or pump said, apart from its amount? The words are read again without the amount: when as many are still understood, it was,

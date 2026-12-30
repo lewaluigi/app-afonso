@@ -227,7 +227,7 @@ function vfHalf(t, lang) {
    (VF_ASK, VF_BOTTLE, VF_GUESS), which every reader looks at after asking. */
 const VF_MEMO = new Map();
 function vozFix(text, lang) {
-  let fam = ''; try { fam = (S().meds || []).map(m => m.name).join('|'); } catch (e) { } const k = [lang, typeof LANG === 'string' ? LANG : '', fam, text].join('\u0001'), now = typeof performance === 'object' ? performance.now() : Date.now(), c = VF_MEMO.get(k), copy = b => { if (!Array.isArray(b)) return b; const x = b.slice(); if (b.mg) x.mg = b.mg.slice(); return x; };
+  let fam = ''; try { fam = (S().meds || []).map(m => m.name).join('|'); } catch (e) { } const k = [lang, typeof LANG === 'string' ? LANG : '', typeof ptFala === 'function' && ptFala.off ? 1 : 0, fam, text].join('\u0001'), now = typeof performance === 'object' ? performance.now() : Date.now(), c = VF_MEMO.get(k), copy = b => { if (!Array.isArray(b)) return b; const x = b.slice(); if (b.mg) x.mg = b.mg.slice(); return x; };
   if (c && now - c.t < 1000 && now >= c.t) { VF_ASK = c.a; VF_BOTTLE = copy(c.b); VF_GUESS = c.g.map(x => ({ ...x })); return c.v; }
   const v = vozFixAll(text, lang); if (VF_MEMO.size > 60) VF_MEMO.clear(); VF_MEMO.set(k, { t: now, v, a: VF_ASK, b: copy(VF_BOTTLE), g: VF_GUESS.map(x => ({ ...x })) }); return v;
 }
