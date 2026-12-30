@@ -41,11 +41,12 @@ const remMark = () => LS.set('remSeen', LS.get('csince', 0), true);
 const remDoses = (r, now) => list('med').filter(x => x.ts <= now + 5 * MIN && pdMedOf(x, { id: r.mid, name: r.name }));
 const remBorn = r => r.cr > 0 ? r.cr : r.ini || r.u || 0;
 // As horas do dia de um lembrete, de um momento em diante (n dias): sempre à hora do relógio, também no dia em que ela muda.
-function remHours(r, from, n) { const o = []; for (let d = 0; d < n; d++) for (const h of r.hs || []) { const [a, b] = h.split(':').map(Number), t = new Date(addDays(day0(from), d)); t.setHours(a, b, 0, 0); o.push(t.getTime()); } return o; }
+function remHours(r, from, n) { const o = []; for (let d = 0; d < n; d++) for (const h of r.hs || []) { const [a, b] = h.split(':').map(Number), t = new Date(addDays(day0(from), d)); t.setHours(a, b, 0, 0); o.push(t.getTime()); } return o.sort((x, y) => x - y); /* (na noite em que a hora muda, a 01:30 fica depois das 02:00) */ }
 /* Uma toma conta só para uma hora (110). As horas de todos os lembretes do mesmo medicamento, seja num só ou em vários, formam uma fila:
    - havendo uma hora por dar, a toma é dessa (a mais recente: as que ficaram para trás vão com ela), e a seguinte toca na mesma;
    - não havendo, é da próxima se faltar menos de 1 hora (e menos de metade do intervalo entre as duas); senão não é de nenhuma;
    - faltando menos de 1 hora para a seguinte com uma por dar, a app pergunta de qual foi (lembrar.js) e a resposta fica na toma: rh, o momento dessa hora.
+   Uma toma de antes de o lembrete existir, ou de lhe mudarem as horas, nunca cala uma hora dele.
    Só olha para os últimos 40 dias. As horas de um lembrete mudado ou criado agora só contam daqui para a frente. */
 const REM_NEAR = 36e5, REM_BACK = 40;
 const remSame = (a, b) => pdMedOf({ mid: a.mid, name: a.name }, { id: b.mid, name: b.name });
@@ -54,18 +55,18 @@ let remMem = { c: null, m: new Map() }; // as horas já contadas, até um regist
 function remSlots(m, now) {
   if (remMem.c !== cache) remMem = { c: cache, m: new Map() }; const k = [m.mid || '', pdName(m.name), day0(now)].join('|'); if (!remMem.m.has(k)) remMem.m.set(k, remSlots0(m, now)); return remMem.m.get(k);
 }
-function remSlots0(m, now) { // m: { mid, name } → [{ o, gap, open }], por ordem; open: alguém ainda não a saltou
-  const N = new Map(), from = addDays(day0(now), -REM_BACK), add = (r, o, gap) => { if (!(o > remBorn(r)) || o > remEnd(r) || o < from) return; const x = N.get(o); if (x) { x.gap = Math.min(x.gap, gap); x.open = x.open || o > (r.sk || 0); } else N.set(o, { o, gap, open: o > (r.sk || 0) }); };
+function remSlots0(m, now) { // m: { mid, name } → [{ o, gap, open, b }], por ordem; open: alguém ainda não a saltou; b: desde quando existe
+  const N = new Map(), from = addDays(day0(now), -REM_BACK), add = (r, o, gap) => { if (!(o > remBorn(r)) || o > remEnd(r) || o < from) return; const x = N.get(o); if (x) { x.gap = Math.min(x.gap, gap); x.open = x.open || o > (r.sk || 0); x.b = Math.min(x.b, remBorn(r)); } else N.set(o, { o, gap, open: o > (r.sk || 0), b: remBorn(r) }); };
   for (const r of list('rem')) { if (r.type === 'cada' || !remSame(r, m)) continue;
     if (r.type === 'uma') { if (r.ini) add(r, r.ini, r.ini - remBorn(r)); continue; } if (!r.hs || !r.hs.length) continue;
     const a = Math.max(from, addDays(day0(remBorn(r)), -1)), O = remHours(r, a, Math.max(1, Math.round((day0(now) - day0(a)) / DAY) + 3)); O.forEach((o, i) => add(r, o, i ? o - O[i - 1] : DAY)); }
   const L = [...N.values()].sort((a, b) => a.o - b.o); L.forEach((x, i) => { if (i) x.gap = Math.min(x.gap, x.o - L[i - 1].o); }); return L;
 }
 // A hora por dar e a seguinte, no momento t, com tudo até c já dado
-const remPend = (L, t, c) => { let p = null, n = null; for (const x of L) { if (x.o <= c) continue; if (x.o <= t) p = x.open ? x : null; else if (x.open) { n = x; break; } } return { p, n }; };
+const remPend = (L, t, c) => { let p = null, n = null; for (const x of L) { if (x.o <= c) continue; if (x.o <= t) { if (x.open) p = x; } else if (x.open) { n = x; break; } } return { p, n }; };
 // Até que hora está dado, com as tomas D. Uma resposta (rh) vale sempre, também se o lembrete mudou depois.
 function remGot(L, D) {
-  let c = 0; for (const d of D) { if (d.rh > 0 && d.rh < d.ts + REM_NEAR) { c = Math.max(c, d.rh); continue; } const { p, n } = remPend(L, d.ts, c); if (p) c = p.o; else if (n && n.o - d.ts < REM_NEAR && n.o - d.ts <= n.gap / 2) c = n.o; } return c;
+  let c = 0; for (const d of D) { if (d.rh > 0 && d.rh < d.ts + REM_NEAR) { c = Math.max(c, d.rh); continue; } const { p, n } = remPend(L, d.ts, c); if (p) c = p.o; else if (n && n.o - d.ts < REM_NEAR && n.o - d.ts <= n.gap / 2 && d.ts > n.b) c = n.o; } return c;
 }
 const remUpTo = (m, now, not) => { const L = remSlots(m, now); return { L, D: remDoses(m, now).filter(x => x.id !== not && x.ts >= addDays(day0(now), -REM_BACK)).sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : 1)) }; };
 const remCov = (r, now) => { const { L, D } = remUpTo(r, now); return remGot(L, D); };

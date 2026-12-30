@@ -1,7 +1,7 @@
 'use strict';
 /* 110 · Uma toma conta só para uma hora, a pergunta «Foi a das 8:00 ou a das 12:00?», a linha «Última», e os dois telemóveis com um sem internet ou desligado:
    nunca fica um lembrete calado nos dois, e nunca se grava uma toma a mais. As tomas são gravadas pela folha verdadeira. Só dados inventados.
-   Cenas: uma, separados, pergunta, ultima, matriz, acaso.  Uso: node tests/assistente/t110-hora.test.js [uma,…]   SEM=1-30  APP=<pasta da 110>  VER=1 */
+   Cenas: uma, separados, pergunta, ultima, verificador, matriz, acaso.  Uso: node tests/assistente/t110-hora.test.js [uma,…]   SEM=1-30  APP=<pasta da 110>  VER=1 */
 const T = require('./t107/lib.js'), L = require('./t108/lib.js'), { ok, MIN, H, J } = T; let B;
 const D0 = (h, m = 0, d = 0) => new Date(2026, 11, 22 + d, h, m).getTime(), hm = t => t ? new Date(t).toLocaleString('sv', { timeZone: 'Europe/Lisbon' }).slice(8, 16) : t, as = (h, m = 0, d = 0) => { B.V = D0(h, m, d); };
 const HS = ['08:00', '12:00', '16:00', '20:00'], poe = (p, id, o) => B.no(p, ([id, o]) => { put({ id, k: 'rem', cr: Date.now(), name: 'Paracetamol', ...o }, true); }, [id, o]);
@@ -41,6 +41,13 @@ const cenas = {
     let r = await x(); ok('sem nenhuma toma, diz que não há registo', [r.av, r.f, r.c].every(s => lim(s) === 'Última: sem registo') && /Última: sem registo/.test(r.al), r); as(10, 5); await da(p); as(12); r = await x(); ok('no Hoje e na folha: «Última: 10:05, há 1h 55m»', [r.f, r.c].every(s => lim(s) === 'Última: 10:05, há 1h 55m') && /Última: 10:05, há 1h 55m/.test(lim(r.al)), r);
     ok('no aviso, o tempo é o da hora em que toca', lim(r.av) === 'Última: 10:05, há 5h 55m' && r.avT.ts === D0(10, 5) && r.avT.text === 'Última: 10:05, há \u0001', r); as(13, 0, 1); r = await x(); ok('no dia seguinte diz o dia', lim(r.c) === 'Última: 22/12 às 10:05, há 26h 55m', r); as(13, 0, 4); r = await x(); ok('dias depois, só o dia e a hora', lim(r.c) === 'Última: 22/12 às 10:05', r);
     ok('nunca diz se já se pode dar', !Object.values(r).some(s => /pode|já dá|seguro|cedo/i.test(J(s))), r); const m = await B.no(p, () => { editSheet(list('med')[0]); const t = document.querySelector('#med-last').innerText; closeSheet(); return t; }); ok('a mudar uma toma, não conta ela própria', lim(m) === 'Última: sem registo', m);
+  },
+  // o que o verificador da 110 encontrou (111)
+  async verificador() {
+    const mar = (h, m, d) => new Date(2027, 2, d, h, m).getTime(); B.V = mar(20, 0, 27); let p = await B.tel(null, 110); await B.no(p, () => { setS({ meds: [] }, true); }); await poe(p, 'r-a', { type: 'horas', hs: ['01:30', '02:00', '14:00'] }); const l = await plano(p); ok('na noite em que a hora muda, com 01:30 e 02:00, tocam as duas', l.includes(mar(2, 0, 28)) && l.includes(mar(1, 30, 28)), l.slice(0, 4).map(t => new Date(t).toString().slice(4, 24)));
+    B.V = mar(2, 1, 28); ok('e às 02:01 dessa noite é a das 02:00 que está por dar', (await B.no(p, () => remState(recs.get('r-a'), Date.now()).due)) === mar(2, 0, 28));
+    p = await novo({ hs: ['08:00'] }); await poe(p, 'r-b', { type: 'horas', hs: ['12:00'] }); as(12, 5); await B.no(p, () => { remSkip('r-b'); }); as(12, 10); await da(p); ok('dois lembretes: saltada a das 12:00 de um, a toma conta para a das 8:00 do outro', await est(p) === '23 08:00' && await est(p, 'r-b') === '23 12:00', [await est(p), await est(p, 'r-b')]);
+    p = await novo(); as(10, 5); await da(p); as(10, 6); await B.no(p, () => { remEdit('r-a'); remD.hs = ['08:00', '10:30', '16:00', '20:00']; remSheet(); remSave(); }); ok('mudar a das 12:00 para as 10:30 logo depois de uma toma: a das 10:30 toca', await est(p) === '22 10:30', await est(p));
   },
   // dois telemóveis; em cada caso, um fica sem internet ou desligado, e só depois volta
   async matriz() {
