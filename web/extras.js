@@ -401,7 +401,7 @@ function plannedReminders() {
   });
   const lf = list('feed')[0];
   if (lf && !running('feed') && (age == null || age < s.gapWeeks * 7)) { const at = lf.ts + s.gapH * H; if (at > now + MIN) out.push({ id: 1001, at, title: tr(`Passaram ${dc(s.gapH)} h desde a última refeição`), body: tr('Se já foi registada no outro telemóvel, abre a app para atualizar.') }); }
-  if (!remAlarm()) out.push(...remPlan(now)); // an older APK: without the buttons (lembretes.js)
+  if (!remAlarm()) out.push(...remPlan(now).map(p => ({ ...p, body: p.body + ' · ' + p.says }))); // an older APK: without the buttons (lembretes.js)
   return typeof tuQuiet === 'function' ? out.filter(p => !tuQuiet(p.at, !!p.med, !!p.rem)) : out; // who is on duty at the hour of each one, not now (turno.js)
 }
 async function scheduleNative() {
