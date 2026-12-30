@@ -2,7 +2,7 @@
 
 Gerado por `node tests/voz/acoes/lista.js --escrever`. Não se muda à mão: as frases estão em `tests/voz/acoes/acoes.txt`.
 
-Ações com frase: **452**. Já se fazem a falar: **452**. Faltam: **0**. Botões que não precisam de frase: 18.
+Ações com frase: **453**. Já se fazem a falar: **453**. Faltam: **0**. Botões que não precisam de frase: 18.
 
 «Já se faz» quer dizer que a app, a correr no navegador, percebeu todas as frases dessa linha. Não é um teste com pessoas nem num telemóvel.
 
@@ -181,7 +181,7 @@ Ações com frase: **452**. Já se fazem a falar: **452**. Faltam: **0**. Botõe
 | `gtopic:Sono` | «mostra o guia do sono» | faz logo e dá para anular ou voltar | já se faz |
 | `kb:*` | «como se conserva o leite» | faz logo e dá para anular ou voltar | já se faz |
 
-## Andar pela app (46 de 46)
+## Andar pela app (47 de 47)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
@@ -230,6 +230,7 @@ Ações com frase: **452**. Já se fazem a falar: **452**. Faltam: **0**. Botõe
 | `about` | «o que faz esta app» | faz logo e dá para anular ou voltar | já se faz |
 | `news` | «mostra as novidades» | faz logo e dá para anular ou voltar | já se faz |
 | `demo` | «abre a demonstração» | pede confirmação | já se faz |
+| `demoshare` | «partilha a demonstração» | abre no sítio certo; o resto é com o dedo | já se faz |
 | `demoexit` | «sai da demonstração» | faz logo e dá para anular ou voltar | já se faz |
 
 ## Aspeto e definições (48 de 48)

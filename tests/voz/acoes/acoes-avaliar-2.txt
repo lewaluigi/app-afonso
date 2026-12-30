@@ -46,6 +46,7 @@ govisit | abre a ficha da consulta | abre a ficha das consultas | open the visit
 morehealth | quero ver mais registos de saúde | mostra mais registros de saúde | show more health entries | muestra más registros de salud | montre plus d'entrées de santé
 emloc | mostra as minhas coordenadas | onde eu estou agora, é emergência | show my location for the emergency | muestra mis coordenadas | montre mes coordonnées
 msub | abre as definições todas | mostra todas as configurações | show all the settings | muestra todos los ajustes | montre tous les réglages
+demoshare | envia a demonstração a uma amiga | envia a demonstração | share the demo | comparte la demostración | partage la démo
 demoexit | fecha a demonstração | sai da demonstração | exit the demo | sal de la demostración | quitte la démo
 setdob | quero pôr a data de nascimento | define a data de nascimento | set the date of birth | pon la fecha de nacimiento | mets la date de naissance
 setshift | acaba o turno da noite | tira o turno da noite | clear the night shift | quita el turno de noche | enlève la garde de nuit

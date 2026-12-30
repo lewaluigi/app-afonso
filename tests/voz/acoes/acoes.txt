@@ -199,6 +199,7 @@ msub:remind | logo | abre os lembretes
 about | logo | o que faz esta app
 news | logo | mostra as novidades
 demo | confirma | abre a demonstração
+demoshare | dedo | partilha a demonstração
 demoexit | logo | sai da demonstração
 ## Aspeto e definições
 dawn | logo | liga o modo madrugada; desliga o modo madrugada
