@@ -2,7 +2,7 @@
 
 Gerado por `node tests/voz/acoes/lista.js --escrever`. Não se muda à mão: as frases estão em `tests/voz/acoes/acoes.txt`.
 
-Ações com frase: **460**. Já se fazem a falar: **460**. Faltam: **0**. Botões que não precisam de frase: 25.
+Ações com frase: **461**. Já se fazem a falar: **461**. Faltam: **0**. Botões que não precisam de frase: 33.
 
 «Já se faz» quer dizer que a app, a correr no navegador, percebeu todas as frases dessa linha. Não é um teste com pessoas nem num telemóvel.
 
@@ -402,7 +402,7 @@ Ações com frase: **460**. Já se fazem a falar: **460**. Faltam: **0**. Botõe
 | `svundel` | «repõe os registos apagados» | pede confirmação | já se faz |
 | `svback` | «continuar»<br>«deixar apagados» | resposta a uma folha aberta: o nome do botão, ou sim e não | já se faz |
 
-## Voz e microfone (25 de 25)
+## Voz e microfone (26 de 26)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
@@ -425,6 +425,7 @@ Ações com frase: **460**. Já se fazem a falar: **460**. Faltam: **0**. Botõe
 | `miccopy` | «copia o diagnóstico do microfone» | abre no sítio certo; o resto é com o dedo | já se faz |
 | `micfix` | «resolve o problema do microfone» | abre no sítio certo; o resto é com o dedo | já se faz |
 | `lrnsheet` | «mostra o que aprendeste com as minhas correções» | faz logo e dá para anular ou voltar | já se faz |
+| `failsheet` | «mostra as frases que falharam» | faz logo e dá para anular ou voltar | já se faz |
 | `lrndel:*` | «esquece esta correção» | pede confirmação | já se faz |
 | `npopen` | «mostra as palavras que não conheces» | faz logo e dá para anular ou voltar | já se faz |
 | `npcopy` | «copia as palavras que não conheces» | abre no sítio certo; o resto é com o dedo | já se faz |
@@ -575,3 +576,11 @@ Ações com frase: **460**. Já se fazem a falar: **460**. Faltam: **0**. Botõe
 | `remskip` | salta uma toma em atraso; só com o dedo, para nenhuma toma ser saltada por engano de ouvido |
 | `remedit` | abre um lembrete já guardado para o mudar; só com o dedo, para se ver qual é |
 | `remwhich` | depois de mudar a hora de uma toma, diz a que hora do lembrete ela pertence; só com o dedo, para não se calar o lembrete errado por engano de ouvido |
+| `wykind` | diz o que foi uma frase que a app não percebeu; a voz repete a frase por outras palavras |
+| `wydel` | apaga uma forma de falar aprendida; só com o dedo, para se ver qual é |
+| `wyclear` | apaga tudo o que a app aprendeu; só com o dedo, para nada se apagar por engano de ouvido |
+| `faildel` | tira uma linha da lista de frases que falharam; só com o dedo, para se ver qual é |
+| `failclear` | apaga a lista de frases que falharam; só com o dedo, para nada se apagar por engano de ouvido |
+| `failcopy` | copia as frases que falharam; só com o dedo, porque o texto pode sair do telemóvel |
+| `remdone:*` | «Feito» num lembrete de texto livre, no próprio cartão ou no aviso do telemóvel; a voz diz o que foi feito e fica o registo |
+| `remfree:*` | na folha do lembrete, escolhe se é um medicamento ou outra coisa; a voz diz logo o que é para lembrar |

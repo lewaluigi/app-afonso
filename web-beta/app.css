@@ -733,6 +733,7 @@ body.open #sheet>*{animation:rise .3s var(--ease) both;animation-delay:calc(var(
 .lgsum{margin:.1rem 0 .6rem;font-size:1.02rem;line-height:1.45}
 .lgq{margin-top:.6rem}
 .lgqh{display:block;margin-bottom:.3rem}
+.wyrow{align-items:center;justify-content:space-between;gap:.5rem;margin:.35rem 0}.wyrow>span{flex:1;min-width:0;overflow-wrap:anywhere}.wyrow small{display:block}
 .lgqi p{margin:.45rem 0 .3rem}
 /* words with other readings of the recogniser: a tap shows them */
 .lgheard u.nbw{text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}

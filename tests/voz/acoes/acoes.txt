@@ -374,6 +374,7 @@ micxreset | logo | volta a experimentar tudo no microfone
 miccopy | dedo | copia o diagnóstico do microfone
 micfix | dedo | resolve o problema do microfone
 lrnsheet | logo | mostra o que aprendeste com as minhas correções
+failsheet | logo | mostra as frases que falharam
 lrndel:* | confirma | esquece esta correção
 npopen | logo | mostra as palavras que não conheces
 npcopy | dedo | copia as palavras que não conheces

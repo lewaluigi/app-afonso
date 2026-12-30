@@ -93,9 +93,9 @@ function lrnCommit(shown, final, ctx) {
 function lrnSheet() {
   const L = lrnGet().filter(r => r.n > 0 || r.no).sort((a, b) => b.t - a.t);
   const row = (r, i) => `<div class="row" style="align-items:center;justify-content:space-between;gap:.5rem;margin:.35rem 0"><span><b data-notr>«${esc(r.from)}» → «${esc(r.to)}»</b><small class="mute" style="display:block">${esc(r.l)} · ${r.n >= LRN_MIN ? esc(tx('automática, {a} confirmações', { a: r.n })) : r.n > 0 ? esc(tr('sugerida, falta 1 confirmação')) : esc(tr('desligada'))}</small></span><button class="btn sm" data-a="lrndel" data-v="${lrnGet().indexOf(r)}">${esc(tr('Apagar'))}</button></div>`;
-  openSheet(`<h3>${esc(tr('Reparações aprendidas'))}<button class="btn sm" data-a="close">${esc(tr('Fechar'))}</button></h3>
-    <p class="mute" style="margin-top:0">${esc(tr('Quando corriges uma palavra mal ouvida na confirmação, a app aprende. Depois de 2 correções iguais, passa a corrigir sozinha e sublinha a palavra. Fica só neste telemóvel.'))}</p>
-    ${L.length ? L.map(row).join('') : `<p>${esc(tr('Ainda nenhuma.'))}</p>`}`);
+  openSheet(`<h3>${esc(tr('O que aprendi'))}<button class="btn sm" data-a="close">${esc(tr('Fechar'))}</button></h3>
+    ${typeof wyList === 'function' ? `<p class="mute" style="margin-top:0">Quando dizes o que foi uma frase, a app lembra-se. Depois de 3 vezes iguais, o registo aparece já preenchido, sempre para veres antes de guardar. Nunca aprende medicamentos, doses, temperaturas nem sinais de perigo. Fica só neste telemóvel.</p><h4>Formas de falar</h4>${wyList()}<h4>${esc(tr('Reparações aprendidas'))}</h4>` : ''}<p class="mute" style="margin-top:0">${esc(tr('Quando corriges uma palavra mal ouvida na confirmação, a app aprende. Depois de 2 correções iguais, passa a corrigir sozinha e sublinha a palavra. Fica só neste telemóvel.'))}</p>
+    ${L.length ? L.map(row).join('') : `<p>${esc(tr('Ainda nenhuma.'))}</p>`}${typeof wyGet === 'function' && (wyGet().length || L.length) ? '<button class="btn wide" style="margin-top:.8rem" data-a="wyclear">Apagar tudo o que aprendi</button>' : ''}`);
 }
 if (typeof EXTRA_ACTIONS === 'object') Object.assign(EXTRA_ACTIONS, {
   lrnsheet() { lrnSheet(); },

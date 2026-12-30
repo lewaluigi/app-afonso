@@ -25,3 +25,11 @@ remgive | abre a toma por confirmar; a voz diz «dei o paracetamol», que també
 remskip | salta uma toma em atraso; só com o dedo, para nenhuma toma ser saltada por engano de ouvido
 remedit | abre um lembrete já guardado para o mudar; só com o dedo, para se ver qual é
 remwhich | depois de mudar a hora de uma toma, diz a que hora do lembrete ela pertence; só com o dedo, para não se calar o lembrete errado por engano de ouvido
+wykind | diz o que foi uma frase que a app não percebeu; a voz repete a frase por outras palavras
+wydel | apaga uma forma de falar aprendida; só com o dedo, para se ver qual é
+wyclear | apaga tudo o que a app aprendeu; só com o dedo, para nada se apagar por engano de ouvido
+faildel | tira uma linha da lista de frases que falharam; só com o dedo, para se ver qual é
+failclear | apaga a lista de frases que falharam; só com o dedo, para nada se apagar por engano de ouvido
+failcopy | copia as frases que falharam; só com o dedo, porque o texto pode sair do telemóvel
+remdone:* | «Feito» num lembrete de texto livre, no próprio cartão ou no aviso do telemóvel; a voz diz o que foi feito e fica o registo
+remfree:* | na folha do lembrete, escolhe se é um medicamento ou outra coisa; a voz diz logo o que é para lembrar
