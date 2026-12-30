@@ -151,7 +151,7 @@ module.exports = ({ add, app, A, V }) => {
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);
   add('voz', 'ponta-a-ponta', ['node', V + 'ponta-a-ponta.test.js'], { so: true }); // microfone imitado em tempo real: ao lado de provas pesadas falha por falta de processador
-  app('voz', 't111-palavras', V + '111/palavras.test.js'); // 111: palavras pequenas, ordem e números por extenso dão sempre o mesmo registo
+  add('voz', 't111-palavras', ['node', V + '111/palavras.test.js']); // 111: palavras pequenas, ordem e números por extenso dão sempre o mesmo registo
   add('voz', 'voz-essencial', ['node', V + 'correr.js', '--essencial', '--relatorio', '{saida}/voz-essencial.md'], { so: true }); // cinco línguas ao mesmo tempo: a par das «conversas», que são outras cinco, passou do tempo (52098425100)
   add('voz', 'falado-pt', ['node', V + 'falado.js', '--certas', V + 'conjuntos/falado-pt-certas.json']); // as 300 frases faladas: as que já saem certas não podem voltar atrás
   add('voz', 'tester-f1', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f1.txt', '--certas', V + 'conjuntos/tester-f1-certas.json']); add('voz', 'adversarial-voz', ['node', A('adversarial-voz')]);

@@ -213,6 +213,7 @@ function piMedName(e, text) {
 }
 function piRead(text, now, ctx) {
   const L = lgL(), lc = piLc(), R = piRx(lc), G = [typeof VF_ASK !== 'undefined' ? VF_ASK : 0, typeof VF_BOTTLE !== 'undefined' ? VF_BOTTLE : 0, typeof VF_GUESS !== 'undefined' ? VF_GUESS : 0], g2 = [Array.isArray(G[1]) ? [...G[1]] : 0, Array.isArray(G[2]) ? [...G[2]] : 0];
+  if (lc === 'pt') text = String(text).replace(/(?<!\p{L})papá(?!\p{L})/giu, 'pai'); // who gave it, and not the porridge
   let v; try { v = vozFix(String(text), typeof LANG === 'string' ? LANG : 'pt'); } finally { try { VF_ASK = G[0]; } catch (e) { } try { VF_BOTTLE = G[1]; if (g2[0] && VF_BOTTLE.length !== g2[0].length) { const mg = VF_BOTTLE.mg; VF_BOTTLE.splice(0, VF_BOTTLE.length, ...g2[0]); VF_BOTTLE.mg = mg; } } catch (e) { } try { VF_GUESS = G[2]; if (g2[1]) VF_GUESS.splice(0, VF_GUESS.length, ...g2[1]); } catch (e) { } }
   let s = ' ' + lgNorm(v).replace(/[-«»"()]/g, ' ').replace(/[.,;!?…]+(?=\s|$)/g, ' | ').replace(/:(?!\d)/g, ' | ').replace(/\s+/g, ' ').trim() + ' ';
   s = s.replace(/ (?:minutos|minutes) (\d+) (?:e|y|et|and) (\d+) /, ' minutos $1 e $2 ');
@@ -297,24 +298,30 @@ function piTalk(t, P, all) { const s = ' ' + lgNorm(typeof vozFix === 'function'
 // what happened and is a danger is never thrown away as talk
 function piDanger(t) { try { const a = typeof nluParse === 'function' ? nluParse(String(t || ''), null, { vocab: {} }) : null; return !!(a && a.intent === 'alarm') || typeof hurtFind === 'function' && !!hurtFind(String(t || '')) || typeof toxFind === 'function' && !!toxFind(String(t || '')); } catch (e) { return true; } }
 // The two readings together; changes `recs` (of ledger.js) in place. Returns true when the clues were kept.
-/* Which of the two readings explains more: ledger.js keeps the sentence when nothing of it was lost. Every amount said has its place, every kind that the
-   clues saw is there, and what it has besides is something that did happen: a symptom, a bath, a burp. */
+/* Which of the two readings stays: ledger.js keeps the sentence when it left nothing out. Every amount and every side said has its place, every record it
+   made has its own words, and no detail is known only to the clues. When something is missing, the clues decide. */
+const PI_VERB = /^(?:ja |o |a |un |le |the )*(?:levou|tomou|toma|deu|dei|remedi\w*|medica\w*|medicine|meds?|medicina)$/;
 const PI_BARE = r => r.k === 'feed' ? !(r.ml || r.end > r.ts || r.s0 || r.food || r.milk) : r.k === 'med' ? !r.name : r.k === 'nappy' ? !r.w && !r.d : false;
+const PI_N = r => { const d = /\d+(?:[.,]\d+)?/.exec(r.k === 'med' ? r.dose || '' : ''); return [r.ml, r.c, r.kg, r.cm, r.head, r.dur, r.g, r.lm, r.rm, d && +d[0].replace(',', '.'), r.end > r.ts ? Math.round((r.end - r.ts) / 6e4) : 0].filter(x => x > 0).map(x => Math.round(x * 100) / 100); };
 function piOldFull(recs, P, text) {
   if (!recs.length) return typeof snAsk === 'function' && !!snAsk(text) || /(?<![a-z])(?:a que horas e que|what time did|a que hora (?:se )?(?:desperto|durmio|comio)|a quelle heure (?:il|elle|est ce))(?![a-z])/.test(lgNorm(text));
-  if (recs.some(r => r._unk || r._pd2 || r._hq && /^(?:nonum|num|noise)$/.test(r._hq.why))) return false;
+  const V = recs.flatMap(PI_N); if (recs.some(r => r._unk || r._pd2 || r._hq && (/^(?:nonum|num)$/.test(r._hq.why) || r._hq.why === 'noise' && !r.g && !recs.some(x => x !== r && PI_N(x).length)))) return false;
   const lc = vaLc(), R = piRx(lc), K = r => r.k === 'feed' ? r.m : r.k === 'growth' ? 'g' + (r.kg ? 'k' : '') + (r.cm ? 'c' : '') + (r.head ? 'h' : '') : r.k, main = r => !/^(?:note|sym)$/.test(r.k), A = recs.filter(main), B = P.recs.filter(main), T = recs.filter(r => !main(r));
-  if (!T.every(r => r.k === 'sym' || r._k === 'bath' || piHas(PI_TOLD[lc], lgNorm(r.text || '')))) return false; // a leftover of the talk is not something told
+  if (!T.every(r => r.k === 'sym' || /^(?:bath|woke)$/.test(r._k) || piHas(PI_TOLD[lc], lgNorm(r.text || '')))) return false; // a leftover of the talk is not something told
   if (!A.length && T.length && B.length && P.recs.length === B.length && B.every(r => PI_BARE(r) && !r._t)) return true; // "vomitou o biberão": the bottle is only the word
   if (A.length === 1 && A[0].m === 'solid' && B.length === 1 && (B[0].k === 'med' && !B[0].name || B[0].k === 'nappy' && T.some(r => r.k === 'sym'))) return true; // a spoon of rice, and rice because of the diarrhoea
   if (piHas(R.corr, P.s)) return false; // put right halfway: the clues know which is the last one
-  const left = A.slice(), pair = []; for (const b of B) { const i = left.findIndex(a => K(a) === K(b)); if (i < 0) return false; pair.push([left.splice(i, 1)[0], b]); }
-  if (left.length > 1 || left.some(r => !(r.m === 'bottle' && r.ml || r.k === 'nappy' && piMarks(P.s, R).some(m => m.k === 'nappy')))) return false;
-  const two = piHas(R.both, P.s), sd = piHas(R.left, P.s) || piHas(R.right, P.s) || two;
-  if (pair.some(([a, b]) => ['s0', 'col', 'cons', 'milk', 'food', 'dose', 'name'].some(k => b[k] && !a[k]) || a.s0 && !b.s0 && !sd || a.k === 'med' && b.name && lgNorm(a.name).split(' ').length > lgNorm(b.name).split(' ').length)) return false; // a detail that only the clues saw, or one that nobody said
-  const v = r => [r.ml, r.c, r.kg, r.cm, r.head, r.dur, r.lm, r.rm, r.end > r.ts ? Math.round((r.end - r.ts) / 6e4) : 0].filter(x => x > 0).map(x => Math.round(x * 100) / 100), V = recs.flatMap(v), W = P.recs.flatMap(v); if (W.some(x => !V.includes(x)) && V.length <= W.length) return false;
-  for (const q of piQty(P.s, R)) if (/^(?:ml|deg|cm|kg)$/.test(q.u || '') && !V.some(x => Math.abs(x - q.v) < .06) && !recs.some(r => r.k === 'med')) return false;
-  return V.length > W.length || T.length > P.recs.filter(r => r.k === 'sym').length || left.length > 0 || pair.some(([a, b]) => ['milk', 'cons', 'col', 'dose'].some(k => a[k] && !b[k]) || two && a.s0 && a.s0 !== a.s1 && b.s0 === b.s1);
+  // every amount and every side
+  for (const q of piQty(P.s, R)) if (q.u && q.u !== 'h' && !V.some(x => Math.abs(x - q.v) < .06 || q.u === 'min' && recs.some(r => r.k === 'med')) && !(q.u === 'g' && V.some(x => Math.abs(x % 1 - q.v / 1000) < .006))) return false;
+  const sd = piHas(R.left, P.s) || piHas(R.right, P.s), two = piHas(R.both, P.s); if ((sd || two) && B.some(r => r.s0) && !A.some(r => r.s0 || r.side)) return false; if (!sd && !two && A.some(r => r.s0 && !r._ls) && !B.some(r => r.s0)) return false;
+  // every record of it was said, and none is empty beside a full one
+  const M = piMarks(P.s, R), odd = () => { try { return mdNamed(text).list; } catch (e) { return []; } }, seen = r => r.k === 'med' ? !PI_VERB.test(lgNorm(r.name || '')) && (!!r.dose || odd().some(m => !m.odd)) : r.k === 'nappy' ? M.some(m => /^nappy/.test(m.k)) : r.k === 'sleep' ? M.some(m => /^(?:sleep|woke)$/.test(m.k)) && !B.some(b => b.k === 'tummy') : true;
+  const left = A.slice(), pair = [], miss = []; for (const b of B) { const i = left.findIndex(a => K(a) === K(b)); if (i < 0) miss.push(b); else pair.push([left.splice(i, 1)[0], b]); }
+  const bst = A.filter(r => r.m === 'breast'); if (bst.length > 1 && bst.length > B.filter(r => r.m === 'breast').length && bst.some(r => !PI_N(r).length)) return false; if (P.recs.some(r => r._k === 'bath') && !T.some(r => r._k === 'bath')) return false;
+  if (pair.some(([a, b]) => a._hq && /^(?:part|rel)$/.test(a._hq.why) && !b._hq && (Math.abs(a.ts - b.ts) < 12e4 || !b._t && a._hq.why === 'rel'))) return false; // the hour was in doubt, and the clues settled it
+  if (miss.some(b => b.k === 'stash') || A.some(r => r.k === 'med' && PI_VERB.test(lgNorm(r.name || ''))) || left.some(r => PI_BARE(r) || !seen(r) || !PI_N(r).length && pair.some(([a]) => K(a) === K(r) && r.k === 'feed')) || pair.some(([a, b]) => PI_BARE(a) && !PI_BARE(b) && !(b.ml && left.some(r => r.k === 'med' && PI_N(r).includes(b.ml))))) return false;
+  if (miss.some(b => { const n = PI_N(b); return b._woke ? !recs.some(r => r._k === 'woke') : b.k === 'sleep' ? !(n.length && n.every(x => V.includes(x))) : !PI_BARE(b) && !(n.length && n.every(x => V.includes(x))) && !(b.m === 'breast' && A.some(r => r.k === 'pump')); })) return false;
+  return !pair.some(([a, b]) => ['s0', 'col', 'cons', 'milk', 'food', 'dose', 'name'].some(k => b[k] && !a[k]) || b.w && !a.w || b.d && !a.d || b._t && !a._t || a.w && !b.w && b.d || a.d && !b.d && b.w || a.cons && b.cons && a.cons !== b.cons || a.m === 'solid' && a._hq && a._hq.why === 'part' && !b._t || b.food && String(a.food).split(' ').length > 5 || a._t && b._t && Math.abs(a.ts - b.ts) % 432e5 > 12e4 && Math.abs(a.ts - b.ts) % 432e5 < 432e5 - 12e4 || a.k === 'med' && b.name && lgNorm(a.name).split(' ').length > lgNorm(b.name).split(' ').length); // a detail that only the clues saw
 }
 // what corrigir.js made of the older reading stays when nothing the clues found is missing from it
 function piAfter(C, P) {
