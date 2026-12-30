@@ -54,11 +54,12 @@ function tuAt(at) {
   return { who: g.who, why: '' };
 }
 /* Is this phone silent at that hour? { quiet, why, who }. For medicines the other phone also has to ring with the app closed. */
-function tuSay(at, med, rem) { // rem: a reminder of 110, that a phone with an older version does not ring (lembretes.js)
+function tuSay(at, med, rem) { // rem: a reminder of 110 (lembretes.js): it always rings on every phone, whoever is on duty
+  if (rem) return { quiet: false, who: '', why: 'rem' };
   const x = tuAt(at); if (!x.who) return { quiet: false, ...x }; if (x.who === me) return { quiet: false, who: me, why: 'me' };
   if (!syncCfg || !syncCfg.cloud) return { quiet: false, who: x.who, why: 'nosync' };
   const v = tuVer(), now = tuNow(), own = 'p' + tuDev(), t = tuT(), P = Object.keys(t).filter(k => TU_P.test(k) && k !== own && t[k].n === x.who).map(k => t[k]); let why = 'noack';
-  for (const p of P) { const w = rem ? p.v !== v || p.rv !== remVer() ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : '' : p.v !== v ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : !p.r ? 'off' : med && p.r < 2 ? 'open' : ''; if (!w) return { quiet: true, who: x.who, why: '' }; why = w; }
+  for (const p of P) { const w = p.v !== v ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : !p.r ? 'off' : med && p.r < 2 ? 'open' : ''; if (!w) return { quiet: true, who: x.who, why: '' }; why = w; }
   return { quiet: false, who: x.who, why };
 }
 const tuQuiet = (at, med, rem) => tuSay(at, med, rem).quiet;
@@ -66,8 +67,8 @@ const tuQuiet = (at, med, rem) => tuSay(at, med, rem).quiet;
 // It never answers to what another phone said of itself (that is not in tuVer), so two phones do not keep each other writing.
 function tuAck() {
   if (DEMO || VIEWER() || !me || !carers().includes(me) || !syncCfg || !syncCfg.cloud || !recs.has('settings') || !tuOn() && !S().shift) return false;
-  const t = tuT(), k = 'p' + tuDev(), now = tuNow(), r = nativeLN() ? LS.get('nativeNotif', false) ? 2 : 0 : 'Notification' in window && Notification.permission === 'granted' ? 1 : 0, w = { n: me, v: tuVer(), r, z: tuZone().slice(0, 48), ...(remRings() ? { rv: remVer() } : {}) }, c = t[k];
-  if (c && c.n === w.n && c.v === w.v && c.r === w.r && c.z === w.z && c.rv === w.rv && c.t <= now + TU_SKEW && now - c.t < DAY / 2) return false;
+  const t = tuT(), k = 'p' + tuDev(), now = tuNow(), r = nativeLN() ? LS.get('nativeNotif', false) ? 2 : 0 : 'Notification' in window && Notification.permission === 'granted' ? 1 : 0, w = { n: me, v: tuVer(), r, z: tuZone().slice(0, 48) }, c = t[k];
+  if (c && c.n === w.n && c.v === w.v && c.r === w.r && c.z === w.z && c.t <= now + TU_SKEW && now - c.t < DAY / 2) return false;
   const n = {}; for (const q in t) if (!TU_P.test(q) || now - t[q].t < 30 * DAY) n[q] = t[q]; n[k] = { ...w, t: now }; setS({ tur: n }, true); return true;
 }
 
@@ -81,7 +82,8 @@ const TU_WHY = {
   gone: 'Uma pessoa do turno já não está na lista de quem regista.', half: 'O horário está incompleto: faltam duas pessoas diferentes.', two: 'Alguém escolheu um turno à mão, noutro telemóvel, com o horário ligado.', dst: 'Hoje muda a hora.', edge: 'O turno está a mudar.', hand: 'O turno foi passado à mão, contra o horário. Volta ao horário na próxima mudança.',
   nosync: 'Este telemóvel não está ligado à família.', noack: 'O telemóvel {a} ainda não confirmou que recebeu esta escolha.', clock: 'A hora do telemóvel {a} não bate certo com a deste.', old: 'O telemóvel {a} não dá sinal há mais de dois dias.', off: 'Os lembretes não estão ativos no telemóvel {a}.', open: 'No telemóvel {a} os lembretes só aparecem com a app aberta.' };
 // The line under the choice of the shift: what this phone does now, and why, when both ring.
-function tuShiftSay() {
+const tuShiftSay = () => [tuShift1(), tuAt(tuNow()).why !== 'all' && list('rem').length ? tr('Os lembretes criados em «+ Lembrete» tocam sempre em todos.') : ''].filter(Boolean).join(' ');
+function tuShift1() {
   const now = tuNow(), a = tuAt(now), f = tuSay(now, false), m = tuSay(now, true), why = x => TU_WHY[x.why] ? ' ' + tx(TU_WHY[x.why], { a: tuOf(x.who || '') }) : '';
   if (a.why === 'all') return tr('Os lembretes tocam em todos os telemóveis.'); if (f.why === 'me') return tr('Estás de turno: os lembretes tocam neste telemóvel.');
   if (f.quiet && m.quiet) return tr('Os lembretes ficam em silêncio neste telemóvel.');

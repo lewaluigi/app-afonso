@@ -309,7 +309,7 @@ const SEED_MILE = ['Primeiro sorriso social', 'Segue um rosto ou um brinquedo co
 const MILE_LATE = 12; // from this position on, milestones of the 6 to 24 month stage
 const KINDS = [...EVENT_KINDS, 'growth', 'mile', 'appt', 'q', 'settings', 'rem'];
 const TXTF = ['text', 'note', 'title', 'name', 'food', 'dose', 'reaction', 'answer', 'when', 'cat', 'cons', 'loc', 'milk', 'mood', 's0', 's1', 'side', 'type', 'col', 'mid', 'by'];
-const NUMF = ['ts', 'end', 'u', 'ml', 'lm', 'rm', 'c', 'kg', 'cm', 'hc', 'dur', 'date', 'o', 'used', 'locTs'];
+const NUMF = ['ts', 'end', 'u', 'ml', 'lm', 'rm', 'c', 'kg', 'cm', 'hc', 'dur', 'date', 'o', 'used', 'locTs', 'rh'];
 function clean(r) {
   if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !/^[\w-]{1,40}$/.test(r.id) || !KINDS.includes(r.k)) return null;
   for (const n of NUMF) if (n in r) { const v = Number(r[n]); if (r[n] === '' || r[n] == null || !isFinite(v)) delete r[n]; else r[n] = v; }
@@ -908,10 +908,10 @@ function editSheet(r, isNew) {
   draft = { ...r }; draftNew = !!isNew; msSure = {}; msQ = null;
   const title = draft.k === 'feed' ? ({ bottle: 'Biberão', solid: 'Sólidos', breast: 'Peito' })[draft.m] : KIND[draft.k];
   openSheet(`<h3>${isNew ? 'Adicionar' : 'Editar'}: ${esc(title)}<button class="btn sm" data-a="close">Fechar</button></h3>${isNew && draft.k === 'pump' ? '<button class="btn wide" data-a="tmkind" data-v="pump">Começar o cronómetro</button>' : ''}
-    ${fields(draft).map(x => fieldHtml(x, draft) + (isNew && draft.k === 'med' && x.n === 'name' ? medNames() : '')).join('')}
+    ${fields(draft).map(x => fieldHtml(x, draft) + (isNew && draft.k === 'med' && x.n === 'name' ? medNames() : '') + (draft.k === 'med' && x.n === 'name' ? remLastBox() : '')).join('')}
     ${!isNew && draft.by ? `<small>Registado por ${esc(who(draft.by))}</small>` : ''}
     <div class="row savebar"><button class="btn pri" style="flex:1" data-a="save">Guardar</button>${isNew ? '' : '<button class="btn" style="color:var(--red)" data-a="delask">Apagar</button>'}</div>`);
-  draft0 = null; if (!isNew) { readDraft(); draft0 = draft; draft = { ...r }; } // the sheet as it was before any change
+  remLastFill(); draft0 = null; if (!isNew) { readDraft(); draft0 = draft; draft = { ...r }; } // the sheet as it was before any change
 }
 function readDraft() {
   const sh = $('#sheet'), len0 = draft.end > draft.ts ? draft.end - draft.ts : 0, s10 = draft.s1;
@@ -1124,7 +1124,7 @@ const A = {
     if (tempVal >= 38 && (a == null || a < 91)) openSheet(`<h3 style="color:var(--red)">Temperatura ${dc(tempVal, 1)}${UM} °C<button class="btn sm" data-a="close">Fechar</button></h3><div class="alert red"><b>Contacta já o pediatra ou o SNS 24 (808 24 24 24) / vai à urgência.</b>Uma temperatura de 38,0 °C ou mais num bebé com menos de 3 meses precisa de avaliação médica rápida.</div>${urgentHtml()}`);
     else { document.body.classList.remove('open'); toast(`Temperatura ${dc(tempVal, 1)}${UM} °C registada`, n.id, true); }
   },
-  given(d, el) { const m = S().meds.find(x => x.id === d.v); if (!m) return; const n = put(ev('med', { mid: m.id, name: m.name })); document.body.classList.remove('open'); logged(n, tx('{a}: dado', { a: m.name }), el); },
+  given(d, el) { const m = S().meds.find(x => x.id === d.v); if (!m) return; const n = put(remWhich(ev('med', { mid: m.id, name: m.name }))); document.body.classList.remove('open'); logged(n, tx('{a}: dado', { a: m.name }), el); remAskWhich(); },
   new(d) {
     const k = d.v, map = { solid: ev('feed', { m: 'solid' }), breast: ev('feed', { m: 'breast' }), bottle: ev('feed', { m: 'bottle', milk: LS.get('milk', 'formula') }), appt: { id: newId(), k: 'appt', cat: 'visit' }, mile: { id: newId(), k: 'mile', o: 99 }, sleep: ev('sleep', { type: 'nap', end: Date.now() }), tummy: ev('tummy', { end: Date.now() }), nappy: ev('nappy', { w: true }), stash: ev('stash', { loc: 'fridge' }) };
     const r = map[k] || ev(k);
@@ -1155,7 +1155,7 @@ const A = {
     if (r.k === 'stash' && !(r.ml > 0)) return badField('ml', 'Indica a quantidade em ml');
     if ((r.k === 'stash' || r.k === 'pump') && r.loc === 'thawed' && !r.locTs) r.locTs = Date.now();
     if (r.k === 'growth' && !r.kg && !r.cm && !r.hc) return badField('kg', 'Indica pelo menos uma medida'); if (msForm(r, () => A.save(), draftNew ? null : draft0)) return; // (grams in the kilos, millimetres, values in the wrong place: asked first)
-    if (r.k === 'sym' && saBad(r)) return; if (r.k === 'note' && !r.text && !r.mood) return badField('text', 'Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; const cur = recs.get(r.id), was = cur && { ...cur }, wr = !cur || cur.x || !sameV(clean({ ...cur }), clean({ ...r })); if (wr) put(r); haptic(); toast(EVENT_KINDS.includes(r.k) && r.ts ? tx('Guardado: {a}', { a: savedText(r) }) : 'Guardado', agoOne && wr ? r.id : '', true); saAfter(r, was); }, // (nothing changed: nothing is written over what another phone may have changed)
+    if (r.k === 'sym' && saBad(r)) return; if (r.k === 'note' && !r.text && !r.mood) return badField('text', 'Escreve alguma coisa'); document.body.classList.remove('open'); draft = null; const cur = recs.get(r.id), was = cur && { ...cur }, wr = !cur || cur.x || !sameV(clean({ ...cur }), clean({ ...r })); if (wr) put(remWhich(r, was && !was.x ? was : null)); haptic(); toast(EVENT_KINDS.includes(r.k) && r.ts ? tx('Guardado: {a}', { a: savedText(r) }) : 'Guardado', agoOne && wr ? r.id : '', true); saAfter(r, was); remAskWhich(); }, // (nothing changed: nothing is written over what another phone may have changed)
   // deleting always asks first, and can be undone (T-01)
   delask() { const b = $('#sheet .savebar'); if (!b) return; b.dataset.was = b.innerHTML; b.innerHTML = `<div style="flex:1 1 100%" id="del-ask" role="alert"><b>Apagar este registo?</b><small style="display:block">Fica 30 dias em Apagados recentemente.</small></div><button class="btn" data-a="delno">Cancelar</button><button class="btn red" style="flex:1" data-a="del">Apagar</button>`; b.style.flexWrap = 'wrap'; trDom(b); const c = $('[data-a="delno"]', b); if (c) c.focus({ preventScroll: true }); },
   delno() { const b = $('#sheet .savebar'); if (b && b.dataset.was) { b.innerHTML = b.dataset.was; b.style.flexWrap = ''; trDom(b); const c = $('[data-a="delask"]', b); if (c) c.focus({ preventScroll: true }); } else { document.body.classList.remove('open'); } },
