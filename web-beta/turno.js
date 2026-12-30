@@ -58,7 +58,7 @@ function tuSay(at, med, rem) { // rem: a reminder of 110, that a phone with an o
   const x = tuAt(at); if (!x.who) return { quiet: false, ...x }; if (x.who === me) return { quiet: false, who: me, why: 'me' };
   if (!syncCfg || !syncCfg.cloud) return { quiet: false, who: x.who, why: 'nosync' };
   const v = tuVer(), now = tuNow(), own = 'p' + tuDev(), t = tuT(), P = Object.keys(t).filter(k => TU_P.test(k) && k !== own && t[k].n === x.who).map(k => t[k]); let why = 'noack';
-  for (const p of P) { const w = rem ? p.rv !== remVer() ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : '' : p.v !== v ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : !p.r ? 'off' : med && p.r < 2 ? 'open' : ''; if (!w) return { quiet: true, who: x.who, why: '' }; why = w; }
+  for (const p of P) { const w = rem ? p.v !== v || p.rv !== remVer() ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : '' : p.v !== v ? 'noack' : p.t > now + TU_SKEW || p.z !== tuZone() ? 'clock' : p.t < at - TU_LIVE ? 'old' : !p.r ? 'off' : med && p.r < 2 ? 'open' : ''; if (!w) return { quiet: true, who: x.who, why: '' }; why = w; }
   return { quiet: false, who: x.who, why };
 }
 const tuQuiet = (at, med, rem) => tuSay(at, med, rem).quiet;

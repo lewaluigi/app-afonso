@@ -61,8 +61,9 @@ function remRead() { // o que está escrito na folha passa para o rascunho
 }
 addEventListener('input', e => { if (!remD || !e.target.closest || !e.target.closest('#sheet') || !$('#sheet [data-a="remsave"]')) return; const n = e.target.name; remRead(); if (n === 'h1') remD.h1t = true; if (n === 'ev' || n === 'name') remFirst(); remHints(); });
 function remSave() {
-  remRead(); const d = remD, was = d.was && recs.get(d.was.id); if (d.was && (!was || was.x)) { remD = null; document.body.classList.remove('open'); return toast('Este lembrete já foi apagado'); } // o que chegou do outro telemóvel com a folha aberta
-  const now = Date.now(), name = (d.name || '').trim(), r = was ? { ...was } : { id: 'r-' + newId(), k: 'rem' }; if (!name) return badField('name', 'Escreve o nome do medicamento');
+  remRead(); const d = remD, cur = d.was && recs.get(d.was.id); if (d.was && (!cur || cur.x)) { remD = null; document.body.classList.remove('open'); return toast('Este lembrete já foi apagado'); } // o que chegou do outro telemóvel com a folha aberta
+  // o outro mudou-lhe a maneira de repetir: vale a da folha, com a primeira hora que tinha (sem ela não voltava a tocar)
+  const was = !cur || cur.type === d.was.type ? cur : { ...d.was, ...(cur.sk ? { sk: cur.sk } : {}) }, now = Date.now(), name = (d.name || '').trim(), r = was ? { ...was } : { id: 'r-' + newId(), k: 'rem' }; if (!name) return badField('name', 'Escreve o nome do medicamento');
   const nds = String(d.type === 'uma' ? '' : d.nd || '').trim(), nd = Number(nds); let hs = [], ini = 0;
   if (d.type === 'horas') { hs = [...new Set(d.hs.filter(h => /^\d\d:\d\d$/.test(h)))].sort(); if (!hs.length) return badField('hs0', 'Escolhe pelo menos uma hora'); }
   if (d.type === 'cada') { if (!d.ev) return badField('ev', 'Escolhe de quanto em quanto tempo'); if (!d.go) { if (!/^\d\d:\d\d$/.test(d.h1 || '')) return badField('h1', 'Escolhe a hora da primeira'); ini = was && was.type === 'cada' && hm(was.ini) === d.h1 ? was.ini : remNext(d.h1, now); } else ini = was.ini; }

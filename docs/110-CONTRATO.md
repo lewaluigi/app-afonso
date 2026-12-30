@@ -37,7 +37,7 @@ Cada lembrete é um registo próprio, `k: 'rem'`, com o nome do medicamento escr
 - **«Dado»**, na app ou no aviso, abre a toma por confirmar. Só «Guardar» grava.
 - **«Daqui a 10 min»** volta a tocar sem abrir a app.
 - **Android:** um alarme próprio (`Reminders.java`), sempre para o próximo, volta a ser marcado quando o telemóvel reinicia, muda de hora ou recebe uma versão nova. Precisa da autorização «Alarmes e lembretes»: a app explica porquê e abre essa página. Sem ela, toca, mas pode atrasar-se.
-- **Com turnos:** quem não está de turno só se cala se o telemóvel de quem está tiver os mesmos lembretes, a mesma última toma e o mesmo «saltar». Enquanto não o confirmar, tocam os dois.
+- **Com turnos:** quem não está de turno só se cala se o telemóvel de quem está souber do mesmo turno e tiver os mesmos lembretes, a mesma última toma e o mesmo «saltar». Enquanto não o confirmar, tocam os dois.
 - **Apagado ou saltado no outro telemóvel com a folha aberta neste:** guardar não traz o lembrete de volta nem desfaz o «saltar».
 - **Uma toma perto da hora seguinte conta também para ela:** até metade do intervalo entre as duas horas, no máximo 2 horas antes. Às 8, 12, 16 e 20, a das 8 dada às 10:05 faz passar o próximo para as 16. Por decidir com o dono.
 - **Os dias contam-se pelo calendário:** «5 dias» às 8 e às 20, com a primeira às 20, acaba no fim do quinto dia, com 9 tomas. Por decidir com o dono.
