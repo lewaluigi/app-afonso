@@ -11,10 +11,11 @@ const { avaliar } = require('../avaliar.js'), MIN = 6e4;
 const M_FALSO = 'alarme a mais';
 const isMedida = r => ['med', 'temp'].includes(r.k);
 // o que se espera, na forma do avaliador antigo; as coisas novas (reserva, cabeça) comparam-se aqui
-const T1 = e => { if (e.from && !e.to) { e = { ...e, at: e.from }; delete e.from; } return e.t === 'head' ? { ...e, t: 'height', _hc: e.hc } : e; };
+const hmin = h => { const [a, b] = h.split(':').map(Number); return a * 60 + (b || 0); }, hs = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.round(m) % 60).padStart(2, '0');
+const T1 = e => { if (e.to && !e.from && e.min) e = { ...e, from: hs((hmin(e.to) - e.min + 1440) % 1440) }; else if (e.to && !e.from) { e = { ...e, at: e.to }; delete e.to; } if (e.from && !e.to && e.min) e = { ...e, to: hs(hmin(e.from) + e.min) }; if (e.from && !e.to) { e = { ...e, at: e.from }; delete e.from; } return e.t === 'head' ? { ...e, t: 'height', _hc: e.hc } : e; };
 const semTexto = t => /^(note|bath|symptom)$/.test(t);
 function umaLista(exp, r, now) {
-  const E = exp.filter(e => e.t !== 'stash'), S = exp.filter(e => e.t === 'stash'), recs = r.recs.filter(x => x.k !== 'stash'), st = r.recs.filter(x => x.k === 'stash'), err = [];
+  const E = exp.filter(e => e.t !== 'stash'), S = exp.filter(e => e.t === 'stash'), recs = r.recs.filter(x => x.k !== 'stash').map(x => x.k === 'sleep' && x.end != null && !(x.end > x.ts) ? { ...x, _woke: 1 } : x) /* «Acordou», sem um sono a contar */, st = r.recs.filter(x => x.k === 'stash'), err = [];
   let mau = 0; S.forEach((e, i) => { const x = st[i]; if (!x) { mau++; err.push('perdido: stash'); } else if (e.ml != null && x.ml !== e.ml) { mau++; err.push('ml de stash'); } }); if (st.length > S.length) { mau++; err.push('stash a mais'); }
   // notas, banhos e sintomas: vale a pena é que fique escrito; o nome da gaveta não importa
   const got = recs.map(x => ({ ...x })), nT = got.filter(x => /^(note|sym)$/.test(x.k) && !x._unk).length, eT = E.filter(e => semTexto(e.t)).length; let j = 0;
@@ -23,15 +24,16 @@ function umaLista(exp, r, now) {
   if (nT > eT) { got.filter(x => /^(note|sym)$/.test(x.k) && !x._unk).slice(eT).forEach(x => { x._sobra = 1; }); }
   const plano = { recs: got.filter(x => !x._sobra), asks: r.asks || [] }, a = avaliar(E2, plano, now, {});
   const hc = E.filter(e => e.t === 'head'); for (const e of hc) if (!recs.some(x => Math.abs((x.hc || 0) - e.hc) < .06)) { mau++; err.push('cabeça'); }
-  const errs = [...err, ...a.errs], inv = a.invented.filter(x => !/^sleep\.min|^height\.cm/.test(x));
-  return { ok: !mau && a.perfect_ !== false && a.ok === a.total && !a.extra && !inv.length && !a.unkSpare && !a.timeBad, semErro: !mau && !a.wrong && !a.extra && !inv.length && !a.lost && !a.missing && !a.timeBad && !a.unkSpare, a, mau, errs: [...errs, ...inv.map(x => 'inventado ' + x)] };
+  const errs = [...err, ...a.errs, ...(a.unkSpare ? ['sobra por perceber: ' + r.recs.filter(x => x._unk).map(x => x.text)] : [])], inv = a.invented.filter(x => !/^sleep\.min|^height\.cm/.test(x));
+  return { ok: !mau && a.perfect_ !== false && a.ok === a.total && !a.extra && !inv.length && !a.unkSpare && !a.timeBad, semErro: !mau && !a.wrong && !a.extra && !inv.length && !a.lost && !a.missing && !a.timeBad && !a.unkSpare, soSobra: !mau && !a.wrong && !a.extra && !inv.length && !a.lost && !a.missing && !a.timeBad && a.unkSpare > 0, a, mau, errs: [...errs, ...inv.map(x => 'inventado ' + x)] };
 }
 const FCAMPO = { milk: 'milk', ml: 'ml', min: 'min', side: 'side', what: 'wet', food: 'food', when: '' };
 function registo(exp, r, now) {
   const L = umaLista(exp, r, now), p = r.pergunta, asks = r.asks || [];
   if (L.ok) { if (!p) return { n: 'certa', L }; const e = exp[p.i] || exp[0] || {}, rec = r.recs[p.i] || {};
-    if (p.f === 'when') { const q = (rec._hq || {}).why; return { n: /^(part|fut|end|which)$/.test(q) && (e.h12 || q !== 'part') ? 'pergunta' : 'a_mais', L }; }
+    if (p.f === 'when') { const q = (rec._hq || {}).why; if (q === 'start' && e.t === 'woke') return { n: 'pormenor', L }; return { n: /^(part|fut|end|which)$/.test(q) && (e.h12 || q !== 'part') ? 'pergunta' : 'a_mais', L }; }
     if (p.f === 'duvida') return { n: 'pergunta', L }; const c = FCAMPO[p.f]; return { n: c && e[c] == null && !(p.f === 'what' && e.dirty) ? 'pormenor' : 'a_mais', L }; }
+  if (L.soSobra) return { n: 'a_mais', L };
   if (r.opcoes) { for (const o of r.opcoes) { const x = umaLista(exp, { ...r, recs: o, asks: [] }, now); if (x.ok || x.semErro) return { n: 'pergunta', L }; } }
   if (L.semErro && (p || L.a.asked)) return { n: 'pergunta', L };
   return { n: 'errada', L };

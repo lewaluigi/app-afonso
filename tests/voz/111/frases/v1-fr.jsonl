@@ -1,0 +1,75 @@
+{"f":"j'lui ai donné un biberon de lait en poudre 150 ml il a tout descendu","q":"registo","r":[{"t":"bottle","ml":150,"milk":"formula"}]}
+{"f":"il a pris le sein gauche un quart d'heure","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"mets 120 ml au congélo dans la réserve","q":"registo","r":[{"t":"stash","ml":120,"where":"freezer"}]}
+{"f":"sur le ventre cinq minutes sur le tapis il a bien levé la tête","q":"registo","r":[{"t":"tummy","min":5}]}
+{"f":"cinq gouttes de biogaia pour ses coliques c'est fait","q":"registo","r":[{"t":"med","med":"biogaia","dose":"5 gouttes"}]}
+{"f":"température 36,8","q":"registo","r":[{"t":"temp","c":36.8}]}
+{"f":"selles vertes avec des glaires dans la couche de 10h","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"mucousy","at":"10:00"}]}
+{"f":"taille 57 centimètres","q":"registo","r":[{"t":"height","cm":57}]}
+{"f":"bib de 100 ml et après couche avec caca jaune","q":"registo","r":[{"t":"bottle","ml":100},{"t":"nappy","dirty":true,"color":"yellow"}]}
+{"f":"tétée des deux côtés 12 minutes à gauche et 8 à droite","q":"registo","r":[{"t":"breast","side":"B","lm":12,"rm":8,"min":20}]}
+{"f":"combien il a bu aujourd'hui en tout au bib","q":"pergunta","sobre":"bottle"}
+{"f":"rendez-vous chez le pédiatre lundi à 10h30","q":"consulta","at":"10:30","dia":"seg","texto":"pédiatre"}
+{"f":"son caca est jaune avec des petits grains là comme de la moutarde","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow","cons":"seedy"}]}
+{"f":"j'ai changé la couche","q":"registo","r":[{"t":"nappy"}],"ou":[[{"t":"nappy","wet":true}],[{"t":"nappy","dirty":true}],[{"t":"nappy","wet":true,"dirty":true}]],"duvida":"xixi, cocó ou os dois"}
+{"f":"efface le dernier truc","q":"acao","faz":"apaga_ultimo"}
+{"f":"réveil à sept heures ce matin","q":"registo","r":[{"t":"woke","at":"07:00"}]}
+{"f":"cette nuit vers quatre heures il avait fait caca dans sa couche et pipi aussi bien sûr","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true,"at":"04:00"}]}
+{"f":"euh sein droit sept minutes et après il s'est énervé il en voulait plus","q":"registo","r":[{"t":"breast","side":"R","min":7}]}
+{"f":"nez bouché depuis ce matin il arrête pas de renifler","q":"registo","r":[{"t":"symptom"}]}
+{"f":"juste une micro-sieste de vingt minutes sur moi et puis fini","q":"registo","r":[{"t":"sleep","min":20}]}
+{"f":"note qu'il a les fesses toutes rouges","q":"registo","r":[{"t":"symptom"}]}
+{"f":"note une tétée de 18 minutes non attends 16 minutes sein droit","q":"registo","r":[{"t":"breast","side":"R","min":16}]}
+{"f":"hier soir il s'est endormi à 21h15","q":"registo","r":[{"t":"sleep","at":"21:15","yday":true}]}
+{"f":"j'ai donné le médicament","q":"registo","r":[{"t":"med"}],"duvida":"que medicamento e que dose"}
+{"f":"pipi sur la table à langer pendant que je changeais la couche j'en ai pris plein le tee-shirt","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"au boulot à 11 heures du matin j'ai pu tirer 110 à gauche","q":"registo","r":[{"t":"pump","ml":110,"side":"L","at":"11:00"}]}
+{"f":"ses gouttes d'adrigyl c'était ce matin à 8h","q":"registo","r":[{"t":"med","med":"adrigyl","at":"08:00"}]}
+{"f":"il est tombé de la table à langer il a vomi deux fois et il arrête pas de s'endormir","q":"perigo"}
+{"f":"il a du mal à respirer","q":"perigo"}
+{"f":"elle a dormi deux heures d'affilée un miracle","q":"registo","r":[{"t":"sleep","min":120}]}
+{"f":"purée de carottes ce midi il en a mis partout","q":"registo","r":[{"t":"solid","food":"purée de carottes","at":"12:00"}],"idade":26,"ou":[[{"t":"solid","food":"purée de carottes"}]]}
+{"f":"il a poussé poussé et il a sorti un petit caca tout dur le pauvre","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"hard"}]}
+{"f":"changé la couche y a dix minutes juste pipi","q":"registo","r":[{"t":"nappy","wet":true,"ago":10}]}
+{"f":"dix minutes de sein à gauche et puis il s'est endormi sur moi","q":"registo","r":[{"t":"breast","side":"L","min":10},{"t":"sleep"}]}
+{"f":"120 au bib et cul sec s'il vous plaît","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"bib de 90 millilitres","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"et niveau poids il a pris combien depuis la dernière pesée","q":"pergunta","sobre":"growth"}
+{"f":"ce matin à six heures et demie il a pris les deux seins","q":"registo","r":[{"t":"breast","side":"B","at":"06:30"}]}
+{"f":"hier soir à vingt heures on avait donné du doliprane dose 5 kilos","q":"registo","r":[{"t":"med","med":"doliprane","dose":"5 kilos","at":"20:00","yday":true}],"ou":[[{"t":"med","med":"doliprane","dose":"dose 5 kilos","at":"20:00","yday":true}],[{"t":"med","med":"doliprane","dose":"5 kg","at":"20:00","yday":true}],[{"t":"med","med":"doliprane","at":"20:00","yday":true}]]}
+{"f":"ses lèvres elles sont toutes bleues là c'est quoi ça","q":"perigo"}
+{"f":"le périmètre crânien c'est trente-huit et demi","q":"registo","r":[{"t":"head","hc":38.5}]}
+{"f":"la mère vient de l'allaiter un petit quart d'heure côté gauche","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"démarre la sieste maintenant","q":"cronometro","faz":"comeca","t":"sleep"}
+{"f":"première fois qu'on lui donne de la courgette eh ben il a adoré","q":"registo","r":[{"t":"solid","food":"courgette"}],"idade":24}
+{"f":"on a fait une tétée à gauche enfin non à droite pardon je mélange tout neuf minutes","q":"registo","r":[{"t":"breast","side":"R","min":9}]}
+{"f":"combien de temps elle a dormi cette nuit","q":"pergunta","sobre":"sleep"}
+{"f":"à quelle heure on lui a donné le doliprane la dernière fois je sais plus si c'est toi ou moi","q":"pergunta","sobre":"med"}
+{"f":"il a pris quinze","q":"registo","r":[{"t":"bottle","ml":15}],"ou":[[{"t":"breast","min":15}]],"duvida":"15 ml ou 15 minutos"}
+{"f":"de 13h à 13h25 il était au sein","q":"registo","r":[{"t":"breast","from":"13:00","to":"13:25"}]}
+{"f":"ça y est il a lâché le sein il a tété quoi un bon quart d'heure vingt minutes allez mets vingt","q":"registo","r":[{"t":"breast","min":20}]}
+{"f":"une dose de gaviscon après le repas 1 ml","q":"registo","r":[{"t":"med","med":"gaviscon","dose":"1 ml"}]}
+{"f":"je lui ai pris la température il a 38,6","q":"perigo","r":[{"t":"temp","c":38.6}]}
+{"f":"stop la tétée est finie","q":"cronometro","faz":"para","t":"breast","aContar":"breast"}
+{"f":"je crois qu'il a avalé une pastille de lave-vaisselle","q":"perigo","idade":44}
+{"f":"cette nuit à deux heures biberon de 130","q":"registo","r":[{"t":"bottle","ml":130,"at":"02:00"}]}
+{"f":"fini la sieste il a ouvert les yeux y a cinq minutes","q":"registo","r":[{"t":"woke","ago":5}]}
+{"f":"biberon","q":"registo","r":[{"t":"bottle"}]}
+{"f":"couche changée y avait pipi par contre je trouve que ses mains sont violettes et il respire bizarrement","q":"perigo","r":[{"t":"nappy","wet":true}]}
+{"f":"y a un petit pot de lait maternel de 70 que j'ai rangé au frigo","q":"registo","r":[{"t":"stash","ml":70,"where":"fridge"}]}
+{"f":"chez le pédiatre hier il mesurait 58 cm et il pesait 5 kilos 4","q":"registo","r":[{"t":"height","cm":58,"yday":true},{"t":"weight","kg":5.4,"yday":true}]}
+{"f":"demain à quinze heures c'est les vaccins à la PMI note-le s'il te plaît","q":"consulta","at":"15:00","dia":"amanha","texto":"vaccins à la PMI"}
+{"f":"non c'est pas bon corrige ce que je viens de mettre","q":"acao","faz":"corrige_ultimo"}
+{"f":"bon il a tété dix minutes à droite mais depuis il est tout mou il réagit pas quand je l'appelle","q":"perigo","r":[{"t":"breast","side":"R","min":10}]}
+{"f":"ouvre les courbes","q":"acao","faz":"abre_graficos"}
+{"f":"je viens de lui donner du doliprane 2 ml préviens-moi dans six heures pour le prochain","q":"lembrete","oque":"med","texto":"doliprane","daqui":360,"r":[{"t":"med","med":"doliprane","dose":"2 ml"}]}
+{"f":"j'ai tiré 90 ml","q":"registo","r":[{"t":"pump","ml":90}]}
+{"f":"j'lui ai donné le sein à trois heures du matin pendant une demi-heure j'en pouvais plus","q":"registo","r":[{"t":"breast","min":30,"at":"03:00"}]}
+{"f":"antibiotique toutes les huit heures pendant sept jours tu me rappelles hein","q":"lembrete","oque":"med","texto":"antibiotique","cada":8,"dias":7,"idade":45}
+{"f":"elle a bu du lait du sein gauche pendant 11 minutes et pas moyen de lui faire prendre l'autre","q":"registo","r":[{"t":"breast","side":"L","min":11}]}
+{"f":"hier soir à 22 heures tétée à droite douze minutes j'avais oublié de le mettre","q":"registo","r":[{"t":"breast","side":"R","min":12,"at":"22:00","yday":true}]}
+{"f":"il s'est endormi","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"mets en pause deux secondes il a le hoquet","q":"cronometro","faz":"pausa","aContar":"breast","t":"breast"}
+{"f":"encore une couche bien mouillée mais pas de caca","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"alors euh il a mangé au sein gauche là ça a duré quoi treize minutes","q":"registo","r":[{"t":"breast","side":"L","min":13}]}
+{"f":"une demi-banane écrasée et un bout de pain","q":"registo","r":[{"t":"solid","food":"banane et pain"}],"idade":40,"ou":[[{"t":"solid","food":"banane"},{"t":"solid","food":"pain"}]]}
