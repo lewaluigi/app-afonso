@@ -391,4 +391,4 @@ jobs:
           R=$GITHUB_REPOSITORY; cp out-x86/app-emulador.apk afonso-emulador-x86.apk
           gh release view emulador -R $R >/dev/null 2>&1 || gh release create emulador -R $R --prerelease --title "Emulator only (not for phones)" --notes "The live APK with x86_64 libraries added, used by the Android 6 emulator test. Do not install on a phone, use the apk release."
           gh release upload emulador -R $R afonso-emulador-x86.apk --clobber
-# live: versão 108
+# live: versão 109
