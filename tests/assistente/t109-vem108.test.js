@@ -17,9 +17,12 @@ const simples = async p => { await mais(p); await toca(p, '#view [data-a="setfla
 
 async function cena({ b }, m, escolhe, prova) {
   const s = await L.site(V108, '/'), c = await b.newContext({ viewport: { width: 393, height: 800 }, locale: 'pt-PT', timezoneId: 'Europe/Lisbon' }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
+  // a hora do ensaio é sempre 15:00 (HORA=7 experimenta outra), a andar: com a da máquina, de manhã cedo os dados inventados não davam estimativa nenhuma, nem na 108
+  const quinze = new Date(); quinze.setHours(+process.env.HORA || 15, 0, 0, 0); const desvio = quinze.getTime() - Date.now();
+  await p.addInitScript(d => { const D = Date; window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + d); } static now() { return D.now() + d; } }; }, desvio);
   await p.addInitScript(() => { if (localStorage.getItem('bt:me')) return; const w = (k, x) => localStorage.setItem('bt:' + k, JSON.stringify(x)); w('me', 'Mãe'); w('ver', 9999); w('hideInstall', true); w('micExplained', true); w('newsQuiet', 1); localStorage.setItem('btp:lang', '"pt"'); });
   await p.goto(s.url); await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await pronta(p); if (!ok(`${m}: começa na 108 publicada`, await p.evaluate(() => APP_VER === 108 && !!navigator.serviceWorker.controller))) return;
-  const agora = Date.now(), R = [...D.days(5, agora - 3 * H), { k: 'sleep', type: 'nap', ts: agora - 3 * H, end: agora - 100 * MIN }, { k: 'temp', c: 36.8, ts: agora - 5 * H }].map((r, i) => ({ ...r, id: r.ts.toString(36).padStart(9, '0') + 'v' + i.toString(36), u: r.ts + 1000, by: 'Mãe' }));
+  const agora = Date.now() + desvio, R = [...D.days(5, agora - 3 * H), { k: 'sleep', type: 'nap', ts: agora - 3 * H, end: agora - 100 * MIN }, { k: 'temp', c: 36.8, ts: agora - 5 * H }].map((r, i) => ({ ...r, id: r.ts.toString(36).padStart(9, '0') + 'v' + i.toString(36), u: r.ts + 1000, by: 'Mãe' }));
   await p.evaluate(R => { setS({ name: 'Bebé', dob: '2026-10-05', meds: [{ id: 'm1', name: 'Vitamina D', everyH: 24, at: '09:00', on: true }] }, true); const bs = new Set(); for (const r of R) { recs.set(r.id, r); bs.add(bucketOf(r)); } cache = {}; for (const b of bs) persist(b); render(true); }, R);
   await escolhe(p); const e0 = await escolhas(p), h0 = await hoje(p), n0 = await L.mem(p); await publica(p, s, L.APP, NOVA); const e1 = await escolhas(p), h1 = await hoje(p);
   ok(`${m}: as escolhas ficam gravadas iguais`, L.J(e0) === L.J(e1), [e0, e1]); prova(h0, h1, e1); ok(`${m}: nem um registo muda`, L.dif(n0, await L.mem(p)).nada); ok(`${m}: o arco não aparece sem ser pedido`, !h1.arco);

@@ -15,7 +15,9 @@ async function phone(b, url, o = {}) {
   const { lang = 'pt', units = 'm', at = o.theme === 'dim' ? '2026-12-23T03:10:00' : '2026-12-23T15:00:00', w = 390, h = 844, theme = 'day', font = 100, size = '', dsf = 1, set = {}, motion = 'reduce', tz = 'Europe/Lisbon' } = o;
   const c = await b.newContext({ locale: 'pt-PT', timezoneId: tz, serviceWorkers: 'block', viewport: { width: w, height: h }, deviceScaleFactor: dsf, reducedMotion: motion, hasTouch: true }), p = await c.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await c.route(u => u.hostname !== '127.0.0.1', r => { p.errs.push('pedido para fora: ' + r.request().url().split('?')[0]); return r.abort(); });
-  if (!o.real) await p.clock.install({ time: new Date(at) }); // real: o relógio da máquina (o simulado também finge a hora do dedo, event.timeStamp)
+  if (!o.real) await p.clock.install({ time: new Date(at) });
+  // real: o relógio da máquina a andar, acertado para a hora do ensaio (o simulado também finge a hora do dedo, event.timeStamp)
+  else await p.addInitScript(d => { const D = Date; window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + d); } static now() { return D.now() + d; } }; }, new Date(at) - Date.now());
   await p.addInitScript(([lang, units, theme, size]) => { const s = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); if (localStorage.getItem('bt:me')) return; s('me', 'Mãe'); s('ver', 9999); s('lang', lang); s('country', 'PT'); s('hideInstall', true); s('units', units); if (size) s('size', size); s('theme', theme === 'day' ? 'day' : 'night'); if (theme === 'dawn') s('dawn', true); }, [lang, units, theme, size]);
   if (font !== 100) await p.addInitScript(f => { const put = () => { const s = document.createElement('style'); s.textContent = `html{font-size:${16 * f / 100}px!important}`; document.documentElement.append(s); }; if (document.documentElement) put(); else document.addEventListener('DOMContentLoaded', put); }, font);
   await p.goto(url); await p.waitForFunction(() => typeof put === 'function' && typeof askRun === 'function'); await p.waitForTimeout(250);
