@@ -3,7 +3,7 @@
    O que os outros testes não veem: a instalação, a ponte do Capacitor dentro do WebView (também com a página vinda da
    cache do service worker), o botão de voltar do Android, a notificação do cronómetro e os seus botões, e o seletor de
    pastas do Android (Storage Access Framework) para as cópias de segurança.
-   A página é a que o APK abre (GitHub Pages); nada aqui a substitui. O teste fala com o WebView pela depuração remota,
+   A página é a que o APK abre (GitHub Pages); nada aqui a substitui, a não ser na parte 8, sem rede, e dito no relatório. O teste fala com o WebView pela depuração remota,
    que as imagens "userdebug" do emulador ligam em todas as apps, e com o Android pelo adb (toques, teclas, capturas).
    Uso: node tests/emulador/correr.js --pkg <pacote> --antigo <apk publicado> [--novo <apk novo>] [--variante <apk x86_64>] --saida <pasta>
    --variante: o mesmo código com as bibliotecas x86_64 juntas, só para a imagem do Android 6 (x86, sem tradução de ARM),
@@ -45,9 +45,9 @@ const front = async () => { sh('cmd statusbar collapse'); if (!inFront()) { laun
 const alive = () => { try { return adb1(['shell', 'getprop sys.boot_completed'], { timeout: 20000 }).trim() === '1'; } catch (e) { return false; } };
 const ok = (step, cond, detail, info) => { if (!cond && !info && alive()) fs.appendFileSync(path.join(OUT, 'falhas.txt'), step + '\n'); res.push({ step, ok: !!cond, info: !!info, detail: String(detail == null ? '' : detail).slice(0, 600) }); log(cond ? '✓' : info ? 'ℹ' : '✗', step, '·', String(detail == null ? '' : detail).slice(0, 300)); return !!cond; };
 // what has to be gone through before the run counts as complete, by name: an end reached too early is not «passou»
-const PARTS = ['1. instalar', '1b. chegar à página', '1c. dados', '1d. por cima', '2. ponte', '3. voltar', '4. notificação', '5. pasta', '6. dados seguros', '7. convite'];
+const PARTS = ['1. instalar', '1b. chegar à página', '1c. dados', '1d. por cima', '2. ponte', '3. voltar', '4. notificação', '5. pasta', '6. dados seguros', '7. convite', '8. lembretes'];
 // and how many checks each one makes at least (run 50938090614, the live APK on API 36): a part that leaves early is not «passou»
-const MIN = { '1. instalar': 4, '1c. dados': 1, '1d. por cima': 5, '2. ponte': 10, '3. voltar': 8, '4. notificação': 6, '5. pasta': 9, '7. convite': 2 };
+const MIN = { '1. instalar': 4, '1c. dados': 1, '1d. por cima': 5, '2. ponte': 10, '3. voltar': 8, '4. notificação': 6, '5. pasta': 9, '7. convite': 2, '8. lembretes': 1 };
 const went = [], did = {};
 // T-105z: the page closed with the phone full. Who died is written down, the space is freed, the app is opened again and every
 // record is compared. The part still fails afterwards (the error is thrown again): this only says what happened
@@ -158,7 +158,7 @@ const bridge = p => p.evaluate(async () => {
 const WANT = ['Speech', 'LockCard', 'AppUpdate', 'VoskSpeech', 'BackupFolder', 'Nano', 'LocalNotifications'];
 function bridgeOk(tag, b) {
   ok(`${tag}: a ponte do Capacitor está na página (window.Capacitor nativo)`, b.cap && b.native && b.NATIVE, JSON.stringify({ cap: b.cap, native: b.native, NATIVE: b.NATIVE, docStart: b.docStart }));
-  const miss = WANT.filter(n => !b.names.includes(n));
+  const miss = [...WANT, ...(vname() >= 110 ? ['Reminders'] : [])].filter(n => !b.names.includes(n));
   ok(`${tag}: plugins presentes (voz, ecrã bloqueado, atualização, Vosk, pasta das cópias, Nano, notificações)`, !miss.length, miss.length ? 'faltam: ' + miss : b.names.join(', '));
   const bad = Object.entries(b.calls).filter(([k, v]) => !/^ok /.test(v));
   ok(`${tag}: cada plugin responde do lado do Android`, Object.keys(b.calls).length >= 5 && !bad.length, JSON.stringify(b.calls).slice(0, 500));
@@ -498,19 +498,82 @@ const sig = p => p.evaluate(() => { const a = [...recs.values()].filter(r => r.u
     if (!antes) { await page.evaluate(() => { LS.set('me', 'Pai'); me = 'Pai'; /* (reinstalled in part 6 and nobody chosen: closing a sheet asks "Quem está a registar?", on top of the button) */ closeSheet(); tab = 'more'; msub = 'family'; render(true); }); await sleep(800); sh(`pm revoke ${PKG} android.permission.CAMERA`); await sleep(1500); if (!inFront()) launch(); await getPage(); cal = null; await page.evaluate(() => { closeSheet(); tab = 'more'; msub = 'family'; render(true); }); await sleep(800); await tapEl('#view [data-a="qrread"]'); await sleep(3500); const cam = resumed(); peek(shot('ler-qr')); ok('ℹ 7. convite: «Ler QR» faz o Android perguntar pela câmara', /permissioncontroller|packageinstaller/i.test(cam), cam.slice(0, 200), true); sh('input keyevent KEYCODE_BACK'); await sleep(2000); await front(); await getPage(); await page.evaluate(() => closeSheet()); }
   });
 
+  // ---------- 8. os lembretes de medicamentos da 110: tocam à hora certa com a app fechada, e quanto se atrasam ----------
+  // The delay is what the APK itself wrote down (Reminders.java, "log"), read from its file with the app still closed.
+  // The page of this commit may not be published yet: its files go into the cache of the service worker, with no network,
+  // and the app opens by itself from there, as it does on any phone without internet.
+  await part('8. lembretes', async () => {
+    await front(); await getPage(); const tem = (await bridge(page)).names.includes('Reminders'), ha = vname() >= 110;
+    if (!tem) return ok(ha ? '8. lembretes: o APK tem o alarme dos lembretes' : 'ℹ 8. lembretes: este APK é anterior à 110, não toca lembretes', false, String(vname()), !ha);
+    MIN['8. lembretes'] = 18; const PASTA = path.join(__dirname, '../..', PKG.endsWith('.beta') ? 'web-beta' : 'web');
+    // --- what Android has, without waking the app
+    const guardado = () => { const x = sh(`cat /data/user_de/0/${PKG}/shared_prefs/reminders.xml`), le = (n, d) => { const m = new RegExp(`<string name="${n}">([^<]*)</string>`).exec(x); try { return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')) : d; } catch (e) { return d; } }; return { items: le('items', []), log: le('log', []), snooze: le('snooze', {}), shown: le('shown', {}) }; };
+    const visiveis = () => sh('dumpsys notification --noredact', { timeout: 30000 }).split(/\n\s*NotificationRecord\(/).slice(1).filter(b => b.includes('pkg=' + PKG) && /channel=reminders|id=7401/.test(b)), vista = nome => visiveis().find(b => b.includes(nome));
+    const tocou = async (key, ate, de = 0) => { for (;;) { const l = guardado().log.filter(x => x.key === key && x.rang > de).pop(); if (l || Date.now() > ate) return l || null; await sleep(2000); } }, seg = ms => (ms / 1000).toFixed(1) + ' s';
+    const medidas = info.atrasos = {}; const mede = (nome, l, quando) => { const a = l ? l.rang - quando : null; medidas[nome] = l ? seg(a) : 'não tocou'; ok(`8. ${nome}: toca à hora certa (atraso medido: ${medidas[nome]}; limite 60 s)`, l && a >= -1000 && a <= 60000, JSON.stringify(l)); return l; };
+    const fecha = async () => { sh('input keyevent KEYCODE_HOME'); await sleep(2500); sh('am kill ' + PKG); await sleep(1500); let p = sh(`pidof ${PKG}; true`); if (p) { sh('kill -9 ' + p); await sleep(1500); p = sh(`pidof ${PKG}; true`); } return !p; };
+    const novo = async (nome, minutos) => { const r = await page.evaluate(([nome, m]) => { const t = Math.ceil((Date.now() + m * 60000) / 60000) * 60000; document.body.classList.remove('open'); remNew({ type: 'uma', name: nome, dose: '2,5 ml', dt: toLocal(t) }); document.querySelector('#sheet [data-a="remsave"]').click(); const r = list('rem').find(r => r.name === nome); return { t, id: r && r.id, key: r && remKey(r.id, t) }; }, [nome, minutos]); for (let i = 0; i < 15 && !guardado().items.some(x => x.key === r.key); i++) await sleep(1000); return r; };
+    const botao = async (texto, nome) => { const e = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), re = new RegExp('^' + e(texto) + '$', 'i'); sh('cmd statusbar expand-notifications'); await sleep(2500); let b = await uiPw(re, 20000); if (!b) { const t = await uiPw(new RegExp(e(nome)), 20000); if (t) { sh(`input swipe ${t.x} ${t.y} ${t.x} ${t.y + 500} 300`); await sleep(1500); b = await uiPw(re, 20000); } } if (!b) b = find(await uiFrozen('lembrete'), re); peek(shot('lembrete-' + nome.toLowerCase())); if (b) { tap(b); await sleep(2500); } else sh('cmd statusbar collapse'); return !!b; };
+    const tomas = () => page.evaluate(() => list('med').map(r => r.name + '/' + r.by).sort().join());
+    // --- the page of this commit
+    sh('cmd connectivity airplane-mode enable'); sh('svc wifi disable'); sh('svc data disable'); await sleep(4000); const antes = await pagina(page, PASTA);
+    if (antes !== 'igual') {
+      const sw = fs.readFileSync(path.join(PASTA, 'sw.js'), 'utf8'), nomes = JSON.parse('[' + /const ASSETS = \[([^\]]*)\]/.exec(sw)[1].replace(/'/g, '"') + ']').filter(f => f !== './'), tipo = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2' };
+      for (const f of nomes) await page.evaluate(async ([f, b, t]) => { const u = Uint8Array.from(atob(b), c => c.charCodeAt(0)), base = location.origin + location.pathname.replace(/[^/]*$/, ''); for (const k of (await caches.keys()).filter(k => /^afonso-(?:beta-|v)/.test(k))) { const c = await caches.open(k); for (const n of f === 'index.html' ? [f, ''] : [f]) await c.put(base + n, new Response(u, { headers: { 'content-type': t } })); } }, [f, fs.readFileSync(path.join(PASTA, f)).toString('base64'), tipo[f.split('.').pop()] || 'application/octet-stream']);
+    }
+    await page.evaluate(() => localStorage.setItem('btp:lang', '"pt"')); await restart(); const agora = await pagina(page, PASTA); info.pagina8 = antes === 'igual' ? 'a publicada, igual à deste commit' : 'a deste commit, posta na memória da app (a publicada é outra)'; ok('8. (preparação) a página é a deste commit', agora === 'igual', agora + ' · ' + info.pagina8);
+    await page.evaluate(() => { LS.set('me', 'Pai'); me = 'Pai'; LS.set('ver', 9999); LS.set('hideInstall', true); setS({ name: 'Emu', dob: new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10) }, true); document.body.classList.remove('open'); tab = 'home'; render(true); }); cal = null; if (SDK >= 33) sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
+    // --- Android's permission for exact alarms: what it is at first, why the app asks, and where it takes the person
+    const P = (m, a = {}) => page.evaluate(([m, a]) => window.Capacitor.nativePromise('Reminders', m, a), [m, a]), e0 = await P('state'); log('à chegada:', JSON.stringify({ exact: e0.exact, enabled: e0.enabled }));
+    if (SDK >= 31 && e0.exact) { sh(`cmd appops set ${PKG} SCHEDULE_EXACT_ALARM deny`); await sleep(2000); await restart(); }
+    if (SDK >= 31) {
+      const x = await novo('Autorizar', 60); await sleep(2500); const folha = await page.evaluate(() => { const b = document.querySelector('#sheet [data-a="remexact"]'); return document.body.classList.contains('open') && b ? document.querySelector('#sheet').innerText.slice(0, 300) : ''; }); peek(shot('lembrete-autorizar')); ok('8. sem a autorização, a app explica porque a pede', !!folha, folha.replace(/\s+/g, ' '));
+      if (folha) { await tapEl('#sheet [data-a="remexact"]'); await sleep(2500); } const onde = resumed(); peek(shot('lembrete-definicoes')); ok('8. «Autorizar» abre a página do Android «Alarmes e lembretes»', /settings/i.test(onde), onde.slice(0, 200));
+      sh(`cmd appops set ${PKG} SCHEDULE_EXACT_ALARM allow`); await sleep(1500); sh('input keyevent KEYCODE_BACK'); await sleep(1000); await restart(); const e1 = await P('state'); ok('8. autorizado: os alarmes passam a ser à hora certa', e1.exact === true && e1.enabled === true, JSON.stringify({ exact: e1.exact, enabled: e1.enabled })); await page.evaluate(id => put({ ...recs.get(id), x: 1 }), x.id); await sleep(1500);
+    }
+    // --- 1: the app closed
+    const base = await tomas(), a = await novo('Paracetamol', 1.5), fechada = await fecha(), la = mede('app fechada', await tocou(a.key, a.t + 120000), a.t); ok('8. app fechada: estava mesmo fechada, e o aviso está no ecrã com «Dado» e «Daqui a 10 min»', fechada && !!vista('Paracetamol') && ['Dado', 'Daqui a 10 min'].every(t => vista('Paracetamol').includes(t)), JSON.stringify({ fechada, vista: (vista('Paracetamol') || '').slice(0, 200) })); 
+    // --- "In 10 minutes" (it comes back at the end, with the phone already restarted)
+    const mais10 = la && await botao('Daqui a 10 min', 'Paracetamol'), ate10 = guardado().snooze[a.key] || 0; sh('cmd statusbar collapse'); ok('8. «Daqui a 10 min»: o aviso sai do ecrã e fica marcado, sem abrir a app', mais10 && ate10 > Date.now() + 8 * 60000 && !vista('Paracetamol') && !inFront(), JSON.stringify({ mais10, faltam: ate10 && seg(ate10 - Date.now()) }));
+    // --- 2: locked, saving battery and asleep
+    launch(); await sleep(3000); await getPage(); const b = await novo('Ibuprofeno', 2), f2 = await fecha(); sh('dumpsys battery unplug'); sh('settings put global low_power 1'); sh('cmd power set-mode 1'); sh(`am set-standby-bucket ${PKG} rare`); sh('input keyevent KEYCODE_SLEEP'); await sleep(3000); sh('dumpsys deviceidle enable'); const doze = sh('dumpsys deviceidle force-idle deep');
+    const st = { doze, profundo: sh('dumpsys deviceidle get deep'), poupanca: sh('settings get global low_power'), balde: sh(`am get-standby-bucket ${PKG}`), ecra: (/mWakefulness=(\w+)/.exec(sh('dumpsys power | grep mWakefulness=')) || [])[1], fechada: f2 }; log('a dormir:', JSON.stringify(st)); ok('8. (preparação) app fechada, ecrã apagado e bloqueado, poupança de bateria ligada e o telemóvel no sono profundo do Android', f2 && /IDLE/.test(st.profundo) && st.poupanca === '1' && /Asleep|Dozing/.test(st.ecra || ''), JSON.stringify(st));
+    mede('ecrã bloqueado, poupança de bateria e sono profundo', await tocou(b.key, b.t + 120000), b.t); ok('8. ecrã bloqueado: o aviso está lá', !!vista('Ibuprofeno'), '');
+    sh('dumpsys deviceidle unforce'); sh('dumpsys battery reset'); sh('cmd power set-mode 0'); sh('settings put global low_power 0'); sh('input keyevent KEYCODE_WAKEUP'); await sleep(1500); peek(shot('lembrete-bloqueado')); sh('wm dismiss-keyguard'); await sleep(1500);
+    // --- "Given": opens the dose, still to be confirmed
+    const dado = await botao('Dado', 'Ibuprofeno'); await sleep(4000); await getPage(); await sleep(3500); const fo = await page.evaluate(() => ({ aberta: document.body.classList.contains('open'), nome: (document.querySelector('#sheet [name="name"]') || {}).value, dose: (document.querySelector('#sheet [name="dose"]') || {}).value, guardar: !!document.querySelector('#sheet [data-a="save"]') })); peek(shot('lembrete-dado')); ok('8. «Dado», com a app fechada: abre a toma preenchida e por confirmar', dado && fo.aberta && fo.nome === 'Ibuprofeno' && fo.dose === '2,5 ml' && fo.guardar, JSON.stringify(fo)); ok('8. «Dado» não grava nada sozinho, e o aviso fica até se confirmar', await tomas() === base && !!vista('Ibuprofeno'), await tomas());
+    cal = null; await tapEl('#sheet [data-a="save"]'); await sleep(3000); ok('8. depois de «Guardar»: uma só toma, e o aviso sai do ecrã', await tomas() === [base, 'Ibuprofeno/Pai'].filter(Boolean).join() && !vista('Ibuprofeno'), await tomas()); await restart(); await sleep(2500); ok('8. aberta outra vez, a app não volta a perguntar por essa toma', await page.evaluate(() => !document.body.classList.contains('open')), '');
+    // --- with the app open; the dose logged on the other phone arrives (put as the synchronisation leaves it)
+    const c = await novo('Vitamina D', .5); mede('app aberta', await tocou(c.key, c.t + 90000), c.t); const estava = !!vista('Vitamina D'); await page.evaluate(() => { put({ id: newId() + 'm', k: 'med', name: 'Vitamina D', ts: Date.now(), by: 'Mãe' }); }); await sleep(4000); ok('8. o outro já registou: o aviso desaparece', estava && !vista('Vitamina D'), JSON.stringify({ estava }));
+    // --- 3: the phone restarts and nobody unlocks it. The code is made up, and only of this emulator
+    const d = await novo('Antibiótico', 4); await fecha(); const n0 = await (async () => guardado().items.map(x => x.key))(); guardaFalhas(); const pin = sh('locksettings set-pin 1234'); await sleep(1500); const t0 = Date.now(); log('reiniciar', pin); try { adb1(['reboot'], { timeout: 30000 }); } catch (e) { } await sleep(15000); pwDriver = false;
+    let pronto = false; while (!pronto && Date.now() - t0 < 300000) { await sleep(3000); try { pronto = adb1(['shell', 'getprop sys.boot_completed'], { timeout: 10000 }).trim() === '1'; } catch (e) { } } if (!pronto) lost('não voltou depois de reiniciar'); try { adb1(['root'], { timeout: 20000 }); } catch (e) { } await sleep(3000); try { adb1(['wait-for-device'], { timeout: 60000 }); } catch (e) { } const boot = Date.now();
+    const trancado = sh('dumpsys user | grep -m1 -E "State: "'), semApp = !sh(`dumpsys activity activities | grep -m1 ${PKG}/; true`); log(`reiniciou em ${seg(boot - t0)}`, trancado, n0.join()); ok('8. (preparação) o telemóvel reiniciou, e ainda ninguém o desbloqueou nem abriu a app', /RUNNING_LOCKED/.test(trancado) && semApp, trancado + ' · ' + seg(boot - t0));
+    if (boot > d.t) { info.arranque = 'o emulador só voltou depois da hora marcada'; const l = await tocou(d.key, boot + 60000); medidas['telemóvel reiniciado'] = l ? 'tocou ao arrancar' : 'não tocou'; ok('8. telemóvel reiniciado: a hora passou enquanto estava desligado, e toca ao arrancar', !!l, JSON.stringify(l)); } else mede('telemóvel reiniciado, por desbloquear', await tocou(d.key, d.t + 120000), d.t);
+    ok('8. telemóvel reiniciado: o aviso está no ecrã', !!vista('Antibiótico'), ''); mede('«Daqui a 10 min», com o telemóvel reiniciado pelo meio', await tocou(a.key, ate10 + 120000, la ? la.rang : 0), ate10);
+    // --- unlocked again: everything is as it was
+    sh('input keyevent KEYCODE_WAKEUP'); await sleep(1000); peek(shot('lembrete-reiniciado')); sh('input keyevent 82'); await sleep(1500); sh('input text 1234'); sh('input keyevent 66'); await sleep(2500); sh('locksettings clear --old 1234'); await sleep(1500); sh('wm dismiss-keyguard'); sh('svc power stayon true'); try { await device.close(); } catch (e) { } [device] = await require('playwright')._android.devices(); device.setDefaultTimeout(60000); launch(); await sleep(5000); await getPage(120000); await sleep(1500);
+    const fim = await page.evaluate(() => ({ tomas: list('med').length, atrasados: remList().filter(x => x.late).map(x => x.r.name).sort().join(), hoje: document.querySelector('#app, main, body').innerText.includes('Antibiótico') })); peek(shot('lembrete-fim')); ok('8. depois de desbloquear: os dois atrasados estão à vista e nenhuma toma apareceu sozinha', fim.atrasados === 'Antibiótico,Paracetamol' && fim.hoje && fim.tomas === (base ? base.split(',').length : 0) + 2, JSON.stringify(fim));
+    log('ATRASOS', JSON.stringify(medidas));
+  });
+  sh('cmd connectivity airplane-mode disable'); sh('svc wifi enable'); sh('svc data enable');
+
   finish(info, true);
 })().catch(e => { ok('o teste correu até ao fim', false, e && e.stack || e); finish({}); });
 
 // all: every part this Android allows was gone through; cannot: this image does not run the APK at all, nothing was checked
+let falhasAntes = { fatal: '', nativa: '', anr: '' }; // (a restart erases Android's log: what the app did before it is kept here)
+const falhas = () => ({ fatal: sh(`logcat -d -s AndroidRuntime:E | grep -B2 -A14 "Process: ${PKG}" | head -60`), nativa: sh(`logcat -d -b crash | grep -F -A12 -e ">>> ${PKG} <<<" -e "Cmdline: ${PKG}" | head -40`), anr: sh(`logcat -d -s ActivityManager:E | grep -F "ANR in ${PKG}" | head -5`) });
+function guardaFalhas() { falhasAntes = falhas(); }
 function finish(info, all, cannot) {
   try { shot('fim'); } catch (e) { }
-  const fatal = sh(`logcat -d -s AndroidRuntime:E | grep -B2 -A14 "Process: ${PKG}" | head -60`);
+  const F = falhas(), junto = k => [falhasAntes[k], F[k]].filter(Boolean).join('\n'), fatal = junto('fatal');
   ok('logcat: nenhuma falha fatal da app durante o teste', !fatal, fatal || 'nenhuma');
   // a crash in native code (libvosk.so) does not reach AndroidRuntime: Android writes it in the crash buffer
-  const nativa = sh(`logcat -d -b crash | grep -F -A12 -e ">>> ${PKG} <<<" -e "Cmdline: ${PKG}" | head -40`);
+  const nativa = junto('nativa');
   ok('logcat: nenhuma falha nativa da app durante o teste', !nativa, nativa || 'nenhuma');
   // «a app não responde»: said, but it does not block by itself, because a slow emulator is enough to cause it
-  const anr = sh(`logcat -d -s ActivityManager:E | grep -F "ANR in ${PKG}" | head -5`); if (anr) { console.log('::warning title=Emulador::A app deixou de responder durante algum tempo (ANR): ver o registo'); ok('ℹ logcat: a app respondeu sempre (sem ANR)', false, anr, true); }
+  const anr = junto('anr'); if (anr) { console.log('::warning title=Emulador::A app deixou de responder durante algum tempo (ANR): ver o registo'); ok('ℹ logcat: a app respondeu sempre (sem ANR)', false, anr, true); }
   try { fs.writeFileSync(path.join(OUT, 'logcat.txt'), adb(['logcat', '-d', '-v', 'time'], { timeout: 60000 }).split('\n').filter(l => /Capacitor|BridgeAtStart|AndroidRuntime|chromium|afonso|LockCard|DocumentsUI|DEBUG|libc|ANR in/i.test(l)).slice(-4000).join('\n')); } catch (e) { }
   const falta = all === true ? PARTS.filter(p => !went.includes(p)) : []; if (falta.length) { ok('o teste passou por todas as partes', false, 'faltam: ' + falta.join(', ')); all = false; }
   const curtas = all === true ? Object.keys(MIN).filter(p => (did[p] || 0) < MIN[p]) : []; if (curtas.length) { ok('cada parte fez as suas verificações', false, curtas.map(p => `${p}: ${did[p] || 0} de ${MIN[p]}`).join(', ')); all = false; }
