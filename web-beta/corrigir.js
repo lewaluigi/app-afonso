@@ -691,6 +691,7 @@ function scOpen(text, voice) {
   let q = null; try { q = scRead(text); } catch (e) { return false; }
   if (!q) { let X = null; try { if (!(typeof nluParse === 'function' && nluParse(String(text), null, { vocab: {} }).intent === 'alarm')) X = scTalk(text, Date.now()); } catch (e) { } if (!X || novo && !X.later || !X.later && scNew(text)) return false; if (!X.q) { scTalkOpen(text, voice, X); return true; } if (!scDirect) { scTalkOpen(text, voice, { list: scList(X.q, X.H, text, Date.now()) }); return true; } SC = { q: X.q, voice, H: X.H.slice(0, 4), i: X.H.length > 1 ? -1 : 0, text: String(text) }; scSheet(); return true; }
   if (novo) return false;
+  if (!q.strong && !q.del && !q.bare && !(/\d/.test(lgNorm(vozFix(String(q.x || ''), LANG))) && /\d/.test(lgNorm(vozFix(String(q.old || ''), LANG))) && !/(?<![a-z])(?:ai|ah|oh|ups|oops|espera|peraii?|wait|hang on|enganei-me|me enganei|uy|ay|attends|que digo|minto)(?![a-z])/.test(lgFlatS(String(text)))) && scNew(text)) return false; // ("80, ai não, 70" and "não larga do peito" are told now; "foi 90, não 70" may be one in the diary)
   // a question, or a sign of alarm, goes where it always went ("mandou-me corrigir", "não respira" are never corrections)
   if (lgIsQuestion(text) || /\b(como|porque|how|why|por que|pourquoi|comment)\b/.test(lgNorm(text))) return false;
   // (the fever itself is a value that can be corrected: "afinal tem 37,8 de febre"; what else is said with it still counts)

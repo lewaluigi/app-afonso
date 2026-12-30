@@ -2220,6 +2220,12 @@ function lgTox(text, how) {
 }
 function lgSubmit(text, voice) { try { lgSubmit1(text, voice); } catch (e) { lgBroke(text, e); throw e; } }
 function lgTalk(text) { try { lgTalk1(text); } catch (e) { lgBroke(text, e); throw e; } }
+// "ontem, quando o pai veio às 19, tinha feito cocó": it has the words of a question, and tells a whole record with its figures. Never when it is about a danger
+function lgTold(text) {
+  if (/\?\s*$/.test(text) || typeof piWhole !== 'function' || !/\d/.test(lgNorm(typeof vozFix === 'function' ? vozFix(text, LANG) : text))) return false;
+  if (/^(?:e |and |y |et )?(?:quand|quant|a que|que horas|qual|quais|como|porque|sera|posso|devo|how|when|what|which|why|did|does|has|is|was|can|should|cuand|cuant|cual|que hora|cada|combien|quel|comment|pourquoi|est-ce|est ce|foi |ja |ha quanto)/.test(lgNorm(text))) return false;
+  const A = typeof nluParse === 'function' ? nluParse(text, null, { vocab: {} }) : null; return !(A && A.intent === 'alarm') && piWhole(text);
+}
 function lgSubmit1(text, voice) {
   text = String(text || '').trim(); if (!text || lgHalf(text)) return;
   if (lgTox(text, { voice })) return;
@@ -2227,7 +2233,7 @@ function lgSubmit1(text, voice) {
   if (typeof vaText === 'function' && !(text = vaText(text, { voice }))) return; // "põe um timer para o peito": done at once; what else is said goes on (vozacoes.js)
   if (typeof vaOrders === 'function' && vaOrders(text, { voice })) return; // "abre o diário", "muda a cor para verde": what a tap would do, and then the rest
   if (typeof scOpen === 'function' && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
-  const to = lgToxPass ? 'log' : lgRoute(text);
+  let to = lgToxPass ? 'log' : lgRoute(text); if (to !== 'log' && lgTold(text)) to = 'log';
   if (to === 'ask') return askOpen(text); // (the assistant reads 300 letters; the notice about medicines reads them all)
   if (to === 'askold') { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); if (/mdmiss/.test(mdCard(text))) { lgBegin(text, voice); lgDraft = []; lgW = null; mdGate(); } return; }
   if (!me || VIEWER()) return;
@@ -2235,7 +2241,7 @@ function lgSubmit1(text, voice) {
   const heard = text, fx = voice ? typeof lrnFix === 'function' ? lrnFix(text) : typeof frFix === 'function' ? frFix(text) : null : null; if (fx) text = fx.text;
   lgBegin(text, voice); lgRepaired(heard, fx); if (voice) { lgCtx.shown = text; lgCtx.lrnMade = fx ? fx.fixes.filter(f => f.learned) : []; }
   if (typeof VT !== 'undefined' && VT && VT.did.length) VT.with = lgCtx;
-  let plan = lgPlanCopy(text); if (typeof scAfter === 'function') try { plan = scAfter(text, plan, Date.now()); } catch (e) { }
+  let plan = lgPlanCopy(text); if (typeof scAfter === 'function' && !(plan.recs.length && !plan.recs.some(r => r.k === 'med' || r._unk) && typeof scNew === 'function' && scNew(text))) try { plan = scAfter(text, plan, Date.now()); } catch (e) { }
   lgCtx.nlu = lgSnap(plan.recs);
   // unsure or a detail missing: Gemini Nano on the phone, when there is one (at most 2.5 s, then the rules alone)
   if (typeof NANO_ON === 'function' && NANO_ON() && nanoWanted(plan, text)) return lgNano(text, plan);
@@ -2376,17 +2382,22 @@ function lgwPending() {
 // an error between one question and the next: the sentence goes back to the box, as in lgSubmit
 function lgwNext() { if (!lgW) return; if (lgW.n > 0) lgwTry(lgwNext1); else lgwNext1(); }
 function lgwTry(fn) { const C = lgCtx; try { fn(); } catch (e) { document.body.classList.remove('open'); lgW = null; lgBroke(C && (C.shown || C.heard || C.text), e); throw e; } }
+// "bebeu trinta", "mamou 60": with no unit and no bottle said, it may be minutes: that is asked
+const lgBottleSaid = () => { const R = typeof piRx === 'function' ? piRx(piLc()) : null, t = ' ' + lgNorm(lgCtx.text).replace(/[^a-z0-9]+/g, ' ') + ' '; return !R || piHas(R.bottle, t) || piHas(R.bm, t) || piHas(R.fo, t) || piHas(R.milk, t) || /(?<![a-z])(?:ml|mls|mil|mililitros?|mill?ilit\w+|oz|oncas?|onzas?|onces?|ounces?|suplement\w*|supplement)(?![a-z])|\dml/.test(t); };
+const lgSoft = a => { const r = lgDraft[a.i]; return !!r && (a.f === 'milk' && r.ml > 0 && lgBottleSaid() || a.f === 'side' && r.end > r.ts || a.f === 'min' && r.k === 'feed' && !!r.s1 || a.f === 'when' && !!r._hq && (r._hq.why === 'end' || r._hq.why === 'start')); };
 function lgwNext1() {
   if (!lgW) return;
   if (micCur) { micLast = null; micCur.stop('resposta tocada'); } // an answer was tapped: stop listening for the previous question
   const pend = lgwPending();
   if (!pend.length || lgW.n >= LGW_MAX) { lgW = null; return lgSheet(); }
+  // what the sentence did not say and does not stop it from being saved goes on the confirmation, one tap each, and not one question after another (111)
+  if (lgCtx && !lgCtx.talk && !lgHands() && pend.every(lgSoft)) { lgCtx.tq = { asks: pend, seen: new Set(), n: 0 }; lgW = null; return lgSheet(); }
   const a = lgwGroup(pend, lgW.split)[0]; lgW.cur = a; for (const x of a.group || [a]) lgW.seen.add(lgwKey(x)); lgW.n++;
   const total = Math.min(LGW_MAX, lgW.n + pend.length - (a.group ? a.group.length : 1)), r = lgDraft[a.i];
   const q = lgwQ(a), opts = lgwLikely(a), free = a.f === 'food' || a.f === 'dose';
   const ctx = a.group ? '' : lgDraft.length > 1 || a.f === 'pick' || a.f === 'kind' ? lgLine(r) : '';
   openSheet(`<h3>${esc(q)}<button class="btn sm" data-a="close">Cancelar</button></h3>
-    ${ctx ? `<p class="mute lgwctx" style="margin-top:0" data-t>${esc(ctx)}</p>` : ''}
+    ${lgFever()}${ctx ? `<p class="mute lgwctx" style="margin-top:0" data-t>${esc(ctx)}</p>` : ''}
     <div class="row lgwopts">${opts.map(([v, l]) => `<button class="btn" data-a="lgwans" data-v="${esc(String(v))}">${esc(l)}</button>`).join('')}</div>
     ${a.group ? `<button class="btn sm" style="margin-top:.5rem" data-a="lgwsplit">Escolher em separado</button>` : ''}
     ${free ? `<input type="text" id="lgwtext" maxlength="80" autocomplete="off" placeholder="${a.f === 'dose' ? 'Outra dose' : 'Escreve o que comeu'}" style="width:100%;margin-top:.6rem">` : ''}
@@ -2570,7 +2581,7 @@ function lgSheet() {
   if (!lgDraft.length && lgCtx && mdMissing().length) { mdGate(); return; } // no record at all, but a medicine was named
   if (!lgDraft.length) { document.body.classList.remove('open'); if (lgCtx && lgCtx.text) toast('Não percebi nenhum registo'); return; }
   // "Não percebi: …": a part of what was said that is not a record for sure; never saved unless turned into one
-  const t = lgCtx && lgCtx.text || '', n = lgDraft.filter(r => !r._unk).length, talk = !!(lgCtx && lgCtx.talk), tq = talk ? lgTalkAsks() : [];
+  const t = lgCtx && lgCtx.text || '', n = lgDraft.filter(r => !r._unk).length, talk = !!(lgCtx && lgCtx.talk), tq = talk || lgCtx && lgCtx.tq ? lgTalkAsks() : [];
   const row = (r, i) => { if (r._unk) return `<div class="lgrow lgunk${lgHue(r)}" style="--c:var(--note)"><span class="d">${ic('note')}</span><div class="b"><b data-notr>${esc(tx('Não percebi: «{a}»', { a: r.text }))}</b><span>${lgDayLabel(r.ts)}</span></div><button class="btn sm" data-a="lgunk" data-v="${i}">Registar</button><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`;
     const [a, b] = lgNoStart(r) ? [tr('Acordou'), ''] : describe(r.k === 'med' ? mdShow(r) : r), hq = [r._dq ? tr('Falta a dose. Confirma antes de guardar') : '', r._hq ? tx(LG_WHY[r._hq.why] || LG_WHY.nonum, { a: r._hq.why === 'nonum' ? tr('agora') : hm(r._upd ? r.end : r.ts) }) : '', r._hv ? (r._hv.f === 'nano' ? tr('Só a compreensão avançada encontrou este registo: confirma') : r._hv.f === 'pick' ? tr('As duas leituras não concordam: confirma') : r._hv.f === 'dup' ? tr('Pode ser o mesmo registo que o outro a amarelo: se for, apaga um') : r._hv.f === 'which' ? tr('Este valor é de qual registo? Confirma') : r._hv.f === 'med' ? tr('Isto pode ser um medicamento, e não leite: confirma') : r._hv.f === 'alt' ? tr('Pode ser mais um registo: se não for, apaga') : r._hv.f === 'word' ? '' : tx('Valor deduzido do que ouvi: confirma {a}', { a: r._hv.f === 'each' ? tx('{a} minutos cada', { a: r._hv.v }) : r._hv.v + ' ml' })) : '', typeof msNote === 'function' ? msNote(r) : ''].filter(Boolean).join(' · ');
     return `<div class="lgrow${r._hq ? ' lghq' : hq ? ' lghv' : ''}${lgHue(r)}" style="--c:var(--${r.k === 'growth' ? 'nappy' : r.k})"><span class="d">${r.k === 'growth' ? ic('growth') : icR(r)}</span><button class="b" data-a="lgedit" data-v="${i}" aria-label="Corrigir"><b data-t>${esc(r._upd ? tr('Acordou') : a)}</b>${b ? `<span data-t>${esc(b)}</span>` : ''}<span>${lgDayLabel(r._upd ? r.end : r.ts)}</span>${hq ? `<small class="lgwhy">${esc(hq)}</small>` : ''}</button><input type="time" data-lgt="${i}" value="${hm(r._upd ? r.end : r.ts)}" aria-label="Hora"><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`; };

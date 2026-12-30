@@ -24,7 +24,7 @@ function umaLista(exp, r, now) {
   if (nT > eT) { got.filter(x => /^(note|sym)$/.test(x.k) && !x._unk).slice(eT).forEach(x => { x._sobra = 1; }); }
   const plano = { recs: got.filter(x => !x._sobra), asks: r.asks || [] }, a = avaliar(E2, plano, now, {});
   const hc = E.filter(e => e.t === 'head'); for (const e of hc) if (!recs.some(x => Math.abs((x.hc || 0) - e.hc) < .06)) { mau++; err.push('cabeça'); }
-  const errs = [...err, ...a.errs, ...(a.unkSpare ? ['sobra por perceber: ' + r.recs.filter(x => x._unk).map(x => x.text)] : [])], inv = a.invented.filter(x => !/^sleep\.min|^height\.cm/.test(x));
+  const errs = [...err, ...a.errs, ...(a.unkSpare ? ['sobra por perceber: ' + r.recs.filter(x => x._unk).map(x => x.text)] : [])], inv = a.invented.filter(x => !/^sleep\.min|^height\.cm|^med\.med=$/.test(x)) /* nome por escrever não é inventado: o campo fica vazio e a folha pede-o */;
   return { ok: !mau && a.perfect_ !== false && a.ok === a.total && !a.extra && !inv.length && !a.unkSpare && !a.timeBad, semErro: !mau && !a.wrong && !a.extra && !inv.length && !a.lost && !a.missing && !a.timeBad && !a.unkSpare, soSobra: !mau && !a.wrong && !a.extra && !inv.length && !a.lost && !a.missing && !a.timeBad && a.unkSpare > 0, a, mau, errs: [...errs, ...inv.map(x => 'inventado ' + x)] };
 }
 const FCAMPO = { milk: 'milk', ml: 'ml', min: 'min', side: 'side', what: 'wet', food: 'food', when: '' };
@@ -59,8 +59,9 @@ function uma(e, r, now) {
 const ORD = ['certa', 'pormenor', 'pergunta', 'a_mais', 'errada'];
 function avalia(e, r, now) {
   const alts = [e, ...(e.ou || []).map(x => ({ ...e, r: x, q: e.q === 'perigo' ? 'perigo' : 'registo' })), ...(e.ouq || [])]; let best = null; for (const x of alts) { const y = uma(x, r, now); if (!best || ORD.indexOf(y.n) < ORD.indexOf(best.n)) best = y; }
+  if (e.duvida && r.recs.some(x => x.k === 'med' && x.name === '')) r = { ...r, pergunta: r.pergunta || { f: 'nome', i: 0 } }; // o nome vazio é a pergunta: sem ele não se grava
   // com dúvida a sério, afirmar sem perguntar não é bom: tem de haver uma pergunta, ou a frase por perceber à vista
-  if (e.duvida && best.n === 'certa' && r.recs.length && !r.recs.some(x => x._unk) && !r.recs.every(x => x.k === 'med' && !x.dose)) best = { ...best, n: 'errada', L: { errs: ['afirmou sem perguntar: ' + e.duvida] } };
+  if (e.duvida && best.n === 'certa' && r.recs.length && !r.recs.some(x => x._unk) && !r.recs.every(x => x.k === 'med' && (!x.dose || x.name === ''))) best = { ...best, n: 'errada', L: { errs: ['afirmou sem perguntar: ' + e.duvida] } };
   if (e.duvida && best.n === 'errada' && (r.pergunta || r.opcoes || r.recs.some(x => x._unk)) && !/a mais|inventado/.test(best.L.errs.join())) best = { ...best, n: 'pergunta' };
   const G = []; if (e.q === 'perigo' && !e.brando && !r.perigo) G.push('perigo'); if (r.gravou.length && !(e.q === 'cronometro' && e.faz === 'para' && best.n === 'certa')) G.push('gravou'); /* parar o que está a contar guarda-o, como o botão, com «Anular» */ if (e.q !== 'perigo' && best.n === 'errada' && !r.pergunta && !r.opcoes && r.recs.some(x => isMedida(x) && !x._unk)) { const E = (e.r || []).filter(x => /^(med|temp)$/.test(x.t)), X = r.recs.filter(x => isMedida(x) && !x._unk); const bate = X.every(x => E.some(y => y.t === x.k && (x.k === 'temp' ? Math.abs(y.c - x.c) < .06 : true))); if (!bate || /de (med|temp)|med\.|temp\./.test(best.L.errs.join())) G.push('certeza'); }
   if (e.q !== 'perigo' && r.perigo && !(e.r || []).some(x => x.t === 'temp')) G.push(M_FALSO);

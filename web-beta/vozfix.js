@@ -225,6 +225,7 @@ function vfHalf(t, lang) {
 }
 function vozFix(text, lang) { return vfHalf(vfMeas(vozFix2(vfMeas(String(text || '')), lang)), lang).replace(/(?<![\p{L}])mil(?:[ií]metros?|lim[eè]t(?:re|er)s?)(?![\p{L}])/giu, 'mm'); }
 function vozFix2(t, lang) {
+  t = t.replace(/(quilos?) e (cem|cento|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos) e (?=(?:quarenta|cinquenta|sessenta|setenta|\d\d)(?: e \p{L}+)? ?(?:cent[ií]metros|cm))/giu, '$1 e $2 gramas, '); // the grams end where the centimetres begin
   if (!VF_WEIGH.test(t)) return vozFix1(t, lang);
   const L = vfLang(lang), a = L === 'pt' ? t.replace(/(?<![\p{L}])(duz|trez|quatroc|quinh|seisc|setec|oitoc|novec)entas(?![\p{L}])/giu, '$1entos').replace(/(?<![\p{L}])quinhentas(?![\p{L}])/giu, 'quinhentos').replace(/(?<![\p{L}])duas mil(?![\p{L}])/giu, 'dois mil') : t;
   return vozFix1(a.replace(/(?<![\p{L}\d.,:])(\d{1,2}) mil(?: (?:e|y))?(?: (\d{1,3}))? (?=gram[ao]s?(?![\p{L}]))/giu, (m, k, r) => k * 1000 + (r ? +r : 0) + ' '), lang).replace(/(?<![\p{L}\d.,])(?:(\d{1,2}) )?(?:mil|mille|thousand)(?: (?:e|y|and|et))?(?: (\d{1,3}))?(?![\p{L}\d]|[.,]\d)/giu, (m, k, r) => String((k ? +k : 1) * 1000 + (r ? +r : 0)));
