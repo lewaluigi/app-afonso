@@ -506,7 +506,7 @@ function mdOpen(i) {
   const n = T.indexOf(r) + 1, hh = h => `${String(h.h).padStart(2, '0')}:${String(h.m).padStart(2, '0')}`;
   openSheet(`<h3>${T.length > 1 ? tx('Confirma a toma {a} de {b}', { a: n, b: T.length }) : 'Confirma a toma'}<button class="btn sm" data-a="mdback">Voltar</button></h3>
     ${twin ? `<div class="card mdtwin" role="alert"><b data-notr>${esc(tx('Já há uma toma de {a} às {b}.', { a: twin.name, b: hm(twin.ts) }) + (twin.dose ? ` (${twin.dose})` : ''))}</b><p>É outra toma ou é a mesma?</p></div>` : ''}
-    <label class="mdf">Medicamento<input id="mdname" class="mdin" type="text" maxlength="80" autocomplete="off" value="${esc(name)}" placeholder="Escreve o nome" data-notr></label>${remLastBox()}${name && !r._mdin && r._mdman2 !== r.name && mdOther(name) ? `<p class="mdwarn">Este nome não está assim na frase. Confirma-o.</p>` : ''}
+    <label class="mdf">Medicamento<input id="mdname" class="mdin" type="text" maxlength="80" autocomplete="off" value="${esc(name)}" placeholder="Escreve o nome" data-notr></label>${typeof remLastBox === 'function' ? remLastBox() : ''}${name && !r._mdin && r._mdman2 !== r.name && mdOther(name) ? `<p class="mdwarn">Este nome não está assim na frase. Confirma-o.</p>` : ''}
     <label class="mdf${dose || none ? '' : ' mdlack'}">Dose<input id="mddose" class="mdin" type="text" maxlength="60" autocomplete="off" value="${esc(dose)}" placeholder="Escreve a dose" data-notr></label>
     ${dose || none ? '' : `<p class="mdwarn">${heard || r._mdx ? 'Escolhe a dose que foi dada.' : 'A dose não ficou clara. Escreve a que foi dada.'}</p>`}
     <div class="row lgwopts mdpick">${heard || r._mdx ? [heard, r._mdx].filter((x, j, a) => x && a.indexOf(x) === j).map(x => `<button class="btn${dose === x ? ' pri' : ''}" data-a="mdheard" data-v="${esc(x)}" aria-pressed="${dose === x}" data-notr>${esc(tx('Ouvi: {a}', { a: x }))}</button>`).join('') + `<button class="btn" data-a="mdother">Outra dose</button>` : ''}<button class="btn${none ? ' pri' : ''}" data-a="mdnodose" aria-pressed="${none}">Não sei a dose</button></div>
@@ -515,7 +515,7 @@ function mdOpen(i) {
     ${more ? `<p class="mdwarn" data-notr>${esc([left.length ? tx('Na frase há outra hora: {a}.', { a: left.map(hh).join(', ') }) : '', leftQ.length > T.filter(x => !x.dose).length && !R.no ? tx('Na frase há outra quantidade: {a}.', { a: leftQ.map(q => q.s).join(', ') }) : '', R.many || R.more ? tr('Na frase há mais do que uma vez.') : ''].filter(Boolean).join(' '))} ${esc(tr('Se houve outra toma, toca em «Mais uma toma».'))}</p><button class="btn sm" data-a="mdmore">Mais uma toma</button>` : ''}
     <p class="mdsaid" data-notr>«${esc(mdQuote(r))}»</p>
     <div class="row savebar mdbar"><button class="btn mdb" data-a="mddrop">${twin ? 'É a mesma' : 'Não foi dada'}</button><button class="btn${R.no ? '' : ' pri'} mdb" data-a="mdok" data-v="${twin ? esc(twin.id || 'x') : ''}">${twin ? 'É outra, confirmar' : 'Confirmar toma'}</button></div>`);
-  remLastFill(); mdHands(r, twin);
+  if (typeof remLastFill === 'function') remLastFill(); mdHands(r, twin);
 }
 // hands-free: the name and the hour are read aloud, never a dose. The dose is chosen on the screen, so no "sim" saves a medicine
 function mdHands(r, twin) {
