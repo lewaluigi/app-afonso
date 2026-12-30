@@ -115,7 +115,7 @@ const svqGet = () => svArr(LS.get('svq', []));
 function svAside(b, raw) { const k = LS.pre + 'q:' + b + ':' + svHash(raw); try { if (localStorage.getItem(k) == null && !svqGet().includes(k)) { localStorage.setItem(k, raw); SV.fresh = true; } return true; } catch (e) { SV.lock.add(b); SV.held = [...(SV.held || []), [k, raw]]; return false; } }
 // every month there is, also those the list lost; each with the records it has
 function svBoot() {
-  const pre = LS.pre, out = new Map(); let raw = null, keys = [], listed = []; try { raw = localStorage.getItem(pre + 'buckets'); keys = Object.keys(localStorage).filter(k => k.startsWith(pre + 'b:')).map(k => k.slice(pre.length + 2)); } catch (e) { return out; }
+  const pre = LS.pre, out = new Map(); let raw = null, keys = [], listed = []; try { raw = localStorage.getItem(pre + 'buckets'); keys = Object.keys(localStorage).filter(k => k.startsWith(pre + 'b:')).map(k => k.slice(pre.length + 2)); if (localStorage.getItem(pre + 'rem') != null) keys.push('rem'); } catch (e) { return out; }
   try { const l = JSON.parse(raw); if (Array.isArray(l)) listed = l.filter(b => typeof b === 'string'); } catch (e) { }
   SV.bad = []; SV.miss = []; SV.rej = 0; SV.rejB = []; SV.got = 0;
   for (const b of new Set([...listed, ...keys])) {
@@ -125,7 +125,7 @@ function svBoot() {
     else { const no = l.filter(r => !clean(r && typeof r === 'object' ? { ...r } : r)); if (no.length && !VIEWER()) { SV.fresh = false; if (!svAside(b, JSON.stringify(no)) || SV.fresh) { SV.rej += no.length; SV.rejB.push(b); } } } // (said once: they stay set aside)
     out.set(b, l);
   }
-  if (raw != null && !listed.length && keys.length || listed.length < out.size) try { localStorage.setItem(pre + 'buckets', JSON.stringify([...out.keys()])); } catch (e) { }
+  { const l = [...out.keys()].filter(b => b !== 'rem'); if (raw != null && !listed.length && l.length || listed.length < l.length) try { localStorage.setItem(pre + 'buckets', JSON.stringify(l)); } catch (e) { } } // ('rem' is never in the list)
   if (SV.bad.length || SV.miss.length) { if (syncCfg) { LS.set('cfull', 0); if (!syncCfg.cloud) LS.set('shas', {}), shas = {}; } } // in a family: everything is asked for again
   if (SV.bad.length || SV.rej) { const o = LS.get('svBad', null) || {}; LS.set('svBad', { at: Date.now(), b: [...new Set([...svArr(o.b), ...SV.bad, ...SV.rejB])], got: SV.bad.length ? SV.got : o.got, rej: (o.rej || 0) + SV.rej, cut: !!(o.cut || SV.bad.length) }); }
   // a new version: the data as the version before left it, taken before this one writes anything
@@ -301,7 +301,7 @@ function svAfter(id, list) {
 // a baby removed from this phone: its last state stays 30 days in "Recuperar dados", marked as removed
 // Gives { ok } only when the copy is written and read back. raw: what it was made of, so that what another window with this
 // baby open wrote after it gets a copy of its own when the baby is erased (svGoneLast).
-const svGoneRaw = pre => { try { return Object.keys(localStorage).filter(k => k.startsWith(pre + 'b:')).sort().map(k => localStorage.getItem(k)); } catch (e) { return []; } };
+const svGoneRaw = pre => { try { return Object.keys(localStorage).filter(k => k.startsWith(pre + 'b:') || k === pre + 'rem').sort().map(k => localStorage.getItem(k)); } catch (e) { return []; } };
 const svGoneRecs = raw => raw.flatMap(s => { let a = null; try { a = JSON.parse(s); } catch (e) { } return (Array.isArray(a) ? a : svRescue(s || '')).filter(r => r && typeof r === 'object'); });
 async function svGone(pre) {
   const viewer = (() => { try { return JSON.parse(localStorage.getItem(pre + 'viewer')) === true; } catch (e) { return false; } })(); if (viewer) return { ok: true };
@@ -317,7 +317,7 @@ const svGoneEnd = (pre, key, id) => svQueue(async () => {
 }).catch(() => { });
 const svWipe = pre => (jrWipe(pre), svQueue(async () => svDrop((await svMetas()).filter(m => m.pre === pre).map(m => m.key))).catch(() => { }));
 // what is really written on the phone, read again from it
-const svDisk = () => LS.get('buckets', []).flatMap(b => LS.get('b:' + b, [])).filter(svLive);
+const svDisk = () => bList().flatMap(b => LS.get(bKey(b), [])).filter(svLive);
 const svDel = () => [...recs.values()].filter(r => r.x && r.id !== 'settings' && (r.u || 0) > Date.now() - SV_TRASH && !(r.vt && r.vt['!'])).sort((a, b) => b.u - a.u);
 async function svSheet() {
   let l = [], err = false; try { l = await svMetas(); } catch (e) { err = true; }
@@ -349,13 +349,13 @@ function svPut(arr, baby) {
   if (own && (own === LS.get('bkBaby', '') && bkHasData() || bkBabyIds().includes(own))) return toast('Esse bebé já está neste telemóvel. Abre-o e recupera aí.');
   const sv = baby && /^[0-9a-f]{16}$/.test(baby.sv) ? baby.sv : ''; if (sv && profIds().some(p => svLs(LS_BASE + p + ':', 'svId') === sv)) return toast('Esse bebé já está neste telemóvel. Abre-o e recupera aí.');
   const id = profFree(); if (!id) return toast(profIds().length >= 6 ? 'Este telemóvel já tem 6 bebés' : 'Reinicia a app e tenta outra vez'); const pre = LS_BASE + id + ':', by = new Map();
-  for (const r0 of arr) { const r = clean(JSON.parse(JSON.stringify(r0 || null))); if (r) { const b = bucketOf(r), m = by.get(b) || new Map(); if (!m.has(r.id) || (m.get(r.id).u || 0) < (r.u || 0)) m.set(r.id, r); by.set(b, m); } }
+  for (const r0 of remUnpack(arr)) { const r = clean(JSON.parse(JSON.stringify(r0 || null))); if (r) { const b = bucketOf(r), m = by.get(b) || new Map(); if (!m.has(r.id) || (m.get(r.id).u || 0) < (r.u || 0)) m.set(r.id, r); by.set(b, m); } }
   if (!by.size) return toast('Esta cópia não tem registos');
   if (typeof profStart !== 'function') return toast('Reinicia a app e tenta outra vez'); // (half an update)
   profStart(pre, sv); try {
-    for (const [b, m] of by) localStorage.setItem(pre + 'b:' + b, JSON.stringify([...m.values()].sort((a, c) => a.id < c.id ? -1 : 1)));
+    for (const [b, m] of by) localStorage.setItem(pre + bKey(b), JSON.stringify([...m.values()].sort((a, c) => a.id < c.id ? -1 : 1)));
     for (const k of ['country', 'theme', 'size', 'ver', 'me']) { const v = localStorage.getItem(LS_PRE + k); if (v != null) localStorage.setItem(pre + k, v); }
-    if (own) localStorage.setItem(pre + 'bkBaby', JSON.stringify(own)); localStorage.setItem(pre + 'buckets', JSON.stringify([...by.keys()]));
+    if (own) localStorage.setItem(pre + 'bkBaby', JSON.stringify(own)); localStorage.setItem(pre + 'buckets', JSON.stringify([...by.keys()].filter(b => b !== 'rem')));
   } catch (e) { profWipe(id); return openSheet(`<h3>${tr('Recuperar dados')}<button class="btn sm" data-a="svback">${tr('Fechar')}</button></h3>${bkFullHtml()}`); }
   jrMark(pre); profSave([...profIds(), id]); jrWipe(pre, 1, sv).then(() => profGo(id));
 }

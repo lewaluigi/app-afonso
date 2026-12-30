@@ -40,7 +40,7 @@ function dif(A, B, sem = []) {
   for (const [i, r] of a) if (b.has(i)) for (const k of new Set([...Object.keys(r), ...Object.keys(b.get(i))])) if (!sem.includes(k) && J(r[k]) !== J(b.get(i)[k])) d.mudou.push([i, k, r[k], b.get(i)[k]]);
   d.nada = !d.faltam.length && !d.aMais.length && !d.dobro && !d.mudou.length; d.mudou = d.mudou.slice(0, 5); d.faltam = d.faltam.slice(0, 5); d.aMais = d.aMais.slice(0, 5); return d;
 }
-const mem = p => p.evaluate(() => [...recs.values()].map(r => JSON.parse(JSON.stringify(r)))), disco = p => p.evaluate(() => JSON.parse(localStorage.getItem(LS.pre + 'buckets') || '[]').flatMap(b => JSON.parse(localStorage.getItem(LS.pre + 'b:' + b) || '[]')));
+const mem = p => p.evaluate(() => [...recs.values()].map(r => JSON.parse(JSON.stringify(r)))), disco = p => p.evaluate(() => JSON.parse(localStorage.getItem(LS.pre + 'buckets') || '[]').map(b => 'b:' + b).concat('rem').flatMap(k => JSON.parse(localStorage.getItem(LS.pre + k) || '[]')));
 const get = (p, id) => p.evaluate(id => recs.get(id) ? JSON.parse(JSON.stringify(recs.get(id))) : null, id);
 const texto = p => p.evaluate(() => [document.querySelector('#view'), document.body.classList.contains('open') ? document.querySelector('#sheet') : null, document.querySelector('#toast.on')].filter(Boolean).map(e => e.innerText).join('\n').replace(/[\u2060\u200b]/g, ''));
 

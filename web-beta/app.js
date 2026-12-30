@@ -149,7 +149,7 @@ if (!(typeof me === 'string' && me.length > 0 && me.length <= 20 && me !== 'Visi
 let cache = {};
 const newId = () => Date.now().toString(36).padStart(9, '0') + Math.random().toString(36).slice(2, 6);
 function bucketOf(r) {
-  if (r.k === 'mile') return 'miles';
+  if (r.k === 'mile') return 'miles'; if (r.k === 'rem') return 'rem';
   if (!EVENT_KINDS.includes(r.k)) return 'core';
   const d = new Date(parseInt(String(r.id).slice(0, 9), 36) || 0);
   return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1);
@@ -168,7 +168,8 @@ if (undoCh) undoCh.onmessage = e => {
   for (const [id] of undone) { const r = recs.get(id); if (wasUndone(r)) { recs.delete(id); bs.add(bucketOf(r)); } }
   if (!bs.size) return; cache = {}; bs.forEach(b => { onDisk.delete(b); persist(b); }); render(); // (what was there before the copy comes back from the disk)
 };
-const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + 'b:' + b); } catch (e) { return null; } };
+const bKey = b => b === 'rem' ? 'rem' : 'b:' + b, bList = () => [...new Set([...LS.get('buckets', []), 'rem'])]; // where each group is kept; the reminders (110) are out of the way of the versions that do not know them (lembretes.js)
+const onDisk = new Map(), rawOf = b => { try { return localStorage.getItem(LS.pre + bKey(b)); } catch (e) { return null; } };
 function diskIn(b, sent) { // sent: what another window says it wrote, which may already be gone from the disk
   if (winOld()) return false; // (what is on the disk is of another baby)
   const raw = sent == null ? rawOf(b) : sent; if (raw == null || raw === onDisk.get(b)) return false; if (sent == null) onDisk.set(b, raw);
@@ -193,12 +194,12 @@ addEventListener('storage', e => {
   if (winOld() && !profGone()) return location.reload(); // another baby has this place now
   if (e.key === LS.pre + 'sync') { if (adopt()) location.reload(); return; }
   if (e.key === LS_BASE + 'p:list' && profGone()) { profWipe(PROFILE); return location.reload(); } // this baby was removed in the other window: what this one wrote before knowing goes too
-  if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && LS.get('buckets', []).map(b => diskIn(b)).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
+  if (e.key === LS.pre + 'hold') { heldBy = e.newValue ? Date.now() : 0; if (!held() && bList().map(b => diskIn(b)).some(Boolean)) { scheduleNativeSoon(); render(); } return; }
   // everything of this baby erased in the other window (removed, or left "só ver"): this one starts again, never writes it back
   if (e.key === null || e.key === LS.pre + 'buckets' && e.newValue === null) return location.reload();
   if (['theme', 'deep', 'size'].some(k => e.key === LS.pre + k)) return applyTheme(); // the look chosen in the other window
-  if (!e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held() || Date.now() - heldBy < 15e3) return; // (notices come in order: what was written during a hold may have been undone since, the disk is read when it ends)
-  const b = e.key.slice(LS.pre.length + 2); const now = rawOf(b), lost = now != null && now !== e.newValue && diskIn(b, e.newValue); // this window wrote over it before knowing: its records come from the notice itself (nothing on the disk: erased meanwhile, and stays so)
+  const isRem = e.key === LS.pre + 'rem'; if (!isRem && !e.key.startsWith(LS.pre + 'b:') || e.newValue == null) return; if (adopt()) return location.reload(); if (held() || Date.now() - heldBy < 15e3) return; // (notices come in order: what was written during a hold may have been undone since, the disk is read when it ends)
+  const b = isRem ? 'rem' : e.key.slice(LS.pre.length + 2); const now = rawOf(b), lost = now != null && now !== e.newValue && diskIn(b, e.newValue); // this window wrote over it before knowing: its records come from the notice itself (nothing on the disk: erased meanwhile, and stays so)
   diskIn.has = null; const came = diskIn(b) || lost;
   if (lost || diskIn.has && bucketRecs(b).some(r => r.u > (diskIn.has.get(r.id) || 0))) persist(b); // both wrote at the same moment and the other one won: what it did not have goes back
   if (came) { scheduleNativeSoon(); render(); }
@@ -206,8 +207,8 @@ addEventListener('storage', e => {
 const unsaved = new Set(); let fullAt = 0; // months with records that are only on the screen: the phone has no room for them
 function persist(b, quiet) { // false when the phone has no room and the records of this bucket were not written
   if (SV.lock.has(b)) { unsaved.add(b); return false; } // what was there cannot be read and is not set aside yet: nothing is written over it
-  diskIn(b); let ok = LS.set('b:' + b, bucketRecs(b), quiet); if (ok) { onDisk.set(b, rawOf(b)); unsaved.delete(b); } else unsaved.add(b);
-  const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); ok = LS.set('buckets', bs, quiet) && ok; }
+  diskIn(b); let ok = LS.set(bKey(b), bucketRecs(b), quiet); if (ok) { onDisk.set(b, rawOf(b)); unsaved.delete(b); } else unsaved.add(b);
+  if (b === 'rem') return ok; const bs = LS.get('buckets', []); if (!bs.includes(b)) { bs.push(b); ok = LS.set('buckets', bs, quiet) && ok; }
   return ok;
 }
 function saveAgain() { const was = unsaved.size; for (const b of [...unsaved]) persist(b, true); if (was && !unsaved.size) render(); } // room was made meanwhile
@@ -306,7 +307,7 @@ const SEED_APPT = [
 ];
 const SEED_MILE = ['Primeiro sorriso social', 'Segue um rosto ou um brinquedo com o olhar', 'Levanta a cabeça quando está de bruços', 'Palra e faz sons', 'Segura bem a cabeça', 'Leva as mãos à boca', 'Dá gargalhadas', 'Apoia-se nos antebraços', 'Estica a mão e agarra um brinquedo', 'Rebola', 'Balbucia', 'Senta-se com apoio', 'Senta-se sem apoio', 'Reage quando chamam pelo nome', 'Primeiro dente', 'Gatinha ou desloca-se pelo chão', 'Põe-se de pé com apoio', 'Acena adeus ou bate palmas', 'Diz "mamã" ou "papá" com sentido', 'Primeiros passos sozinho', 'Diz várias palavras', 'Aponta para mostrar o que quer', 'Corre', 'Junta duas palavras'];
 const MILE_LATE = 12; // from this position on, milestones of the 6 to 24 month stage
-const KINDS = [...EVENT_KINDS, 'growth', 'mile', 'appt', 'q', 'settings'];
+const KINDS = [...EVENT_KINDS, 'growth', 'mile', 'appt', 'q', 'settings', 'rem'];
 const TXTF = ['text', 'note', 'title', 'name', 'food', 'dose', 'reaction', 'answer', 'when', 'cat', 'cons', 'loc', 'milk', 'mood', 's0', 's1', 'side', 'type', 'col', 'mid', 'by'];
 const NUMF = ['ts', 'end', 'u', 'ml', 'lm', 'rm', 'c', 'kg', 'cm', 'hc', 'dur', 'date', 'o', 'used', 'locTs'];
 function clean(r) {
@@ -321,7 +322,7 @@ function clean(r) {
   if (r.segs && !(Array.isArray(r.segs) && r.segs.length && r.segs.every(g => g && (g.s === 'L' || g.s === 'R') && isFinite(g.a) && (g.b == null || isFinite(g.b))))) delete r.segs;
   // Photos were removed from this version. A photo from an older version is kept as it came (never shown),
   // so a family that also uses the older app does not lose it; anything that is not a small image is dropped.
-  saClean(r); if (r.k === 'settings') sgClean(r); // (108: saude.js)
+  saClean(r); if (r.k === 'settings') { sgClean(r); delete r.rems; } remClean(r); // (108: saude.js)
   if (r.photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo)) delete r.photo;
   if (r.k === 'settings') { if (r.id !== 'settings') return null; if (!Array.isArray(r.meds)) delete r.meds; else r.meds = r.meds.filter(m => m && typeof m.id === 'string' && /^[\w-]{1,40}$/.test(m.id)).map(m => ({ ...m, name: String(m.name || '').slice(0, 60), at: /^\d\d:\d\d$/.test(m.at) ? m.at : '09:00' })); if (r.mods && typeof r.mods !== 'object') delete r.mods; if (r.dob && !/^\d{4}-\d\d-\d\d$/.test(r.dob)) delete r.dob; if (r.sex !== 'm' && r.sex !== 'f') delete r.sex; if (typeof r.shift !== 'string' || r.shift.length > 20) delete r.shift; if ('fo' in r) { const f = foClean(r.fo); if (f) r.fo = f; else delete r.fo; } if ('tur' in r) { const t = tuClean(r.tur); if (t) r.tur = t; else delete r.tur; } if (r.cal != null && !['PT', 'ES', 'FR', 'GB', 'BR', 'XX'].includes(r.cal)) delete r.cal; if (!Array.isArray(r.carers)) delete r.carers; else r.carers = [...new Set(r.carers.map(x => String(x || '').trim().slice(0, 20)).filter(x => x && !['Pai', 'Mãe', 'Visita', 'Outro'].includes(x)))].slice(0, 4); }
   // text fields must be text: a number or object here (from sync or an import) broke the Today screen on every phone
@@ -333,7 +334,8 @@ function clean(r) {
   return r;
 }
 function load() {
-  for (const [b, l] of svBoot()) { onDisk.set(b, rawOf(b)); for (const r0 of l) { const r = clean(r0); if (r && !(recs.has(r.id) && (recs.get(r.id).u || 0) > (r.u || 0))) recs.set(r.id, r); } }
+  const rems = []; for (const [b, l] of svBoot()) { onDisk.set(b, rawOf(b)); rems.push(...remUnpack(l).slice(l.length)); for (const r0 of l) { const r = clean(r0); if (r && !(recs.has(r.id) && (recs.get(r.id).u || 0) > (r.u || 0))) recs.set(r.id, r); } }
+  if (rems.length) remTake(rems); // (written at once: the settings are kept without them from now on)
   for (const b of SV.bad) persist(b); // the original is set aside: what could still be read takes its place
   let seeded = false;
   SEED_APPT.forEach(([id, cat, title, when, m]) => { if (!recs.has(id)) { recs.set(id, { id, k: 'appt', cat, title, when, m, u: 0 }); seeded = true; } });
@@ -1175,7 +1177,7 @@ const A = {
   sumdl() { download('resumo-' + dmy(Date.now()).replace(/\//g, '-') + '.txt', $('#sumtx').value, 'text/plain'); },
   export(d) {
     const stamp = dmy(Date.now()).replace(/\//g, '-');
-    const csvMode = d.v === 'csv', name = `bebe-${stamp}.${csvMode ? 'csv' : 'json'}`, text = csvMode ? csv() : JSON.stringify(paOut([...recs.values()]), null, 1);
+    const csvMode = d.v === 'csv', name = `bebe-${stamp}.${csvMode ? 'csv' : 'json'}`, text = csvMode ? csv() : JSON.stringify(remPack(paOut([...recs.values()])), null, 1);
     if (NATIVE || IOS && standalone()) return openSheet(`<h3>Exportar ${csvMode ? 'CSV' : 'JSON'}<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Copia o conteúdo e cola-o numa nota ou num email.</p><textarea id="sumtx" readonly style="min-height:40dvh;font-size:.8rem">${esc(text)}</textarea><div class="row" style="margin-top:.6rem"><button class="btn pri" data-a="sumcopy">Copiar</button>${navigator.share ? '<button class="btn" data-a="sumshare">Partilhar</button>' : ''}</div>`);
     download(name, (csvMode ? '\ufeff' : '') + text, csvMode ? 'text/csv' : 'application/json');
   },
