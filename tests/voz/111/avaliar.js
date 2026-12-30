@@ -35,7 +35,7 @@ function registo(exp, r, now) {
     if (p.f === 'duvida') return { n: 'pergunta', L }; const c = FCAMPO[p.f]; return { n: c && e[c] == null && !(p.f === 'what' && e.dirty) ? 'pormenor' : 'a_mais', L }; }
   if (L.soSobra) return { n: 'a_mais', L };
   if (r.opcoes) { for (const o of r.opcoes) { const x = umaLista(exp, { ...r, recs: o, asks: [] }, now); if (x.ok || x.semErro) return { n: 'pergunta', L }; } }
-  if (L.semErro && (p || L.a.asked)) return { n: 'pergunta', L };
+  if (L.semErro && (p || L.a.asked)) return { n: L.errs.some(x => /^não percebido/.test(x)) ? 'errada' : 'pergunta', L }; /* «Não percebi» com os botões à vista não inventa nada, mas também não percebeu: conta como falha */
   return { n: 'errada', L };
 }
 const ACAO = { apaga_ultimo: /^(delask|del\b)/, corrige_ultimo: /^edit/, anula: /^(undo|lgundo|vaundo|vaback)/, repete_biberao: /^repbottle/, abre_diario: /^tab:hist/, abre_graficos: /^(tab:hist|hsub:|grk|gr|sub:growth|summary)/, abre_definicoes: /^(tab:more|setg|settings|set|sub:)/, relatorio: /^(report|summary|rel|pdf|ped)/, muda_quem: /^(setme|who)/, tema: /^(settheme|setnoite|theme|dawn)/, ajuda: /^(help|guide|sub:help|asub|askopen|how|tour)/, pergunta_para_consulta: /^(addq|askadd|new:q)/ };
