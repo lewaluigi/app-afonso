@@ -1967,7 +1967,7 @@ function lgPlan(text, now, ctx) {
   delete recs.alts;
   // only names of symptoms, and some of them not known here: one symptom, and not a question about each word (108)
   if (recs.some(r => r._unk) && recs.every(r => r._unk || r.k === 'sym' || r.k === 'note') && typeof vaSyOnly === 'function' && vaSyOnly(said, vaLc()).length) recs.splice(0, recs.length, { k: 'sym', ts: now, text: said.trim(), _t: false, _cs: [0] });
-  if (typeof piTake === 'function' && piTake(said, now, ctx, recs)) whom.length = 0; // (the same sentence read by its clues: pistas.js)
+  let pi = 0; if (typeof piTake === 'function' && !(ctx && ctx._noPi) && piTake(said, now, ctx, recs)) { whom.length = 0; pi = 1; } // (the same sentence read by its clues: pistas.js)
   lgBetween(recs, now, whom);
   if (ctx && ctx.talk && !ctx._alt) lgDoubt(text, now, ctx, recs);
   if (ctx && ctx.talk) lgSentNet(text, now, ctx, recs);
@@ -1978,7 +1978,7 @@ function lgPlan(text, now, ctx) {
   for (const a of asks) if (a.f === 'when') a.opts = lgWhenOpts(recs[a.i], now);
   // the time asked as "de qual registo" is not asked again as "A que horas"
   for (let k = asks.length - 1; k >= 0; k--) if (asks[k].f === 'when' && recs[asks[k].i]._hq && recs[asks[k].i]._hq.why === 'which' && asks.some(w => w.f === 'whom' && (w.ids || [w.i, w.j]).includes(asks[k].i))) asks.splice(k, 1);
-  return { text: said, recs, asks };
+  return { text: said, recs, asks, ...(pi ? { pi } : {}) };
 }
 
 // A whole recording, read a second time as if the pauses were not there. A time or a value said at a pause can be the
@@ -2242,7 +2242,7 @@ function lgSubmit1(text, voice) {
   const heard = text, fx = voice ? typeof lrnFix === 'function' ? lrnFix(text) : typeof frFix === 'function' ? frFix(text) : null : null; if (fx) text = fx.text;
   lgBegin(text, voice); lgRepaired(heard, fx); if (voice) { lgCtx.shown = text; lgCtx.lrnMade = fx ? fx.fixes.filter(f => f.learned) : []; }
   if (typeof VT !== 'undefined' && VT && VT.did.length) VT.with = lgCtx;
-  let plan = lgPlanCopy(text); if (typeof scAfter === 'function' && !(plan.recs.length && !plan.recs.some(r => r.k === 'med' || r._unk) && typeof scNew === 'function' && scNew(text))) try { plan = scAfter(text, plan, Date.now()); } catch (e) { }
+  let plan = lgPlanCopy(text); if (typeof scAfter === 'function') try { if (!plan.pi) plan = scAfter(text, plan, Date.now()); else { const o = lgPlan(text, Date.now(), { _noPi: 1 }), c = scAfter(text, o, Date.now()); if (c !== o && piAfter(c.recs, plan.recs)) plan = c; } } catch (e) { } // (what is said after a record is told by the words of ledger.js, and never loses what the clues found)
   if (typeof wyUse === 'function') try { plan = wyUse(text, plan); } catch (e) { micLog('error', 'modos: ' + e.message); }
   lgCtx.nlu = lgSnap(plan.recs);
   // unsure or a detail missing: Gemini Nano on the phone, when there is one (at most 2.5 s, then the rules alone)

@@ -678,10 +678,10 @@ function scList(q, H, text, now) {
 }
 // A whole record that puts itself right half way ("foram 80, ai não, 70", "não larga do peito, foram 35 minutos") is a new one. Not when it points at a record
 // of the diary, starts by putting something right, is about a medicine, or the same thing is already written at that time
-const SC_PTS = /(?<![a-z])(?:ultim[oa]s?|last|previous|dernier\w*|anterior\w*|aquel[ea]s?|em vez|instead|en vez|au lieu|corrig\w*|corrij\w*|apag\w*|elimin\w*|remov\w*|delete|undo|borra\w*|efface\w*|supprim\w*|mud(?:a|ar|e) (?:o|a|para)|change (?:the|that|it)|cambia (?:el|la)|registo|registro|record|entry|diario|diary|era|eram|devia|should|tinha posto|escrevi|apontei|anotei|marquei|wrote|logged)(?![a-z])/, SC_PTF = /^(?:e |and |y |et )?(?:afinal|nao|no|non|not|engan\w+|errei|errado|wrong|sorry|desculpa|perdon|pardon|en realidad|actually|en fait|quer dizer|alias|ou melhor|digo)(?![a-z])/;
+const SC_PTS = /(?<![a-z])(?:ultim[oa]s?|last|previous|dernier\w*|anterior\w*|aquel[ea]s?|em vez|instead|en vez|au lieu|corrig\w*|corrij\w*|apag\w*|elimin\w*|remov\w*|delete|undo|borra\w*|efface\w*|supprim\w*|mud(?:a|ar|e) (?:o|a|para)|change (?:the|that|it)|cambia (?:el|la)|registo|registro|record|entry|diario|diary|era|eram|devia|should|tinha posto|escrevi|apontei|anotei|marquei|wrote|logged|(?:registad|apontad|anotad|repetid)[ao]s?|aparece|apparait|tambem (?:apontou|marcou|registou|anotou)|also (?:wrote|noted|put)|tambien (?:apunto|anoto|puso)|aussi (?:note|mis|ecrit)|baralhei|(?:nessa|nesta|essa|naquela) (?:muda|fralda|mamada|toma|sesta))(?![a-z])/, SC_PTF = /^(?:e |and |y |et )?(?:afinal|nao|no|non|not|engan\w+|errei|errado|wrong|sorry|desculpa|perdon|pardon|en realidad|actually|en fait|quer dizer|alias|ou melhor|digo)(?![a-z])/;
 function scNew(text) {
   const f = lgFlatS(String(text)).trim(); if (typeof piWhole !== 'function' || SC_PTS.test(f) || SC_PTF.test(f) || lgIsQuestion(text) || !piWhole(text)) return false;
-  let R = []; try { R = piRead(text, Date.now(), {}).recs; } catch (e) { return false; } return !R.some(r => recs && [...recs.values()].some(x => !x.x && x.k === r.k && x.m === r.m && Math.abs(x.ts - r.ts) < 6 * MIN));
+  let R = []; try { R = piRead(text, Date.now(), {}).recs; } catch (e) { return false; } return !R.some(r => r.k === 'med' || recs && [...recs.values()].some(x => !x.x && x.k === r.k && x.m === r.m && Math.abs(x.ts - r.ts) < 6 * MIN));
 }
 function scOpen(text, voice) {
   if (scPass || !me || VIEWER()) return false;

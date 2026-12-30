@@ -316,6 +316,12 @@ function piOldFull(recs, P, text) {
   for (const q of piQty(P.s, R)) if (/^(?:ml|deg|cm|kg)$/.test(q.u || '') && !V.some(x => Math.abs(x - q.v) < .06) && !recs.some(r => r.k === 'med')) return false;
   return V.length > W.length || T.length > P.recs.filter(r => r.k === 'sym').length || left.length > 0 || pair.some(([a, b]) => ['milk', 'cons', 'col', 'dose'].some(k => a[k] && !b[k]) || two && a.s0 && a.s0 !== a.s1 && b.s0 === b.s1);
 }
+// what corrigir.js made of the older reading stays when nothing the clues found is missing from it
+function piAfter(C, P) {
+  if (!C.length || C.some(r => r._unk)) return false; const K = r => r.k === 'note' && r._k === 'woke' ? 'sleep' : r.k + (r.m || ''), left = C.slice();
+  const no = C.some(c => c.k === 'note' && /(?<![a-z])(?:nao|nem|recusou|didn t|refused|wouldn t|no|n a pas|ne|pas|rechazo)(?![a-z])/.test(lgNorm(c.text || '').replace(/['’]/g, ' ')));
+  return P.every(p => { if (/^(?:note|sym)$/.test(p.k) || no && (p.m === 'solid' || p.k === 'sleep' && !(p.end > p.ts))) return true; /* (what was refused is a note) */ const i = left.findIndex(c => K(c) === K(p) && ['ml', 'c', 'kg', 'cm', 'head', 's0', 'col', 'cons', 'milk', 'dose', 'name', 'w', 'd', 'food'].every(k => !p[k] || c[k])); if (i < 0) return !!p._woke && C.some(c => c.k === 'sleep' && c.end > c.ts); if (!/^sleep/.test(p.k) && p.end > p.ts && !(left[i].end > left[i].ts)) return false; left.splice(i, 1); return true; });
+}
 // what is told and is kept as a note: it burped, it went to the doctor
 const PI_TOLD = { pt: /(?<![a-z])(?:arrot\w+|pediatra|medic[oa]|consulta|vacina\w*)(?![a-z])/, en: /(?<![a-z])(?:burp\w*|doctor|paediatrician|pediatrician|jabs?|vaccin\w*)(?![a-z])/, es: /(?<![a-z])(?:eruct\w+|pediatra|medic[oa]|vacuna\w*)(?![a-z])/, fr: /(?<![a-z])(?:rot|rote|pediatre|medecin|vaccin\w*)(?![a-z])/ };
 function piTake(text, now, ctx, recs) {
