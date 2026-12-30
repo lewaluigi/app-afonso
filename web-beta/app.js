@@ -506,9 +506,9 @@ function render(force) {
   renderHdr(); lgBar();
   const V = VIEWER(); if (V && tab === 'health') tab = 'home';
   setHtml($('#view'), V && tab === 'home' ? hjViewer() : V && tab === 'more' ? viewerSettings() : ({ home: vHome, hist: vHist, chart: vAssist, health: vHealth, more: vMore })[tab]());
-  document.documentElement.toggleAttribute('data-hoje', tab === 'home'); document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
+  document.documentElement.toggleAttribute('data-hoje', tab === 'home'); document.documentElement.toggleAttribute('data-arco', tab === 'home' && hjArcOn()); document.documentElement.toggleAttribute('data-viewer', V); document.documentElement.toggleAttribute('data-beta', BETA);
   setHtml($('#nav'), TABS.filter(t => !V || t[0] !== 'health').map(([k, l]) => `<button data-a="tab" data-v="${k}" class="${tab === k || tab === 'chart' && k === 'health' ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic(k === 'health' ? 'baby' : k)}${l}</button>`).join(''));
-  tick(); afterRender(); hSync(); lookSoon();
+  tick(); if (tab === 'home') hjFit(); afterRender(); hSync(); lookSoon();
 }
 function renderHdr() {
   const s = S(); document.title = s.name;
@@ -557,6 +557,7 @@ const put1 = (e, t) => { if (e.textContent !== t) e.textContent = t; }; // (ever
 function tick() {
   const now = Date.now(); wakeTick();
   document.querySelectorAll('[data-t0]').forEach(e => { put1(e, clock(now - +e.dataset.t0 + (+e.dataset.base || 0))); });
+  document.querySelectorAll('[data-in]').forEach(e => put1(e, dur(Math.max(0, Math.ceil((+e.dataset.in - now) / MIN) * MIN))));
   document.querySelectorAll('[data-dur]').forEach(e => put1(e, dur(now - +e.dataset.dur)));
   document.querySelectorAll('[data-ago]').forEach(e => { const ms = now - +e.dataset.ago, h = e.dataset.h; put1(e, ms < MIN ? tr('agora mesmo') : h ? AGO[LANG][0] + dur(ms) + AGO[LANG][1] : dur(ms)); e.classList.toggle('now', ms < MIN); });
   hjTick(now);
@@ -576,7 +577,7 @@ function todayNums(t) {
 }
 function vHome() {
   const s = S(), now = Date.now(), al = alerts(), t = dayStats(day0(now));
-  let h = '<div class="hj">' + demoLine();
+  const arc = hjArcOn(), open0 = `<div class="hj${arc ? '' : ' hj0'}">` + demoLine(); let h = open0;
   if (!DEMO && !standalone() && !NATIVE && !LS.get('hideInstall', false)) {
     if (IOS) h += `<div class="card install"><b>Instalar no iPhone</b><p>No Safari, toca em <span class="kbd">Partilhar</span> e depois em <span class="kbd">Adicionar ao ecrã principal</span>. Depois configura a sincronização dentro da app instalada: o Safari e a app guardam os dados em separado.</p><button class="btn sm" data-a="hideinstall">Agora não</button></div>`;
     else if (installEvt) h += `<div class="card install"><b>Instalar a app</b><p>Fica no ecrã principal, abre sem o browser e funciona sem rede.</p><div class="row"><button class="btn sm pri" data-a="install">Instalar</button><button class="btn sm" data-a="hideinstall">Agora não</button></div></div>`;
@@ -587,15 +588,15 @@ function vHome() {
   if (al.length) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
   // What is counting stays in view, under the warnings. The sleep has the arc and its button, always in the same place, so
   // that a second tap falls on the same button, which the double-tap guard ignores.
-  h += '<div class="runs">' + rgStrip(now, { skip: ['sleep'] });
+  h += '<div class="runs">' + rgStrip(now, { skip: arc ? ['sleep'] : [] });
   h += '</div>' + tuHandHtml();
   const dawn = LS.get('dawn', false), simple = dawn || LS.get('simple', false);
   document.documentElement.toggleAttribute('data-dawn', dawn); lookSoon();
-  if (dawn) h = h.replace('<div class="hj">' + demoLine(), () => `<div class="hj">${demoLine()}<p class="hj-who"><b>${nameHtml(s.name)}</b> <small>${esc(ageText())}</small></p>`);
-  h += (tuSee('sleep') || running('sleep') ? hjTop(now, { plain: simple && !dawn }) : '') + '</div>' + hjCards(now) + '<div class="hj-rest">';
-  if (dawn) return h + tuBtn() + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button></div>`;
+  if (dawn) h = h.replace(open0, () => `${open0}<p class="hj-who"><b>${nameHtml(s.name)}</b> <small>${esc(ageText())}</small></p>`);
+  h += (arc && (tuSee('sleep') || running('sleep')) ? hjTop(now, { plain: simple && !dawn }) : '') + '</div>' + hjCards(now, { plain: simple && !dawn }) + '<div class="hj-rest">';
+  if (dawn) return h + tuBtn() + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button>` + hjNext0(now, {}) + `</div>`;
   // Everything that has no card waits behind "Mais registos".
-  h += `<div class="hj-more">${ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : ''}<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button>${tuBtn()}</div>`;
+  h += `<div class="hj-more">${ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : ''}<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button>${tuBtn()}</div>` + hjNext0(now, { plain: simple && !dawn });
   if (simple) return h + `<button class="btn wide urg" data-a="urgent">Quando procurar ajuda urgente</button></div>`;
   if (!s.dob) h += `<button class="btn wide" data-a="setdob">Definir a data de nascimento</button>`;
   const hand = tuPend(), recent = dayEvents(day0(now)).filter(r => !hand || r.id !== hand.id); // (the hand-over not seen yet is in its card, above)
@@ -744,7 +745,7 @@ function vHealth() {
   if (sub === 'log') {
     h += msWarnHtml('temp') + assistHome();
     const ev = ['temp', 'med', 'sym', 'note'].flatMap(k => list(k)).sort((a, b) => b.ts - a.ts), more = ev.length - healthN;
-    h += `<div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="q" data-v="temp">+ Temperatura</button><button class="btn sm" data-a="q" data-v="med">+ Medicação</button><button class="btn sm" data-a="new" data-v="sym">+ Sintoma</button><button class="btn sm" data-a="q" data-v="note">+ Nota / humor</button></div>${saOpenHtml()}
+    h += `<div class="row" style="margin-bottom:10px"><button class="btn sm" data-a="q" data-v="temp">+ Temperatura</button><button class="btn sm" data-a="q" data-v="med">+ Medicação</button><button class="btn sm" data-a="new" data-v="sym">+ Sintoma</button><button class="btn sm" data-a="q" data-v="note">+ Nota</button></div>${saOpenHtml()}
     <div class="card"><h3>Medicação e vitaminas</h3>${medList().map(m => `<div class="tog hj-m"><span><b>${esc(m.m.name)}</b><br><small>${m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) + ' por ' + esc(who(m.last.by)) : 'Ainda sem registos'}</small></span><button class="btn sm ${m.isDue ? 'pri' : ''}" data-a="given" data-v="${esc(m.m.id)}">${m.isDue ? 'Dado ✓' : 'Marcar como dado'}</button></div>`).join('') || '<small>Sem medicação configurada. Adiciona nas Definições.</small>'}</div>${saFoodCard()}
     <div class="card">${ev.length ? `<ul class="tl">${ev.slice(0, healthN).map(r => tlRow(r).replace('class="tm_">', 'class="tm_ day">' + dmy(r.ts).slice(0, 5) + ' ')).join('')}</ul>${more > 0 ? `<p class="mute intro">A mostrar ${healthN} de ${ev.length} registos.</p><button class="btn wide" data-a="morehealth">Ver mais ${Math.min(more, 40)}</button>` : ''}` : '<div class="empty">Ainda sem temperaturas, medicação, sintomas ou notas.</div>'}</div>`;
   } else if (sub === 'growth') {
@@ -820,6 +821,7 @@ function vMoreAll() {
     ${'wakeLock' in navigator ? `<label class="tog" style="margin-bottom:.6rem"><span>Manter a luz do telemóvel acesa enquanto um cronómetro conta<br><small>Só enquanto a app está aberta e há um cronómetro de peito, sono ou tempo de bruços. Gasta mais bateria.</small></span><input type="checkbox" role="switch" data-lc="awake" ${LS.get('awake', false) === true ? 'checked' : ''}></label>` : ''}
     <label class="tog" style="margin-bottom:.6rem"><span>Mãos livres ao registar a falar<br><small>As perguntas e o resumo são lidos em voz alta e respondes a falar. No fim, diz "sim" para guardar.</small></span><input type="checkbox" role="switch" data-lc="handsFree" ${LS.get('handsFree', false) ? 'checked' : ''}></label>
     ${ASK_ON() ? `<label class="tog" style="margin-bottom:.6rem"><span>Avisos do assistente no ecrã Hoje<br><small>Quando algo foge muito do habitual deste bebé, como muitas horas sem fralda molhada</small></span><input type="checkbox" role="switch" data-lc="askAlerts" ${LS.get('askAlerts', true) !== false ? 'checked' : ''}></label>` : ''}
+    <label class="tog" style="margin-bottom:.6rem"><span>Mostrar o arco do dia<br><small>No topo de Hoje, com os sonos e a próxima refeição</small></span><input type="checkbox" role="switch" data-lc="arco" ${LS.get('arco', false) === true ? 'checked' : ''}></label>
     <div class="f"><span>Tamanho do texto</span>${seg('setsize', sz, [['', 'Normal'], ['l', 'Grande'], ['xl', 'Muito grande']])}</div>
     ${DEMO ? '' : `<button class="btn sm" data-a="copyinstall">Copiar ligação para instalar noutro telemóvel</button>
     <button class="btn sm" data-a="notif">${nativeLN() ? (LS.get('nativeNotif', false) ? 'Lembretes ativos' : 'Ativar lembretes') : 'Notification' in window && Notification.permission === 'granted' ? 'Notificações ativas' : 'Ativar notificações de lembrete'}</button>
@@ -1074,7 +1076,7 @@ const A = {
     const s = S(), md = medList()[0], rt = running('tummy'), now = Date.now();
     const row = (a, v, k, l, sub2) => `<button class="mrow" data-a="${a}" data-v="${v}"><span class="d" style="--c:var(--${k},var(--action))">${ic(k)}</span><span class="b"><b>${l}</b>${sub2 ? `<span>${sub2}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`;
     const when = md ? (md.isDue ? 'Agora' : (day0(md.due) === day0(now) ? 'Hoje às ' : 'Amanhã às ') + hm(md.due)) : '';
-    openSheet(`<h3>Mais registos<button class="btn sm" data-a="close">Fechar</button></h3><div class="card menu">${row('q', 'med', 'med', 'Medicação', md ? `<span>${esc(md.m.name)}</span> · <span>${when}</span>` : '')}${row('q', 'note', 'note', 'Nota')}${tuMoreRows(row)}${s.mods.pump ? row('q', 'pump', 'pump', 'Extração') : ''}${s.mods.tummy ? row('q', 'tummy', 'tummy', rt ? 'Parar bruços' : 'Bruços', rt ? '' : 'Começa o cronómetro') : ''}${row('addpast', '', 'clock', 'Registo de outra hora')}</div>`);
+    openSheet(`<h3>Mais registos<button class="btn sm" data-a="close">Fechar</button></h3><div class="card menu">${row('q', 'med', 'med', 'Medicação', md ? `<span>${esc(md.m.name)}</span> · <span>${when}</span>` : '')}${row('q', 'note', 'note', 'Nota / humor')}${tuMoreRows(row)}${s.mods.pump ? row('q', 'pump', 'pump', 'Extração') : ''}${s.mods.tummy ? row('q', 'tummy', 'tummy', rt ? 'Parar bruços' : 'Bruços', rt ? '' : 'Começa o cronómetro') : ''}${row('addpast', '', 'clock', 'Registo de outra hora')}</div>`);
   },
   urgent() { openSheet(`<h3 style="color:var(--red)">Quando procurar ajuda urgente<button class="btn sm" data-a="close">Fechar</button></h3>${urgentHtml()}`); },
   q(d, el) {
@@ -1196,7 +1198,7 @@ document.addEventListener('change', async e => {
   const el = e.target, d = el.dataset;
   if (VIEWER()) return;
   if (d.lc === 'lockCard' || d.lc === 'timerNotif') return lockToggle(d.lc, el.checked);
-  if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); if (d.lc === 'awake') wakeTick(); if (d.lc === 'askNew' || d.lc === 'askAlerts' || d.lc === 'calm') render(true); return; }
+  if (d.lc) { LS.set(d.lc, el.checked); applyTheme(); if (d.lc === 'awake') wakeTick(); if (d.lc === 'askNew' || d.lc === 'askAlerts' || d.lc === 'calm' || d.lc === 'arco') render(true); return; }
   if (d.s) {
     const v = el.type === 'checkbox' ? el.checked : el.type === 'number' || d.num != null ? (el.value.trim() === '' ? '' : pNum(el.value)) : el.value.trim();
     if (Number.isNaN(v)) return toast('Há um número que não percebi');

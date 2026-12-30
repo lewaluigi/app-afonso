@@ -197,7 +197,7 @@ const tuTips = L => !tuCalm() ? L : L.filter(i => i.lvl === 'watch' || TU_TIPS.t
    is counting are not in the list, so they cannot be hidden. */
 const TU_SEE = [['sleep', 'Sono'], ['feed', 'Refeição'], ['nappy', 'Fralda'], ['temp', 'Temperatura'], ['next', 'Próxima refeição'], ['nums', 'Números do dia'], ['list', 'Registos de hoje']];
 const tuHid = () => { const h = LS.get('see', []); return Array.isArray(h) ? h.filter(k => TU_SEE.some(x => x[0] === k)) : []; }, tuSee = k => !tuHid().includes(k);
-const tuMoreRows = row => TU_SEE.slice(0, 4).filter(([k]) => !tuSee(k)).map(([k, l]) => row('q', k, k, l)).join('');
+const tuMoreRows = row => TU_SEE.slice(0, 4).filter(([k]) => !tuSee(k) || k === 'sleep' && !hjArcOn() && !hjSleepOn(Date.now())).map(([k, l]) => row('q', k, k, l)).join('');
 Object.assign(EXTRA_ACTIONS, {
   calmo(d) { const v = d && d.v != null ? String(d.v) === '1' : !tuCalm(); LS.set('calm', v); render(true); toast(v ? 'Modo calmo ligado' : 'Modo calmo desligado'); },
   acomp() { openSheet(`<h3>O que quero acompanhar<button class="btn sm" data-a="close">Fechar</button></h3><p class="mute">Escolhe o que aparece no ecrã Hoje deste telemóvel. Esconder não apaga nada, nem muda o que os outros veem.</p><div class="card">${TU_SEE.map(([k, l]) => `<label class="tog"><span>${l}</span><input type="checkbox" role="switch" data-lsee="${k}" ${tuSee(k) ? 'checked' : ''}></label>`).join('')}</div><p class="mute">A medicação, os avisos e o que está a contar aparecem sempre.</p><p class="mute">O que esconderes continua em «Mais registos» e por voz.</p>`); }

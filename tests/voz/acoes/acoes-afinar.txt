@@ -101,6 +101,7 @@ msub:remind | abre os lembretes
 about | o que faz esta app
 news | mostra as novidades
 demo | abre a demonstração
+demoshare | partilha a demonstração
 demoexit | sai da demonstração
 dawn | liga o modo madrugada; desliga o modo madrugada
 settheme:day | muda para o tema de dia
@@ -273,6 +274,8 @@ setflag:1 | modo simples; põe o ecrã simples; liga o ecrã simples | modo simp
 setflag:0 | desliga o modo simples; ecrã completo | tela completa | full screen; turn off simple mode | pantalla completa | écran complet
 campo:handsFree=1 | mãos livres; liga o modo mãos livres; põe em mãos livres | mãos livres | hands free; enable hands free mode | manos libres | mains libres
 campo:handsFree=0 | desliga as mãos livres; tira as mãos livres | desliga as mãos livres | turn off hands free | desactiva manos libres | désactive les mains libres
+campo:arco=1 | mostra o arco do dia | mostra o arco do dia | show the arc of the day | muestra el arco del día | montre l'arc de la journée
+campo:arco=0 | esconde o arco do dia | esconde o arco do dia | hide the arc of the day | esconde el arco del día | cache l'arc de la journée
 campo:awake=1 | deixa o ecrã ligado; liga a luz sempre acesa | não deixa a tela apagar | keep the screen awake | deja la pantalla encendida | garde l'écran allumé
 campo:awake=0 | deixa o ecrã apagar | deixa a tela apagar | let the screen turn off | deja apagar la pantalla | laisse l'écran s'éteindre
 campo:solids=0 | desliga os sólidos; esconde os sólidos | desliga os sólidos | turn off solids | desactiva los sólidos | désactive les solides

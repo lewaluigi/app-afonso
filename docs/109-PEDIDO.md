@@ -1,0 +1,40 @@
+# Pedido completo da 109
+
+Substitui os anteriores. O modelo é a imagem modelo-109.png, que ficou na conversa. A demonstração e a frase por voz estão bem e não se lhes mexe mais.
+
+1. HOJE COMPACTO (primeiro, e sai sozinho se os lembretes atrasarem)
+- Tudo o que está na imagem vê-se sem scroll em 393x800. Em ecrãs mais baixos, Refeição e Fralda com o cocó cabem sempre acima da barra; se faltar espaço, encurta a lista de refeições.
+- O arco sai. Passa a opção em "Este telemóvel", "Mostrar o arco do dia", desligada de origem.
+- Refeição: "há…" grande, total de hoje e as últimas 4 com hora, tipo, ml ou minutos, e lado. Tocar numa linha abre-a.
+- Fralda: um só cartão, com a linha do cocó inteira, sem partir.
+- Sono: cartão pequeno, que ao tocar regista Adormeceu ou Acordou. Sem sono registado há 3 dias, não aparece. Um cronómetro a contar aparece sempre, em cima.
+- Febre e avisos continuam em destaque. "Perguntar", "Mais registos" e "Passar o turno" ficam por baixo.
+- Os números são iguais aos do Diário, com ensaio. 7 cores, noite, letra grande e 5 línguas.
+
+2. LEMBRETES DE MEDICAMENTOS
+- Várias horas por dia, de X em X horas, ou só uma vez. Fim opcional. Dose escrita pela pessoa.
+- De X em X horas conta a partir da última toma registada e ajusta-se nos dois telemóveis.
+- Aviso com "Dado" e "Daqui a 10 min". "Dado" abre a toma por confirmar; nunca grava sozinho. Se o outro já registou, o aviso desaparece.
+- No Hoje: "Próximo: …, daqui a…". Um atrasado fica à vista até ser dado ou saltado.
+- Hora certa: autorização do Android para alarmes exatos, com explicação simples. Prova com a app fechada, ecrã bloqueado, poupança de bateria e telemóvel reiniciado. Diz-me o atraso medido.
+- Voz, nas 5 línguas, sempre com confirmação: "de 6 em 6 horas", "às 8 e às 20 durante 5 dias", "daqui a duas horas". Pedir um lembrete nunca grava uma toma.
+- A app nunca sugere dose, intervalo nem duração.
+- Os lembretes atuais continuam iguais. Antes de escrever código, dizer como se garante que uma 104 a 108 na mesma família não apaga os novos.
+- No iPhone e no navegador, diz que não avisa com a app fechada.
+
+3. ORDEM
+- Primeiro capturas do Hoje a 360 e 393 px, dia e noite, com muitas e poucas refeições. O dono mostra-as a quem usa. Só se fecha depois.
+- Demonstração em Android: 2 voltas chegam (pt de dia e de noite), não 10.
+- Verificador, "Verificar tudo" e emulador só no commit final.
+- Cuidados, notas da consulta e "Pôr no relógio" são da 110.
+
+Nenhum push para o main.
+
+## Fecho (30/12)
+
+- O Hoje do `5446173` está aprovado pelo dono e por quem usa a app. O desenho fica congelado.
+- A 109 fica só com o Hoje compacto e a demonstração. Os lembretes (ponto 2) são a 110. Os cuidados, as notas da consulta e «Pôr no relógio» são a 111.
+- Único acerto: quando o próximo medicamento é amanhã, mostra só «amanhã às 09:00», numa linha a 360 e a 393 px.
+- Aceite: a estimativa da próxima refeição por baixo dos botões, 24 px nas linhas da lista e a prioridade ao aviso da febre a 320x568.
+- Quem vem da 108 mantém os cartões escondidos, o ecrã simples e o de madrugada: `tests/assistente/t109-vem108.test.js`.
+- Fecha com o verificador, o «Verificar tudo» e o emulador no mesmo commit, e a demonstração em iPhone e em 2 voltas de Android.
