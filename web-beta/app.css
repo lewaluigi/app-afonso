@@ -930,7 +930,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 /* they stop in the small hours, with the screen hidden and with little battery (data-quieto, temas.js); with less motion asked for, too */
 :root:is([data-dawn],[data-quieto]) :is(.an-nuvem,.an-boia,.an-pisca,.an-z,.an-onda,.run){animation:none}
 :root:is([data-dawn],[data-quieto]) :is(.an-nivel,button,.btn){transition:none}
-#hdr{transition:none}#lbar .mic{transition:transform .4s var(--spring)} /* they change colour with the screen: half a second of repainting made the next tap wait (T-107c16) */
+#hdr,#nav{transition:none}#lbar .mic{transition:transform .4s var(--spring)} /* they change colour with the screen: half a second of repainting made the next tap wait (T-107c16) */
 :root:is([data-dawn],[data-quieto]) :is(button,.btn):active{transform:none}
 @media (prefers-reduced-motion:reduce){.an-nuvem,.an-boia,.an-pisca,.an-z,.an-onda{animation:none}.an-nivel{transition:none}:is(button,.btn,.tl li):active{transform:none!important}}
 /* 107 fim: temas */
@@ -975,7 +975,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .hjc-v .now{font-size:var(--t-body)}
 .hjl{list-style:none;margin:0;padding:0}
 .hjl li+li{border-top:1px solid color-mix(in srgb,var(--sk) 20%,transparent)}
-.hjl button{display:grid;grid-template-columns:2.9rem 4.9rem 1fr auto;align-items:center;gap:0 min(.4rem,2cqw);width:100%;min-height:1.6875rem;padding:0;text-align:left;color:inherit;font-size:var(--t-ui);line-height:1.2;font-variant-numeric:tabular-nums}
+.hjl b:first-child{white-space:nowrap}.hjl button{display:grid;grid-template-columns:minmax(2.9rem,max-content) 4.9rem 1fr auto;align-items:center;gap:0 min(.4rem,2cqw);width:100%;min-height:1.6875rem;padding:0;text-align:left;color:inherit;font-size:var(--t-ui);line-height:1.2;font-variant-numeric:tabular-nums}
 .hjl b{font-weight:700}.hjl small{font-size:inherit;color:inherit;text-align:right}
 .hjc-q{display:flex;flex-wrap:wrap;gap:var(--s2);padding:var(--s1) 0 2px}
 .hjc-q button{flex:1 1 auto;min-height:2.75rem;padding:0 var(--s3);border-radius:var(--r-md);background:var(--pill);color:var(--pill-ink);font-size:var(--t-sub);font-weight:600}
@@ -990,7 +990,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .hjm .hjc-h{gap:min(.5rem,2cqw)}.hjm svg{width:min(1.7rem,8cqw);height:min(1.7rem,8cqw)}.hjm .hjc-t b{font-size:min(1.0625rem,4.6cqw)}
 .hj2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:var(--s2)}
 .hjs{display:block;width:100%;text-align:left;line-height:1.25;font-size:var(--t-ui)}.hjs>b,.hjs>span{display:block}
-.hjs>b{display:flex;align-items:center;gap:.35rem;font-size:min(1.0625rem,4.7cqw);font-weight:700;min-height:1.6rem}.hjs>b svg{flex:none;width:min(1.5rem,6.5cqw);height:min(1.5rem,6.5cqw);color:var(--si)}
+.hjs>b{display:flex;flex-wrap:wrap;align-items:center;gap:0 .35rem;font-size:min(1.0625rem,4.7cqw);font-weight:700;min-height:1.6rem}.hjs>b svg{flex:none;width:min(1.5rem,6.5cqw);height:min(1.5rem,6.5cqw);color:var(--si)}
 .hjs strong{font-size:min(1.0625rem,4.7cqw);font-weight:750}.hjs small{font-size:min(var(--t-cap),3.5cqw);color:inherit;white-space:nowrap}
 .hjs2 .hjs{padding:0}.hjc.hjs{position:relative}
 .hj-rest>.nextf{margin:0 0 var(--s3);padding:0 var(--s2);text-align:center;font-size:var(--t-sub)}.hj-rest>.nextf small{display:block;font-size:var(--t-cap);color:var(--mute)}

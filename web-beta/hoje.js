@@ -110,7 +110,7 @@ const hjCalm = () => typeof tuCalm === 'function' && tuCalm(), hjSee = k => type
 // One feed of the list: when, what, how much and the sides in the order they were given; what is not of today says so.
 function hjRow(r, now) {
   const br = r.m === 'breast', min = br ? Math.round(pdBreastMin(pctx(), r)) : 0, L = HJ_SIDE[LANG] || 'ED', f = r.s0 || (r.lm > 0 ? 'L' : r.rm > 0 ? 'R' : ''), o = f === 'L' ? 'R' : 'L', two = f && (o === 'L' ? r.lm : r.rm) > 0;
-  const q = br ? min > 0 ? min + ' min' : '' : r.m === 'bottle' ? r.ml > 0 ? dc(r.ml) + UM + ' ml' : '' : r.g > 0 ? r.g + ' g' : '', d = r.ts >= day0(now) ? '' : r.ts >= pdDayAdd(now, -1) ? tr('ontem') : dmy(r.ts).slice(0, 5);
+  const q = br ? min > 0 ? min + ' min' : '' : r.m === 'bottle' ? r.ml > 0 ? dc(r.ml) + UM + ' ml' : '' : r.g > 0 ? r.g + ' g' : '', d = r.ts >= pdDayAdd(now, 1) ? dmy(r.ts).slice(0, 5) : r.ts >= day0(now) ? '' : r.ts >= pdDayAdd(now, -1) ? tr('ontem') : dmy(r.ts).slice(0, 5);
   return `<li><button data-a="edit" data-id="${esc(r.id)}" aria-label="${esc([hm(r.ts), ...describe(r), d].filter(Boolean).join(', '))}"><b data-notr>${hm(r.ts)}</b><span data-t>${esc(hjLow(br ? 'Peito' : r.m === 'bottle' ? 'Biberão' : 'Sólidos'))}</span><b data-t>${esc(q)}</b><small data-t>${esc([br && f ? [f, two && o].filter(Boolean).map(x => L[x === 'L' ? 0 : 1]).join(', ') : '', d].filter(Boolean).join(' · '))}</small></button></li>`;
 }
 function hjFeedCard(now, t) {
@@ -128,11 +128,13 @@ function hjNappyCard(now, t) {
     ${on ? `<div class="hjc-q">${hjBtn('nappy', 'w', 'Xixi', 1) + hjBtn('nappy', 'd', 'Cocó') + hjBtn('nappy', 'wd', 'Os dois') + (lw ? `<p class="hjc-p"><span>Último xixi ${hjAgo(lw.ts, now)}</span></p>` : '') + hjBtn('stoolcard', '', 'Cores das fezes: o que é normal', 0, ' data-wide')}</div>` : ''}`);
 }
 // Medicines: the next one of those the person wrote, at the hour the person wrote. Never what to give nor how much.
+// Given today and not in the list of the family: also said, or whoever only has this card would not know of it.
+const hjMedOther = (L, now) => { const N = new Map(), k = r => String(r.name || '').trim().toLowerCase(); for (const r of list('med')) if (r.ts >= day0(now) && !L.some(({ m }) => pdMedOf(r, m)) && !N.has(k(r))) N.set(k(r), r); return [...N.values()].map(r => `<span data-t>${esc(tr(r.name || 'Medicação'))}: ${esc(tx('às {a}', { a: hm(r.ts) }))}</span>`).join(''); };
 function hjMedCard(now) {
   const L = medList(), d = L[0], on = hjOpen === 'med', lm = list('med')[0], today = lm && lm.ts >= day0(now), IN = '\u0001', live = `<span ${d && d.isDue ? 'data-ago' : 'data-in'}="${d ? d.due : 0}"></span>`;
-  const sub = !d ? esc(today ? tx('{a} às {b}', { a: tr(lm.name || 'Medicação'), b: hm(lm.ts) }) : tr('Sem registo hoje')) : esc(tx(d.isDue ? 'às {a}, há {b}' : d.due < pdDayAdd(now, 1) ? 'às {a}, daqui a {b}' : 'amanhã às {a}', { a: hm(d.due), b: IN })).replace(IN, live);
+  const sub = !d ? esc(today ? tx('{a} às {b}', { a: tr(lm.name || 'Medicação'), b: hm(lm.ts) }) : tr('Sem registo hoje')) : esc(tx(d.isDue ? now - d.due < MIN ? 'às {a}' : 'às {a}, há {b}' : d.due < pdDayAdd(now, 1) ? 'às {a}, daqui a {b}' : 'amanhã às {a}', { a: hm(d.due), b: IN })).replace(IN, live);
   return hjSec('med', '', `<div class="hjm"><button class="hjc-h" data-a="hjcard" data-v="med" aria-expanded="${on}">${hjSvg('med')}<span class="hjc-t"><b data-t>${d ? esc(tx(d.isDue ? 'Por dar: {a}' : 'Próximo: {a}', { a: tr(d.m.name) })) : esc(tr('Medicação'))}</b><small data-t>${sub}</small></span></button><button class="hjm-b" data-a="msub" data-v="remind">+ Lembrete</button></div>
-    ${on ? `<div class="hjc-q">${hjBtn('q', 'med', 'Registar toma', 1) + hjBtn('hjlog', '', 'Ver registos') + (L.length ? `<p class="hjc-p">${L.map(({ m, last: x }) => `<span data-t>${esc(tr(m.name))}: ${esc(x && x.ts >= day0(now) ? tx('às {a}', { a: hm(x.ts) }) : tr('Sem registo hoje'))}</span>`).join('')}</p>` : '')}</div>` : ''}`);
+    ${on ? `<div class="hjc-q">${hjBtn('q', 'med', 'Registar toma', 1) + hjBtn('hjlog', '', 'Ver registos') + (L.length ? `<p class="hjc-p">${L.map(({ m, last: x }) => `<span data-t>${esc(tr(m.name))}: ${esc(x && x.ts >= day0(now) ? tx('às {a}', { a: hm(x.ts) }) : tr('Sem registo hoje'))}</span>`).join('') + hjMedOther(L, now)}</p>` : '')}</div>` : ''}`);
 }
 // The sleep has its own card while somebody writes sleeps down: with none in three days, it goes to "Mais registos".
 const hjSleepOn = now => hjSee('sleep') && !hjArcOn() && (!!running('sleep') || hjState(now).s !== 'neutra' || list('sleep').some(r => r.end && r.end <= now + MIN && now - r.end < 3 * DAY));
@@ -159,7 +161,7 @@ let hjRows = 4;
 function hjFit() {
   const f = document.querySelector('.hjf'), b = $('#lbar'), n = document.querySelector('.hjc[data-kind="nappy"] .hjc-d') || f; if (!f) return; const L = [...f.querySelectorAll('.hjl li')];
   if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName)) { L.forEach((x, i) => { if (!f._fit && i >= hjRows) x.hidden = true; }); return; }
-  const nav = $('#nav'), top = [b, nav].map(e => e && e.offsetHeight ? e.getBoundingClientRect().top : innerHeight), lim = Math.min(...top) - 8, end = () => n.getBoundingClientRect().bottom + scrollY, fits = () => end() <= lim, now = () => Math.round(lim) + '|' + Math.round(end());
+  const nav = $('#nav'), top = [b, nav].map(e => e && e.offsetHeight ? e.getBoundingClientRect().top : innerHeight), lim = Math.min(...top) - 8, end = () => { let y = n.offsetHeight; for (let e = n; e; e = e.offsetParent) y += e.offsetTop; return y; } /* (where it stays, not where it passes during the entry animation) */, fits = () => end() <= lim, now = () => Math.round(lim) + '|' + Math.round(end());
   if (f._fit === now()) return;
   const up = document.querySelector('.hj0'), go = k => { for (const x of L) x.hidden = false; for (let i = L.length - 1; i >= k && !fits(); i--) L[i].hidden = true; return fits(); };
   if (up) up.classList.remove('hj-t');

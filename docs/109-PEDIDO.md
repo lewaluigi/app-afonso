@@ -38,3 +38,11 @@ Nenhum push para o main.
 - Aceite: a estimativa da próxima refeição por baixo dos botões, 24 px nas linhas da lista e a prioridade ao aviso da febre a 320x568.
 - Quem vem da 108 mantém os cartões escondidos, o ecrã simples e o de madrugada: `tests/assistente/t109-vem108.test.js`.
 - Fecha com o verificador, o «Verificar tudo» e o emulador no mesmo commit, e a demonstração em iPhone e em 2 voltas de Android.
+
+### Depois da primeira verificação (`docs/relatorios/109-verificacao-independente-1.md`)
+
+- **Reprovava:** dois toques rápidos no cartão Sono apagavam o sono acabado de gravar, porque o «Anular» aparecia debaixo do dedo. Agora, durante 0,9 s depois de um toque que regista, um segundo toque no mesmo sítio não conta. Noutro sítio conta logo.
+- **Acertos da mesma volta, sem mudar o desenho aprovado:** a hora da lista nunca parte em duas linhas com letras largas; a lista fica certa logo na entrada; um medicamento dado hoje que não está na lista vê-se ao abrir o cartão; sem «há agora mesmo»; um registo com data de amanhã diz o dia.
+- **Fica para a 110, com os lembretes:** intervalos abaixo de 24 h com dias de atraso mostram a hora sem a data (o ecrã atual não os deixa criar) e um sono em pausa lê-se «A dormir» no cartão.
+- **«Verificar tudo» no `d1b3f05`:** três zonas vermelhas. Na app, «Temperatura» saía da caixa com letras largas e a linha da barra de baixo mudava de cor aos poucos; os dois pontos estão corrigidos. O resto eram ensaios que esperavam o arco do dia no Hoje: ligam-no agora (o céu que mexe) ou fazem o caminho novo do sono («Mais registos» quando não há sonos nos últimos três dias).
+- **320x568 com letra muito larga** (DejaVu Sans, um terço mais larga do que a dos telemóveis): o cocó fica por baixo da barra, a um deslizar. O ensaio deste ecrã mede com uma letra da largura das dos telemóveis.
