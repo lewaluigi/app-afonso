@@ -51,3 +51,9 @@ Nenhum push para o main.
 
 - **Reprovava:** dois toques rápidos em «Anular» gravavam um sono ou uma fralda que ninguém pediu, porque o aviso desaparece e o segundo toque cai no cartão que está por baixo. Agora, depois de «Anular» ou de uma folha se fechar, os botões que gravam não contam um segundo toque no mesmo sítio durante 0,9 s. Os outros botões contam logo.
 - **Exceção:** «Anular» depois de apagar responde sempre à primeira. Se esse toque fosse ignorado, o registo ficava apagado.
+
+### Depois da terceira verificação (`docs/relatorios/109-verificacao-independente-3.md`, aprovada)
+
+- **«Verificar tudo» no `a5b502e`:** 13 de 14 zonas verdes. A da sincronização falhou uma vez em `t108-dois` (`eTurno`) e passou sozinha. Causa provada, no ensaio e não na app: três segundos depois de uma mudança, cada telemóvel escreve uma linha sobre si no turno, e isso calhou entre a leitura da memória e a do disco. Provocado de propósito dá a mesma falha; a 108 publicada também a tem. O ensaio faz agora essa escrita antes de comparar.
+- **Outra falha do mesmo ensaio com a máquina muito carregada** (5 em 24 na 108): um toque que chegou tarde era repetido e caía no botão da folha que o primeiro tinha aberto. O ensaio já não repete um toque que chegou.
+- **Fica para a 110:** fechar uma folha com dois toques rápidos pode parar um cronómetro que esteja por baixo do dedo (já era assim na 108; aparece «Anular»).
