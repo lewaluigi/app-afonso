@@ -59,7 +59,7 @@ let n = 0, fails = 0; const ok = (c, m, x) => { n++; if (!c) { fails++; console.
   // unsure: asked, with context and no names; the answer goes to the confirmation sheet, nothing saved
   await p.evaluate(() => { window.__nano.answer = '{"records":[{"type":"nappy","time":null,"minutes_ago":null,"duration_min":null,"side":null,"amount":null,"unit":null,"milk":null,"wet":false,"dirty":true,"color":"yellow","consistency":"soft","temp":null,"temp_unit":null,"medicine":null,"foods":null,"notes":null}]}'; });
   let before = await count(p);
-  await say(p, 'abri a fralda e vi lá tudo amarelo e mole'); /* 111: «ficou com a fralda cheia de coisa amarela e mole» já se percebe sem o modelo */ await p.waitForTimeout(600);
+  await say(p, 'a fralda tinha para lá uma coisa mole e amarelo torrado'); /* 111: «ficou com a fralda cheia de coisa amarela e mole» já se percebe sem o modelo */ await p.waitForTimeout(600);
   ok(await calls(p) === 1, 'incerto: o modelo é chamado uma vez');
   const a = await p.evaluate(() => window.__nano.calls[0]);
   ok(a && a.instructions && /JSON only/.test(a.instructions) && a.lang === 'pt', 'pedido: instruções fechadas e língua');
@@ -160,7 +160,7 @@ let n = 0, fails = 0; const ok = (c, m, x) => { n++; if (!c) { fails++; console.
   ok(liveOn ? /Compreensão avançada \(Gemini Nano no telemóvel\)/.test(await phone(p)) : !/Compreensão avançada/.test(await phone(p)), `live (NANO_LIVE ${liveOn}): interruptor só com suporte e com o Nano ligado no live`);
   ok(liveOn ? /Compreensão avançada/.test(await help2(p)) : !/Compreensão avançada/.test(await help2(p)), 'live: botão em Mais › Ajuda só com suporte');
   if (liveOn) { await p.evaluate(() => { window.__nano.answer = '{"records":[{"type":"nappy","time":null,"minutes_ago":null,"duration_min":null,"side":null,"amount":null,"unit":null,"milk":null,"wet":false,"dirty":true,"color":"yellow","consistency":"soft","temp":null,"temp_unit":null,"medicine":null,"foods":null,"notes":null}]}'; window.__nano.calls = []; });
-    await say(p, 'abri a fralda e vi lá tudo amarelo e mole'); await p.waitForTimeout(600); ok(await calls(p) === 1, 'live com suporte: o Nano é usado'); }
+    await say(p, 'a fralda tinha para lá uma coisa mole e amarelo torrado'); await p.waitForTimeout(600); ok(await calls(p) === 1, 'live com suporte: o Nano é usado'); }
   ok(!p.errs.length, 'live com suporte: sem erros', p.errs.join(' | '));
   await p.context().close();
   for (const [o, set, nm] of [[{}, () => { setTimeout(() => { window.__nano.status = 'unavailable'; }, 0); }, 'telemóvel sem suporte'], [{ nano: false }, null, 'APK sem o plugin'], [null, null, 'navegador']]) {
