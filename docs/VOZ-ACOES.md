@@ -2,7 +2,7 @@
 
 Gerado por `node tests/voz/acoes/lista.js --escrever`. Não se muda à mão: as frases estão em `tests/voz/acoes/acoes.txt`.
 
-Ações com frase: **460**. Já se fazem a falar: **460**. Faltam: **0**. Botões que não precisam de frase: 24.
+Ações com frase: **460**. Já se fazem a falar: **460**. Faltam: **0**. Botões que não precisam de frase: 25.
 
 «Já se faz» quer dizer que a app, a correr no navegador, percebeu todas as frases dessa linha. Não é um teste com pessoas nem num telemóvel.
 
@@ -574,3 +574,4 @@ Ações com frase: **460**. Já se fazem a falar: **460**. Faltam: **0**. Botõe
 | `remgive` | abre a toma por confirmar; a voz diz «dei o paracetamol», que também fica por confirmar |
 | `remskip` | salta uma toma em atraso; só com o dedo, para nenhuma toma ser saltada por engano de ouvido |
 | `remedit` | abre um lembrete já guardado para o mudar; só com o dedo, para se ver qual é |
+| `remwhich` | depois de mudar a hora de uma toma, diz a que hora do lembrete ela pertence; só com o dedo, para não se calar o lembrete errado por engano de ouvido |

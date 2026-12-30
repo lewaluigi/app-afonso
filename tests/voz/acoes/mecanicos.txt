@@ -24,3 +24,4 @@ remhdel | tira uma hora da folha; a voz diz as horas na própria frase («às 8 
 remgive | abre a toma por confirmar; a voz diz «dei o paracetamol», que também fica por confirmar
 remskip | salta uma toma em atraso; só com o dedo, para nenhuma toma ser saltada por engano de ouvido
 remedit | abre um lembrete já guardado para o mudar; só com o dedo, para se ver qual é
+remwhich | depois de mudar a hora de uma toma, diz a que hora do lembrete ela pertence; só com o dedo, para não se calar o lembrete errado por engano de ouvido
