@@ -223,7 +223,9 @@ function vfHalf(t, lang) {
   if (L === 'fr') t = t.replace(/(?<!\bil )(?<![\p{L}])y a (?=\d|une?\b|quelques|environ|peu|\p{L}+ (?:min|heure))/giu, 'il y a ').replace(/(?<![\p{L}])(un|1) (?:petit|bon|gros) quart d['’ ]heure/giu, '15 min');
   return t;
 }
-function vozFix(text, lang) { return vfHalf(vfMeas(vozFix2(vfMeas(String(text || '')), lang)), lang).replace(/(?<![\p{L}])mil(?:[ií]metros?|lim[eè]t(?:re|er)s?)(?![\p{L}])/giu, 'mm'); }
+function vozFix(text, lang) { return vfHalf(vfMeas(vozFix2(vfMeas(String(text || '')), lang)), lang)
+  .replace(/(?<![\d.,:])(3[4-9]|4[0-2]) (?:e|y|et) (\d)(?= (?:graus|grados|degr[eé]s)(?!\p{L}))/gu, '$1.$2') /* «trinta e oito e dois graus»: 38.2, e nunca duas temperaturas */
+  .replace(/(?<![\p{L}])mil(?:[ií]metros?|lim[eè]t(?:re|er)s?)(?![\p{L}])/giu, 'mm'); }
 function vozFix2(t, lang) {
   t = t.replace(/(quilos?) e (cem|cento|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos) e (?=(?:quarenta|cinquenta|sessenta|setenta|\d\d)(?: e \p{L}+)? ?(?:cent[ií]metros|cm))/giu, '$1 e $2 gramas, '); // the grams end where the centimetres begin
   if (!VF_WEIGH.test(t)) return vozFix1(t, lang);
