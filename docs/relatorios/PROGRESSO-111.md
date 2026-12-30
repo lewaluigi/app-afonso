@@ -3,9 +3,9 @@
 Pedido inteiro em `docs/111-PEDIDO.md`. Quem retomar começa aqui.
 
 ## 110
-- `guarda-110`: `e0d5ab585c300d1df6214350011dd554d4f4347b`. Verificador: aprovado no `57cf334`; o commit a mais só acrescenta uma linha à lista das ações (a pergunta «a das 8 ou a das 16» só se responde com o dedo) e o documento gerado dela.
-- «Verificar tudo» no `57cf334` (52821601001): falhou só na zona `voz`, por essa linha em falta. `t108-voz-frases` falhou por tempo e passou sozinho.
-- «Verificar tudo» no `e0d5ab5`: 52829789159, a correr. O emulador arranca a seguir.
+- `guarda-110`: `47f6ad410f4e51668247150ab05e7ba5303e543f`. O verificador aprovou o `57cf334`; o que veio depois são duas correções: uma linha na lista das ações e a mistura de ficheiros novos e antigos durante a atualização (`remLastBox is not defined` perdia a frase; agora não).
+- «Verificar tudo» 52842621680 no `47f6ad4`: verde. Na passagem anterior (52829789159), `t108-menos` falhou por tempo e passou sozinho; a falha da zona `atualizacao` era verdadeira e é a que está corrigida.
+- Emulador 52849565488 no mesmo SHA: a correr.
 - `ccr-live-110`: por fazer (juntar o `guarda-110` e correr `docs/live/publicar.sh`, só no ramo).
 
 ## Medidas da 111
@@ -13,13 +13,13 @@ Pedido inteiro em `docs/111-PEDIDO.md`. Quem retomar começa aqui.
 
 | Frases de trabalho | 110: certas | 110: à primeira | 111 agora: certas | 111 agora: à primeira |
 |---|---|---|---|---|
-| pt-PT (448) | 62,7 | 46,4 | 95,8 | 91,5 |
+| pt-PT (448) | 62,7 | 46,4 | 95,3 | 90,8 |
 | pt-BR (75) | 54,7 | 40,0 | 94,7 | 92,0 |
 | en (75) | 56,0 | 44,0 | 98,7 | 90,7 |
-| es (75) | 46,7 | 33,3 | 93,3 | 86,7 |
+| es (75) | 46,7 | 33,3 | 94,7 | 88,0 |
 | fr (75) | 56,0 | 38,7 | 97,3 | 92,0 |
 
-Erros graves nas frases de trabalho, 110: 16 perigos sem 112, 10 valores errados dados como certos, 5 gravações sem confirmação. 111 agora: 0, 1 e 0.
+Erros graves nas frases de trabalho, 110: 16 perigos sem 112, 10 valores errados dados como certos, 5 gravações sem confirmação. 111 agora: 0, 0 e 0.
 
 Estes números são das frases que se usaram para corrigir. Só valem como prova os das frases seladas, ainda por abrir.
 
@@ -29,10 +29,14 @@ Estes números são das frases que se usaram para corrigir. Só valem como prova
 - Nome de medicamento vazio não é inventado: a folha pede-o.
 - A linha pequena «Não percebi nenhum medicamento nesta frase» já não conta como pergunta falhada.
 
+## Ensaios antigos mudados, e porquê
+- `t107-voz-quantidade`, `t108-voz-notas`, `pixel-94`, `varios`: a pergunta «Que leite?» deixou de aparecer sozinha antes da folha e passou para dentro dela, com os mesmos botões, a última resposta em primeiro lugar e nenhuma escolhida. Os ensaios procuravam-na no sítio antigo. O que se exige do resultado não mudou.
+- `nano`: a frase que servia de exemplo de dúvida («ficou com a fralda cheia de coisa amarela e mole») já se percebe sem o modelo. Usa-se outra que continua em dúvida.
+
 ## O que falta
-1. Regressões nos ensaios antigos: a primeira passagem encontrou água e chá lidos como leite, «metade», notas de perigo perdidas e ordens com o nome do registo. Corrigidas, a confirmar.
-2. Metades seladas; aprender com o uso; ecrã «O que aprendi»; «Copiar frases que falharam»; botões já preenchidos quando não há ideia.
-3. Ensaio das palavras pequenas, som, verificador e fecho.
+1. Acabar de correr os ensaios antigos na versão nova (voz-essencial com 20 000 frases incluído).
+2. Abrir a metade selada; escritores novos para as duas seladas seguidas.
+3. Som, verificador e fecho com `ccr-live-111`.
 
 ## Agentes
 Nenhum saiu.

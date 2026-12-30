@@ -26,3 +26,23 @@ Cada linha: o que falhou, porquê, e a regra que o evita. Quem corrige lê isto 
 - **Porquê.** O leitor por pistas dava ao medicamento qualquer quantidade em ml que estivesse na mesma parte da frase, sem limite.
 - **Regra.** Acima de 40 ml a quantidade não é do medicamento, seja qual for a língua: a frase volta ao leitor antigo e pergunta-se. Duas medidas diferentes ("5 ml de brufen e depois 5 gotas") nunca se escolhem.
 - **Ensaio.** `t111-doses`.
+
+## 11. O que outro leitor pôs de lado de propósito não é uma frase por perceber
+
+- **O que falhou.** "O arroz queimou-se", "comprei fraldas", "ainda não fez cocó hoje", "vai mamar daqui a bocado" davam um registo. Nas 362 frases do dia a dia passaram de 25, no máximo, para 82.
+- **Porquê.** O leitor por pistas só entra quando o antigo não encontra nada. Mas nestas frases o antigo não falhou: tinha decidido que não era um registo, e marcou as palavras todas. O novo não olhava para essa marca.
+- **Regra.** "Não encontrei nada" e "decidi que não é nada" são respostas diferentes. Um leitor novo respeita sempre a segunda.
+- **Ensaio.** `adversarial-voz` e `tester-f1`.
+
+## 12. Uma memória tem de saber tudo o que muda a resposta
+
+- **O que falhou.** "Amanhã dou vitamina D" passou a registar a toma, em vez de perguntar se já foi dada.
+- **Porquê.** Para ser mais rápida, a app guardava a última leitura de cada frase. A chave dessa memória tinha a língua e os medicamentos, mas não o interruptor que o leitor das frases futuras desliga por um instante.
+- **Regra.** Antes de guardar uma resposta em memória, faz a lista de tudo o que a função lê fora dos argumentos. Se um interruptor ficar de fora, a memória mente.
+- **Ensaio.** `corrigir-guardado`.
+
+## 13. O que a app guarda com um nome não se cria outra vez, e o que é novo pede-se com cuidado
+
+- **O que falhou.** Uma função nova com o nome de outra que já existia apagou a leitura de "38 e meio". E, com ficheiros novos e antigos misturados a meio de uma atualização, a página chamava uma função que ainda não existia e a frase perdia-se.
+- **Regra.** Procura o nome antes de o usar. Uma função nova chamada noutro ficheiro leva sempre a verificação de que existe.
+- **Ensaio.** `misturas-*`.
