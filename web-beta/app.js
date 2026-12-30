@@ -408,6 +408,7 @@ function themeBar() { $('meta[name=theme-color]').content = getComputedStyle(doc
 let toastT;
 function toast(msg, id, undo) {
   if (Date.now() - fullAt < 1500) { msg = 'Armazenamento cheio: exporta os dados'; id = ''; } // never "registado" for what was not written
+  if (id && undo) tapAt.w = true;
   const el = $('#toast');
   el.innerHTML = `<span>${esc(msg)}</span>` + (id ? (undo ? `<button data-a="undo" data-id="${esc(id)}">Anular</button>` : '') + (undo === 'del' ? '' : `<button data-a="edit" data-id="${esc(id)}">Editar</button>`) : '');
   trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), id ? 6000 : 3000);
@@ -1184,11 +1185,15 @@ const A = {
   unsync() { if (ghOld() && LS.get('ghMark', null)) ghUnclaim(syncCfg); if (syncCfg && syncCfg.cloud) { LS.set('csince', 0); LS.set('famWas', syncCfg.fam); } syncCfg = null; LS.set('sync', null); syncSt.run = null; if (!ghMove.busy) syncSt.busy = false; shas = {}; LS.set('shas', {}); syncSt.err = ''; render(true); toast('Desligado: os dados ficam neste telemóvel'); }
 };
 Object.assign(A, ASSIST_ACTIONS, EXTRA_ACTIONS, ASK_ACTIONS); if (DEMO) for (const k of DEMO_OFF) A[k] = () => toast('Não disponível na demonstração');
-let lastTap = ['', 0];
+let lastTap = ['', 0], tapAt = { x: 0, y: 0, t: 0, w: false }; // tapAt: where and when the finger last tapped, and whether that tap logged something
 const ONE_TAP = ['q:sleep', 'q:tummy', 'repbottle', 'given', 'nappy', 'bottle', 'breast', 'stopfeed', 'switch', 'addq'];
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || !A[b.dataset.a]) return;
   const key = b.dataset.a + (b.dataset.a === 'q' ? ':' + b.dataset.v : ''), now = Date.now();
+  // Two quick taps in the same place are one: the screen changes under the finger, and the second would fall on «Anular» or on another
+  // button that has just come there, and undo what the first one logged. Somewhere else, the next tap counts at once.
+  // The time is that of the finger (timeStamp): a slow phone handles the second tap late, and it is still the same double tap.
+  if (e.isTrusted && (e.clientX || e.clientY)) { if (tapAt.w && e.timeStamp >= tapAt.t && e.timeStamp - tapAt.t < 900 && Math.hypot(e.clientX - tapAt.x, e.clientY - tapAt.y) < 48) return; tapAt = { x: e.clientX, y: e.clientY, t: e.timeStamp, w: ONE_TAP.includes(key) }; }
   if (ONE_TAP.includes(key)) { if (lastTap[0] === key && now - lastTap[1] < 900) return; lastTap = [key, now]; }
   if (VIEWER() && !VIEW_OK.has(b.dataset.a)) { if (['edit', 'q', 'given'].includes(b.dataset.a)) toast('Modo só de leitura'); return; }
   A[b.dataset.a](b.dataset, b, e);
