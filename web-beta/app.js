@@ -408,7 +408,7 @@ function themeBar() { $('meta[name=theme-color]').content = getComputedStyle(doc
 let toastT;
 function toast(msg, id, undo) {
   if (Date.now() - fullAt < 1500) { msg = 'Armazenamento cheio: exporta os dados'; id = ''; } // never "registado" for what was not written
-  if (id && undo) tapAt.w = true;
+  if (id && undo && undo !== 'del' && !(recs.get(id) || {}).x) tapAt.w = true; // to undo a removal always answers at once: ignoring it would leave the entry deleted
   const el = $('#toast');
   el.innerHTML = `<span>${esc(msg)}</span>` + (id ? (undo ? `<button data-a="undo" data-id="${esc(id)}">Anular</button>` : '') + (undo === 'del' ? '' : `<button data-a="edit" data-id="${esc(id)}">Editar</button>`) : '');
   trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), id ? 6000 : 3000);
@@ -1191,12 +1191,14 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || !A[b.dataset.a]) return;
   const key = b.dataset.a + (b.dataset.a === 'q' ? ':' + b.dataset.v : ''), now = Date.now();
   // Two quick taps in the same place are one: the screen changes under the finger, and the second would fall on «Anular» or on another
-  // button that has just come there, and undo what the first one logged. Somewhere else, the next tap counts at once.
+  // button that has just come there, and undo what the first one logged. When what was tapped goes away (gone: «Anular», or a sheet that closes), what logs waits too. Somewhere else, the next tap counts at once.
   // The time is that of the finger (timeStamp): a slow phone handles the second tap late, and it is still the same double tap.
-  if (e.isTrusted && (e.clientX || e.clientY)) { if (tapAt.w && e.timeStamp >= tapAt.t && e.timeStamp - tapAt.t < 900 && Math.hypot(e.clientX - tapAt.x, e.clientY - tapAt.y) < 48) return; tapAt = { x: e.clientX, y: e.clientY, t: e.timeStamp, w: ONE_TAP.includes(key) }; }
+  if (e.isTrusted && (e.clientX || e.clientY)) { if ((tapAt.w || tapAt.gone && ONE_TAP.includes(key)) && e.timeStamp >= tapAt.t && e.timeStamp - tapAt.t < 900 && Math.hypot(e.clientX - tapAt.x, e.clientY - tapAt.y) < 48) return; tapAt = { x: e.clientX, y: e.clientY, t: e.timeStamp, w: ONE_TAP.includes(key), gone: key === 'undo' }; }
   if (ONE_TAP.includes(key)) { if (lastTap[0] === key && now - lastTap[1] < 900) return; lastTap = [key, now]; }
   if (VIEWER() && !VIEW_OK.has(b.dataset.a)) { if (['edit', 'q', 'given'].includes(b.dataset.a)) toast('Modo só de leitura'); return; }
+  const sheet = document.body.classList.contains('open');
   A[b.dataset.a](b.dataset, b, e);
+  if (sheet && !document.body.classList.contains('open')) tapAt.gone = true; // the finger is now over the screen behind the sheet
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-a], [role=button][data-a]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Enter' && e.target.id === 'qtext') A.addq(); if (e.key === 'Enter' && !e.isComposing && !e.repeat && !VIEWER()) { if (e.target.id === 'tv') { e.preventDefault(); A.tsave(); } else if (e.target.id === 'ml-custom') { e.preventDefault(); A.bottle({ v: 'custom' }); } } if (e.key === 'Escape') closeSheet(); });
 document.addEventListener('change', async e => {

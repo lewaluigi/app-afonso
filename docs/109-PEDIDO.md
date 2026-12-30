@@ -46,3 +46,8 @@ Nenhum push para o main.
 - **Fica para a 110, com os lembretes:** intervalos abaixo de 24 h com dias de atraso mostram a hora sem a data (o ecrã atual não os deixa criar) e um sono em pausa lê-se «A dormir» no cartão.
 - **«Verificar tudo» no `d1b3f05`:** três zonas vermelhas. Na app, «Temperatura» saía da caixa com letras largas e a linha da barra de baixo mudava de cor aos poucos; os dois pontos estão corrigidos. O resto eram ensaios que esperavam o arco do dia no Hoje: ligam-no agora (o céu que mexe) ou fazem o caminho novo do sono («Mais registos» quando não há sonos nos últimos três dias).
 - **320x568 com letra muito larga** (DejaVu Sans, um terço mais larga do que a dos telemóveis): o cocó fica por baixo da barra, a um deslizar. O ensaio deste ecrã mede com uma letra da largura das dos telemóveis.
+
+### Depois da segunda verificação (`docs/relatorios/109-verificacao-independente-2.md`)
+
+- **Reprovava:** dois toques rápidos em «Anular» gravavam um sono ou uma fralda que ninguém pediu, porque o aviso desaparece e o segundo toque cai no cartão que está por baixo. Agora, depois de «Anular» ou de uma folha se fechar, os botões que gravam não contam um segundo toque no mesmo sítio durante 0,9 s. Os outros botões contam logo.
+- **Exceção:** «Anular» depois de apagar responde sempre à primeira. Se esse toque fosse ignorado, o registo ficava apagado.
