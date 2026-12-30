@@ -2530,7 +2530,7 @@ TR.push(
 TR.push(
   ["Cocó: ainda sem registos", "Poo: no entries yet", "Caca: aún sin registros", "Selles : pas encore de notes"],
   ["às {a}, daqui a {b}", "at {a}, in {b}", "a las {a}, dentro de {b}", "à {a}, dans {b}"],
-  ["amanhã às {a}, daqui a {b}", "tomorrow at {a}, in {b}", "mañana a las {a}, dentro de {b}", "demain à {a}, dans {b}"],
+  ["amanhã às {a}", "tomorrow at {a}", "mañana a las {a}", "demain à {a}"],
   ["às {a}, há {b}", "at {a}, {b} ago", "a las {a}, hace {b}", "à {a}, il y a {b}"],
   ["Próximo: {a}", "Next: {a}", "Próximo: {a}", "Prochain : {a}"],
   ["Por dar: {a}", "Not given yet: {a}", "Por dar: {a}", "Pas encore donné : {a}"],

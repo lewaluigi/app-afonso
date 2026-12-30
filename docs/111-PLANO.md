@@ -1,12 +1,14 @@
-# Plano da 110
+# Plano da 111
 
-Só plano, sem código. A 110 começa depois de a 109 estar publicada.
+Só plano, sem código. A 111 começa depois da 110, a dos lembretes de medicamentos.
 
-## Primeiro: não perder dados com as versões 104 a 109
+**A rever antes de começar:** com dois telemóveis ligados, um registo de tipo novo não se perde na família. As versões antigas ignoram-no, não o reescrevem e não o apagam do servidor. A 110 usa essa forma nos lembretes. A tabela abaixo mede só o que fica guardado dentro de um telemóvel antigo.
+
+## Primeiro: não perder dados com as versões 104 a 110
 
 Ensaiei-o nas seis versões, com dados inventados: abrir, mudar o registo, corrigir na folha, fechar, abrir outra vez e recuperar de uma cópia.
 
-| O que a 110 escreve | 104 a 109 |
+| O que a 111 escreve | 104 a 110 |
 |---|---|
 | Um tipo de registo novo | **Perde-se**: estas versões deitam fora os tipos que não conhecem |
 | Um campo novo num registo que já existe (fralda, nota, definições) | Fica igual, nas seis |
@@ -14,11 +16,11 @@ Ensaiei-o nas seis versões, com dados inventados: abrir, mudar o registo, corri
 Por isso:
 
 1. **Nenhum tipo de registo novo.** Os passos ficam num campo novo das definições, um por um. O «feito» fica num campo da fralda ou da refeição. As notas da consulta são uma Nota normal com um campo novo.
-2. **Um passo nunca desaparece por faltar.** Da 104 à 106, a mudança mais recente ganha por inteiro. Se um desses telemóveis mudar as definições ao mesmo tempo, pode enviar uma lista antiga. A 110 só apaga um passo quando alguém o apaga (fica uma marca). Se ele faltar no que chega, a 110 repõe-no e volta a enviá-lo.
+2. **Um passo nunca desaparece por faltar.** Da 104 à 106, a mudança mais recente ganha por inteiro. Se um desses telemóveis mudar as definições ao mesmo tempo, pode enviar uma lista antiga. A 111 só apaga um passo quando alguém o apaga (fica uma marca). Se ele faltar no que chega, a 111 repõe-no e volta a enviá-lo.
 3. **Textos longos.** As versões antigas cortam a 4000 letras os textos diretos de um registo. O original da consulta fica dentro do campo novo, onde não o cortam, e com um limite que caiba na sincronização.
 4. **O que as versões antigas mostram:** a nota aparece como uma Nota normal, e os passos não aparecem. Nada se perde.
 
-Antes de fechar a 110, falta ensaiar com dois telemóveis ligados, um antigo e um novo, nos dois sentidos, e voltar da 110 à 109 e à 104.
+Antes de fechar a 111, falta ensaiar com dois telemóveis ligados, um antigo e um novo, nos dois sentidos, e voltar da 111 à 110 e à 104.
 
 ## 1. Cuidados
 

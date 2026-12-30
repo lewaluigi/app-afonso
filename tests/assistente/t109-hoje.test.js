@@ -31,6 +31,16 @@ const T = {
     { const p = await L.phone(b, url, { at: AGORA, font: 200, set: {} }); await seed(p, MODELO); await ver(p); const r = await p.evaluate(() => { const e = document.querySelector('#view .alert b'); return [e.getBoundingClientRect().width, e.getBoundingClientRect().height]; }); ok('letra a 200%: o aviso não se parte letra a letra', r[0] > 200 && r[1] < 200, r); await p.context().close(); }
     const p = await L.phone(b, url, { at: AGORA, w: 360, h: 568, set: {} }); await seed(p, MODELO); let v = await ver(p); const curta = v.linhas.length; await p.setViewportSize({ width: 360, height: 900 }); await p.waitForTimeout(100); v = await ver(p); ok('ao crescer o ecrã, as linhas voltam', curta < 4 && v.linhas.length === 4, [curta, v.linhas.length]); await p.context().close();
   },
+  // o próximo medicamento é amanhã: só o dia e a hora, numa linha, nas cinco línguas
+  async amanha({ b, url }) {
+    const E = { pt: 'amanhã às 09:00', 'pt-BR': 'amanhã às 09:00', en: 'tomorrow at 09:00', es: 'mañana a las 9:00|mañana a las 09:00', fr: 'demain à 09:00' };
+    for (const lang of Object.keys(E)) for (const w of [360, 393]) { const p = await L.phone(b, url, { at: AGORA, w, h: 800, lang, set: { meds: [{ id: 'm1', name: 'Vitamina D', everyH: 24, at: '09:00', on: true }] } }); await seed(p, [...MODELO, { k: 'med', ts: at(9, 5), mid: 'm1', name: 'Vitamina D' }]); await ver(p); const r = await p.evaluate(() => { const e = document.querySelector('.hjm .hjc-t small'), g = document.createRange(); g.selectNodeContents(e); return [e.innerText.replace(/[\u2060\u200b]/g, '').trim(), new Set([...g.getClientRects()].map(x => Math.round(x.top))).size]; }); ok(`${lang} ${w}: amanhã, sem «daqui a», numa linha`, E[lang].split('|').includes(r[0]) && r[1] === 1, r); await p.context().close(); }
+  },
+  // o ecrã muda de tamanho enquanto a app abre (rodar o telemóvel, a barra do navegador): os ficheiros entram um a um
+  async abrir({ b, url }) {
+    const c = await b.newContext({ serviceWorkers: 'block' }), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { const o = new MutationObserver(m => { for (const x of m) for (const e of x.addedNodes) if (e.tagName === 'SCRIPT') { dispatchEvent(new Event('resize')); e.addEventListener('load', () => dispatchEvent(new Event('resize'))); } }); o.observe(document, { childList: true, subtree: true }); });
+    await p.goto(url); await p.waitForFunction(() => typeof put === 'function' && document.querySelector('#view').children.length > 0); ok('mudar o tamanho enquanto a app abre não dá erros', !errs.length, [...new Set(errs)]); await c.close();
+  },
   async arco({ b, url }) {
     const p = await L.phone(b, url, { at: AGORA }); await seed(p, MODELO); ok('o arco vem desligado', !(await ver(p)).arco);
     await p.evaluate(() => { tab = 'more'; msub = 'phone'; render(true); }); const c = p.locator('[data-lc="arco"]'); ok('há a opção em Este telemóvel', await c.count() === 1 && !await c.isChecked() && /Mostrar o arco do dia/.test(await p.locator('label:has([data-lc="arco"])').innerText())); if (await c.count()) await p.click('label:has([data-lc="arco"])'); await p.evaluate(() => { tab = 'home'; }); let v = await ver(p);

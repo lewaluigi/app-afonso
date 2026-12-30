@@ -130,7 +130,7 @@ function hjNappyCard(now, t) {
 // Medicines: the next one of those the person wrote, at the hour the person wrote. Never what to give nor how much.
 function hjMedCard(now) {
   const L = medList(), d = L[0], on = hjOpen === 'med', lm = list('med')[0], today = lm && lm.ts >= day0(now), IN = '\u0001', live = `<span ${d && d.isDue ? 'data-ago' : 'data-in'}="${d ? d.due : 0}"></span>`;
-  const sub = !d ? esc(today ? tx('{a} às {b}', { a: tr(lm.name || 'Medicação'), b: hm(lm.ts) }) : tr('Sem registo hoje')) : esc(tx(d.isDue ? 'às {a}, há {b}' : d.due < pdDayAdd(now, 1) ? 'às {a}, daqui a {b}' : 'amanhã às {a}, daqui a {b}', { a: hm(d.due), b: IN })).replace(IN, live);
+  const sub = !d ? esc(today ? tx('{a} às {b}', { a: tr(lm.name || 'Medicação'), b: hm(lm.ts) }) : tr('Sem registo hoje')) : esc(tx(d.isDue ? 'às {a}, há {b}' : d.due < pdDayAdd(now, 1) ? 'às {a}, daqui a {b}' : 'amanhã às {a}', { a: hm(d.due), b: IN })).replace(IN, live);
   return hjSec('med', '', `<div class="hjm"><button class="hjc-h" data-a="hjcard" data-v="med" aria-expanded="${on}">${hjSvg('med')}<span class="hjc-t"><b data-t>${d ? esc(tx(d.isDue ? 'Por dar: {a}' : 'Próximo: {a}', { a: tr(d.m.name) })) : esc(tr('Medicação'))}</b><small data-t>${sub}</small></span></button><button class="hjm-b" data-a="msub" data-v="remind">+ Lembrete</button></div>
     ${on ? `<div class="hjc-q">${hjBtn('q', 'med', 'Registar toma', 1) + hjBtn('hjlog', '', 'Ver registos') + (L.length ? `<p class="hjc-p">${L.map(({ m, last: x }) => `<span data-t>${esc(tr(m.name))}: ${esc(x && x.ts >= day0(now) ? tx('às {a}', { a: hm(x.ts) }) : tr('Sem registo hoje'))}</span>`).join('')}</p>` : '')}</div>` : ''}`);
 }
@@ -166,7 +166,7 @@ function hjFit() {
   if (!go(1)) { if (up) up.classList.add('hj-t'); /* the warnings closer together, with every word */ if (!go(0) && L.length) L[0].hidden = false; /* it cannot be: then at least the last one is said */ }
   f._fit = now(); hjRows = L.length && L.every(x => !x.hidden) ? 4 : L.filter(x => !x.hidden).length;
 }
-addEventListener('resize', () => { if (tab === 'home') hjFit(); });
+addEventListener('resize', () => { if (typeof tab !== 'undefined' && typeof $ === 'function' && tab === 'home') hjFit(); }); // (it can come while the other files are still loading)
 
 Object.assign(EXTRA_ACTIONS, {
   // one card open at a time; the finger, the keyboard and the screen reader stay on the same card

@@ -29,3 +29,12 @@ Substitui os anteriores. O modelo é a imagem modelo-109.png, que ficou na conve
 - Cuidados, notas da consulta e "Pôr no relógio" são da 110.
 
 Nenhum push para o main.
+
+## Fecho (30/12)
+
+- O Hoje do `5446173` está aprovado pelo dono e por quem usa a app. O desenho fica congelado.
+- A 109 fica só com o Hoje compacto e a demonstração. Os lembretes (ponto 2) são a 110. Os cuidados, as notas da consulta e «Pôr no relógio» são a 111.
+- Único acerto: quando o próximo medicamento é amanhã, mostra só «amanhã às 09:00», numa linha a 360 e a 393 px.
+- Aceite: a estimativa da próxima refeição por baixo dos botões, 24 px nas linhas da lista e a prioridade ao aviso da febre a 320x568.
+- Quem vem da 108 mantém os cartões escondidos, o ecrã simples e o de madrugada: `tests/assistente/t109-vem108.test.js`.
+- Fecha com o verificador, o «Verificar tudo» e o emulador no mesmo commit, e a demonstração em iPhone e em 2 voltas de Android.
