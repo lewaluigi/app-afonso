@@ -84,10 +84,10 @@ class Banco {
   // numa máquina lenta calhava entre a leitura da memória e a do disco, e pareciam diferentes
   pendente(p) { return this.no(p, async () => { if (typeof scheduleNative !== 'function') return; clearTimeout(nnT); await scheduleNative(); }); }
   // todos sincronizam até ninguém ter nada a enviar; a ordem é a da lista
-  async assenta(sv, L) { let calmo = 0; for (let v = 0; v < 12 && calmo < 2; v++) { const a = sv.seq; for (const p of L) { this.passa(700); await this.pendente(p); await this.sync(p); } calmo = sv.seq === a ? calmo + 1 : 0; } return calmo >= 2; }
+  async assenta(sv, L, pend) { let calmo = 0; for (let v = 0; v < 12 && calmo < 2; v++) { const a = sv.seq; for (const p of L) { this.passa(700); if (pend) await this.pendente(p); await this.sync(p); } calmo = sv.seq === a ? calmo + 1 : 0; } return calmo >= 2; }
   // memória, disco e servidor iguais em todos, e os registos que já lá estavam como estavam
   async certo(m, sv, L, sem = []) {
-    const para = await this.assenta(sv, L), M = await this.vivos(L[0]), R = []; for (const p of L) R.push(dif(M, await this.vivos(p)), dif(M, (await disco(p)).filter(r => r.u > 0)));
+    const para = await this.assenta(sv, L, true), M = await this.vivos(L[0]), R = []; for (const p of L) R.push(dif(M, await this.vivos(p)), dif(M, (await disco(p)).filter(r => r.u > 0)));
     const S = [...sv.recs.values()], u = new Map(M.map(r => [r.id, r.u])), base = dif(this.base.filter(r => !sem.includes(r.id)), M.filter(r => this.base.some(x => x.id === r.id && !sem.includes(x.id)))), errs = L.flatMap(p => p.errs);
     ok(m + ': os telemóveis e o servidor ficam iguais, e os envios param', para && R.every(d => d.nada) && S.length === M.length && S.every(x => u.get(x.id) === x.u), { para, dif: R.filter(d => !d.nada)[0], servidor: S.length, memoria: M.length });
     ok(m + ': os outros registos ficam como estavam, e ninguém dá erros', base.nada && !errs.length, { base, errs }); return M;
