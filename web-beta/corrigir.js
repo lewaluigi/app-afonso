@@ -676,13 +676,20 @@ function scList(q, H, text, now) {
   const is = r => r.k === 'med' ? meds.some(m => nluMedIs(r.name || '', m)) || !meds.length && kinds.includes('med') : kinds.includes(vfKind(r)) || r.k === 'feed' && kinds.includes('feed'), R = all.filter(is), hit = H.map(h => h.r);
   return [...new Map([...hit, ...(R.length ? R : hit.length || meds.length || kinds.length ? [] : all)].map(r => [r.id, r])).values()].sort((a, b) => (b.end || b.ts) - (a.end || a.ts)).slice(0, 12);
 }
+// A whole record that puts itself right half way ("foram 80, ai não, 70", "não larga do peito, foram 35 minutos") is a new one. Not when it points at a record
+// of the diary, starts by putting something right, is about a medicine, or the same thing is already written at that time
+const SC_PTS = /(?<![a-z])(?:ultim[oa]s?|last|previous|dernier\w*|anterior\w*|aquel[ea]s?|em vez|instead|en vez|au lieu|corrig\w*|corrij\w*|apag\w*|elimin\w*|remov\w*|delete|undo|borra\w*|efface\w*|supprim\w*|mud(?:a|ar|e) (?:o|a|para)|change (?:the|that|it)|cambia (?:el|la)|registo|registro|record|entry|diario|diary|era|eram|devia|should|tinha posto|escrevi|apontei|anotei|marquei|wrote|logged)(?![a-z])/, SC_PTF = /^(?:e |and |y |et )?(?:afinal|nao|no|non|not|engan\w+|errei|errado|wrong|sorry|desculpa|perdon|pardon|en realidad|actually|en fait|quer dizer|alias|ou melhor|digo)(?![a-z])/;
+function scNew(text) {
+  const f = lgFlatS(String(text)).trim(); if (typeof piWhole !== 'function' || SC_PTS.test(f) || SC_PTF.test(f) || lgIsQuestion(text) || !piWhole(text)) return false;
+  let R = []; try { R = piRead(text, Date.now(), {}).recs; } catch (e) { return false; } return !R.some(r => recs && [...recs.values()].some(x => !x.x && x.k === r.k && x.m === r.m && Math.abs(x.ts - r.ts) < 6 * MIN));
+}
 function scOpen(text, voice) {
   if (scPass || !me || VIEWER()) return false;
   // it names a medicine and no dose of it is in the diary: there is nothing to put right, it is a dose to log (the safety net, rede.js)
   // and a dose told with no word of correction is a new dose: the same one in the diary is asked about by the confirmation
   let novo = false; try { const N = mdNamed(text), D = list('med').filter(r => Math.abs(Date.now() - r.ts) < 48 * 3600e3); const R = mdRead(text); if ((N.list.length || N.gen) && (R.Q.length || R.H.length || MD_TOLD.test(mdFlat(text))) && (!D.some(r => !N.list.length || N.list.some(m => mdIs(r, m))) || MD_TOLD.test(mdFlat(text)) && !MD_NO[mdL()].test(mdFlat(text)) && !/\b(?:apag\w*|delete|remove|borra\w*|elimin\w*|supprim\w*|efface\w*|mud\w*|change|cambi\w*|chang\w*|altera\w*|corr\w*|foi|foram|was|era|fue|fueron|etait|c'etait|last|ultim[oa]|dernier\w*)\b/.test(mdFlat(text)))) novo = true; } catch (e) { }
   let q = null; try { q = scRead(text); } catch (e) { return false; }
-  if (!q) { let X = null; try { if (!(typeof nluParse === 'function' && nluParse(String(text), null, { vocab: {} }).intent === 'alarm')) X = scTalk(text, Date.now()); } catch (e) { } if (!X || novo && !X.later) return false; if (!X.q) { scTalkOpen(text, voice, X); return true; } if (!scDirect) { scTalkOpen(text, voice, { list: scList(X.q, X.H, text, Date.now()) }); return true; } SC = { q: X.q, voice, H: X.H.slice(0, 4), i: X.H.length > 1 ? -1 : 0, text: String(text) }; scSheet(); return true; }
+  if (!q) { let X = null; try { if (!(typeof nluParse === 'function' && nluParse(String(text), null, { vocab: {} }).intent === 'alarm')) X = scTalk(text, Date.now()); } catch (e) { } if (!X || novo && !X.later || !X.later && scNew(text)) return false; if (!X.q) { scTalkOpen(text, voice, X); return true; } if (!scDirect) { scTalkOpen(text, voice, { list: scList(X.q, X.H, text, Date.now()) }); return true; } SC = { q: X.q, voice, H: X.H.slice(0, 4), i: X.H.length > 1 ? -1 : 0, text: String(text) }; scSheet(); return true; }
   if (novo) return false;
   // a question, or a sign of alarm, goes where it always went ("mandou-me corrigir", "não respira" are never corrections)
   if (lgIsQuestion(text) || /\b(como|porque|how|why|por que|pourquoi|comment)\b/.test(lgNorm(text))) return false;

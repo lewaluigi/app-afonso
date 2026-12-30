@@ -224,7 +224,7 @@ function nbHours(plan, now, how) {
     if (!real(r)) { if (r._t) (r._cs || []).slice(0, 1).flatMap(by).forEach(x => hit.add(x)); return; }
     if (D.some(d => d.k === lgKind(r) && nbSame(d.at, nbHourOf(r)))) hit.add(r);
     const W = words(r); if (!W.length) return;
-    if (!r._t && !(r.end > r.ts) && !r.dur && /(^| )\d+ (min\w*|horas?|hours?|heures?)( |$)/.test(lgNorm(W.join(' ')))) hit.add(r);
+    if (!R._pi && !r._t && !(r.end > r.ts) && !r.dur && /(^| )\d+ (min\w*|horas?|hours?|heures?)( |$)/.test(lgNorm(W.join(' ')))) hit.add(r);
     if (r.k === 'note' && r._t && typeof frScore === 'function' && frModel() && frScore(W.join(' ')).avg < NB_LM) hit.add(r);
   });
   C.forEach((W, c) => { if (!W || !nbCutHour(W, L, lc)) return; const own = R.filter(r => real(r) && (r._cs || []).includes(c)); own.concat(own.some(r => r.k !== 'note') ? [] : by(c)).forEach(r => hit.add(r)); });

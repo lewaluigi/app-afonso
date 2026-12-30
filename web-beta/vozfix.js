@@ -15,7 +15,7 @@ const VF_DOM = {
 };
 // Short everyday words: never split, and valid halves of a glued word.
 const VF_FUN = {
-  pt: VF_W('a o as os ao aos de do da dos das e em no na nos nas um uma com por para que ha foi fez deu dei se lhe ele ela mas ja mais muito pouco tem teve esta estava esteve ficou meu minha bebe nao lado uns umas'),
+  pt: VF_W('minha a o as os ao aos de do da dos das e em no na nos nas um uma com por para que ha foi fez deu dei se lhe ele ela mas ja mais muito pouco tem teve esta estava esteve ficou meu minha bebe nao lado uns umas'),
   en: VF_W('a an the of at on in and then for to from he she it was is had has did with about around ago his her him some also no'),
   es: VF_W('a al el la los las de del y e en con por para que se le lo un una unos hace hizo ya muy no lado sobre estaba estuvo'),
   fr: VF_W('a au aux le la les de du des et en avec pour que il elle un une est ai vers son sa ce cote etait tres depuis')
@@ -211,7 +211,19 @@ const vfMeas = t => t.replace(/(\d+) ?(lbs?|pounds?|libras?|livres?)\.?(,)?(?: (
   const o = +b.replace(',', '.'), x = all.slice(off + m.length); if (o < 16 && VF_OZMILK.test(x) && !comma && !and) return m.replace(/(lbs?|pounds?|libras?|livres?)\.? ?(?=\d)/iu, '$1, '); if (!(o < 16) || VF_OZMILK.test(x) || (comma || and) && !/^\s*(?:$|[.,;!?](?!\d)|(?:and|e|y|et|but|mas|pero|mais|today|now|hoje|agora|hoy|ahora|maintenant)(?![\p{L}]))/iu.test(x)) return m;
   return +(+a + o / 16).toFixed(3) + ' ' + u;
 });
-function vozFix(text, lang) { return vfMeas(vozFix2(vfMeas(String(text || '')), lang)).replace(/(?<![\p{L}])mil(?:[ií]metros?|lim[eè]t(?:re|er)s?)(?![\p{L}])/giu, 'mm'); }
+// "38 e meio", "36 y medio", "38 et demi", "2 ml e meio", "four point seven five": the half and the figures after the point stay with the number. "e meia" is
+// a clock time in Portuguese and in Spanish ("às 3 e meia"), so only the masculine counts there. "y a 5 minutes" is "il y a"; "half two" is 2:30
+const VF_HU = '(?:ml|mililitros?|millilitres?|milliliters?|mil|kg|quilos?|kilos?|cm|cent[ií]metros?|centim[eè]tres?|graus|grados|degr[eé]s|degrees)';
+function vfHalf(t, lang) {
+  const L = vfLang(lang), sep = L === 'en' ? '.' : ',';
+  const and = { pt: 'e mei[oa]', es: 'y medi[oa]', fr: 'et demie?', en: 'and a half' }[L], masc = { pt: 'e meio', es: 'y medio', fr: 'et demi', en: 'and a half' }[L];
+  t = t.replace(new RegExp(`(?<![\\d.,:h])(\\d{1,3}) (${VF_HU}) ${and}(?![\\p{L}-])`, 'giu'), (m, a, u) => a + sep + '5 ' + u);
+  t = t.replace(new RegExp(`(?<![\\d.,:h])(\\d{1,3}) ${masc}(?![\\p{L}-])(?! ?dia)`, 'giu'), (m, a, off, all) => +a > 24 || new RegExp('^ ?' + VF_HU + '(?![\\p{L}])', 'iu').test(all.slice(off + m.length)) ? a + sep + '5' : m);
+  if (L === 'en') t = t.replace(/(?<![\d.,])(\d{1,2})[.,](\d) (\d)(?= ?(?:kg|kilos?|ml|mil\b|millilit\w+|cm|degrees|stone))/gi, '$1.$2$3').replace(/(?<=\b(?:at|till?|until|from|around|about|slept|by) )half (?:(\d{1,2})|(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve))(?!\d|[.,]\d| ?(?:ml|mil|kg|min|hours?|an? |of ))\b/gi, (m, d, w) => (d || ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'].indexOf(w.toLowerCase()) + 1) + ':30');
+  if (L === 'fr') t = t.replace(/(?<!\bil )(?<![\p{L}])y a (?=\d|une?\b|quelques|environ|peu|\p{L}+ (?:min|heure))/giu, 'il y a ').replace(/(?<![\p{L}])(un|1) (?:petit|bon|gros) quart d['’ ]heure/giu, '15 min');
+  return t;
+}
+function vozFix(text, lang) { return vfHalf(vfMeas(vozFix2(vfMeas(String(text || '')), lang)), lang).replace(/(?<![\p{L}])mil(?:[ií]metros?|lim[eè]t(?:re|er)s?)(?![\p{L}])/giu, 'mm'); }
 function vozFix2(t, lang) {
   if (!VF_WEIGH.test(t)) return vozFix1(t, lang);
   const L = vfLang(lang), a = L === 'pt' ? t.replace(/(?<![\p{L}])(duz|trez|quatroc|quinh|seisc|setec|oitoc|novec)entas(?![\p{L}])/giu, '$1entos').replace(/(?<![\p{L}])quinhentas(?![\p{L}])/giu, 'quinhentos').replace(/(?<![\p{L}])duas mil(?![\p{L}])/giu, 'dois mil') : t;
@@ -324,7 +336,7 @@ function vozFix1(text, lang) {
     T = T.filter((t, i) => !(i && t.f.length >= 7 && t.f === T[i - 1].f && /^[a-z]+$/.test(t.f) && !known(t.f) && M0[t.f] == null && !GV.has(t.f))); // the same glued word twice
     // "vingt etun", "vinte euma", "veinte yuna": the "and" of a number glued to its unit, too short for the cut below
     for (let i = 1; i < T.length; i++) { const m = /^(e|y|et)(um|uma|un|una|une)$/.exec(T[i].f); if (m && NW[T[i - 1].f] >= 20 && NW[T[i - 1].f] < 100 && NW[T[i - 1].f] % 10 === 0) T.splice(i, 1, { w: T[i].w.slice(0, m[1].length), f: m[1], fix: 1 }, { w: T[i].w.slice(m[1].length), f: m[2], fix: 1 }); }
-    for (let i = 0; i < T.length; i++) { const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || (VF_PLAIN[L] || VF_PLAIN.pt).has(f) || M0[f] != null || GV.has(f) || L === 'pt' && typeof falaComum === 'function' && falaComum(f)) continue;
+    for (let i = 0; i < T.length; i++) { const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || f.endsWith('s') && known(f.slice(0, -1)) || (VF_PLAIN[L] || VF_PLAIN.pt).has(f) || M0[f] != null || GV.has(f) || L === 'pt' && typeof falaComum === 'function' && falaComum(f)) continue;
       if (T[i + 1] && DOM.has(f + T[i + 1].f) || T[i - 1] && DOM.has(T[i - 1].f + f) || [...DOM].some(d => d.length > f.length && d.startsWith(f))) continue; // "mamade mamadeira": a word started
       let best = null; const tm = /^(meia|media|demie|quarto|cuarto|quart)/.exec(f);
       if (tm && [T[i - 1], T[i - 2]].some(x => x && /^(e|y|et)$/.test(x.f)) && f.length - tm[0].length >= 4) { T.splice(i, 1, { w: T[i].w.slice(0, tm[0].length), f: tm[0], fix: 1 }, { w: T[i].w.slice(tm[0].length), f: f.slice(tm[0].length), fix: 1 }); i++; continue; } // "uma hora e meiasoluçou"
@@ -376,7 +388,7 @@ function vozFix1(text, lang) {
   for (let i = T.length - 2; i >= 0; i--) { const a = T[i].f, b = T[i + 1].f; if (a.length >= 4 && /^[a-z]+$/.test(a) && b.length > a.length && b.startsWith(a) && !known(a)) T.splice(i, 1); }
   // 4. glued words: "fezcocó", "coucheavec"
   for (let i = 0; i < T.length; i++) {
-    const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || M[f]) continue;
+    const f = T[i].f; if (f.length < 5 || !/^[a-z]+$/.test(f) || known(f) || f.endsWith('s') && known(f.slice(0, -1)) || M[f]) continue;
     let best = null;
     for (let k = 2; k <= f.length - 2; k++) { const a = f.slice(0, k), b = f.slice(k), ok = x => known(x) || M[x] && known(M[x].split(' ')[0]); if (ok(a) && ok(b) && (DOM.has(a) || DOM.has(b) || DOM.has(M[a]) || DOM.has(M[b]) || L === 'es' && f === 'alas')) { const sc = Math.max(a.length, b.length); if (!best || sc > best[0]) best = [sc, k]; } }
     if (best) { const w = T[i].w, k = best[1], m = x => known(x.toLowerCase()) || !M[x.toLowerCase()] ? x : M[x.toLowerCase()]; put(i, 1, m(w.slice(0, k)) + ' ' + m(w.slice(k))); i++; }
