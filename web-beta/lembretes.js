@@ -2,6 +2,7 @@
 /* Lembretes de medicamentos (110). Cada um é um registo próprio, k: 'rem', com o nome do medicamento escrito nele:
      id 'r-…', name, dose (o que a pessoa escreveu), mid (o medicamento da lista, se houver), by, u, x (apagado)
      type 'horas': hs ['08:00', '20:00'] · 'cada': ev minutos, ini a primeira · 'uma': ini
+     free: 1, um lembrete com texto livre («aquecer o leite», 111): o texto está em name, e nunca tem doses nem cria uma toma
      fim: último momento em que ainda toca (sem ele, não acaba) · sk: a última hora que alguém saltou
    Na toma (k: 'med'), rh: a hora a que a pessoa disse que ela pertence.
    As versões 104 a 108 deitam fora um registo que não conhecem, sem o apagar no servidor. Por isso:
@@ -12,7 +13,7 @@ const remNum = v => typeof v === 'number' && isFinite(v) && v > 0;
 function remClean(r) {
   if (r.k !== 'rem') return;
   for (const n of ['ini', 'fim', 'sk', 'ev', 'cr', 'nd']) if (n in r && !remNum(r[n])) delete r[n];
-  if (r.ev) r.ev = Math.round(r.ev);
+  if (r.ev) r.ev = Math.round(r.ev); if ('free' in r) { if (r.free) { r.free = 1; delete r.dose; delete r.mid; } else delete r.free; }
   if ('hs' in r) { const l = Array.isArray(r.hs) ? [...new Set(r.hs.filter(h => typeof h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(h)))].sort().slice(0, 24) : []; if (l.length) r.hs = l; else delete r.hs; }
   if (typeof r.name === 'string') r.name = r.name.slice(0, 60); if (typeof r.dose === 'string') r.dose = r.dose.slice(0, 60);
 }
@@ -38,7 +39,7 @@ const remMark = () => LS.set('remSeen', LS.get('csince', 0), true);
 
 // ---------- quando ----------
 // Uma toma é do lembrete quando é do mesmo medicamento: pelo da lista, ou pelo nome, escrito de que maneira for.
-const remDoses = (r, now) => list('med').filter(x => x.ts <= now + 5 * MIN && pdMedOf(x, { id: r.mid, name: r.name }));
+const remDoses = (r, now) => r.free ? [] : list('med').filter(x => x.ts <= now + 5 * MIN && pdMedOf(x, { id: r.mid, name: r.name }));
 const remBorn = r => r.cr > 0 ? r.cr : r.ini || r.u || 0;
 // As horas do dia de um lembrete, de um momento em diante (n dias): sempre à hora do relógio, também no dia em que ela muda.
 function remHours(r, from, n) { const o = []; for (let d = 0; d < n; d++) for (const h of r.hs || []) { const [a, b] = h.split(':').map(Number), t = new Date(addDays(day0(from), d)); t.setHours(a, b, 0, 0); o.push(t.getTime()); } return o.sort((x, y) => x - y); /* (na noite em que a hora muda, a 01:30 fica depois das 02:00) */ }
@@ -49,7 +50,7 @@ function remHours(r, from, n) { const o = []; for (let d = 0; d < n; d++) for (c
    Uma toma de antes de o lembrete existir, ou de lhe mudarem as horas, nunca cala uma hora dele.
    Só olha para os últimos 40 dias. As horas de um lembrete mudado ou criado agora só contam daqui para a frente. */
 const REM_NEAR = 36e5, REM_BACK = 40;
-const remSame = (a, b) => pdMedOf({ mid: a.mid, name: a.name }, { id: b.mid, name: b.name });
+const remSame = (a, b) => !a.free && !b.free && pdMedOf({ mid: a.mid, name: a.name }, { id: b.mid, name: b.name });
 const remEnd = r => r.fim || Infinity;
 let remMem = { c: null, m: new Map() }; // as horas já contadas, até um registo mudar
 function remSlots(m, now) {
@@ -69,7 +70,7 @@ function remGot(L, D) {
   let c = 0; for (const d of D) { if (d.rh > 0 && d.rh < d.ts + REM_NEAR) { c = Math.max(c, d.rh); continue; } const { p, n } = remPend(L, d.ts, c); if (p) c = p.o; else if (n && n.o - d.ts < REM_NEAR && n.o - d.ts <= n.gap / 2 && d.ts > n.b) c = n.o; } return c;
 }
 const remUpTo = (m, now, not) => { const L = remSlots(m, now); return { L, D: remDoses(m, now).filter(x => x.id !== not && x.ts >= addDays(day0(now), -REM_BACK)).sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : 1)) }; };
-const remCov = (r, now) => { const { L, D } = remUpTo(r, now); return remGot(L, D); };
+const remCov = (r, now) => { if (r.free) return 0; const { L, D } = remUpTo(r, now); return remGot(L, D); };
 /* De qual foi esta toma? { p, n } quando há uma hora por dar e faltava menos de 1 hora para a seguinte; null: não há dúvida. */
 function remDoubt(d, now = Date.now()) {
   if (!d || d.k !== 'med' || !(d.ts > 0)) return null; const { L, D } = remUpTo(d, now, d.id), { p, n } = remPend(L, d.ts, remGot(L, D.filter(x => x.ts <= d.ts))); return p && n && n.o - d.ts < REM_NEAR ? { p: p.o, n: n.o } : null;
@@ -106,11 +107,11 @@ function remLast(m, at = Date.now(), now = at, not) {
   return { ts, text: d < 2 * DAY ? tx('Última: {a}, {b}', { a: w, b: AGO[LANG][0] + '\u0001' + AGO[LANG][1] }) : tx('Última: {a}', { a: w }) };
 }
 const remLastSay = (m, at, now) => { const l = remLast(m, at, now); return l.text.replace('\u0001', dur(at - l.ts)); };
-const remTitle = r => tx('{a}: está na hora', { a: r.name || tr('Medicação') });
+const remTitle = r => r.free ? r.name || tr('Lembrete') : tx('{a}: está na hora', { a: r.name || tr('Medicação') });
 function remPlan(now = Date.now(), max = 60) {
   const out = []; for (const r of list('rem')) {
     const s = remState(r, now); if (!s) continue; const L = r.type === 'horas' ? remHours(r, now, 8).filter(o => o > now && o >= s.due && !(r.fim && o > r.fim)) : s.due > now ? [s.due] : [];
-    for (const at of L) out.push({ id: remNid(r.id, at), med: 1, rem: r.id, at, ...(r.type === 'horas' ? { wall: 1 } : {}), title: remTitle(r), body: [r.dose, hm(at)].filter(Boolean).join(' · '), last: remLast(r, at, now), says: remLastSay(r, at, now) });
+    for (const at of L) out.push({ id: remNid(r.id, at), med: 1, rem: r.id, at, ...(r.type === 'horas' ? { wall: 1 } : {}), title: remTitle(r), body: [r.dose, hm(at)].filter(Boolean).join(' · '), last: r.free ? { ts: 0, text: '' } : remLast(r, at, now), says: r.free ? '' : remLastSay(r, at, now), ...(r.free ? { free: 1 } : {}) });
   }
   return out.sort((a, b) => a.at - b.at).slice(0, max);
 }

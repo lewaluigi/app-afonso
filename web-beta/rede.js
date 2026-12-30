@@ -514,7 +514,7 @@ function mdOpen(i) {
     ${r._hq || tm.ask || R.H.length > 1 || R.H.length && !mine ? `<p class="mdwarn">Confirma também a hora.</p>` : ''}
     ${more ? `<p class="mdwarn" data-notr>${esc([left.length ? tx('Na frase há outra hora: {a}.', { a: left.map(hh).join(', ') }) : '', leftQ.length > T.filter(x => !x.dose).length && !R.no ? tx('Na frase há outra quantidade: {a}.', { a: leftQ.map(q => q.s).join(', ') }) : '', R.many || R.more ? tr('Na frase há mais do que uma vez.') : ''].filter(Boolean).join(' '))} ${esc(tr('Se houve outra toma, toca em «Mais uma toma».'))}</p><button class="btn sm" data-a="mdmore">Mais uma toma</button>` : ''}
     <p class="mdsaid" data-notr>«${esc(mdQuote(r))}»</p>
-    <div class="row savebar mdbar"><button class="btn mdb" data-a="mddrop">${twin ? 'É a mesma' : 'Não foi dada'}</button><button class="btn${R.no ? '' : ' pri'} mdb" data-a="mdok" data-v="${twin ? esc(twin.id || 'x') : ''}">${twin ? 'É outra, confirmar' : 'Confirmar toma'}</button></div>`);
+    ${typeof lgAlsoCard === 'function' ? lgAlsoCard() : ''}<div class="row savebar mdbar"><button class="btn mdb" data-a="mddrop">${twin ? 'É a mesma' : 'Não foi dada'}</button><button class="btn${R.no ? '' : ' pri'} mdb" data-a="mdok" data-v="${twin ? esc(twin.id || 'x') : ''}">${twin ? 'É outra, confirmar' : 'Confirmar toma'}</button></div>`);
   remLastFill(); mdHands(r, twin);
 }
 // hands-free: the name and the hour are read aloud, never a dose. The dose is chosen on the screen, so no "sim" saves a medicine
@@ -536,7 +536,7 @@ function mdTake(r) {
 function mdNext(gone) {
   const c = mdCur; try { mdNext1(); } catch (e) { if (lgDraft.length) { mdCur = gone ? null : c; toast('Não ficou guardado. Tenta outra vez.'); if (gone) try { lgSheet(); } catch (x) { } } throw e; }
 }
-function mdNext1() { if (lgDraft.some(r => !r._unk)) return EXTRA_ACTIONS.lgsave(); if (mdGate()) return; const t = lgDraft.length; mdCur = null; if (t) return lgSheet(); lgCtx = null; document.body.classList.remove('open'); toast('Nada para guardar'); }
+function mdNext1() { if (lgDraft.some(r => !r._unk)) return EXTRA_ACTIONS.lgsave(); if (mdGate()) return; const t = lgDraft.length; mdCur = null; if (t) return lgSheet(); lgCtx = null; document.body.classList.remove('open'); if (typeof lgAlso !== 'undefined' && lgAlso && !lgAlso.off) return lgAlsoSave(); toast('Nada para guardar'); }
 // the choice on the sheet: the amount in the field, or none
 function mdPick(v, none) {
   const e = $('#mddose'); if (!e) return; if (v != null) e.value = v; const l = e.closest('.mdf'); if (l) l.classList.toggle('mdlack', !none && !e.value.trim());

@@ -2197,7 +2197,7 @@ function lgBroke(text, e) {
 }
 // "bebeu lixívia", "caiu da cama", "engasgou-se", written or said in the middle of a long talk: who to call comes before anything else. The sentence
 // stays in the box and on the answer, whose button logs it (what was swallowed is a note, never a bottle).
-let lgToxPass = false;
+let lgToxPass = false, lgAlso = null; // lgAlso: the reminder said with a dose ("dei paracetamol, lembra-me daqui a 8 horas"), on the same sheet (111)
 // The notice takes the place of a list that was open and not saved yet: the list is kept, and comes back when whatever took its place closes (the
 // notice, what was logged from it, saved or not, or another sentence). Each one waits its turn. A list the person cancelled is not kept
 let lgHeld = [], lgShut = null;
@@ -2211,7 +2211,7 @@ new MutationObserver(() => {
 }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 function lgTox(text, how) {
   if (lgToxPass || typeof askOpen !== 'function') return false;
-  const m = typeof toxFind === 'function' && toxFind(text) || typeof hurtFind === 'function' && hurtFind(text) || typeof signAsk === 'function' && signAsk(text); if (!m) return false;
+  const m = typeof toxFind === 'function' && toxFind(text) || typeof hurtFind === 'function' && hurtFind(text) || typeof signAsk === 'function' && signAsk(text) || typeof snDanger === 'function' && snDanger(text); if (!m) return false;
   // the assistant reads 300 letters: in a long talk it gets the ones around the danger, wherever it was said
   const t = text.normalize('NFC'), from = t.length <= 300 ? 0 : Math.max(0, t.lastIndexOf(' ', Math.max(0, m.i - 100)) + 1);
   askState.danger = { q: t.slice(from, from + 300), how: how || {}, grave: !m.kind || !!m.grave };
@@ -2223,6 +2223,7 @@ function lgTalk(text) { try { lgTalk1(text); } catch (e) { lgBroke(text, e); thr
 function lgSubmit1(text, voice) {
   text = String(text || '').trim(); if (!text || lgHalf(text)) return;
   if (lgTox(text, { voice })) return;
+  lgAlso = null; const sn = !lgToxPass && typeof snFirst === 'function' ? snFirst(text, { voice }) : null; if (sn === true) return; if (sn) text = sn; // what the sentence is for (sentido.js)
   if (typeof vaText === 'function' && !(text = vaText(text, { voice }))) return; // "põe um timer para o peito": done at once; what else is said goes on (vozacoes.js)
   if (typeof vaOrders === 'function' && vaOrders(text, { voice })) return; // "abre o diário", "muda a cor para verde": what a tap would do, and then the rest
   if (typeof scOpen === 'function' && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
@@ -2559,6 +2560,12 @@ function lgYesNo(text) {
 }
 
 // ---------- the confirmation sheet: every record, the words as heard (to fix and read again), "Percebi mal" ----------
+// 38,0 or more in a baby under 3 months (or whose age is not known): who to call is on the sheet itself, before anything is saved (111)
+const lgHot = r => !r._unk && r.k === 'temp' && r.c >= 38 && r.c <= 45;
+function lgFever() { const a = typeof ageDays === 'function' ? ageDays() : null; return lgDraft.some(lgHot) && (a == null || a < 91) ? `<div class="alert red lgfever" role="alert"><b>Contacta já o pediatra ou o SNS 24 (808 24 24 24) / vai à urgência.</b>Uma temperatura de 38,0 °C ou mais num bebé com menos de 3 meses precisa de avaliação médica rápida.<div class="row"><a class="btn red" style="flex:1" href="tel:112">Ligar 112</a><a class="btn red" style="flex:1" href="tel:808242424">SNS 24 · 808 24 24 24</a></div></div>` : ''; }
+function lgAlsoCard() { const d = lgAlso; if (!d || typeof remSay !== 'function') return ''; const w = d.type === 'cada' ? remSay(d) : d.type === 'horas' ? remSay({ ...d, hs: d.hs.filter(Boolean) }) : remWhen(new Date(d.dt).getTime(), Date.now(), dur(new Date(d.dt).getTime() - Date.now())); return `<label class="card lgalso"><input type="checkbox" id="lgalso"${d.off ? '' : ' checked'}><span><b data-notr>${esc(tx('Lembrar: {a}', { a: d.name || tr('Medicação') }))}</b><small data-t>${esc(w)}</small></span></label>`; }
+function lgAlsoSave() { const d = lgAlso; lgAlso = null; if (!d || d.off || VIEWER()) return; remD = { hs: [''], ...d, isNew: true }; delete remD.off; const n = recs.size; remSave(); if (recs.size === n && remD) remSheet(); }
+document.addEventListener('change', e => { if (e.target.id === 'lgalso' && lgAlso) lgAlso.off = !e.target.checked; });
 function lgSheet() {
   if (!lgDraft.length && lgCtx && mdMissing().length) { mdGate(); return; } // no record at all, but a medicine was named
   if (!lgDraft.length) { document.body.classList.remove('open'); if (lgCtx && lgCtx.text) toast('Não percebi nenhum registo'); return; }
@@ -2575,7 +2582,7 @@ function lgSheet() {
     ${typeof vaDone === 'function' && VT && VT.with === lgCtx && (vaDone().length || VT.qs.length) ? '<div class="card" id="valive"></div>' : ''}
     ${mdOverCard(over)}
     <div class="card menu lgl">${lgDraft.map(row).join('')}</div>
-    ${mdSheetCard()}
+    ${lgFever()}${mdSheetCard()}${lgAlsoCard()}
     ${tq.length ? `<div class="card lgq"><b class="lgqh">${tq.length === 1 ? 'Falta saber uma coisa' : tx('Falta saber {n} coisas', { n: tq.length })}</b>${tq.map(a => `<div class="lgqi"><p data-t>${esc(tr(lgwQ(a)))}${lgDraft.length > 1 && !a.group ? ` <small class="mute">· ${esc(lgLine(lgDraft[a.i]))}</small>` : ''}</p><div class="row lgwopts">${lgwLikely(a).map(([v, l]) => `<button class="btn sm" data-a="lgtq" data-v="${esc(lgwKey(a) + '|' + v)}">${esc(String(l))}</button>`).join('')}${a.group ? `<button class="btn sm" data-a="lgtqsplit" data-v="${esc(a.f + ':' + a.kind)}">Escolher em separado</button>` : ''}</div></div>`).join('')}</div>` : ''}
     ${n ? `<button class="btn pri wide" data-a="lgsave">${n === 1 ? 'Guardar' : `Guardar ${n} registos`}</button>` : ''}
     <div class="row" style="margin-top:.6rem;justify-content:space-between;align-items:center"><small class="mute" style="flex:1">${n ? 'Toca num registo para o corrigir. Confirma as horas.' : 'Toca em Registar para dizer o que foi.'}</small>${n && typeof VC_ON === 'function' && VC_ON() && lgCtx && lgCtx.voice ? '<button class="btn sm" data-a="vfmic">Corrigir a falar</button> ' : ''}<button class="btn sm" data-a="lgwrong">Percebi mal</button></div>`);
@@ -2748,7 +2755,7 @@ Object.assign(EXTRA_ACTIONS, {
     const ids = []; for (const r of lgDraft) { if (r._unk) continue; let o = lgClean(r); delete o._upd; lgSy(o); if (lgNoStart(o)) o = { k: 'note', ts: o.end, text: tr('Acordou') }; /* no start known: what was said, never a sleep of zero minutes (T-19) */ if (!o.id) o.id = r._sid || (r._sid = newId()); /* (the same record when saving is tried again) */ if (o.k === 'feed' && !o.m) { o.k = 'note'; o.text = tr('Refeição'); } try { put(remWhich(o)); } catch (e) { toast('Não ficou guardado. Tenta outra vez.'); throw e; } ids.push(o.id); }
     if (typeof vaLater === 'function' && VT && VT.with === lgCtx) vaLater();
     const n = ids.length, k0 = lgDraft.find(r => !r._unk), k = k0 && k0.k; if (!n) return; lgDraft = []; lgCtx = null; document.body.classList.remove('open'); haptic(); if (k) celebrate(k); render();
-    LS.set('lgLast', ids); if (Date.now() - fullAt < 1500) return toast(''); const el = $('#toast'); el.innerHTML = `<span>${esc(n === 1 ? '1 registo guardado' : n + ' registos guardados')}</span><button data-a="lgundo">Anular</button>`; trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 7000); remAskWhich();
+    if (lgAlso) { LS.set('lgLast', ids); lgAlsoSave(); return remAskWhich(); } LS.set('lgLast', ids); if (Date.now() - fullAt < 1500) return toast(''); const el = $('#toast'); el.innerHTML = `<span>${esc(n === 1 ? '1 registo guardado' : n + ' registos guardados')}</span><button data-a="lgundo">Anular</button>`; trDom(el); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 7000); remAskWhich();
   },
   lgundo() { for (const id of LS.get('lgLast', [])) { undoRec(id); } LS.set('lgLast', []); toast('Anulado'); render(); },
   lgmic() {

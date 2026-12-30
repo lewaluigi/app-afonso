@@ -766,6 +766,7 @@ summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}sum
 .nw{white-space:nowrap}
 
 /* ---------- the confirmation of a medicine (rede.js) ---------- */
+.lgalso{display:flex;gap:var(--s3);align-items:center;min-height:48px;margin:0 0 .7rem}.lgalso input{width:22px;height:22px;flex:none}.lgalso b,.lgalso small{display:block}.lgfever .row{margin-top:.6rem}
 .mdf{display:block;margin:0 0 .7rem;font-size:var(--t-sub);color:var(--mute)}
 #sheet .mdf .mdin{display:block;width:100%;margin-top:.2rem;min-height:3.4rem;font-size:1.7rem;font-weight:700;color:var(--ink)}
 #sheet .mdf .mdin.mdd{font-size:1.15rem}

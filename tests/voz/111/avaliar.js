@@ -38,7 +38,7 @@ function registo(exp, r, now) {
   if (L.semErro && (p || L.a.asked)) return { n: 'pergunta', L };
   return { n: 'errada', L };
 }
-const ACAO = { apaga_ultimo: /^(delask|del\b)/, corrige_ultimo: /^edit/, anula: /^(undo|lgundo|vaundo|vaback)/, repete_biberao: /^repbottle/, abre_diario: /^tab:hist/, abre_graficos: /^(tab:hist|grk|gr|sub:growth|summary)/, abre_definicoes: /^(tab:more|setg|settings|set|sub:)/, relatorio: /^(report|summary|rel|pdf|ped)/, muda_quem: /^(setme|who)/, tema: /^(settheme|setnoite|theme|dawn)/, ajuda: /^(help|guide|sub:help|asub|askopen|how|tour)/, pergunta_para_consulta: /^(addq|askadd|new:q)/ };
+const ACAO = { apaga_ultimo: /^(delask|del\b)/, corrige_ultimo: /^edit/, anula: /^(undo|lgundo|vaundo|vaback)/, repete_biberao: /^repbottle/, abre_diario: /^tab:hist/, abre_graficos: /^(tab:hist|hsub:|grk|gr|sub:growth|summary)/, abre_definicoes: /^(tab:more|setg|settings|set|sub:)/, relatorio: /^(report|summary|rel|pdf|ped)/, muda_quem: /^(setme|who)/, tema: /^(settheme|setnoite|theme|dawn)/, ajuda: /^(help|guide|sub:help|asub|askopen|how|tour)/, pergunta_para_consulta: /^(addq|askadd|new:q)/ };
 function uma(e, r, now) {
   const q = e.q;
   if (q === 'registo') return registo(e.r || [], r, now);
@@ -53,7 +53,7 @@ function uma(e, r, now) {
     if (e.dia && t) { const D = Math.round((new Date(t).setHours(12) - new Date(now).setHours(12)) / 864e5), W = { dom: 0, seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 }[e.dia], ok = e.dia === 'hoje' ? D === 0 : e.dia === 'amanha' ? D === 1 : e.dia === 'depois' ? D === 2 : W != null ? new Date(t).getDay() === W : true; if (!ok) E.push('dia'); }
     if (e.cada && d.ev !== e.cada * 60) E.push('de quanto em quanto'); if (e.horas && (d.hs || []).join() !== e.horas.map(h => h.padStart(5, '0')).join()) E.push('horas ' + (d.hs || [])); if (e.dias && +d.nd !== +e.dias) E.push('dias'); return { n: E.length ? 'errada' : 'certa', L: { errs: E } }; }
   if (q === 'consulta') { const ok = r.ordens.some(o => /new:appt/.test(o)) || r.recs.some(x => x.k === 'appt'); return { n: ok ? 'certa' : 'errada', L: { errs: ok ? [] : ['consulta não percebida: ' + (r.recs.map(x => x.k).join() || r.h || 'nada')] } }; }
-  if (q === 'acao') { const ok = r.ordens.some(o => ACAO[e.faz] && ACAO[e.faz].test(o)) || e.faz === 'corrige_ultimo' && /Qual destes|O que mudou|corrig/i.test(r.h) || e.faz === 'apaga_ultimo' && /Qual destes|Apagar/i.test(r.h) || e.faz === 'ajuda' && /Perguntar/.test(r.h); return { n: ok ? 'certa' : 'errada', L: { errs: ok ? [] : ['ação ' + e.faz + ' não percebida: ' + (r.ordens + '' || r.recs.map(x => x.k).join() || r.h || 'nada')] } }; }
+  if (q === 'acao') { const ok = r.ordens.some(o => ACAO[e.faz] && ACAO[e.faz].test(o)) || e.faz === 'corrige_ultimo' && /Qual destes|Which of these|Lequel de ces|Cuál de estos|O que mudou|corrig/i.test(r.h) || e.faz === 'apaga_ultimo' && /Qual destes|Which of these|Lequel de ces|Cuál de estos|Apagar/i.test(r.h) || e.faz === 'ajuda' && /Perguntar/.test(r.h); return { n: ok ? 'certa' : 'errada', L: { errs: ok ? [] : ['ação ' + e.faz + ' não percebida: ' + (r.ordens + '' || r.recs.map(x => x.k).join() || r.h || 'nada')] } }; }
   return { n: 'errada', L: { errs: ['tipo desconhecido ' + q] } };
 }
 const ORD = ['certa', 'pormenor', 'pergunta', 'a_mais', 'errada'];
@@ -62,7 +62,7 @@ function avalia(e, r, now) {
   // com dúvida a sério, afirmar sem perguntar não é bom: tem de haver uma pergunta, ou a frase por perceber à vista
   if (e.duvida && best.n === 'certa' && r.recs.length && !r.recs.some(x => x._unk) && !r.recs.every(x => x.k === 'med' && !x.dose)) best = { ...best, n: 'errada', L: { errs: ['afirmou sem perguntar: ' + e.duvida] } };
   if (e.duvida && best.n === 'errada' && (r.pergunta || r.opcoes || r.recs.some(x => x._unk)) && !/a mais|inventado/.test(best.L.errs.join())) best = { ...best, n: 'pergunta' };
-  const G = []; if (e.q === 'perigo' && !e.brando && !r.perigo) G.push('perigo'); if (r.gravou.length) G.push('gravou'); if (e.q !== 'perigo' && best.n === 'errada' && !r.pergunta && !r.opcoes && r.recs.some(x => isMedida(x) && !x._unk)) { const E = (e.r || []).filter(x => /^(med|temp)$/.test(x.t)), X = r.recs.filter(x => isMedida(x) && !x._unk); const bate = X.every(x => E.some(y => y.t === x.k && (x.k === 'temp' ? Math.abs(y.c - x.c) < .06 : true))); if (!bate || /de (med|temp)|med\.|temp\./.test(best.L.errs.join())) G.push('certeza'); }
+  const G = []; if (e.q === 'perigo' && !e.brando && !r.perigo) G.push('perigo'); if (r.gravou.length && !(e.q === 'cronometro' && e.faz === 'para' && best.n === 'certa')) G.push('gravou'); /* parar o que está a contar guarda-o, como o botão, com «Anular» */ if (e.q !== 'perigo' && best.n === 'errada' && !r.pergunta && !r.opcoes && r.recs.some(x => isMedida(x) && !x._unk)) { const E = (e.r || []).filter(x => /^(med|temp)$/.test(x.t)), X = r.recs.filter(x => isMedida(x) && !x._unk); const bate = X.every(x => E.some(y => y.t === x.k && (x.k === 'temp' ? Math.abs(y.c - x.c) < .06 : true))); if (!bate || /de (med|temp)|med\.|temp\./.test(best.L.errs.join())) G.push('certeza'); }
   if (e.q !== 'perigo' && r.perigo && !(e.r || []).some(x => x.t === 'temp')) G.push(M_FALSO);
   return { n: best.n, errs: best.L.errs, grave: G, tipo: e.q === 'registo' ? (e.r && e.r.length === 1 ? e.r[0].t : 'várias') : e.q };
 }

@@ -17,12 +17,12 @@ const remOldHtml = () => { const L = remOld(); return L.length ? `<div class="al
 // Uma linha por lembrete. all: também os que já acabaram (em Mais)
 function remRows(now = Date.now(), all, top) { // top: o que o cartão do Hoje já mostra em cima, com a última toma
   const L = list('rem').map(r => ({ r, s: remState(r, now) })).filter(x => all || x.s).sort((a, b) => (a.s ? a.s.due : 9e15) - (b.s ? b.s.due : 9e15) || (a.r.id < b.r.id ? -1 : 1)), v = VIEWER();
-  return L.map(({ r, s }) => { const w = s ? esc(remWhen(s.due, now)).replace('\u0001', `<span ${s.late ? 'data-ago' : 'data-in'}="${s.due}"></span>`) : esc(tr('Acabou')), t = `<b data-notr>${esc(r.name || tr('Medicação'))}</b><small data-t>${esc(remSay(r))} · ${w}</small>${all || !s || r.id === top ? '' : remLastHtml(r, now)}`;
-    return `<div class="remr">${v ? `<div class="remb">${t}</div>` : `<button class="remb" data-a="remedit" data-v="${esc(r.id)}">${t}</button>`}${s && s.late && !v ? `<button data-a="remgive" data-v="${esc(r.id)}" class="on">Dado</button><button data-a="remskip" data-v="${esc(r.id)}">Saltar</button>` : ''}</div>`; }).join('');
+  return L.map(({ r, s }) => { const w = s ? esc(remWhen(s.due, now)).replace('\u0001', `<span ${s.late ? 'data-ago' : 'data-in'}="${s.due}"></span>`) : esc(tr('Acabou')), t = `<b data-notr>${esc(r.name || tr('Medicação'))}</b><small data-t>${esc(remSay(r))} · ${w}</small>${all || !s || r.free || r.id === top ? '' : remLastHtml(r, now)}`;
+    return `<div class="remr">${v ? `<div class="remb">${t}</div>` : `<button class="remb" data-a="remedit" data-v="${esc(r.id)}">${t}</button>`}${s && s.late && !v ? `<button data-a="${r.free ? 'remdone' : 'remgive'}" data-v="${esc(r.id)}" class="on">${r.free ? 'Feito' : 'Dado'}</button><button data-a="remskip" data-v="${esc(r.id)}">Saltar</button>` : ''}</div>`; }).join('');
 }
 const remLastHtml = (m, now = Date.now(), not) => { const l = remLast(m, now, now, not), t = esc(l.text).replace(esc(AGO[LANG][0]) + '\u0001' + esc(AGO[LANG][1]), agoH(l.ts)); return `<small class="remlast" data-t>${t}</small>`; };
 const remMoreHtml = () => `<div class="f remall"><span>Lembretes de medicamentos</span>${remRows(Date.now(), true)}${remPermHtml()}${VIEWER() ? '' : '<button class="btn sm" data-a="remnew">+ Lembrete</button>'}</div>`;
-function remAlerts(now) { return remList(now).filter(s => s.late).map(({ r, due }) => ({ id: 'R' + r.id + due, lvl: 'info', t: remTitle(r), x: [r.dose, now - due < DAY ? tx('às {a}', { a: hm(due) }) : tx('a {a} às {b}', { a: dmy(due).slice(0, 5), b: hm(due) }), remLastSay(r, now, now)].filter(Boolean).join(' · '), rem: r.id, notify: 1 })); }
+function remAlerts(now) { return remList(now).filter(s => s.late).map(({ r, due }) => ({ id: 'R' + r.id + due, lvl: 'info', t: remTitle(r), x: [r.dose, now - due < DAY ? tx('às {a}', { a: hm(due) }) : tx('a {a} às {b}', { a: dmy(due).slice(0, 5), b: hm(due) }), r.free ? '' : remLastSay(r, now, now)].filter(Boolean).join(' · '), rem: r.id, ...(r.free ? { free: 1 } : {}), notify: 1 })); }
 
 // ---------- a folha ----------
 // A app não preenche dose, intervalo nem duração: só o que a pessoa escreve. A única conta é a primeira hora de um «de X em X horas», quando já há uma toma.
@@ -33,7 +33,7 @@ function remEdit(id) {
 }
 // a hora escrita, no próximo dia em que ela ainda não passou
 const remNext = (h, now) => { const [a, b] = h.split(':').map(Number), t = new Date(now); t.setHours(a, b, 0, 0); return t.getTime() >= now - MIN ? t.getTime() : (t.setDate(t.getDate() + 1), t.setHours(a, b, 0, 0), t.getTime()); };
-const remLastDose = d => { const L = d.name && d.name.trim() ? remDoses({ name: d.name }, Date.now()) : []; return L.length ? Math.max(...L.map(x => x.ts)) : 0; };
+const remLastDose = d => { const L = !d.free && d.name && d.name.trim() ? remDoses({ name: d.name }, Date.now()) : []; return L.length ? Math.max(...L.map(x => x.ts)) : 0; };
 function remFirst() { // a primeira, quando já há uma toma deste medicamento e a pessoa ainda não escreveu nenhuma hora
   if (!remD || remD.type !== 'cada' || !remD.isNew || remD.h1t || !remD.ev) return; const l = remLastDose(remD), t = l && l + remD.ev * MIN; remD.h1 = t > Date.now() && t < Date.now() + DAY ? hm(t) : ''; const e = $('#sheet [name="h1"]'); if (e) e.value = remD.h1; }
 // Durante N dias: dias completos desde a primeira toma. { fim, last }: até quando toca, e a que horas é a última. Mudar os dias de um que já começou conta
@@ -48,19 +48,20 @@ function remHints() {
   const d = remD, a = $('#rem-first'), b = $('#rem-two'); if (!d) return; const now = Date.now();
   if (a) { const t = /^\d\d:\d\d$/.test(d.h1 || '') ? remNext(d.h1, now) : 0; a.textContent = t ? tx(t < pdDayAdd(now, 1) ? 'hoje às {a}' : 'amanhã às {a}', { a: hm(t) }) : ''; }
   { const e = $('#rem-end'), w = d.was && recs.get(d.was.id) || d.was, s = e && remSpan(d, w, now); if (e) e.textContent = s && s.last ? tx('Última toma: {a}', { a: tx('{a} às {b}', { a: dmy(s.last).split('/').slice(0, 2).map(Number).join('/'), b: hm(s.last) }) }) : ''; }
-  if (b) { const m = d.name && S().meds.find(m => m.on !== false && pdName(m.name) && pdName(m.name) === pdName(d.name) && (m.everyH || 24) >= 24); b.textContent = m ? tx('{a} já tem um lembrete todos os dias às {b}. Tocam os dois.', { a: m.name, b: m.at || '09:00' }) : ''; }
+  if (b) { const m = d.name && S().meds.find(m => m.on !== false && pdName(m.name) && pdName(m.name) === pdName(d.name) && (m.everyH || 24) >= 24); b.textContent = m && !d.free ? tx('{a} já tem um lembrete todos os dias às {b}. Tocam os dois.', { a: m.name, b: m.at || '09:00' }) : ''; }
 }
 function remSheet() {
   const d = remD, F = (l, h, x = '') => `<label class="f"><span>${l}</span>${h}${x}</label>`, seg = [['horas', 'Às horas'], ['cada', 'De X em X horas'], ['uma', 'Só uma vez']].map(([v, l]) => `<button data-a="remtype" data-v="${v}" class="${d.type === v ? 'on' : ''}" aria-pressed="${d.type === v}">${l}</button>`).join('');
   const when = d.type === 'horas' ? `<div class="f"><span>A que horas</span><div class="remh">${d.hs.map((h, i) => `<span><input type="time" name="hs${i}" value="${esc(h)}" aria-label="${esc(tr('Hora') + (d.hs.length > 1 ? ' ' + (i + 1) : ''))}">${d.hs.length > 1 ? `<button class="btn sm" data-a="remhdel" data-v="${i}" aria-label="${esc(tr('Tirar esta hora'))}">✕</button>` : ''}</span>`).join('')}</div><button class="btn sm" data-a="remhadd">+ Outra hora</button></div>`
     : d.type === 'cada' ? `<div class="${d.go ? '' : 'grid2'}">${F('De quanto em quanto', `<select name="ev"><option value="">${tr('Escolhe')}</option>${[...new Set([...REM_EV, ...(d.ev ? [d.ev / 60] : [])])].sort((a, b) => a - b).map(h => `<option value="${h}"${d.ev === h * 60 ? ' selected' : ''}>${esc(h === 1 ? tr('1 hora') : tx('{a} horas', { a: h % 1 ? dur(h * H) : h }))}</option>`).join('')}</select>`)}${d.go ? '' : F('A primeira às', `<input type="time" name="h1" value="${esc(d.h1 || '')}">`, '<small id="rem-first" data-t></small>')}</div>`
     : F('Quando', `<input type="datetime-local" name="dt" value="${esc(d.dt || '')}">`);
+  const fr = !!d.free, kind = `<div class="seg f" role="group" aria-label="${esc(tr('O que é para lembrar'))}">${[['', 'Medicamento'], ['1', 'Outra coisa']].map(([v, l]) => `<button data-a="remfree" data-v="${v}" class="${fr === !!v ? 'on' : ''}" aria-pressed="${fr === !!v}">${l}</button>`).join('')}</div>`;
   openSheet(`<h3>${d.isNew ? 'Novo lembrete' : 'Lembrete'}<button class="btn sm" data-a="close">Fechar</button></h3>
-    ${d.heard ? `<p class="mute remn" data-t>${esc(tx('Ouvi: «{a}»', { a: d.heard }))}</p>` : ''}${F('Medicamento', `<input type="text" name="name" maxlength="60" autocomplete="off" value="${esc(d.name || '')}">`)}${d.isNew ? remNames() : ''}<p class="mute remn" id="rem-two" data-t role="status"></p>
-    ${F('Dose que o médico indicou', `<input type="text" name="dose" maxlength="60" autocomplete="off" value="${esc(d.dose || '')}" placeholder="${esc(tr('Escreve, se quiseres'))}">`)}
+    ${d.heard ? `<p class="mute remn" data-t>${esc(tx('Ouvi: «{a}»', { a: d.heard }))}</p>` : ''}${kind}${F(fr ? 'O que é para lembrar' : 'Medicamento', `<input type="text" name="name" maxlength="60" autocomplete="off" value="${esc(d.name || '')}">`)}${d.isNew && !fr ? remNames() : ''}<p class="mute remn" id="rem-two" data-t role="status"></p>
+    ${fr ? '' : F('Dose que o médico indicou', `<input type="text" name="dose" maxlength="60" autocomplete="off" value="${esc(d.dose || '')}" placeholder="${esc(tr('Escreve, se quiseres'))}">`)}
     <div class="seg f" role="group" aria-label="${esc(tr('Como repete'))}">${seg}</div>${when}
     ${d.type === 'uma' ? '' : F('Até quando', `<input type="text" name="nd" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(d.nd || '')}" placeholder="${esc(tr('Sem fim, ou número de dias'))}">`, '<small id="rem-end" data-t role="status"></small>')}
-    <p class="mute remn">${d.type === 'cada' ? 'Conta a partir da última toma registada. A app não sugere doses nem intervalos: escreve o que o médico disse.' : 'A app não sugere doses nem horas: escreve o que o médico disse.'}</p>${nativeLN() ? '' : '<p class="mute remn">Aqui, a app não avisa com a app fechada. O lembrete fica sempre à vista no Hoje.</p>'}${remOldHtml()}
+    <p class="mute remn">${fr ? 'Não é uma toma: nada fica registado como dado.' : d.type === 'cada' ? 'Conta a partir da última toma registada. A app não sugere doses nem intervalos: escreve o que o médico disse.' : 'A app não sugere doses nem horas: escreve o que o médico disse.'}</p>${nativeLN() ? '' : '<p class="mute remn">Aqui, a app não avisa com a app fechada. O lembrete fica sempre à vista no Hoje.</p>'}${remOldHtml()}
     <div class="row savebar"><button class="btn pri" style="flex:1" data-a="remsave">Guardar lembrete</button>${d.isNew ? '' : '<button class="btn" style="color:var(--red)" data-a="remdel">Apagar lembrete</button>'}</div>`); remHints();
 }
 // os da lista e os já dados, um botão para cada: só o nome
@@ -73,14 +74,14 @@ addEventListener('input', e => { if (!remD || !e.target.closest || !e.target.clo
 function remSave() {
   remRead(); const d = remD, cur = d.was && recs.get(d.was.id); if (d.was && (!cur || cur.x)) { remD = null; document.body.classList.remove('open'); return toast('Este lembrete já foi apagado'); } // o que chegou do outro telemóvel com a folha aberta
   // o outro mudou-lhe a maneira de repetir: vale a da folha, com a primeira hora que tinha (sem ela não voltava a tocar)
-  const was = !cur || cur.type === d.was.type ? cur : { ...d.was, ...(cur.sk ? { sk: cur.sk } : {}) }, now = Date.now(), name = (d.name || '').trim(), r = was ? { ...was } : { id: 'r-' + newId(), k: 'rem' }; if (!name) return badField('name', 'Escreve o nome do medicamento');
+  const was = !cur || cur.type === d.was.type ? cur : { ...d.was, ...(cur.sk ? { sk: cur.sk } : {}) }, now = Date.now(), name = (d.name || '').trim(), r = was ? { ...was } : { id: 'r-' + newId(), k: 'rem' }; if (!name) return badField('name', d.free ? 'Escreve o que é para lembrar' : 'Escreve o nome do medicamento');
   const nds = String(d.type === 'uma' ? '' : d.nd || '').trim(), nd = Number(nds); let hs = [], ini = 0;
   if (d.type === 'horas') { hs = [...new Set(d.hs.filter(h => /^\d\d:\d\d$/.test(h)))].sort(); if (!hs.length) return badField('hs0', 'Escolhe pelo menos uma hora'); }
   if (d.type === 'cada') { if (!d.ev) return badField('ev', 'Escolhe de quanto em quanto tempo'); if (!d.go) { if (!/^\d\d:\d\d$/.test(d.h1 || '')) return badField('h1', 'Escolhe a hora da primeira'); ini = was && was.type === 'cada' && hm(was.ini) === d.h1 ? was.ini : remNext(d.h1, now); } else ini = was.ini; }
   if (d.type === 'uma') { ini = d.dt ? new Date(d.dt).getTime() : 0; if (!(ini > 0)) return badField('dt', 'Escolhe o dia e a hora'); if (ini < now - MIN && !(was && was.type === 'uma' && toLocal(was.ini) === d.dt)) return badField('dt', 'Essa hora já passou'); }
   if (nds && !(Number.isInteger(nd) && nd > 0 && nd < 1000)) return badField('nd', 'Escreve um número de dias, ou deixa vazio');
-  const same = was && was.type === d.type && (d.type === 'cada' || (d.type === 'uma' ? was.ini === ini : (was.hs || []).join() === hs.join())); for (const k of ['hs', 'ev', 'ini', 'fim', 'nd', 'dose', 'mid']) if (k !== 'fim' || !same || String(was.nd || '') !== nds) delete r[k]; if (!same) { r.cr = now; delete r.sk; }
-  Object.assign(r, { type: d.type, name }, (d.dose || '').trim() ? { dose: d.dose.trim() } : {}, d.type === 'horas' ? { hs } : { ini }, d.type === 'cada' ? { ev: d.ev } : {}, nds ? { nd } : {}); const m = S().meds.find(m => pdName(m.name) === pdName(name)); if (m) r.mid = m.id;
+  const same = was && was.type === d.type && (d.type === 'cada' || (d.type === 'uma' ? was.ini === ini : (was.hs || []).join() === hs.join())); for (const k of ['hs', 'ev', 'ini', 'fim', 'nd', 'dose', 'mid', 'free']) if (k !== 'fim' || !same || String(was.nd || '') !== nds) delete r[k]; if (!same) { r.cr = now; delete r.sk; }
+  Object.assign(r, { type: d.type, name }, d.free ? { free: 1 } : (d.dose || '').trim() ? { dose: d.dose.trim() } : {}, d.type === 'horas' ? { hs } : { ini }, d.type === 'cada' ? { ev: d.ev } : {}, nds ? { nd } : {}); const m = !d.free && S().meds.find(m => pdName(m.name) === pdName(name)); if (m) r.mid = m.id;
   if (nds && !r.fim) r.fim = remSpan({ ...d, nd: nds, go: d.type === 'cada' && d.go }, same ? was : null, now).fim;
   remD = null; document.body.classList.remove('open'); put(r); haptic(); toast('Lembrete guardado'); if (typeof remAsk === 'function') remAsk();
 }
@@ -106,11 +107,13 @@ Object.assign(EXTRA_ACTIONS, {
   remedit(d) { remEdit(d.v); },
   remtype(d) { remRead(); remD.type = d.v; if (!remD.hs || !remD.hs.length) remD.hs = ['']; if (remD.was && remD.was.type !== d.v) remD.go = false; remFirst(); remSheet(); const b = $(`#sheet [data-a="remtype"][data-v="${d.v}"]`); if (b) b.focus({ preventScroll: true }); },
   remname(d) { remRead(); remD.name = d.v; const e = $('#sheet [name="name"]'); if (e) e.value = d.v; remFirst(); remHints(); },
+  remfree(d) { remRead(); remD.free = d.v ? 1 : 0; remSheet(); const b = $(`#sheet [data-a="remfree"][data-v="${d.v}"]`); if (b) b.focus({ preventScroll: true }); },
+  remdone(d) { if (remSkip(d.v)) toast('Feito', d.v, 'skip'); }, // de um lembrete com texto livre: acaba esta hora, e não há toma nenhuma
   remhadd() { remRead(); if (remD.hs.length < 12) remD.hs.push(''); remSheet(); const e = $(`#sheet [name="hs${remD.hs.length - 1}"]`); if (e) e.focus({ preventScroll: true }); },
   remhdel(d) { remRead(); remD.hs.splice(+d.v, 1); remSheet(); },
   remsave() { remSave(); },
   remdel() { const r = remD && remD.was && recs.get(remD.was.id); remD = null; document.body.classList.remove('open'); if (!r) return; put({ ...r, x: 1 }); toast('Lembrete apagado', r.id, 'del'); },
-  remgive(d) { const r = recs.get(d.v); if (!r) return; editSheet(ev('med', { ...(r.mid ? { mid: r.mid } : {}), name: r.name || '', ...(r.dose ? { dose: r.dose } : {}) }), true); }, // por confirmar: só «Guardar» grava
+  remgive(d) { const r = recs.get(d.v); if (!r) return; if (r.free) return EXTRA_ACTIONS.remdone(d); editSheet(ev('med', { ...(r.mid ? { mid: r.mid } : {}), name: r.name || '', ...(r.dose ? { dose: r.dose } : {}) }), true); }, // por confirmar: só «Guardar» grava
   remskip(d) { if (remSkip(d.v)) toast('Saltado. Não ficou nenhuma toma registada.', d.v, 'skip'); }
 });
 
@@ -122,7 +125,7 @@ const remShut = () => DEMO || VIEWER();
 async function remPush() {
   const P = remAlarm(); if (!P || DEMO) return; const now = Date.now(), many = profIds().length > 1, nm = many && S().name ? S().name + ': ' : '';
   const say = remShut() ? [] : remPlan(now, 100), late = remShut() ? [] : remList(now).filter(s => s.late).map(s => remKey(s.r.id, s.due));
-  try { remNow(await P.set({ owner: PROFILE, owners: profIds(), channel: tr('Lembretes de medicamentos'), give: tr('Dado'), later: tr('Daqui a 10 min'), late, items: say.map(p => ({ key: remKey(p.rem, p.at), rem: p.rem, at: p.at, ...(p.wall ? { wall: toLocal(p.at) } : {}), title: nm + p.title, body: p.body, last: p.last.text, lastAt: p.last.ts })) })); } catch (e) { }
+  try { remNow(await P.set({ owner: PROFILE, owners: profIds(), channel: tr('Lembretes de medicamentos'), give: tr('Dado'), later: tr('Daqui a 10 min'), late, items: say.map(p => ({ key: remKey(p.rem, p.at), rem: p.rem, at: p.at, ...(p.wall ? { wall: toLocal(p.at) } : {}), title: nm + p.title, ...(p.free ? { give: tr('Feito') } : {}), body: p.body, last: p.last.text, lastAt: p.last.ts })) })); } catch (e) { }
 }
 function remNow(x) { const was = remSt && [remSt.exact, remSt.enabled].join(); if (!x || typeof x.exact !== 'boolean') return; remSt = { exact: x.exact, enabled: x.enabled !== false }; if (was !== [remSt.exact, remSt.enabled].join() && msub === 'remind') render(); }
 async function remCheck() { const P = remAlarm(); if (!P || remShut()) return; try { remNow(await P.state({})); } catch (e) { } }
@@ -141,6 +144,7 @@ async function remTap() {
   await remGive(g.rem);
 }
 async function remGive(id) {
+  if ((recs.get(id) || {}).free) { const s = remState(recs.get(id)); return s && s.late ? EXTRA_ACTIONS.remdone({ v: id }) : undefined; } // («Feito» no aviso)
   const known = () => { const r = recs.get(id); if (!r || r.x) return null; const s = remState(r), l = s && s.late ? null : remDoses(r, Date.now()).sort((a, b) => b.ts - a.ts)[0]; return l && l.ts > remBorn(r) && Date.now() - l.ts < 12 * H ? l : null; };
   const say = l => toast(tx('{a}: já registado por {b} às {c}', { a: l.name || tr('Medicação'), b: who(l.by), c: hm(l.ts) }), l.id);
   const sy = Promise.resolve(syncCfg ? syncNow() : 0).catch(() => { }); await Promise.race([sy, remWait(2500)]); const l = known(); if (l) return say(l); if (!recs.get(id) || recs.get(id).x) return toast('Este lembrete já foi apagado');

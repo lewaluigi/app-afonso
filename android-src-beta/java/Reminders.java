@@ -102,7 +102,7 @@ public final class Reminders {
             if (o.optString("key").isEmpty() || o.optLong("at") <= 0) continue;
             items.put(new JSONObject().put("owner", owner).put("key", o.getString("key")).put("rem", o.optString("rem")).put("at", o.getLong("at"))
                 .put("wall", o.optString("wall")).put("title", cut(o.optString("title"), 120)).put("body", cut(o.optString("body"), 160))
-                .put("last", cut(o.optString("last"), 120)).put("lastAt", o.optLong("lastAt")));
+                .put("give", cut(o.optString("give"), 40)).put("last", cut(o.optString("last"), 120)).put("lastAt", o.optLong("lastAt")));
         }
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         for (String k : keys(shown)) {
@@ -238,7 +238,7 @@ public final class Reminders {
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH).setDefaults(silent ? 0 : Notification.DEFAULT_ALL);
         else if (silent) b.setGroup("silent").setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY);
         Icon ic = Icon.createWithResource(c, R.drawable.ic_stat_baby);
-        b.addAction(new Notification.Action.Builder(ic, p.getString("give", "✓"), open(c, o, true)).build());
+        b.addAction(new Notification.Action.Builder(ic, o.optString("give").isEmpty() ? p.getString("give", "✓") : o.optString("give"), open(c, o, true)).build());
         Intent l = new Intent(c, RemindersReceiver.class).setAction(LATER).setData(Uri.fromParts("reminder", key, null)).putExtra(EXTRA_KEY, key);
         b.addAction(new Notification.Action.Builder(ic, p.getString("later", "+10"), PendingIntent.getBroadcast(c, 0, l, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build());
         try { nm.notify(key, NOTIF_ID, b.build()); } catch (SecurityException e) { /* notifications were turned off in the meantime */ }
