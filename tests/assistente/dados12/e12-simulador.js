@@ -10,7 +10,8 @@ const cloud = fs.readFileSync(W + '/cloud.js', 'utf8'), app = fs.readFileSync(W 
 const corta = (s, a, b) => { const i = s.indexOf(a), j = i < 0 ? -1 : s.indexOf(b, i); if (j < 0) throw new Error('não encontro na app: ' + a + ' … ' + b); return s.slice(i, j); };
 const codigo = corta(cloud, 'const cSent =', 'function cloudAttach(') + ';' + corta(app, 'const TIMEF =', 'const prev = new Map') + ';' + corta(app, 'function put(r, quiet)', '\n}\n') + '\n}\n', ANC_MAX = +(/const ANC_MAX = (\d+)/.exec(app) || [0, 60])[1];
 // as confirmações verdadeiras (partilha.js, da 108 em diante): o motor da sincronização chama-as em cada volta
-const partilha = fs.existsSync(W + '/partilha.js') ? 'const DEMO = false, DAY = 864e5, APP_VER = 108, paNamed = () => { };' + corta(fs.readFileSync(W + '/partilha.js', 'utf8'), 'const PA_EVERY', '// up to what hour of this phone') : '';
+const partilha = fs.existsSync(W + '/partilha.js') ? 'const DEMO = false, DAY = 864e5, APP_VER = 108, paNamed = () => { };' + corta(fs.readFileSync(W + '/partilha.js', 'utf8'), 'const PA_EVERY', '// up to what hour of this phone') : '',
+  lembretes = fs.existsSync(W + '/lembretes.js') ? ';' + /\nconst bKey.*/.exec(app)[0] + '\n' + fs.readFileSync(W + '/lembretes.js', 'utf8').replace(/^'use strict';/, '') : ''; // (da 110 em diante, por inteiro)
 const sorteio = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 let agora = 0;
 function mundo(n, R) {
@@ -24,7 +25,7 @@ function mundo(n, R) {
     const c = vm.createContext({ LS, LS_PRE: '', localStorage: { getItem: k => guardado[k] ?? null, removeItem: k => { delete guardado[k]; } }, ANC_MAX, recs: new Map(), dirty: new Map(), syncCfg: { fam: 'f', cloud: 1, wk: 'w', sec: 's' }, syncSt: { busy: false }, cache: {}, unsaved: new Set(), prev: new Map(), navigator: { onLine: true }, VIEWER: () => false, DEF: { meds: [] }, me: 'T' + i, fullAt: 0,
       clean: r => JSON.parse(JSON.stringify(r)), persist: () => true, render() { }, toast() { }, tr: x => x, tx: x => x, adopt() { }, winOld: () => false, /* uma só janela por telemóvel */ scheduleNativeSoon() { }, crypto: { getRandomValues: a => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(R() * 256); return a; } }, setTimeout: () => 0, clearTimeout() { }, cloudRpc, cloudEnc: async r => JSON.stringify(r), cloudDec: async d => JSON.parse(d), bucketOf: () => 'b', sameV: (a, b) => JSON.stringify(a) === JSON.stringify(b), console,
       Date: class extends Date { static now() { return ++agora; } } });
-    vm.runInContext('const bucketRecs = b => [...recs.values()]; function touch(b) { dirty.set(b, (dirty.get(b) || 0) + 1); }\n' + partilha + '\n' + codigo + '\nglobalThis.api = { cloudSync, put, recs, erro: () => syncSt.err };', c); T.push(c.api);
+    vm.runInContext('const bucketRecs = b => [...recs.values()]; function touch(b) { dirty.set(b, (dirty.get(b) || 0) + 1); }\n' + partilha + lembretes + '\n' + codigo + '\nglobalThis.api = { cloudSync, put, recs, erro: () => syncSt.err };', c); T.push(c.api);
   }
   const ate = async p => { let fim = false, mal = null; p.then(() => { fim = true; }, e => { fim = true; mal = e; }); for (let v = 0; !fim; v++) { await new Promise(k => setImmediate(k)); if (fim) break; if (fila.length) fila.splice(Math.floor(R() * fila.length), 1)[0](); else if (v > 1e5) throw new Error('ficou preso'); } if (mal) throw mal; };
   return { sv, T, ate };

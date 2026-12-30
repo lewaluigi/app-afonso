@@ -21,7 +21,9 @@ const caixa=d=>fs.existsSync(d+'/caixa.js')?fs.readFileSync(d+'/caixa.js','utf8'
 // as confirmações verdadeiras (partilha.js, da 108 em diante): o motor da sincronização chama-as em cada volta
 // e o que a limpeza de cada registo chama nos outros ficheiros da 108 (sintomas, folha, passagem). O ecrã (paNamed) fica de fora, como o render
 const partilha=d=>{if(!fs.existsSync(d+'/partilha.js'))return '';const f=n=>fs.readFileSync(d+'/'+n,'utf8'),h=f('saude.js');
- return ['const DEMO=false,DAY=864e5,APP_VER=108,paNamed=()=>{}',corta(f('partilha.js'),'const PA_EVERY','// up to what hour of this phone'),L(h,'const SA_SY'),fun(h,'function saClean('),corta(h,'const SG_','function sgClean('),fun(h,'function sgClean('),L(f('turno.js'),'const tuName')].join(';\n')};
+ return ['const DEMO=false,DAY=864e5,APP_VER=108,paNamed=()=>{}',corta(f('partilha.js'),'const PA_EVERY','// up to what hour of this phone'),L(h,'const SA_SY'),fun(h,'function saClean('),corta(h,'const SG_','function sgClean('),fun(h,'function sgClean('),L(f('turno.js'),'const tuName')].join(';\n')+lembretes(d)};
+// os lembretes (lembretes.js, da 110 em diante), por inteiro, e onde se guardam
+const lembretes=d=>fs.existsSync(d+'/lembretes.js')?';\n'+L(fs.readFileSync(d+'/app.js','utf8'),'const bKey')+'\n'+fs.readFileSync(d+'/lembretes.js','utf8').replace(/^'use strict';/,''):'';
 const caixaMundo=()=>{const m={};return{location:{search:'',pathname:'/'},document:{querySelectorAll:()=>[],addEventListener(){}},addEventListener(){},localStorage:{getItem:k=>m[k]??null,setItem(k,v){m[k]=String(v)},removeItem(k){delete m[k]}}}};
 const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let agora=0;
