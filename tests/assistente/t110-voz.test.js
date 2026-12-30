@@ -27,12 +27,28 @@ lembra-me do paracetamol | Paracetamol; ;
 lembra-me do remédio às 18 | ; uma; 23 18:00
 quero um lembrete de 6 em 6 horas | ; cada; 6
 avisa-me quando for a hora do paracetamol, de 8 em 8 horas | Paracetamol; cada; 8
-mamou 10 minutos do peito esquerdo e lembra-me do paracetamol de 8 em 8 horas | Paracetamol; cada; 8; ; ; mamou 10 minutos do peito esquerdo`,
+mamou 10 minutos do peito esquerdo e lembra-me do paracetamol de 8 em 8 horas | Paracetamol; cada; 8; ; ; mamou 10 minutos do peito esquerdo
+dei ibuprofeno às 15h, lembra-me do paracetamol às 20h | Paracetamol; uma; 23 20:00; ; ; dei ibuprofeno às 15h
+dei ibuprofeno às 15h e lembra-me do paracetamol às 20h | Paracetamol; uma; 23 20:00; ; ; dei ibuprofeno às 15h
+às 20h lembra-me do paracetamol | Paracetamol; uma; 23 20:00
+dei ibuprofeno, às 20h lembra-me do paracetamol | Paracetamol; uma; 23 20:00; ; ; dei ibuprofeno
+lembra-me do paracetamol depois de amanhã às 9 | Paracetamol; uma; 25 09:00
+lembra-me do paracetamol segunda às 9 | Paracetamol; uma; 28 09:00
+lembra-me do paracetamol na sexta-feira às 10 | Paracetamol; uma; 25 10:00
+lembra-me do paracetamol quarta às 9 | Paracetamol; uma; 30 09:00
+lembra-me do paracetamol quarta às 18 | Paracetamol; uma; 23 18:00
+lembra-me do paracetamol no dia 28 às 9 | Paracetamol; uma; 28 09:00
+lembra-me do paracetamol no dia 2 às 9 | Paracetamol; uma; 2 09:00
+lembra-me do paracetamol de 6 em 6h | Paracetamol; cada; 6
+lembra-me do paracetamol de 6h em 6h | Paracetamol; cada; 6
+paracetamol a cada 8h | Paracetamol; cada; 8`,
   'pt-BR': `me lembra do paracetamol de 6 em 6 horas | Paracetamol; cada; 6
 me avisa para dar o ibuprofeno às 8 e às 20 por 5 dias | Ibuprofeno; horas; 08:00,20:00; 5
 me lembre de dar a vitamina D todo dia às 9 | Vitamina D; horas; 09:00
 me lembra daqui a duas horas de dar o paracetamol | Paracetamol; uma; 23 17:20
-paracetamol a cada 8 horas por 3 dias | Paracetamol; cada; 8; 3`,
+paracetamol a cada 8 horas por 3 dias | Paracetamol; cada; 8; 3
+me lembra do paracetamol a cada 8h | Paracetamol; cada; 8
+me lembra do paracetamol sexta às 10 | Paracetamol; uma; 25 10:00`,
   en: `remind me to give paracetamol every 6 hours | Paracetamol; cada; 6
 remind me about the ibuprofen every eight hours for 5 days | Ibuprofen; cada; 8; 5
 remind me to give the antibiotic at 8 am and 8 pm for 5 days | Antibiotic; horas; 08:00,20:00; 5
@@ -42,21 +58,31 @@ in half an hour remind me about the paracetamol | Paracetamol; uma; 23 15:50
 remind me to give 2.5 ml of paracetamol every four hours | Paracetamol; cada; 4; ; 2.5 ml
 paracetamol every six hours | Paracetamol; cada; 6
 remind me nurofen due at 5pm 2.5ml | Nurofen; uma; 23 17:00; ; 2.5 ml
-remind me to give paracetamol tomorrow at half past eight | Paracetamol; uma; 24 08:30`,
+remind me to give paracetamol tomorrow at half past eight | Paracetamol; uma; 24 08:30
+remind me to give paracetamol every 6h | Paracetamol; cada; 6
+remind me to give paracetamol on friday at 10 | Paracetamol; uma; 25 10:00
+remind me to give paracetamol the day after tomorrow at 9 | Paracetamol; uma; 25 09:00
+gave ibuprofen at 3 pm, remind me to give paracetamol at 8 pm | Paracetamol; uma; 23 20:00; ; ; gave ibuprofen at 3 pm`,
   es: `recuérdame el paracetamol cada 6 horas | Paracetamol; cada; 6
 avísame para dar el ibuprofeno cada ocho horas durante 5 días | Ibuprofeno; cada; 8; 5
 recuérdame dar el antibiótico a las 8 y a las 20 durante cinco días | Antibiótico; horas; 08:00,20:00; 5
 recuérdame dentro de dos horas dar el paracetamol | Paracetamol; uma; 23 17:20
 recuérdame la vitamina D todos los días a las nueve | Vitamina D; horas; 09:00
 pon un recordatorio de paracetamol mañana a las ocho y media | Paracetamol; uma; 24 08:30
-paracetamol cada seis horas | Paracetamol; cada; 6`,
+paracetamol cada seis horas | Paracetamol; cada; 6
+recuérdame el paracetamol cada 6h | Paracetamol; cada; 6
+recuérdame el paracetamol el viernes a las 10 | Paracetamol; uma; 25 10:00
+recuérdame el paracetamol pasado mañana a las 9 | Paracetamol; uma; 25 09:00`,
   fr: `rappelle-moi le paracétamol toutes les 6 heures | Paracétamol; cada; 6
 rappelle-moi de donner l'ibuprofène toutes les huit heures pendant 5 jours | Ibuprofène; cada; 8; 5
 rappelle-moi de donner l'antibiotique à 8 heures et à 20 heures pendant cinq jours | Antibiotique; horas; 08:00,20:00; 5
 rappelle-moi dans deux heures de donner le paracétamol | Paracétamol; uma; 23 17:20
 mets un rappel pour la vitamine D tous les jours à neuf heures | Vitamine D; horas; 09:00
 rappelle-moi le paracétamol demain à huit heures et demie | Paracétamol; uma; 24 08:30
-paracétamol toutes les six heures | Paracétamol; cada; 6`
+paracétamol toutes les six heures | Paracétamol; cada; 6
+rappelle-moi le paracétamol toutes les 6h | Paracétamol; cada; 6
+rappelle-moi le paracétamol vendredi à 10 heures | Paracétamol; uma; 25 10:00
+rappelle-moi le paracétamol après-demain à 9 heures | Paracétamol; uma; 25 09:00`
 };
 // Não são pedidos de um lembrete de medicamento: seguem o caminho de sempre
 const NAO = {

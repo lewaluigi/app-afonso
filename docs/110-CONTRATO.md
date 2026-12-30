@@ -37,11 +37,15 @@ Cada lembrete é um registo próprio, `k: 'rem'`, com o nome do medicamento escr
 - **«Dado»**, na app ou no aviso, abre a toma por confirmar. Só «Guardar» grava.
 - **«Daqui a 10 min»** volta a tocar sem abrir a app.
 - **Android:** um alarme próprio (`Reminders.java`), sempre para o próximo, volta a ser marcado quando o telemóvel reinicia, muda de hora ou recebe uma versão nova. Precisa da autorização «Alarmes e lembretes»: a app explica porquê e abre essa página. Sem ela, toca, mas pode atrasar-se.
+- **Com turnos:** quem não está de turno só se cala se o telemóvel de quem está tiver os mesmos lembretes, a mesma última toma e o mesmo «saltar». Enquanto não o confirmar, tocam os dois.
+- **Apagado ou saltado no outro telemóvel com a folha aberta neste:** guardar não traz o lembrete de volta nem desfaz o «saltar».
+- **Uma toma perto da hora seguinte conta também para ela:** até metade do intervalo entre as duas horas, no máximo 2 horas antes. Às 8, 12, 16 e 20, a das 8 dada às 10:05 faz passar o próximo para as 16. Por decidir com o dono.
+- **Os dias contam-se pelo calendário:** «5 dias» às 8 e às 20, com a primeira às 20, acaba no fim do quinto dia, com 9 tomas. Por decidir com o dono.
 - **iPhone e navegador:** a app não avisa fechada, e di-lo na folha.
 
 ## Pedir por voz ou por escrito
 
-- `remSaid` lê a frase nas cinco línguas: «de 6 em 6 horas», «às 8 e às 20 durante 5 dias», «daqui a duas horas».
+- `remSaid` lê a frase nas cinco línguas: «de 6 em 6 horas», «às 8 e às 20 durante 5 dias», «daqui a duas horas», «sexta às 10», «depois de amanhã às 9».
 - Abre sempre a folha, com o que se ouviu no topo, por confirmar. Só fica preenchido o que foi dito. Nunca grava uma toma.
 - O resto da frase segue para os registos, também por confirmar.
 - Um relato («dei às 8 e às 14»), uma pergunta, uma compra ou outra tarefa não são um pedido.
@@ -50,6 +54,8 @@ Cada lembrete é um registo próprio, `k: 'rem'`, com o nome do medicamento escr
 
 - Um telemóvel com a 104 a 108 não mostra nem toca os lembretes novos. A 110 avisa ao criar um.
 - Com a app fechada, o telemóvel não sabe que o outro já registou a toma. O aviso desaparece quando a app abre e sincroniza.
+- Sem abrir a app, o telemóvel tem marcados os próximos 8 dias dos lembretes «às horas», até 100 avisos por bebé. Com quatro lembretes de 6 horas por dia, chega para cerca de 4 dias. Abrir a app marca os seguintes.
+- Por voz, «cancela o lembrete do paracetamol» e «não me lembres do paracetamol» ainda propõem uma toma por confirmar, como na 109.
 - «Forçar paragem», nas definições do Android, cala os lembretes até a app voltar a ser aberta. É assim para todas as apps.
 - A sincronização antiga por GitHub, que já não se pode ligar, não tem a releitura única.
 
