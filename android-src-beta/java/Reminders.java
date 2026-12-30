@@ -80,7 +80,7 @@ public final class Reminders {
 
     /**
      * What the page knows now, for one baby. in: {owner, owners: [babies on this phone], items: [{key, rem, at, wall?,
-     * title, body}] still to come, late: [keys past their time and not yet given], channel, give, later}.
+     * title, body, last?, lastAt?}] still to come, late: [keys past their time and not yet given], channel, give, later}.
      * A notification whose reminder is no longer late goes away (given, skipped, changed or deleted, also on the other phone).
      */
     static synchronized void set(Context c, JSONObject in) throws JSONException {
@@ -101,7 +101,8 @@ public final class Reminders {
             JSONObject o = now.getJSONObject(i);
             if (o.optString("key").isEmpty() || o.optLong("at") <= 0) continue;
             items.put(new JSONObject().put("owner", owner).put("key", o.getString("key")).put("rem", o.optString("rem")).put("at", o.getLong("at"))
-                .put("wall", o.optString("wall")).put("title", cut(o.optString("title"), 120)).put("body", cut(o.optString("body"), 160)));
+                .put("wall", o.optString("wall")).put("title", cut(o.optString("title"), 120)).put("body", cut(o.optString("body"), 160))
+                .put("last", cut(o.optString("last"), 120)).put("lastAt", o.optLong("lastAt")));
         }
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         for (String k : keys(shown)) {
@@ -232,7 +233,7 @@ public final class Reminders {
             nm.createNotificationChannel(ch); // already there: only the name changes, what the person chose stays
         }
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
-        b.setSmallIcon(R.drawable.ic_stat_baby).setContentTitle(o.optString("title")).setContentText(o.optString("body")).setWhen(o.optLong("at")).setShowWhen(true)
+        b.setSmallIcon(R.drawable.ic_stat_baby).setContentTitle(o.optString("title")).setContentText(text(o, " · ")).setStyle(new Notification.BigTextStyle().bigText(text(o, "\n"))).setWhen(o.optLong("at")).setShowWhen(true)
             .setCategory(Notification.CATEGORY_REMINDER).setAutoCancel(false).setContentIntent(open(c, o, false));
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH).setDefaults(silent ? 0 : Notification.DEFAULT_ALL);
         else if (silent) b.setGroup("silent").setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY);
@@ -241,6 +242,18 @@ public final class Reminders {
         Intent l = new Intent(c, RemindersReceiver.class).setAction(LATER).setData(Uri.fromParts("reminder", key, null)).putExtra(EXTRA_KEY, key);
         b.addAction(new Notification.Action.Builder(ic, p.getString("later", "+10"), PendingIntent.getBroadcast(c, 0, l, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build());
         try { nm.notify(key, NOTIF_ID, b.build()); } catch (SecurityException e) { /* notifications were turned off in the meantime */ }
+    }
+
+    /**
+     * The dose and the hour, and then the last dose this phone knows of: "Última: 10:05, há 1h 55m". The page writes the
+     * sentence, with \\u0001 where the time goes; how long ago it was is worked out now, also after "In 10 minutes". It never
+     * says whether another one can be given.
+     */
+    private static String text(JSONObject o, String between) {
+        String body = o.optString("body"), last = o.optString("last");
+        long ago = Math.max(0, (System.currentTimeMillis() - o.optLong("lastAt")) / MIN), h = ago / 60;
+        last = last.replace("\u0001", h > 0 ? h + "h " + (ago % 60 < 10 ? "0" : "") + ago % 60 + "m" : ago + "m");
+        return last.isEmpty() ? body : body.isEmpty() ? last : body + between + last;
     }
 
     /** Opens the app; with give, on the dose of this reminder, still to be confirmed. */
