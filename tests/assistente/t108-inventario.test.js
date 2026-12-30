@@ -9,6 +9,10 @@ let n = 0, bad = 0; const ok = (m, c, d) => { n++; if (!c) bad++; if (!c || proc
 /* O que na 108 se faz por outro botão, com o mesmo resultado. chave da 107: [chaves de agora, porquê].
    Só entra aqui o que faz a mesma coisa; uma função que saiu não se põe nesta lista. Cada parte junta as suas, com a razão. */
 const IGUAIS = {
+  /* 109, Hoje compacto (pedido do dono): */
+  'hjcard:feed': [['hjbottle', 'repbottle'], 'o cartão da refeição já mostra sempre os botões, sem ter de se abrir'],
+  'hjcard:temp': [['q:temp'], 'tocar no cartão da temperatura abre logo a folha para medir'],
+  hjwoke: [['hjwoke', 'q:sleep'], 'sem sono registado há 3 dias o cartão do sono não aparece; o sono regista-se em «Mais registos»'],
 };
 /* Folhas e ecrãs que mudaram de nome: nome da 107: [nomes de agora, porquê]. */
 const FOLHAS = {

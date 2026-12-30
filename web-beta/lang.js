@@ -2529,12 +2529,25 @@ TR.push(
 // 109
 TR.push(
   ["Cocó: ainda sem registos", "Poo: no entries yet", "Caca: aún sin registros", "Selles : pas encore de notes"],
+  ["às {a}, daqui a {b}", "at {a}, in {b}", "a las {a}, dentro de {b}", "à {a}, dans {b}"],
+  ["amanhã às {a}, daqui a {b}", "tomorrow at {a}, in {b}", "mañana a las {a}, dentro de {b}", "demain à {a}, dans {b}"],
+  ["às {a}, há {b}", "at {a}, {b} ago", "a las {a}, hace {b}", "à {a}, il y a {b}"],
+  ["Próximo: {a}", "Next: {a}", "Próximo: {a}", "Prochain : {a}"],
+  ["Por dar: {a}", "Not given yet: {a}", "Por dar: {a}", "Pas encore donné : {a}"],
+  ["+ Lembrete", "+ Reminder", "+ Recordatorio", "+ Rappel"],
+  ["Tocar para medir", "Tap to log a temperature", "Toca para medir", "Toucher pour mesurer"],
+  ["Tocar quando adormecer", "Tap when asleep", "Toca cuando se duerma", "Toucher à l'endormissement"],
+  ["Tocar quando acordar", "Tap on waking up", "Toca cuando se despierte", "Toucher au réveil"],
+  ["<strong>{c}</strong> <small>a {a}</small>", "<strong>{c}</strong> <small>on {a}</small>", "<strong>{c}</strong> <small>el {a}</small>", "<strong>{c}</strong> <small>le {a}</small>"],
+  ["Mostrar o arco do dia", "Show the arc of the day", "Mostrar el arco del día", "Afficher l'arc de la journée"],
+  ["No topo de Hoje, com os sonos e a próxima refeição", "At the top of Today, with the sleeps and the next feed", "Arriba en Hoy, con los sueños y la próxima toma", "En haut d'Aujourd'hui, avec les sommeils et le prochain repas"],
   ["{n} hoje", "{n} today", "{n} hoy", "{n} aujourd'hui"],
   ["Nota / humor", "Note / mood", "Nota / ánimo", "Note / humeur"],
   ["+ Nota", "+ Note", "+ Nota", "+ Note"],
   ["Demonstração, dados inventados", "Demo, made-up data", "Demostración, datos inventados", "Démonstration, données inventées"],
   ["Partilhar demonstração", "Share the demo", "Compartir la demostración", "Partager la démo"],
   ["Demonstração da app", "App demo", "Demostración de la app", "Démo de l'app"],
+  ["Hoje mais curto: as últimas quatro refeições, a fralda com o último cocó, o próximo medicamento, a temperatura e o sono, sem ter de deslizar. O arco do dia passa a ser uma opção em Mais › Este telemóvel", "A shorter Today: the last four feeds, the nappy with the last poo, the next medicine, the temperature and sleep, without scrolling. The arc of the day is now an option in More › This phone", "Hoy más corto: las últimas cuatro tomas, el pañal con la última caca, el próximo medicamento, la temperatura y el sueño, sin deslizar. El arco del día pasa a ser una opción en Más › Este móvil", "Aujourd'hui plus court : les quatre derniers repas, la couche avec les dernières selles, le prochain médicament, la température et le sommeil, sans faire défiler. L'arc de la journée devient une option dans Plus › Ce téléphone"],
   ["Hoje: o cartão Fralda mostra sempre há quanto tempo foi o último cocó, a hora e quantos hoje. O humor está em Mais registos", "Today: the Nappy card always shows how long ago the last poo was, the time and how many today. Mood is in More entries", "Hoy: la tarjeta Pañal muestra siempre cuánto hace de la última caca, la hora y cuántas hoy. El ánimo está en Más registros", "Aujourd'hui : la carte Couche montre toujours depuis quand datent les dernières selles, l'heure et combien aujourd'hui. L'humeur est dans Plus de notes"],
   ["Partilhar demonstração, em Mais: envia uma ligação para mostrar a app a outra pessoa, só com dados inventados", "Share the demo, in More: sends a link to show the app to someone else, with made-up data only", "Compartir la demostración, en Más: envía un enlace para enseñar la app a otra persona, solo con datos inventados", "Partager la démo, dans Plus : envoie un lien pour montrer l'app à quelqu'un, avec des données inventées uniquement"]
 );

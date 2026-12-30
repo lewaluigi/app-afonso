@@ -2,7 +2,7 @@
 
 Gerado por `node tests/voz/acoes/lista.js --escrever`. Não se muda à mão: as frases estão em `tests/voz/acoes/acoes.txt`.
 
-Ações com frase: **453**. Já se fazem a falar: **453**. Faltam: **0**. Botões que não precisam de frase: 18.
+Ações com frase: **454**. Já se fazem a falar: **454**. Faltam: **0**. Botões que não precisam de frase: 18.
 
 «Já se faz» quer dizer que a app, a correr no navegador, percebeu todas as frases dessa linha. Não é um teste com pessoas nem num telemóvel.
 
@@ -233,7 +233,7 @@ Ações com frase: **453**. Já se fazem a falar: **453**. Faltam: **0**. Botõe
 | `demoshare` | «partilha a demonstração» | abre no sítio certo; o resto é com o dedo | já se faz |
 | `demoexit` | «sai da demonstração» | faz logo e dá para anular ou voltar | já se faz |
 
-## Aspeto e definições (48 de 48)
+## Aspeto e definições (49 de 49)
 
 | Ação | Frases | Como | Estado |
 |---|---|---|---|
@@ -256,6 +256,7 @@ Ações com frase: **453**. Já se fazem a falar: **453**. Faltam: **0**. Botõe
 | `campo:askAlerts` | «desliga os avisos do assistente» | faz logo e dá para anular ou voltar | já se faz |
 | `campo:askNew` | «desliga o assistente novo» | faz logo e dá para anular ou voltar | já se faz |
 | `campo:awake` | «não deixes o ecrã apagar» | faz logo e dá para anular ou voltar | já se faz |
+| `campo:arco` | «mostra o arco do dia» | faz logo e dá para anular ou voltar | já se faz |
 | `campo:deep` | «tira o ainda mais escuro» | faz logo e dá para anular ou voltar | já se faz |
 | `campo:handsFree` | «liga as mãos livres» | faz logo e dá para anular ou voltar | já se faz |
 | `campo:carers` | «acrescenta a Avó a quem cuida» | pede confirmação | já se faz |

@@ -94,43 +94,83 @@ const HJ_ICO = {
   feed: '<path d="M88 46V38Q88 32 94 29Q97 27 97 18Q97 6 105 6T113 18Q113 27 116 29Q122 32 122 38V46Z"/><rect x="66" y="46" width="78" height="18" rx="7"/><path fill-rule="evenodd" d="M78 70H132A26 26 0 0 1 158 96V180A26 26 0 0 1 132 206H78A26 26 0 0 1 52 180V96A26 26 0 0 1 78 70ZM80 84A14 14 0 0 0 66 98V130Q86 120 105 130T144 130V98A14 14 0 0 0 130 84Z"/>',
   nappy: '<path fill-rule="evenodd" d="M105 4C140 52 176 88 176 134A71 71 0 0 1 34 134C34 88 70 52 105 4ZM52 138A53 53 0 0 0 82 186L87 177A43 43 0 0 1 63 138Z"/>',
   temp: '<path fill-rule="evenodd" d="M105 6A30 30 0 0 1 135 36V118A50 50 0 1 1 75 118V36A30 30 0 0 1 105 6ZM98 60V132A27 27 0 1 0 112 132V60A7 7 0 0 0 98 60Z"/>',
-  med: '<rect x="68" y="12" width="74" height="36" rx="10"/><path fill-rule="evenodd" d="M72 56H138A24 24 0 0 1 162 80V180A24 24 0 0 1 138 204H72A24 24 0 0 1 48 180V80A24 24 0 0 1 72 56ZM97 100V122H75V138H97V160H113V138H135V122H113V100Z"/>'
+  med: '<path d="M97 60H55A45 45 0 0 0 55 150H97ZM113 60H155A45 45 0 0 1 155 150H113Z"/>'
 };
-let hjOpen = 'feed'; // the card whose quick buttons are showing: one at a time
-function hjReset() { hjOpen = 'feed'; }
+let hjOpen = ''; // the card whose quick buttons are showing: one at a time (those of the feed always are)
+function hjReset() { hjOpen = ''; }
 // How long ago, or the day when it was not today nor in the last 24 hours ("há 120h" says nothing).
 const hjAgo = (ts, now) => now - ts < DAY ? agoH(ts) : ts >= pdDayAdd(now, -1) ? 'ontem' : `<span data-t>${dmy(ts).slice(0, 5)}</span>`;
 const hjAt = (what, ts) => tx('{a}, às {b}', { a: tr(what), b: hm(ts) });
 const hjLow = s => { const t = tr(s); return t[0].toLowerCase() + t.slice(1); };
-function hjCard(k, title, sub, val, body, more) {
-  if (k !== 'med' && typeof tuSee === 'function' && !tuSee(k)) return ''; // ("O que quero acompanhar": turno.js)
-  const on = hjOpen === k;
-  return `<section class="hjc" data-kind="${k}" style="--sf:var(--sf-${k});--sk:var(--sk-${k});--si:var(--si-${k});--sl:var(--sl-${k})"><button class="hjc-h" data-a="hjcard" data-v="${k}" aria-expanded="${on}"><svg viewBox="0 0 210 210" aria-hidden="true" fill="currentColor">${HJ_ICO[k]}</svg><span class="hjc-t"><b>${title}</b><small data-t>${sub}</small>${more ? `<small class="hjc-d" data-t>${more}</small>` : ''}</span>${val ? `<b class="hjc-v">${val}</b>` : ''}</button>${on ? `<div class="hjc-q">${body}</div>` : ''}</section>`;
-}
+const hjArcOn = () => LS.get('arco', false) === true; // the arc of the day is a choice of this phone, off unless asked for (109)
+const hjSec = (k, x, body, c) => `<section class="hjc${c || ''}" data-kind="${k}"${x || ''} style="--sf:var(--sf-${k});--sk:var(--sk-${k});--si:var(--si-${k});--sl:var(--sl-${k})">${body}</section>`, hjSvg = k => `<svg viewBox="0 0 210 210" aria-hidden="true" fill="currentColor">${HJ_ICO[k]}</svg>`;
 const hjBtn = (a, v, l, first, more) => `<button data-a="${a}"${v ? ` data-v="${v}"` : ''}${first ? ' class="on"' : ''}${more || ''}>${l}</button>`;
-function hjCards(now) {
-  const none = esc(tr('Ainda sem registos')), rf = running('feed'), F = list('feed').filter(r => !r.tm), lf = F[0], lb = F.find(f => f.m === 'bottle' && f.ml > 0), N = list('nappy'), la = N[0], lw = N.find(n => n.w), ld = N.find(n => n.d), lt = msTemps()[0];
-  // feed: the last bottle again in one tap while it is recent, as before; the side, the amounts and the rest are in "Outro"
-  const rep = lb && !rf && now - lb.ts < 6 * H, cur = rf && rf.segs[rf.segs.length - 1];
-  let h = hjCard('feed', 'Refeição', rf ? esc(tr('A mamar à ' + sideName(cur.s).toLowerCase())) : lf ? esc(hjAt(lf.m === 'breast' ? (n => n > 0 ? tx('{a}, {n} min', { a: hjLow('Peito'), n }) : hjLow('Peito'))(Math.round((lf.lm || 0) + (lf.rm || 0))) : lf.m === 'bottle' ? tx('{a}, {n} ml', { a: hjLow('Biberão'), n: dc(lf.ml || 0) + UM }) : hjLow('Sólidos'), lf.ts)) : none,
-    rf ? `<span data-dur="${rf.ts}" data-notr></span>` : lf ? hjAgo(lf.ts, now) : '',
-    (rep ? hjBtn('repbottle', '', `<span data-t>${esc(tx('Repetir {a} ml', { a: dc(lb.ml) + UM }))}</span>`, 1) : hjBtn('hjbottle', '', 'Biberão', 1)) + (rf ? '' : hjBtn('hjbreast', '', 'Peito')) + hjBtn('q', 'feed', 'Outro', 0, ' aria-label="Outra refeição"'));
-  const what = n => hjLow(n.w && n.d ? 'Xixi e cocó' : n.d ? 'Cocó' : n.w ? 'Xixi' : 'Fralda'), line = (l, ts) => `<span>${l} ${hjAgo(ts, now)}</span>`;
-  // one card for every nappy (T-109f): the last one in large letters and, under it, always in sight, since when there is no poo
-  const nd = N.filter(n => n.d && n.ts >= day0(now)).length, poo = ld ? `${esc(tr('Cocó'))} ${hjAgo(ld.ts, now).replace(/^ontem$/, () => esc(tr('ontem')))}, ${esc(tx('às {a}', { a: hm(ld.ts) }))}${typeof tuCalm === 'function' && tuCalm() ? '' : ' · ' + esc(tx('{n} hoje', { n: nd }))}` : esc(tr('Cocó: ainda sem registos'));
-  h += hjCard('nappy', 'Fralda', la ? esc(hjAt(what(la), la.ts)) : none, la ? hjAgo(la.ts, now) : '',
-    hjBtn('nappy', 'w', 'Xixi', 1) + hjBtn('nappy', 'd', 'Cocó') + hjBtn('nappy', 'wd', 'Os dois') + (lw ? `<p class="hjc-p">${line('Último xixi', lw.ts)}</p>` : '') + hjBtn('stoolcard', '', 'Cores das fezes: o que é normal', 0, ' data-wide'), poo);
-  h += hjCard('temp', 'Temperatura', lt ? esc(hjAt(dc(lt.c, 1) + UM + ' °C', lt.ts)) : none, lt ? hjAgo(lt.ts, now) : '', hjBtn('q', 'temp', 'Medir', 1, ' aria-label="Registar temperatura"') + hjBtn('hjlog', '', 'Ver registos'));
-  // medicines: only what was logged and when. Never what to give, how much, or that it is time for another one.
-  const M = S().meds.filter(m => m.on !== false && m.name), lm = list('med')[0], n = list('med').filter(r => r.ts >= day0(now)).length, one = M.length === 1 && (!lm || pdMedOf(lm, M[0]) || !n) ? M[0] : null, last = one ? list('med').find(r => pdMedOf(r, one)) : lm, today = last && last.ts >= day0(now);
-  h += hjCard('med', one ? `<span data-notr>${esc(tr(one.name))}</span>` : 'Medicação', esc(!today ? tr('Sem registo hoje') : one ? n > 1 && !(typeof tuCalm === 'function' && tuCalm()) ? tx('{n} registos hoje', { n }) : tr('Com registo hoje') : tr(last.name || 'Medicação')), today ? `<span data-notr>${hm(last.ts)}</span>` : last ? last.ts >= pdDayAdd(now, -1) ? 'ontem' : `<span data-t>${dmy(last.ts).slice(0, 5)}</span>` : '',
-    hjBtn('q', 'med', 'Registar toma', 1) + hjBtn('hjlog', '', 'Ver registos') + (one || !M.length ? '' : `<p class="hjc-p">${M.map(m => { const x = list('med').find(r => pdMedOf(r, m)); return `<span data-t>${esc(tr(m.name))}: ${esc(x && x.ts >= day0(now) ? tx('às {a}', { a: hm(x.ts) }) : tr('Sem registo hoje'))}</span>`; }).join('')}</p>`));
-  return h ? `<div class="hj-cards">${h}</div>` : '';
+const HJ_SIDE = { en: 'LR', es: 'ID', fr: 'GD' };
+const hjCalm = () => typeof tuCalm === 'function' && tuCalm(), hjSee = k => typeof tuSee !== 'function' || tuSee(k);
+// One feed of the list: when, what, how much and the sides in the order they were given; what is not of today says so.
+function hjRow(r, now) {
+  const br = r.m === 'breast', min = br ? Math.round(pdBreastMin(pctx(), r)) : 0, L = HJ_SIDE[LANG] || 'ED', f = r.s0 || (r.lm > 0 ? 'L' : r.rm > 0 ? 'R' : ''), o = f === 'L' ? 'R' : 'L', two = f && (o === 'L' ? r.lm : r.rm) > 0;
+  const q = br ? min > 0 ? min + ' min' : '' : r.m === 'bottle' ? r.ml > 0 ? dc(r.ml) + UM + ' ml' : '' : r.g > 0 ? r.g + ' g' : '', d = r.ts >= day0(now) ? '' : r.ts >= pdDayAdd(now, -1) ? tr('ontem') : dmy(r.ts).slice(0, 5);
+  return `<li><button data-a="edit" data-id="${esc(r.id)}" aria-label="${esc([hm(r.ts), ...describe(r), d].filter(Boolean).join(', '))}"><b data-notr>${hm(r.ts)}</b><span data-t>${esc(hjLow(br ? 'Peito' : r.m === 'bottle' ? 'Biberão' : 'Sólidos'))}</span><b data-t>${esc(q)}</b><small data-t>${esc([br && f ? [f, two && o].filter(Boolean).map(x => L[x === 'L' ? 0 : 1]).join(', ') : '', d].filter(Boolean).join(' · '))}</small></button></li>`;
 }
+function hjFeedCard(now, t) {
+  const rf = running('feed'), F = list('feed').filter(r => !r.tm && r !== rf), lf = F[0], lb = F.find(f => f.m === 'bottle' && f.ml > 0), rep = lb && !rf && now - lb.ts < 6 * H, cur = rf && rf.segs[rf.segs.length - 1];
+  const sum = [t.ml > 0 && mlSum(t.ml) + ' ml', t.breastMin >= .5 && Math.round(t.breastMin) + ' min'].filter(Boolean), last = lf && hjAt(lf.m === 'breast' ? (n => n > 0 ? tx('{a}, {n} min', { a: hjLow('Peito'), n }) : hjLow('Peito'))(Math.round(pdBreastMin(pctx(), lf))) : lf.m === 'bottle' ? tx('{a}, {n} ml', { a: hjLow('Biberão'), n: dc(lf.ml || 0) + UM }) : hjLow('Sólidos'), lf.ts);
+  const sub = rf ? tr('A mamar à ' + sideName(cur.s).toLowerCase()) : !lf ? tr('Ainda sem registos') : hjCalm() ? last : tx('{n} hoje', { n: t.feeds }) + (sum.length ? ', ' + (sum[1] ? tx('{a} e {b}', { a: sum[0], b: sum[1] }) : sum[0]) : '');
+  return hjSec('feed', '', `<div class="hjc-h">${hjSvg('feed')}<span class="hjc-t"><b>Refeição</b><small data-t>${esc(sub)}</small></span>${rf ? `<b class="hjc-v"><span data-dur="${rf.ts}" data-notr></span></b>` : lf ? `<b class="hjc-v">${hjAgo(lf.ts, now)}</b>` : ''}</div>${lf ? `<ul class="hjl">${F.slice(0, 4).map(r => hjRow(r, now)).join('')}</ul>` : ''}
+    <div class="hjc-q">${(rep ? hjBtn('repbottle', '', `<span data-t>${esc(tx('Repetir {a} ml', { a: dc(lb.ml) + UM }))}</span>`, 1) : hjBtn('hjbottle', '', 'Biberão', 1)) + (rf ? '' : hjBtn('hjbreast', '', 'Peito')) + hjBtn('q', 'feed', 'Outro', 0, ' aria-label="Outra refeição"')}</div>`, ' hjf');
+}
+// One card for every nappy: the last one in large letters and, always in sight and in one line, since when there is no poo.
+function hjNappyCard(now, t) {
+  const N = list('nappy'), la = N[0], ld = N.find(n => n.d), lw = N.find(n => n.w), on = hjOpen === 'nappy', calm = hjCalm(), what = n => hjLow(n.w && n.d ? 'Xixi e cocó' : n.d ? 'Cocó' : n.w ? 'Xixi' : 'Fralda'), cnt = n => calm ? '' : ', ' + tx('{n} hoje', { n });
+  return hjSec('nappy', '', `<button class="hjc-h" data-a="hjcard" data-v="nappy" aria-expanded="${on}">${hjSvg('nappy')}<span class="hjc-t"><b>Fralda</b><small data-t>${esc(la ? tx('{a} às {b}', { a: what(la), b: hm(la.ts) }) + cnt(t.nappies) : tr('Ainda sem registos'))}</small></span>${la ? `<b class="hjc-v">${hjAgo(la.ts, now)}</b>` : ''}</button>
+    <p class="hjc-d" data-t>${ld ? `<b>${esc(tr('Cocó'))} ${hjAgo(ld.ts, now).replace(/^ontem$/, () => esc(tr('ontem')))}</b> <span>${esc(tx('às {a}', { a: hm(ld.ts) }) + cnt(t.dirty))}</span>` : `<b>${esc(tr('Cocó: ainda sem registos'))}</b>`}</p>
+    ${on ? `<div class="hjc-q">${hjBtn('nappy', 'w', 'Xixi', 1) + hjBtn('nappy', 'd', 'Cocó') + hjBtn('nappy', 'wd', 'Os dois') + (lw ? `<p class="hjc-p"><span>Último xixi ${hjAgo(lw.ts, now)}</span></p>` : '') + hjBtn('stoolcard', '', 'Cores das fezes: o que é normal', 0, ' data-wide')}</div>` : ''}`);
+}
+// Medicines: the next one of those the person wrote, at the hour the person wrote. Never what to give nor how much.
+function hjMedCard(now) {
+  const L = medList(), d = L[0], on = hjOpen === 'med', lm = list('med')[0], today = lm && lm.ts >= day0(now), IN = '\u0001', live = `<span ${d && d.isDue ? 'data-ago' : 'data-in'}="${d ? d.due : 0}"></span>`;
+  const sub = !d ? esc(today ? tx('{a} às {b}', { a: tr(lm.name || 'Medicação'), b: hm(lm.ts) }) : tr('Sem registo hoje')) : esc(tx(d.isDue ? 'às {a}, há {b}' : d.due < pdDayAdd(now, 1) ? 'às {a}, daqui a {b}' : 'amanhã às {a}, daqui a {b}', { a: hm(d.due), b: IN })).replace(IN, live);
+  return hjSec('med', '', `<div class="hjm"><button class="hjc-h" data-a="hjcard" data-v="med" aria-expanded="${on}">${hjSvg('med')}<span class="hjc-t"><b data-t>${d ? esc(tx(d.isDue ? 'Por dar: {a}' : 'Próximo: {a}', { a: tr(d.m.name) })) : esc(tr('Medicação'))}</b><small data-t>${sub}</small></span></button><button class="hjm-b" data-a="msub" data-v="remind">+ Lembrete</button></div>
+    ${on ? `<div class="hjc-q">${hjBtn('q', 'med', 'Registar toma', 1) + hjBtn('hjlog', '', 'Ver registos') + (L.length ? `<p class="hjc-p">${L.map(({ m, last: x }) => `<span data-t>${esc(tr(m.name))}: ${esc(x && x.ts >= day0(now) ? tx('às {a}', { a: hm(x.ts) }) : tr('Sem registo hoje'))}</span>`).join('')}</p>` : '')}</div>` : ''}`);
+}
+// The sleep has its own card while somebody writes sleeps down: with none in three days, it goes to "Mais registos".
+const hjSleepOn = now => hjSee('sleep') && !hjArcOn() && (!!running('sleep') || hjState(now).s !== 'neutra' || list('sleep').some(r => r.end && r.end <= now + MIN && now - r.end < 3 * DAY));
+function hjSleepCard(now) {
+  const st = hjState(now), run = st.s === 'dorme';
+  if (st.s === 'neutra') return hjSec('sleep', '', `<div class="hjs"><b>Sono</b><span>Como está agora?</span></div><div class="hjc-q">${hjBtn('q', 'sleep', 'Adormeceu', 1) + hjBtn('hjwoke', '', 'Acordou')}</div>`, ' hjs2');
+  return `<button class="hjc hjs" data-kind="sleep" data-a="q" data-v="sleep" aria-description="${esc(tr(run ? 'Tocar quando acordar' : 'Tocar quando adormecer'))}" style="--sf:var(--sf-sleep);--sk:var(--sk-sleep)"><b>Sono</b><span><strong>${run ? 'A dormir' : 'Acordado'}</strong> <small>${agoH(st.t)}</small></span></button>`;
+}
+function hjTempCard(now) {
+  const x = msTemps()[0], d = x && now - x.ts, v = x && dc(x.c, 1) + UM + ' °C';
+  return `<button class="hjc hjs" data-kind="temp" data-a="q" data-v="temp" aria-description="${esc(tr('Tocar para medir'))}" style="--sf:var(--sf-temp);--sk:var(--sk-temp);--si:var(--si-temp);--sl:var(--sl-temp)"><b>${hjSvg('temp')}Temperatura</b><span data-t>${!x ? esc(tr('Ainda sem registos')) : x.ts >= day0(now) ? `<strong>${esc(v)}</strong> <small>${esc(tx('às {a}', { a: hm(x.ts) }))}</small>` : x.ts >= pdDayAdd(now, -1) ? `<strong>${esc(v)}</strong> <small>${esc(tr('ontem'))}</small>` : tx('<strong>{c}</strong> <small>a {a}</small>', { c: esc(v), a: dmy(x.ts).slice(0, 5) })}</span></button>`;
+}
+// The cards, in the order and with the size of the model of 109. The totals are those of the diary (dayStats).
+function hjCards(now, o = {}) {
+  const t = dayStats(day0(now)), two = [hjSee('temp') && hjTempCard(now), hjSleepOn(now) && hjSleepCard(now)].filter(Boolean);
+  return `<div class="hj-cards">${hjSee('feed') ? hjFeedCard(now, t) : ''}${hjSee('nappy') ? hjNappyCard(now, t) : ''}${hjMedCard(now)}${two.length ? `<div class="hj2">${two.join('')}</div>` : ''}</div>`;
+}
+// The next feed, without the arc: under the buttons, so that it never moves one when it comes or goes.
+const hjNext0 = (now, o) => o.plain || hjCalm() || hjArcOn() || !hjSee('next') ? '' : hjNextHtml(now, hjFeed(now));
+// The feed and the nappy, with the line of the poo, are above the bar without scrolling: when the screen is short the list of feeds is,
+// one line at a time. (With the keyboard open nothing moves: the bar is up because of it.)
+// What was worked out stays until the page is drawn again or the room changes: nothing is touched for nothing.
+let hjRows = 4;
+function hjFit() {
+  const f = document.querySelector('.hjf'), b = $('#lbar'), n = document.querySelector('.hjc[data-kind="nappy"] .hjc-d') || f; if (!f) return; const L = [...f.querySelectorAll('.hjl li')];
+  if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName)) { L.forEach((x, i) => { if (!f._fit && i >= hjRows) x.hidden = true; }); return; }
+  const nav = $('#nav'), top = [b, nav].map(e => e && e.offsetHeight ? e.getBoundingClientRect().top : innerHeight), lim = Math.min(...top) - 8, end = () => n.getBoundingClientRect().bottom + scrollY, fits = () => end() <= lim, now = () => Math.round(lim) + '|' + Math.round(end());
+  if (f._fit === now()) return;
+  const up = document.querySelector('.hj0'), go = k => { for (const x of L) x.hidden = false; for (let i = L.length - 1; i >= k && !fits(); i--) L[i].hidden = true; return fits(); };
+  if (up) up.classList.remove('hj-t');
+  if (!go(1)) { if (up) up.classList.add('hj-t'); /* the warnings closer together, with every word */ if (!go(0) && L.length) L[0].hidden = false; /* it cannot be: then at least the last one is said */ }
+  f._fit = now(); hjRows = L.length && L.every(x => !x.hidden) ? 4 : L.filter(x => !x.hidden).length;
+}
+addEventListener('resize', () => { if (tab === 'home') hjFit(); });
 
 Object.assign(EXTRA_ACTIONS, {
   // one card open at a time; the finger, the keyboard and the screen reader stay on the same card
-  hjcard(d) { hjOpen = hjOpen === d.v ? '' : d.v; render(true); const b = document.querySelector(`.hjc[data-kind="${CSS.escape(d.v)}"] .hjc-h`); if (b) b.focus({ preventScroll: true }); },
+  hjcard(d) { if (d.v !== 'nappy' && d.v !== 'med') { render(true); const c = document.querySelector(`.hjc[data-kind="${CSS.escape(d.v)}"]`); if (c) c.scrollIntoView({ block: 'center' }); return; } hjOpen = hjOpen === d.v ? '' : d.v; render(true); const b = document.querySelector(`.hjc[data-kind="${CSS.escape(d.v)}"] .hjc-h`); if (b) b.focus({ preventScroll: true }); },
   hjlog() { enter = true; tabTap = true; tab = 'health'; sub = 'log'; render(true); scrollTo({ top: 0 }); },
   hjbreast() { return typeof rgTimer === 'function' ? rgTimer('breast') : feedSheet(); },
   hjbottle() { return typeof rgBottle === 'function' ? rgBottle({}) : feedSheet(); },
@@ -148,4 +188,4 @@ Object.assign(EXTRA_ACTIONS, {
 });
 ['hjcard'].forEach(a => VIEW_OK.add(a));
 // Only to see: the same arc, without buttons, where the sentence with the same words was.
-const hjViewer = () => { const w = ghViewWarnHtml() + syncWarnHtml(), h = viewerHome().replace(/<p class="gp">.*?<\/p>/s, ''), i = w ? h.indexOf(w) : -1; return `<div class="hj hj-see">${i >= 0 ? w : ''}${hjTop(Date.now(), { see: 1 })}</div>` + (i >= 0 ? h.slice(0, i) + h.slice(i + w.length) : h); };
+const hjViewer = () => { if (!hjArcOn()) return viewerHome().replace(/(<p class="gp">.*?<\/p>)/s, m => m + (hjCalm() || !hjSee('next') ? '' : hjNextHtml(Date.now(), hjFeed(Date.now())))); const w = ghViewWarnHtml() + syncWarnHtml(), h = viewerHome().replace(/<p class="gp">.*?<\/p>/s, ''), i = w ? h.indexOf(w) : -1; return `<div class="hj hj-see">${i >= 0 ? w : ''}${hjTop(Date.now(), { see: 1 })}</div>` + (i >= 0 ? h.slice(0, i) + h.slice(i + w.length) : h); };
