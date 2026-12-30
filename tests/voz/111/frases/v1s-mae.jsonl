@@ -1,0 +1,75 @@
+{"f":"ficou agarrada à esquerda a mamar quarenta minutos quarenta já não sinto o braço","q":"registo","r":[{"t":"breast","side":"L","min":40}]}
+{"f":"tirei leite com a bomba 70 ml da esquerda","q":"registo","r":[{"t":"pump","ml":70,"side":"L"}]}
+{"f":"já tomou as gotinhas de vitamina d uma gota","q":"registo","r":[{"t":"med","med":"vitamina d","dose":"1 gota"}]}
+{"f":"fomos ao centro de saúde está com 4,850 kg","q":"registo","r":[{"t":"weight","kg":4.85}]}
+{"f":"extraí cento e trinta dos dois lados às seis e meia da manhã","q":"registo","r":[{"t":"pump","ml":130,"side":"B","at":"06:30"}]}
+{"f":"maminha esquerda vinte","q":"registo","r":[{"t":"breast","side":"L","min":20}]}
+{"f":"eu queria dar mama mas estava toda gretada dói-me tanto que até choro por isso olha desta vez levou biberão hum cento e cinco ml de leite artificial e bebeu tudo até à última gota","q":"registo","r":[{"t":"bottle","ml":105,"milk":"formula"}]}
+{"f":"adormeceu finalmente","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"mostra-me os gráficos do bebé","q":"acao","faz":"abre_graficos"}
+{"f":"troca agora para o outro lado","q":"cronometro","faz":"troca","t":"breast","aContar":"breast"}
+{"f":"apaga isso o último foi engano","q":"acao","faz":"apaga_ultimo"}
+{"f":"mamou oito minutos na esquerda e agora está muito mole não consigo acordá-lo","q":"perigo","r":[{"t":"breast","side":"L","min":8}]}
+{"f":"a mamada das seis da manhã foi só esquerda onze minutos","q":"registo","r":[{"t":"breast","side":"L","min":11,"at":"06:00"}]}
+{"f":"acordou às três da manhã e dei-lhe a mama direita catorze minutos","q":"registo","r":[{"t":"woke","at":"03:00"},{"t":"breast","side":"R","min":14}],"ou":[[{"t":"woke","at":"03:00"},{"t":"breast","side":"R","min":14,"at":"03:00"}]]}
+{"f":"enganei-me há bocado no que apontei quero corrigir o último registo","q":"acao","faz":"corrige_ultimo"}
+{"f":"temperatura 37,2","q":"registo","r":[{"t":"temp","c":37.2}]}
+{"f":"o termómetro diz 36 e 5 não espera pus mal agora diz 36 e 9","q":"registo","r":[{"t":"temp","c":36.9}]}
+{"f":"olha o cocó dela tem assim uma ranhoca verde parece muco","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"mucousy"}]}
+{"f":"a fralda estava encharcadinha de xixi mais nada","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"dormiu três horas seguidas três nem acredito","q":"registo","r":[{"t":"sleep","min":180}]}
+{"f":"ferro tomou dez gotas não dez não oito gotas o médico disse oito","q":"registo","r":[{"t":"med","med":"ferro","dose":"8 gotas"}]}
+{"f":"a enfermeira disse 5 quilos e 100 58 centímetros e a cabeça 39","q":"registo","r":[{"t":"weight","kg":5.1},{"t":"height","cm":58},{"t":"head","hc":39}]}
+{"f":"estive vinte minutos na bomba e só saíram quarenta ml que tristeza","q":"registo","r":[{"t":"pump","ml":40,"min":20}]}
+{"f":"perímetro da cabeça 38,5","q":"registo","r":[{"t":"head","hc":38.5}]}
+{"f":"acorda-me daqui a três horas para lhe dar mama","q":"lembrete","oque":"outro","texto":"dar mama","daqui":180}
+{"f":"fralda só xixi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"pegou no sono às dez para as três da tarde","q":"registo","r":[{"t":"sleep","at":"14:50"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep","at":"14:50"}]}
+{"f":"só pegou no peito três minutos e largou acho que afinal não tinha fome nenhuma","q":"registo","r":[{"t":"breast","min":3}]}
+{"f":"banhinho dado cheira tão bem","q":"registo","r":[{"t":"bath"}]}
+{"f":"estava quentinho fui ver e são trinta e sete graus certos","q":"registo","r":[{"t":"temp","c":37}]}
+{"f":"ele adormeceu há um quarto de hora ao meu colo não me posso mexer","q":"registo","r":[{"t":"sleep","ago":15}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep","ago":15}]}
+{"f":"fez cocó","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"hum tomou sessenta","q":"registo","r":[{"t":"bottle","ml":60}],"ou":[[{"t":"breast","min":60}]],"duvida":"60 ml ou 60 minutos"}
+{"f":"dormiu das onze da noite às duas e meia da manhã","q":"registo","r":[{"t":"sleep","from":"23:00","to":"02:30"}],"ou":[[{"t":"sleep","from":"23:00","to":"02:30","yday":true}]]}
+{"f":"pausa aí um bocadinho que ele está a arrotar","q":"cronometro","faz":"pausa","t":"breast","aContar":"breast"}
+{"f":"mama direita sete minutos","q":"registo","r":[{"t":"breast","side":"R","min":7}]}
+{"f":"dei-lhe o remédio","q":"registo","r":[{"t":"med"}],"duvida":"que medicamento e que dose"}
+{"f":"aero-om quatro gotas para ver se passam as cólicas","q":"registo","r":[{"t":"med","med":"aero-om","dose":"4 gotas"}]}
+{"f":"cocó com grainhas assim tipo mostarda amarelinho","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow","cons":"seedy"}]}
+{"f":"comeu a sopinha toda de cenoura e batata","q":"registo","r":[{"t":"solid","food":"sopa de cenoura e batata"}],"idade":28}
+{"f":"é normal ele ter soluços tantas vezes","q":"pergunta","sobre":"geral"}
+{"f":"brufen três ml agora mesmo cuspiu um bocadinho mas acho que engoliu","q":"registo","r":[{"t":"med","med":"brufen","dose":"3 ml"}],"idade":36}
+{"f":"shhh está a dormir desde as quatro da tarde","q":"registo","r":[{"t":"sleep","at":"16:00"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep","at":"16:00"}]}
+{"f":"dei-lhe oitenta não oitenta não setenta e cinco ml no biberão estou a ver aqui na risquinha","q":"registo","r":[{"t":"bottle","ml":75}]}
+{"f":"primeiro mamou da esquerda sete minutos mas ficou com fome então dei mais 40 ml de fórmula no biberão","q":"registo","r":[{"t":"breast","side":"L","min":7},{"t":"bottle","ml":40,"milk":"formula"}]}
+{"f":"mudei a fralda tinha xixi e cocó amarelo mole","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true,"color":"yellow","cons":"soft"}]}
+{"f":"fez cocó duro em bolinhas castanho coitadinha fartou-se de fazer força","q":"registo","r":[{"t":"nappy","dirty":true,"color":"brown","cons":"hard"}]}
+{"f":"olha mamou agora 6 da esquerda e 5 da direita minutos claro","q":"registo","r":[{"t":"breast","side":"B","min":11,"lm":6,"rm":5}]}
+{"f":"dei peito agora","q":"registo","r":[{"t":"breast"}]}
+{"f":"mudei a fralda","q":"registo","r":[{"t":"nappy"}],"duvida":"xixi, cocó ou os dois","ou":[[{"t":"nappy","wet":true}],[{"t":"nappy","dirty":true}],[{"t":"nappy","wet":true,"dirty":true}]]}
+{"f":"lembra-me da vitamina d todos os dias às nove da manhã","q":"lembrete","oque":"med","texto":"vitamina d","horas":["09:00"]}
+{"f":"bebeu da mama direita um bocadinho tipo quatro minutos e agora está ali a olhar para o teto","q":"registo","r":[{"t":"breast","side":"R","min":4}]}
+{"f":"quantas fraldas de xixi fez hoje","q":"pergunta","sobre":"nappy"}
+{"f":"vitamina d já está","q":"registo","r":[{"t":"med","med":"vitamina d"}]}
+{"f":"já abriu os olhos outra vez acordou às quatro e dez da manhã","q":"registo","r":[{"t":"woke","at":"04:10"}]}
+{"f":"caiu-me da cama há bocadinho chorou e agora está molinho não reage","q":"perigo"}
+{"f":"medi a febre deu 38,4 pus o termómetro debaixo do braço","q":"registo","r":[{"t":"temp","c":38.4}],"idade":40}
+{"f":"oito minutinhos no peito direito e depois fartou-se","q":"registo","r":[{"t":"breast","side":"R","min":8}]}
+{"f":"xixi outra vez acabei de pôr a fralda e pumba","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"ao almoço foi creme de abóbora com frango mas metade ficou no babete ou no chão ou em mim","q":"registo","r":[{"t":"solid","food":"creme de abóbora com frango"}],"idade":34}
+{"f":"às quatro da manhã mudei-lhe a fralda era cocó não era só xixi afinal só xixi","q":"registo","r":[{"t":"nappy","wet":true,"at":"04:00"}]}
+{"f":"hoje provou pera pela primeira vez","q":"registo","r":[{"t":"solid","food":"pera"}],"idade":25}
+{"f":"mamou das duas e dez às duas e meia da manhã na esquerda","q":"registo","r":[{"t":"breast","side":"L","from":"02:10","to":"02:30"}]}
+{"f":"põe a contar o sono","q":"cronometro","faz":"comeca","t":"sleep"}
+{"f":"mamou dez minutos na esquerda e fez cocó amarelo a meio","q":"registo","r":[{"t":"breast","side":"L","min":10},{"t":"nappy","dirty":true,"color":"yellow"}]}
+{"f":"ele mamou das duas mamas mas não contei o tempo","q":"registo","r":[{"t":"breast","side":"B"}]}
+{"f":"deitei-o às nove da noite ontem e só acordou à uma da manhã","q":"registo","r":[{"t":"sleep","from":"21:00","to":"01:00","yday":true}],"ou":[[{"t":"sleep","from":"21:00","to":"01:00","yday":true},{"t":"woke","at":"01:00"}],[{"t":"sleep","at":"21:00","yday":true},{"t":"woke","at":"01:00"}]]}
+{"f":"tomou banho às sete da tarde ontem","q":"registo","r":[{"t":"bath","at":"19:00","yday":true}]}
+{"f":"não está a respirar bem faz assim uma covinha nas costelas e geme","q":"perigo"}
+{"f":"ai que sono hum foi a esquerda não espera foi a direita esteve lá a mamar um quarto de hora mais ou menos","q":"registo","r":[{"t":"breast","side":"R","min":15}]}
+{"f":"pronto já está hum mamou vinte minutos foi na direita","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"amanhã às dez da manhã tenho de ligar para a creche lembra-me por favor","q":"lembrete","oque":"outro","texto":"ligar para a creche","at":"10:00","dia":"amanha"}
+{"f":"pus-lhe um supositório de paracetamol às onze da manhã","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"1 supositório","at":"11:00"}],"idade":20}
+{"f":"sesta da uma às duas e um quarto","q":"registo","r":[{"t":"sleep","from":"1:00","to":"2:15","h12":true}]}
+{"f":"aponta aí que hoje sorriu para mim a primeira vez a sério estou a chorar","q":"registo","r":[{"t":"note"}]}

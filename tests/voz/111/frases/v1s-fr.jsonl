@@ -1,0 +1,75 @@
+{"f":"j'avais préparé 120 mais il en a laissé 30 donc il a bu 90 au biberon","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"faut me faire penser à la vitamine D tous les matins à 8 heures","q":"lembrete","oque":"med","texto":"vitamine D","horas":["08:00"]}
+{"f":"trente-six neuf sous le bras je le trouvais chaud mais non","q":"registo","r":[{"t":"temp","c":36.9}]}
+{"f":"ça y est il est réveillé","q":"registo","r":[{"t":"woke"}]}
+{"f":"poids du jour 5 kilos 200","q":"registo","r":[{"t":"weight","kg":5.2}]}
+{"f":"je viens de lui donner la vitamine K c'est la dernière ampoule normalement","q":"registo","r":[{"t":"med","med":"vitamine K"}],"ou":[[{"t":"med","med":"vitamine K","dose":"1 ampoule"}]]}
+{"f":"ce matin à 9 heures elle avait trente-sept","q":"registo","r":[{"t":"temp","c":37,"at":"09:00"}]}
+{"f":"remets le même biberon que tout à l'heure","q":"acao","faz":"repete_biberao"}
+{"f":"faut noter quelque part que la mamie lui a fait son premier vrai sourire aujourd'hui enfin c'est lui qui a souri","q":"registo","r":[{"t":"note"}]}
+{"f":"je viens de tirer mon lait des deux seins vingt minutes","q":"registo","r":[{"t":"pump","side":"B","min":20}]}
+{"f":"tire-lait côté droit un quart d'heure et j'ai sorti que cinquante millilitres c'est nul","q":"registo","r":[{"t":"pump","side":"R","min":15,"ml":50}]}
+{"f":"compote de pomme au goûter la moitié du petit pot","q":"registo","r":[{"t":"solid","food":"compote de pomme"}],"idade":30}
+{"f":"sein droit un quart d'heure et on a complété avec 30 ml au biberon","q":"registo","r":[{"t":"breast","side":"R","min":15},{"t":"bottle","ml":30}]}
+{"f":"son corps tremble de partout et elle a les yeux qui partent en arrière je fais quoi","q":"perigo"}
+{"f":"cinq kilos tout pile sur la balance","q":"registo","r":[{"t":"weight","kg":5}]}
+{"f":"elle vient de finir son biberon cent dix de lait infantile et elle a fait un gros rot","q":"registo","r":[{"t":"bottle","ml":110,"milk":"formula"}]}
+{"f":"attends j'ai dit 100 c'est pas ça il a bu 105 de lait en poudre au bib","q":"registo","r":[{"t":"bottle","ml":105,"milk":"formula"}]}
+{"f":"dis-moi depuis quand il a pas fait caca","q":"pergunta","sobre":"nappy"}
+{"f":"sérum physiologique dans le nez une dosette de chaque côté qu'est-ce qu'il a hurlé","q":"registo","r":[{"t":"med","med":"sérum physiologique","dose":"1 dosette"}],"ou":[[{"t":"note"}],[{"t":"med","med":"sérum physiologique","dose":"1 dosette de chaque côté"}],[{"t":"med","med":"sérum physiologique"}]]}
+{"f":"sieste de 13h10 à 14h45","q":"registo","r":[{"t":"sleep","from":"13:10","to":"14:45"}]}
+{"f":"bain fait","q":"registo","r":[{"t":"bath"}]}
+{"f":"sein gauche 6 minutes","q":"registo","r":[{"t":"breast","side":"L","min":6}]}
+{"f":"soixante-dix millilitres au bib y a une demi-heure","q":"registo","r":[{"t":"bottle","ml":70,"ago":30}]}
+{"f":"bon là je viens de lui donner à droite 10 minutes à peu près","q":"registo","r":[{"t":"breast","side":"R","min":10}]}
+{"f":"est-ce que c'est normal qu'il ait le hoquet tout le temps à deux mois","q":"pergunta","sobre":"geral"}
+{"f":"alors réveillé à 15h pipi dans la couche et 90 ml de lait en poudre au bib","q":"registo","r":[{"t":"woke","at":"15:00"},{"t":"nappy","wet":true},{"t":"bottle","ml":90,"milk":"formula"}],"ou":[[{"t":"woke","at":"15:00"},{"t":"nappy","wet":true,"at":"15:00"},{"t":"bottle","ml":90,"milk":"formula","at":"15:00"}],[{"t":"woke","at":"15:00"},{"t":"nappy","wet":true,"at":"15:00"},{"t":"bottle","ml":90,"milk":"formula"}]]}
+{"f":"c'était quand la dernière tétée","q":"pergunta","sobre":"breast"}
+{"f":"je lui ai donné mon lait que j'avais tiré 60 ml au bib pendant que tu dormais","q":"registo","r":[{"t":"bottle","ml":60,"milk":"breast"}]}
+{"f":"tété à gauche y a une heure","q":"registo","r":[{"t":"breast","side":"L","ago":60}]}
+{"f":"petite tétée cinq minutes à droite c'était plus pour le câlin qu'autre chose","q":"registo","r":[{"t":"breast","side":"R","min":5}]}
+{"f":"au sein droit il a bu dix minutes et basta","q":"registo","r":[{"t":"breast","side":"R","min":10}]}
+{"f":"alors attends que je me souvienne parce que la nuit a été longue euh oui voilà ce matin vers cinq heures je me suis levé j'ai réchauffé le lait en poudre et il a bu 95 ml au bib sans râler","q":"registo","r":[{"t":"bottle","ml":95,"milk":"formula","at":"05:00"}]}
+{"f":"je l'ai allaité dans la voiture sur le parking là huit minutes à gauche et trois à droite","q":"registo","r":[{"t":"breast","side":"B","lm":8,"rm":3,"min":11}]}
+{"f":"dodo à 15h50 enfin","q":"registo","r":[{"t":"sleep","at":"15:50"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep","at":"15:50"}]}
+{"f":"tétée à quatre heures du côté droit","q":"registo","r":[{"t":"breast","side":"R","at":"4:00","h12":true}]}
+{"f":"je l'ai mis au sein à 14h20 côté gauche et il y est resté 25 minutes","q":"registo","r":[{"t":"breast","side":"L","min":25,"at":"14:20"}]}
+{"f":"j'lui ai donné du doliprane 2 ml et demi","q":"registo","r":[{"t":"med","med":"doliprane","dose":"2,5 ml"}]}
+{"f":"lance le chrono sein gauche","q":"cronometro","faz":"comeca","t":"breast","side":"L"}
+{"f":"je lui ai pris la température trente-sept deux tout va bien","q":"registo","r":[{"t":"temp","c":37.2}]}
+{"f":"couche pipi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"on lui a mis un suppo de doliprane 100 mg à 13h","q":"registo","r":[{"t":"med","med":"doliprane","dose":"100 mg","at":"13:00"}],"ou":[[{"t":"med","med":"suppo de doliprane","dose":"100 mg","at":"13:00"}],[{"t":"med","med":"doliprane","dose":"1 suppo","at":"13:00"}],[{"t":"med","med":"doliprane","dose":"1 suppo de 100 mg","at":"13:00"}]]}
+{"f":"elle a tété vingt minutes en tout les deux seins","q":"registo","r":[{"t":"breast","side":"B","min":20}]}
+{"f":"bon il a pas voulu grand-chose au bib genre 40 ml et il s'est rendormi dessus le coquin","q":"registo","r":[{"t":"bottle","ml":40}],"ou":[[{"t":"bottle","ml":40},{"t":"sleep"}]]}
+{"f":"y a une demi-heure il avait 38 et demi de fièvre avec les dents qui poussent","q":"registo","r":[{"t":"temp","c":38.5,"ago":30}],"idade":35}
+{"f":"le thermomètre dit 38,4 il est un peu ronchon mais il joue","q":"registo","r":[{"t":"temp","c":38.4}],"idade":40}
+{"f":"un petit peu de régurgitation après manger rien de méchant","q":"registo","r":[{"t":"symptom"}]}
+{"f":"elle a pris 4 ml enfin non 3 ml d'advil sirop","q":"registo","r":[{"t":"med","med":"advil","dose":"3 ml"}],"idade":44,"ou":[[{"t":"med","med":"advil sirop","dose":"3 ml"}]]}
+{"f":"hier à 19 heures il avait pris 125 au biberon","q":"registo","r":[{"t":"bottle","ml":125,"at":"19:00","yday":true}]}
+{"f":"80 ml de lait maternel au biberon","q":"registo","r":[{"t":"bottle","ml":80,"milk":"breast"}]}
+{"f":"doliprane donné y a deux heures","q":"registo","r":[{"t":"med","med":"doliprane","ago":120}]}
+{"f":"selles molles marron rien de spécial","q":"registo","r":[{"t":"nappy","dirty":true,"color":"brown","cons":"soft"}]}
+{"f":"un bib à 15h30 cent quarante","q":"registo","r":[{"t":"bottle","ml":140,"at":"15:30"}]}
+{"f":"on revient de la PMI elle fait quatre kilos huit cent cinquante","q":"registo","r":[{"t":"weight","kg":4.85}]}
+{"f":"le père a donné le bib à midi cent millilitres","q":"registo","r":[{"t":"bottle","ml":100,"at":"12:00"}]}
+{"f":"y a vingt minutes on lui a donné sa soupe de potiron à la cuillère","q":"registo","r":[{"t":"solid","food":"soupe de potiron","ago":20}],"idade":28}
+{"f":"de deux heures à trois heures et demie il a dormi comme une masse","q":"registo","r":[{"t":"sleep","from":"2:00","to":"3:30","h12":true}]}
+{"f":"oh là là énorme caca jaune tout liquide ça a débordé jusque dans le dos","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow","cons":"runny"}]}
+{"f":"tu peux me sortir un rapport pour le docteur","q":"acao","faz":"relatorio"}
+{"f":"j'ai tiré 100 ml et je les ai mis au frigo","q":"registo","r":[{"t":"pump","ml":100},{"t":"stash","ml":100,"where":"fridge"}]}
+{"f":"on lui a donné le bain à 18h hier il adore ça","q":"registo","r":[{"t":"bath","at":"18:00","yday":true}]}
+{"f":"ben là le thermomètre il me dit 37 et demi","q":"registo","r":[{"t":"temp","c":37.5}]}
+{"f":"le père a donné l'amoxicilline cinq millilitres à midi et demi","q":"registo","r":[{"t":"med","med":"amoxicilline","dose":"5 ml","at":"12:30"}],"idade":45}
+{"f":"vitamine D trois gouttes","q":"registo","r":[{"t":"med","med":"vitamine D","dose":"3 gouttes"}]}
+{"f":"c'est bon il a repris le sein tu peux relancer le chrono","q":"cronometro","faz":"continua","t":"breast","aContar":"breast"}
+{"f":"le petit a dormi de une heure à cinq heures du matin quatre heures t'imagines","q":"registo","r":[{"t":"sleep","from":"01:00","to":"05:00"}]}
+{"f":"je viens de le changer y avait pipi et caca","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true}]}
+{"f":"dix minutes d'un côté dix minutes de l'autre et il s'est décroché tout seul","q":"registo","r":[{"t":"breast","side":"B","lm":10,"rm":10,"min":20}]}
+{"f":"passe en mode sombre ça m'éclate les yeux là","q":"acao","faz":"tema"}
+{"f":"sieste une heure et quart en écharpe","q":"registo","r":[{"t":"sleep","min":75}]}
+{"f":"on change de sein","q":"cronometro","faz":"troca","t":"breast","aContar":"breast"}
+{"f":"on a fait le bain et je lui ai donné sa vitamine D","q":"registo","r":[{"t":"bath"},{"t":"med","med":"vitamine D"}]}
+{"f":"ah ben voilà caca","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"à 12h15 elle a mangé un peu de poulet avec des haricots verts","q":"registo","r":[{"t":"solid","food":"poulet avec des haricots verts","at":"12:15"}],"idade":36}
+{"f":"y a un quart d'heure qu'il dort dans la poussette","q":"registo","r":[{"t":"sleep","ago":15}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep","ago":15}]}
+{"f":"rappelle-moi dans trois heures de lui donner à manger","q":"lembrete","oque":"outro","texto":"lui donner à manger","daqui":180}

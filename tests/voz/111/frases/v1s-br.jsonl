@@ -1,0 +1,74 @@
+{"f":"ontem de tarde ele dormiu duas horas e meia no carrinho","q":"registo","r":[{"t":"sleep","min":150,"yday":true}]}
+{"f":"tirei cem ml de leite com a bombinha","q":"registo","r":[{"t":"pump","ml":100}]}
+{"f":"o cocô dele saiu bem durinho parecendo bolinha coitadinho fez uma força","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"hard"}],"idade":30}
+{"f":"dei seis gotas de dipirona agora me avisa daqui a seis horas pra ver se precisa de novo","q":"lembrete","oque":"med","texto":"ver se precisa de dipirona de novo","daqui":360,"r":[{"t":"med","med":"dipirona","dose":"6 gotas"}],"idade":30}
+{"f":"botei 120 na mamadeira e sobraram uns 30 no fundo","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"o danadinho mandou pra dentro uma mamadeira de cento e cinquenta ml às três","q":"registo","r":[{"t":"bottle","ml":150,"at":"3:00","h12":true}]}
+{"f":"até que enfim apagou depois de uma hora de choro nem respiro pra não acordar","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"cresceu muito gente tá medindo cinquenta e oito e meio e pesando cinco quilos e trezentos","q":"registo","r":[{"t":"height","cm":58.5},{"t":"weight","kg":5.3}]}
+{"f":"anota aí que hoje ele deu a primeira risadinha pro pai quase chorei","q":"registo","r":[{"t":"note"}]}
+{"f":"pesou cinco quilos e duzentos no postinho hoje tá um bolinha","q":"registo","r":[{"t":"weight","kg":5.2}]}
+{"f":"onze e quinze da manhã cocô líquido marrom e xixi junto","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true,"color":"brown","cons":"runny","at":"11:15"}]}
+{"f":"troquei a fralda só xixi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"tá com o narizinho entupido desde cedo","q":"registo","r":[{"t":"symptom"}]}
+{"f":"então eu dei setenta ml na mamadeira ele tomou bem até aí eu fui trocar a roupinha e vi que a pele dele tá meio azulada","q":"perigo","r":[{"t":"bottle","ml":70}]}
+{"f":"ó ela mamou na esquerda doze minutos não espera foi na direita doze minutos mesmo","q":"registo","r":[{"t":"breast","side":"R","min":12}]}
+{"f":"mamou doze minutos na esquerda e depois ainda completei com trinta ml de fórmula","q":"registo","r":[{"t":"breast","side":"L","min":12},{"t":"bottle","ml":30,"milk":"formula"}]}
+{"f":"passei a pomada de assadura no bumbum dele","q":"registo","r":[{"t":"med","med":"pomada de assadura"}],"ou":[[{"t":"note"}]]}
+{"f":"me lembra de dar a vitamina d amanhã às nove da manhã","q":"lembrete","oque":"med","texto":"dar a vitamina d","at":"09:00","dia":"amanha"}
+{"f":"dipirona dei agora seis gotas porque ela tava com dorzinha da vacina","q":"registo","r":[{"t":"med","med":"dipirona","dose":"6 gotas"}],"idade":30}
+{"f":"tomou a mamadeira","q":"registo","r":[{"t":"bottle"}]}
+{"f":"acordou faz cinco minutinhos todo sorridente","q":"registo","r":[{"t":"woke","ago":5}]}
+{"f":"baixou a febre amém faz dez minutos que eu medi e deu trinta e sete e cinco","q":"registo","r":[{"t":"temp","c":37.5,"ago":10}],"idade":30}
+{"f":"bebeu leitinho do peito por nove minutos","q":"registo","r":[{"t":"breast","min":9}]}
+{"f":"tomou 100 ml na mamadeira arrotou e logo depois golfou bastante","q":"registo","r":[{"t":"bottle","ml":100},{"t":"symptom"}]}
+{"f":"então vamos lá dei banho aí ela fez cocô troquei a fralda e agora dormiu que nem um anjinho","q":"registo","r":[{"t":"bath"},{"t":"nappy","dirty":true},{"t":"sleep"}]}
+{"f":"tem mais um potinho de oitenta ml do meu leite que eu botei na geladeira agora","q":"registo","r":[{"t":"stash","ml":80,"where":"fridge"}]}
+{"f":"a soneca da manhã foi das dez às onze e meia","q":"registo","r":[{"t":"sleep","from":"10:00","to":"11:30"}]}
+{"f":"guardei 120 ml no freezer","q":"registo","r":[{"t":"stash","ml":120,"where":"freezer"}]}
+{"f":"já dei o sulfato ferroso dele hoje dez gotas","q":"registo","r":[{"t":"med","med":"sulfato ferroso","dose":"10 gotas"}],"idade":26}
+{"f":"cocô verde meio com muco fiquei encucada","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"mucousy"}]}
+{"f":"botei ele no peito direito faz meia hora e ele ficou uns doze minutos só","q":"registo","r":[{"t":"breast","side":"R","min":12,"ago":30}]}
+{"f":"ficou de bruços cinco minutinhos no tapete reclamando muito mas ficou","q":"registo","r":[{"t":"tummy","min":5}]}
+{"f":"ordenhei quinze minutos no peito esquerdo e saíram só quarenta ml que tristeza","q":"registo","r":[{"t":"pump","side":"L","min":15,"ml":40}]}
+{"f":"às seis da manhã tirei leite dos dois lados deu cento e sessenta ml ao todo","q":"registo","r":[{"t":"pump","side":"B","ml":160,"at":"06:00"}]}
+{"f":"37,4 debaixo do bracinho às duas da tarde","q":"registo","r":[{"t":"temp","c":37.4,"at":"14:00"}]}
+{"f":"fralda com xixi e cocô agora","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true}]}
+{"f":"prontinho vitamina d dada duas gotinhas","q":"registo","r":[{"t":"med","med":"vitamina d","dose":"2 gotas"}]}
+{"f":"é normal o nenê soluçar tanto depois de mamar","q":"pergunta","sobre":"geral"}
+{"f":"ontem umas nove e meia da noite ele mamou cento e trinta na mamadeira","q":"registo","r":[{"t":"bottle","ml":130,"at":"21:30","yday":true}]}
+{"f":"trinta e oito e quatro no termômetro e ele só tem dois meses","q":"perigo","r":[{"t":"temp","c":38.4}]}
+{"f":"tá tremendo o corpinho todo com os olhinhos virados","q":"perigo"}
+{"f":"ela caiu do trocador bateu a cabeça e agora não consigo acordar ela direito","q":"perigo"}
+{"f":"ai o nenê mamou tão gostoso hoje viu ficou uns vinte minutos no peito direito e ainda queria mais esse guloso","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"pronto arrotou continua contando","q":"cronometro","faz":"continua","t":"breast","aContar":"breast"}
+{"f":"me fala quantas horas ela dormiu essa noite porque eu tô morta","q":"pergunta","sobre":"sleep"}
+{"f":"uns catorze minutos no tetê esquerdo","q":"registo","r":[{"t":"breast","side":"L","min":14}]}
+{"f":"liga o cronômetro que eu botei ela de bruços","q":"cronometro","faz":"comeca","t":"tummy"}
+{"f":"dei a mamadeira com cento e vinte ml","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"quanto tempo ele mamou no peito hoje hein","q":"pergunta","sobre":"breast"}
+{"f":"reparei que ele tá com assadura no bumbum bem vermelhinho","q":"registo","r":[{"t":"symptom"}]}
+{"f":"medi pra ver se era febre e deu trinta e sete e dois ufa graças a deus","q":"registo","r":[{"t":"temp","c":37.2}]}
+{"f":"bota no modo escuro que essa tela tá me cegando","q":"acao","faz":"tema"}
+{"f":"ele sugou um quarto de hora no peito da direita","q":"registo","r":[{"t":"breast","side":"R","min":15}]}
+{"f":"às dez da manhã o papai deu uma mamadeira de oitenta","q":"registo","r":[{"t":"bottle","ml":80,"at":"10:00"}]}
+{"f":"tomou 90 ml de fórmula agora","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"tummy time de dez minutos às onze da manhã","q":"registo","r":[{"t":"tummy","min":10,"at":"11:00"}]}
+{"f":"tá com 36 e meio de temperatura","q":"registo","r":[{"t":"temp","c":36.5}]}
+{"f":"bebeu oitenta ml","q":"registo","r":[{"t":"bottle","ml":80}]}
+{"f":"foi um cocô amarelinho com umas sementinhas sabe aquele de leite materno","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow","cons":"seedy"}]}
+{"f":"duas da tarde troquei ele tava só molhadinho","q":"registo","r":[{"t":"nappy","wet":true,"at":"14:00"}]}
+{"f":"socorro ele tá com a boquinha roxa","q":"perigo"}
+{"f":"coloca aí pra eu perguntar pra pediatra na consulta se já pode usar repelente","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"mamou dez de um lado e dez do outro","q":"registo","r":[{"t":"breast","side":"B","min":20,"lm":10,"rm":10}]}
+{"f":"mamou trinta","q":"registo","r":[{"t":"breast","min":30}],"ou":[[{"t":"bottle","ml":30}]],"duvida":"30 minutos no peito ou 30 ml na mamadeira"}
+{"f":"essa última mamada foi de onze minutos na mama direita e terminou agorinha","q":"registo","r":[{"t":"breast","side":"R","min":11}]}
+{"f":"sete da manhã já tava de olho arregalado acordou com tudo hoje","q":"registo","r":[{"t":"woke","at":"07:00"}]}
+{"f":"tava mamando no peito esquerdo fazia uns dez minutos tudo normal e de repente ficou todo molinho não responde quando eu chamo","q":"perigo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"ao meio-dia almoçou feijãozinho com arroz e cenoura","q":"registo","r":[{"t":"solid","food":"feijãozinho com arroz e cenoura","at":"12:00"}],"idade":40}
+{"f":"na pediatra mediram a cabecinha deu trinta e oito e meio","q":"registo","r":[{"t":"head","hc":38.5}]}
+{"f":"ela tava quentinha fui ver e deu 38,3 no termômetro","q":"registo","r":[{"t":"temp","c":38.3}],"idade":40}
+{"f":"enquanto ele tirou uma soneca de meia hora eu aproveitei e tirei noventa ml na bombinha","q":"registo","r":[{"t":"sleep","min":30},{"t":"pump","ml":90}]}
+{"f":"a princesa dormiu da uma às duas e quinze da tarde e eu consegui até lavar o cabelo","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:15"}]}
+{"f":"que horas eu dei a dipirona mesmo","q":"pergunta","sobre":"med","idade":30}
+{"f":"consulta com a pediatra sexta às duas e meia da tarde","q":"consulta","at":"14:30","dia":"sex","texto":"consulta com a pediatra"}

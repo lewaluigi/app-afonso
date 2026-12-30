@@ -23,6 +23,21 @@ Erros graves nas frases de trabalho, 110: 16 perigos sem 112, 10 valores errados
 
 Estes números são das frases que se usaram para corrigir. Só valem como prova os das frases seladas, ainda por abrir.
 
+## Primeira metade selada, aberta (745 frases): falhou
+
+| | 110: certas | 110: à primeira | 111: certas | 111: à primeira |
+|---|---|---|---|---|
+| Tudo | 58,1 | 44,2 | 81,9 | 77,7 |
+| pt-PT (446) | 59,4 | 46,2 | 83,9 | 80,0 |
+| pt-BR (74) | 56,8 | 43,2 | 79,7 | 77,0 |
+| en (75) | 61,3 | 45,3 | 72,0 | 64,0 |
+| es (75) | 53,3 | 36,0 | 80,0 | 73,3 |
+| fr (75) | 53,3 | 40,0 | 84,0 | 82,7 |
+
+Frases com erro grave: 19 na 110, 8 na 111. As 748 de trabalho davam 95,7: a diferença são as frases que se usaram para corrigir. Passou a trabalho (`frases/v1s-*`).
+
+Segunda volta: 1050 frases novas de 7 pessoas novas; 543 de trabalho (`frases/v2-*`) e 504 seladas (`seladas/v2-*`). Antes de corrigir, as de trabalho deram 76,2 certas, 68,9 à primeira, 8 com erro grave. Os primeiros relatórios de dois escritores citaram 37 frases; essas ficaram todas no lado do trabalho.
+
 ## Acertos no medidor (não são melhorias da app)
 - Folha da consulta, gráficos e títulos das folhas noutras línguas passaram a ser reconhecidos.
 - Parar um cronómetro a falar guarda-o, como o botão: já não conta como gravação sem confirmação.
