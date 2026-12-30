@@ -15,10 +15,10 @@ const remOldHtml = () => { const L = remOld(); return L.length ? `<div class="al
 
 // ---------- no Hoje e em Mais ----------
 // Uma linha por lembrete. all: também os que já acabaram (em Mais)
-function remRows(now = Date.now(), all, top) { // top: o que o cartão do Hoje já mostra em cima, com a última toma
+function remRows(now = Date.now(), all, top, off) { // top: o que o cartão do Hoje já mostra em cima, com a última toma. off: os que estão por dar, que já lá estão com os botões
   const L = list('rem').map(r => ({ r, s: remState(r, now) })).filter(x => all || x.s).sort((a, b) => (a.s ? a.s.due : 9e15) - (b.s ? b.s.due : 9e15) || (a.r.id < b.r.id ? -1 : 1)), v = VIEWER();
-  return L.map(({ r, s }) => { const w = s ? esc(remWhen(s.due, now)).replace('\u0001', `<span ${s.late ? 'data-ago' : 'data-in'}="${s.due}"></span>`) : esc(tr('Acabou')), t = `<b data-notr>${esc(r.name || tr('Medicação'))}</b><small data-t>${esc(remSay(r))} · ${w}</small>${all || !s || r.free || r.id === top ? '' : remLastHtml(r, now)}`;
-    return `<div class="remr">${v ? `<div class="remb">${t}</div>` : `<button class="remb" data-a="remedit" data-v="${esc(r.id)}">${t}</button>`}${s && s.late && !v ? `<button data-a="${r.free ? 'remdone' : 'remgive'}" data-v="${esc(r.id)}" class="on">${r.free ? 'Feito' : 'Dado'}</button><button data-a="remskip" data-v="${esc(r.id)}">Saltar</button>` : ''}</div>`; }).join('');
+  return L.map(({ r, s }) => { const w = off && off.has(r.id) ? '' : s ? esc(remWhen(s.due, now)).replace('\u0001', `<span ${s.late ? 'data-ago' : 'data-in'}="${s.due}"></span>`) : esc(tr('Acabou')), t = `<b data-notr>${esc(r.name || tr('Medicação'))}</b><small data-t>${esc(remSay(r))}${w ? ' · ' + w : ''}</small>${all || !s || r.free || r.id === top ? '' : remLastHtml(r, now)}`;
+    return `<div class="remr">${v ? `<div class="remb">${t}</div>` : `<button class="remb" data-a="remedit" data-v="${esc(r.id)}">${t}</button>`}${s && s.late && !v && !(off && off.has(r.id)) ? `<button data-a="${r.free ? 'remdone' : 'remgive'}" data-v="${esc(r.id)}" class="on">${r.free ? 'Feito' : 'Dado'}</button><button data-a="remskip" data-v="${esc(r.id)}">Saltar</button>` : ''}</div>`; }).join('');
 }
 const remLastHtml = (m, now = Date.now(), not) => { const l = remLast(m, now, now, not), t = esc(l.text).replace(esc(AGO[LANG][0]) + '\u0001' + esc(AGO[LANG][1]), agoH(l.ts)); return `<small class="remlast" data-t>${t}</small>`; };
 const remMoreHtml = () => `<div class="f remall"><span>Lembretes de medicamentos</span>${remRows(Date.now(), true)}${remPermHtml()}${VIEWER() ? '' : '<button class="btn sm" data-a="remnew">+ Lembrete</button>'}</div>`;

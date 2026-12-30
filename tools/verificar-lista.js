@@ -44,7 +44,7 @@ module.exports = ({ add, app, A, V }) => {
   app('assistente', 'corrigir-guardado', { t: 60 }); // corrigir e apagar pela barra o que já está guardado (T-104c): dia, nome, tipo e dose
   app('assistente', 'varios'); // T-104x: vários registos numa frase, valores e horas errados, medicamento negado, erros a gravar
   app('assistente', 't111-comentarios'); // 111: nenhum comentário a engolir código
-  app('assistente', 't111-aprende'); // 111: aprende formas de falar, e nunca medicamentos, doses, febre nem perigos
+  app('assistente', 't111-lembrar'); app('assistente', 't111-aprende'); // 111: aprende formas de falar, e nunca medicamentos, doses, febre nem perigos
   app('assistente', 'dose-ouvida', { t: 420 }); // T-104x: a quantidade ouvida, o botão «Ouvi», «Voltar», a frase à vista, «papá» e as hipóteses
   add('voz', 'regras-prontas', ['node', V + 'regras-prontas.test.js']); // T-105p: uma frase não prende o ecrã a preparar regras que não lhe servem, e nenhuma que lhe sirva fica de fora
   add('voz', 'calado', ['node', A('calado')]); // T-105i a T-105k: o que se cala como conversa nunca leva um registo atrás, nem o «não» de uma toma

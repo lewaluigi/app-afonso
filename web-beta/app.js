@@ -388,7 +388,7 @@ function alerts() {
     const lf = list('feed')[0];
     if (lf && !running('feed') && t - lf.ts > s.gapH * H) a.push({ id: 'G' + lf.id, lvl: 'info', t: `A última refeição começou há ${dur(t - lf.ts)}`, x: `Lembrete: passaram mais de ${s.gapH}h desde a última refeição.`, notify: 1 });
   }
-  for (const m of medList()) if (m.isDue) a.push({ id: 'M' + m.m.id + day0(t), lvl: 'info', t: `${m.m.name}: está na hora`, x: m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) : 'Ainda sem registos', med: m.m.id, notify: 1 });
+  for (const m of medList()) if (m.isDue) a.push({ id: 'M' + m.m.id + day0(t), lvl: 'info', t: tx('{a}: está na hora', { a: tr(m.m.name) }), x: m.last ? 'Última toma ' + dmy(m.last.ts) + ' ' + hm(m.last.ts) : 'Ainda sem registos', med: m.m.id, notify: 1 });
   a.push(...remAlerts(t)); return a;
 }
 
@@ -587,8 +587,8 @@ function vHome() {
   }
   h += syncWarnHtml() + handoverHtml();
   if (unsaved.size) h += '<div class="alert red" role="alert" id="unsaved"><b>O telemóvel está sem espaço</b>Os últimos registos só estão no ecrã e perdem-se se fechares a app. Exporta os dados e liberta espaço no telemóvel.<div class="row" style="margin-top:.6rem"><button class="btn sm" data-a="export" data-v="json">Exportar os dados</button></div></div>';
-  h += al.map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${svWarnHtml() + bkWarnHtml()}</div>${msWarnHtml('today')}`;
-  if (al.length) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
+  h += al.filter(a => !a.med && !a.rem).map(alertHtml).join('') + askPatternHtml(al) + `<div id="bkwarn-slot">${svWarnHtml() + bkWarnHtml()}</div>${msWarnHtml('today')}`;
+  if (al.some(a => !a.med && !a.rem)) h += `<small class="disc">Orientação geral. Não substitui o médico.</small>`;
   // What is counting stays in view, under the warnings. The sleep has the arc and its button, always in the same place, so
   // that a second tap falls on the same button, which the double-tap guard ignores.
   h += '<div class="runs">' + rgStrip(now, { skip: arc ? ['sleep'] : [] });
@@ -1307,7 +1307,7 @@ async function checkNotify() {
   for (const a of alerts()) {
     if (!a.notify || notified.has(a.id) || tuQuiet(Date.now(), !!(a.med || a.rem), !!a.rem)) continue; // (someone else is on duty, for sure: turno.js)
     notified.add(a.id); LS.set('notified', [...notified].slice(-40));
-    try { const reg = await navigator.serviceWorker.ready; reg.showNotification(a.t, { body: a.x, tag: a.id, icon: 'icons/icon-192.png' }); } catch (e) { try { new Notification(a.t, { body: a.x }); } catch (e2) { } }
+    try { const reg = await navigator.serviceWorker.ready; reg.showNotification(tr(a.t), { body: tr(a.x), tag: a.id, icon: 'icons/icon-192.png' }); } catch (e) { try { new Notification(tr(a.t), { body: tr(a.x) }); } catch (e2) { } }
   }
 }
 
