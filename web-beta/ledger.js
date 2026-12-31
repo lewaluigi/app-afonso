@@ -48,10 +48,10 @@ const LG = {
     breast: /\b(breast|breastfed|breastfeed|breastfeeding|nursed|nursing|nurse|nurses|fed|feed|boob)\b/, left: /\bleft\b/, right: /\bright\b/, both: /\b(both|each side|2 sides)\b/,
     bottle: /\b(bottle|bottles|drank|ml|millilitres?|milliliters?|oz|ounces?|formula)\b/, bm: /\b(breast ?milk|expressed milk|expressed breast ?milk|pumped milk)\b/, fo: /\b(formula)\b/,
     solid: /\b(ate|puree|porridge|fruit|yogh?urt|solids|soup|rice|banana|pear|apple|carrot|mash\w*|peach|mango|avocado|potato|pumpkin|broccoli|squash|biscuit|bread|cereal|oatmeal|egg|chicken|fish|pasta|plum|melon)\b/, feed: /\b(eat|eaten|meal|just ate|feeding)\b/,
-    slept: /\b(slept|nap|napped|dozed(?! off)|dozing)\b/, asleep: /\b(fell asleep|fallen asleep|asleep|went to sleep|went back to sleep|dozed off|nodded off|went down|put (?:him|her|baby|the baby) down|sleeping)\b/, woke: /\b(woke|awake|wakes|waking)\b/,
+    slept: /\b(slept|(?<=\b(?:a|hours?|minutes?|mins?|long|short|good|little|lovely|big|nice|proper|decent|of|some) )(?:sleep|kip|snooze|doze)|catnap|nap|napped|dozed(?! off)|dozing)\b/, asleep: /\b(fell asleep|fallen asleep|asleep|went to sleep|went back to sleep|dozed off|nodded off|went down|put (?:him|her|baby|the baby) down|sleeping)\b/, woke: /\b(woke|awake|wakes|waking)\b/,
     temp: /\b(temperature|temp|fever|degrees)\b/, med: /\b(vitamin\w*|medic\w*|drops|syrup|paracetamol|calpol|ibuprofen|tylenol|nurofen|motrin|dose|suppository)\b/,
-    sym: /\b(vomit\w*|threw up|spat up|spit up|posset\w*|cough\w*|diarrh\w*|runny nose|snot\w*|rash|spots|cried|crying|colic\w*|hiccup\w*|chok\w*|blood|fussy|constipat\w*)\b/,
-    tummy: /\b(tummy time|tummy|on (?:his|her) tummy)\b/, pump: /\b(pumped|pump|pumping|expressed \d+)\b/, weight: /\b(weigh\w*|weight|kilos?|kg|lbs?|pounds)\b/, len: /\b(measures|length|long|cm|centimetres|centimeters|height)\b/,
+    sym: /\b(vomit\w*|(?:been|was|being|is|s) sick|sick (?:on|all over|everywhere|down)|puked?|chucked up|brought (?:it|some|milk) (?:all )?(?:back )?up|threw up|spat up|spit up|posset\w*|cough\w*|diarrh\w*|runny nose|snot\w*|rash|spots|snuffl\w*|sniffl\w*|(?:blocked|stuffy|bunged|streaming|sore|bloody) nose|acne|sneez\w*|bunged up|congested|stuffed up|(?:red|sore|raw) (?:bum|bottom|skin|bits)|(?:bum|bottom|skin|cheeks?|gums?)(?: \w+){0,3} (?:red|sore|raw|swollen)|eczema|cradle cap|thrush|wheez\w*|swollen|sticky eyes?|gunky eyes?|hives|cried|crying|colic\w*|hiccup\w*|chok\w*|blood|fussy|constipat\w*)\b/,
+    tummy: /\b(tummy time|(?<!\b(?:rash|spots?|marks?|bumps?|blotch\w*|acne|red|sore|hurt\w*|gassy|windy|poorly|bad|upset|full|hard|swollen|bloated|rubbed)(?: \w+){0,3} )tummy(?! (?:ache|pain|bug|upset|is|s|button))|(?<!\b(?:rash|spots?|marks?|bumps?|blotch\w*|acne)(?: \w+){0,2} )on (?:his|her) tummy)\b/, pump: /\b(pumped|pump|pumping|expressed \d+)\b/, weight: /\b(weigh\w*|weight|kilos?|kg|lbs?|pounds)\b/, len: /\b(measures|length|long|cm|centimetres|centimeters|height)\b/,
     noteCue: /\b(smil\w*|laugh\w*|giggl\w*|happy|babbl\w*|walk|grabb?\w*|play\w*|roll\w*|sat up|crawl\w*|tooth|teeth|doctor|checkup|check-up|appointment|vaccin\w*|jabs?|visit|grump\w*|crank\w*|fuss\w*|calm|unsettled|irritable|cheerful|mood|clingy|whiny|restless)\b/, bath: /\b(bath|bathed|bathtime)\b/, andHalf: /^and a half$/, plusHalf: /(\d+) (?:degrees )?and a half\b/,
     col: { yellow: /\byellow/, green: /\bgreen/, brown: /\bbrown/, black: /\bblack/, red: /\bred\b/, white: /\b(white|pale|chalky)/, meconium: /\bmeconium/ },
     cons: { runny: /\b(runny|watery|liquid)/, soft: /\b(soft|mushy|pasty)\b/, seedy: /\b(seedy|grainy|curdy)/, formed: /\b(formed|normal|firm)\b/, hard: /\b(hard|pellets?|dry)\b/, mucousy: /\b(mucus\w*|mucous\w*|slimy)\b/ },
@@ -67,19 +67,19 @@ const LG = {
     range: /\bde\s(?:las?\s)?(\d{1,2})(?:\s?[:h]\s?(\d{2}))?(?:\sy\s(\d{1,2}|media|cuarto))?(?:\s(?:de la|por la)\s(?:manana|tarde|noche|madrugada))?\s(?:a|hasta)\s(?:las?\s)?(\d{1,2})(?:\s?[:h]\s?(\d{2}))?(?:\sy\s(\d{1,2}|media|cuarto))?/,
     ago: /\bhace\s(?:unos\s|unas\s|como\s|casi\s)?(\d+(?:p\d)?|una|un)\s?(h|horas?|min\w*|m)\b/,
     vague: /\b(hace (?:un )?(?:rato|ratito|poco)|ahora mismo|hace nada)\b/,
-    yest: /\bayer\b/, pm: /\b(de la tarde|de la noche|por la tarde|por la noche|esta tarde|esta noche|anoche)\b/, am: /\b(de la manana|de la madrugada|por la manana|esta manana|de madrugada)\b/,
+    yest: /\bayer\b/, pm: /\b(de la tarde|de la noche|por la tarde|por la noche|esta tarde|esta noche|anoche)\b/, am: /\b(de la manana|de la madrugada|por la manana|esta manana|de madrugada|esta madrugada|en la madrugada)\b/,
     noon: /\bmediodia(?:\sy\s(media|cuarto|\d{1,2}))?/, midn: /\bmedianoche(?:\sy\s(media|cuarto|\d{1,2}|pico))?/, now: /\bahora\b/,
     half: /^media$/, quarter: /cuarto/,
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?(?:horas?|h\b)(?:\sy\s(media|\d+)(?:\smin\w*)?)?/,
     wet: /\b(pis|pipi|hizo pi|mojad\w*|orin\w*|pises)\b/, dirty: /\b(caca|cacas|kaka|caquita|suci\w*|heces|popo|deposicion)\b/, nappy: /\b(panal|panales)\b/,
     breast: /\b(mamo|mamar|pecho|pechos|teta|tetas|amamant\w*|toma de pecho)\b/, left: /\bizquierd/, right: /\bderech/, both: /\b(ambos|ambas|los dos|las dos|los 2|las 2|ambos lados)\b/,
-    bottle: /\b(biberon|biberones|bebio|ml|mililitros|formula)\b/, bm: /\b(leche materna|materna|leche extraida|extraida)\b/, fo: /\b(formula|leche artificial|artificial|de formula)\b/,
+    bottle: /\b(biberon|biberones|bibes?|bebio|ml|mililitros|formula)\b/, bm: /\b(leche materna|materna|leche extraida|extraida)\b/, fo: /\b(formula|leche artificial|artificial|de formula)\b/,
     solid: /\b(comio|papilla|pure|fruta|yogur|crema|sopa|arroz|platano|pera|manzana|melocoton|aguacate|patata|calabaza|zanahoria|pollo|pescado|huevo|pan|galleta|cereales)\b/, feed: /\b(comer|acaba de comer|comida)\b/,
     slept: /\b(durmio|siesta|dormit\w*)\b/, asleep: /\b(se durmio|a dormir|lo acoste|la acoste|se quedo dormid\w*|dormido|dormida|esta durmiendo|duerme desde|se habia dormido)\b/, woke: /\b(despert\w*)\b/,
     temp: /\b(temperatura|fiebre|grados)\b/, med: /\b(vitaminas?|medic(?!os?\b|as?\b)\w*|gotas|jarabe|paracetamol|apiretal|ibuprofeno|dalsy|supositorio|dosis|termalgin)\b/,
-    sym: /\b(vomit\w*|regurgit\w*|bocanada|tos|tosio|diarrea|mocos|nariz|mancha\w*|granitos|lloro|llanto|lloron|colico\w*|hipo|atragant\w*|sangre|irritable|estrenid\w*)\b/,
+    sym: /\b(vomit\w*|regurgit\w*|bocanadas?|bocanad\w*|echado (?:toda |un poco de )?(?:la )?leche|devuelto|tos|tosio|diarrea|moc(?:os|osa|oso|ada)|estornud\w*|congestionad[oa]|resfriad[oa]|constipad[oa]|acne|sarpullido|rozadur\w*|escocid[oa]|costra\w*|eccema|eczema|leganas|ronc[oa]|hinchad[oa]|urticaria|(?:culete|culito|culo|piel|ojos?|encias?|ombligo|mejillas?|garganta)(?: \w+){0,3} (?:roj[oa]s?|irritad[oa]s?|inflamad[oa]s?)|nariz|mancha\w*|granitos|lloro|llanto|lloron|colico\w*|hipo|atragant\w*|sangre|irritable|estrenid\w*)\b/,
     tummy: /\b(boca abajo|bocabajo)\b/, pump: /\b((?:me )?saque(?! (?:el|la|los|las|al|un|una|su|sus) (?!(?:leche|lechita|pechos?|tetas?|mamas?|senos?|izquierd[oa]|derech[oa]|dos|ambos|otr[oa]|\d+)\b)[a-z])|extraje|extraccion|sacaleches)\b/, weight: /\b(pesa|peso|kilos?|kg)\b/, len: /\b(mide|midio|longitud|cm|centimetros|altura)\b/,
-    noteCue: /\b(medico|sonri\w*|rio|se rio|carcaj\w*|content[oa]|feliz|balbuce\w*|pase\w*|agarr\w*|jug\w*|gate\w*|diente|dientes|pediatra|consulta|revision|vacun\w*|visita|grunon\w*|humor|calmad[oa]s?|inquiet[oa]s?|irritable|irritad[oa]s?|quejic[oa]s?|mimos[oa]s?)\b/, bath: /\b(bano|banito|banar\w*|bano)\b/, andHalf: /^y media$/, plusHalf: /(\d+) (?:grados )?y medio\b/,
+    noteCue: /\b(medico|sonri\w*|rio|se rio|carcaj\w*|content[oa]|feliz|balbuce\w*|pase\w*|agarr\w*|jug\w*|gate\w*|diente|dientes|pediatra|consulta|revision|vacun\w*|visita|grunon\w*|humor|calmad[oa]s?|inquiet[oa]s?|irritable|irritad[oa]s?|quejic[oa]s?|mimos[oa]s?)\b/, bath: /\b(bano|banito|banar\w*|bane|banad[oa]|banamos|banaron)\b/, andHalf: /^y media$/, plusHalf: /(\d+) (?:grados )?y medio\b/,
     col: { yellow: /\bamarill/, green: /\b(verde|verdos)/, brown: /\b(marron|cafe)/, black: /\bnegr/, red: /\broj/, white: /\b(blanc|blanqu|palid)/, meconium: /\bmeconio/ },
     cons: { runny: /\b(liquid\w*|aguad\w*)/, soft: /\b(blanda|blando|pastos\w*)\b/, seedy: /\b(grumo\w*|granulad\w*)/, formed: /\b(formad\w*|normal|consistente)\b/, hard: /\b(dur[oa]s?|bolitas?)\b/, mucousy: /\b(moco|mocos|mucos\w*)\b/ },
     dose: /(?<![\dp]|\d[:h])(\d+(?:p\d+)?|media|medio)\s?(ml|mililitros|gotas?|supositorios?|comprimidos?|sobres?)\b/,
@@ -100,13 +100,13 @@ const LG = {
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?-?(?:heures?|h\b)(?:\set\s(demie?|\d+))?/,
     wet: /\b(pipi|pipis|mouill\w*|urin\w*)\b/, dirty: /\b(caca|cacas|kaka|selles?|sale|souill\w*)\b/, nappy: /\b(couche|couches)\b/,
     breast: /\b(tete|tetee|tetees|tetait|tetaient|sein|seins|allait\w*|teter)\b/, left: /\bgauche\b/, right: /\bdroite?\b/, both: /\b(les deux|deux cotes|2 cotes|les 2|des deux|aux deux|deux seins)\b/,
-    bottle: /\b(biberon|biberons|a bu|ml|millilitres)\b/, bm: /\b(lait maternel|maternel|lait tire)\b/, fo: /\b(lait infantile|infantile|artificiel|en poudre|lait en poudre)\b/,
+    bottle: /\b(biberon|biberons|bibs?|a bu|ml|millilitres)\b/, bm: /\b(lait maternel|maternel|lait tire)\b/, fo: /\b(lait infantile|infantile|artificiel|en poudre|lait en poudre)\b/,
     solid: /\b(a mange|mange|puree|compote|fruit|yaourt|soupe|riz|banane|poire|peche|pomme|carotte|potiron|courgette|avocat|pain|biscuit|cereales|poulet|poisson|oeuf)\b/, feed: /\b(manger|repas)\b/,
     slept: /\b(a dormi|dormi|sieste|dodo|somnol\w*)\b/, asleep: /\b(endormi\w*|rendormi\w*|assoupi\w*|(?<!\b(?:de|la|une|sa|des|les|ses|ta|ma) )couche a|couchee|au lit|parti dormir|dort)\b/, woke: /\b(reveil\w*)\b/,
     temp: /\b(temperature|fievre|degres)\b/, med: /\b(vitamines?|medic\w*|gouttes|sirop|paracetamol|doliprane|efferalgan|dafalgan|advil|ibuprofene|dose|suppositoire)\b/,
-    sym: /\b(vomi\w*|regurgit\w*|touss\w*|toux|diarrhee|morve|nez|boutons?|taches?|pleur\w*|colique\w*|hoquet|etouff\w*|sang|grognon|constip\w*)\b/,
-    tummy: /\b(sur le ventre)\b/, pump: /\b(tirage|tire-lait|exprime)\b|(?<!lait )\btire\b(?! (?:le|la|les|un|une|sa|son|ses) (?!(?:lait|seins?|tetons?|gauche|droite?|deux|autre|\d+)\b)[a-z])/, weight: /\b(pese|poids|kilos?|kg)\b/, len: /\b(mesure|taille|cm|centimetres)\b/,
-    noteCue: /\b(souri\w*|ri|rire|content\w*|heureu\w*|gazouill\w*|promen\w*|attrap\w*|jou\w*|roul\w*|dent|dents|pediatre|visite|consultation|vaccin\w*|grognon\w*|humeur|calme|agite\w*|ronchon\w*|irritable|enerve\w*|chouin\w*)\b/, bath: /\b(bain)\b/, andHalf: /^et demie?$/, plusHalf: /(\d+) (?:degres )?et demi\b/,
+    sym: /\b(vomi\w*|regurgit\w*|touss\w*|toux|diarrhee|morve|eternu\w*|enrhume\w*|acne|erytheme\w*|eczema|croutes?|muguet|conjonctivite|gonfle\w*|urticaire|enrou\w*|(?:fesses|siege|peau|yeux|oeil|gencives?|nombril|joues?|gorge)(?: \w+){0,3} (?:rouges?|irrite\w*|enflamme\w*)|nez|boutons?|taches?|pleur\w*|colique\w*|hoquet|etouff\w*|sang|grognon|constip\w*)\b/,
+    tummy: /\b((?<!\b(?:boutons?|plaques?|taches?|rougeurs?|croutes?)(?: \w+){0,2} )sur le ventre)\b/, pump: /\b(tirage|tire-lait|exprime)\b|(?<!lait )\btire\b(?! (?:le|la|les|un|une|sa|son|ses) (?!(?:lait|seins?|tetons?|gauche|droite?|deux|autre|\d+)\b)[a-z])/, weight: /\b(pese|poids|kilos?|kg)\b/, len: /\b(mesure|taille|cm|centimetres)\b/,
+    noteCue: /\b(souri\w*|ri|rire|content\w*|heureu\w*|gazouill\w*|promen\w*|attrap\w*|jou\w*|roul\w*|dent|dents|pediatre|visite|consultation|vaccin\w*|grognon\w*|humeur|calme|agite\w*|ronchon\w*|irritable|enerve\w*|chouin\w*)\b/, bath: /\b(bain|baigne\w*)\b/, andHalf: /^et demie?$/, plusHalf: /(\d+) (?:degres )?et demi\b/,
     col: { yellow: /\bjaune/, green: /\b(vert|verdatre)/, brown: /\bmarron/, black: /\bnoir/, red: /\brouge/, white: /\b(blanc|pale)/, meconium: /\bmeconium/ },
     cons: { runny: /\b(liquide\w*)/, soft: /\b(mou|molle|pateu\w*)\b/, seedy: /\b(grumeleu\w*|grains?)\b/, formed: /\b(moule\w*|normale?s?|forme\w*)\b/, hard: /\b(dur|dure|durs|dures|billes)\b/, mucousy: /\b(glaireu\w*|mucus|glaires?)\b/ },
     dose: /(?<![\dp]|\d[:h])(\d+(?:p\d+)?|demi)\s?(ml|millilitres|gouttes?|suppositoires?|comprimes?|sachets?)\b/,
@@ -149,6 +149,7 @@ function lgClock(L, n, h, m, w, now, day) {
   return t;
 }
 // "das 7 e 5 às 8 e 35": of all the readings (morning or afternoon, today or yesterday), the shortest span that has ended.
+const LG_BYNIGHT = /\b(?:(?:last|zz) night|during the night|overnight|anoche|esta noche|de madrugada|esta madrugada|la noche|cette nuit|la nuit|de nuit)\b/;
 function lgRange(L, n, m, now, day) {
   // "das 11 e 55 da manhã às 12 e 15 da tarde": each end with its own part of the day; with none, the phrase's
   const PM = /^(tarde|noite|afternoon|evening|night|pm|p m|soir|apres-midi|noche)$/, AM = /^(manha|madrugada|morning|am|a m|matin|manana)$/;
@@ -167,6 +168,7 @@ function lgRange(L, n, m, now, day) {
   };
   const A = cand(m[1], m[2], m[3]), B = cand(m[4], m[5], m[6]); let best = null;
   for (const a of A) for (const b of B) { const len = b - a; if (len <= 0 || len > 16 * 3600e3 || b > now + 5 * 60e3) continue; if (day != null && day0(a) !== day0(day)) continue; if (!best || len < best[1] - best[0] - 60e3 || Math.abs(len - (best[1] - best[0])) <= 60e3 && b > best[1]) best = [a, b]; }
+  if (best && lgLc(L) !== 'pt' && LG_BYNIGHT.test(n) && !qs[0] && !qs[1] && (+m[1] < 4 || +m[1] > 7) && +m[1] < 13) best = null; // "last night from 12 till 5" is not noon
   // "ontem à noite das 10 às 6", "esta noite das 11 às 7": a night starts in the evening, or after midnight, and ends the next morning
   if (!best && LG_NIGHT.test(n) && !qs[0] && !qs[1]) { const mi = w => !w ? 0 : L.half.test(w) ? 30 : L.quarter.test(w) ? 15 : +w || 0, h1 = +m[1], h2 = +m[4], a1 = m[2] ? +m[2] : mi(m[3]), b1 = m[5] ? +m[5] : mi(m[6]), s0 = h1 >= 6 && h1 < 12 ? h1 + 12 : h1 === 12 ? 0 : h1;
     for (const k of s0 >= 18 ? [0, -1] : [1, 0]) { const a = lgMk(day != null ? day : now, k, s0, a1), ends = [h2 % 12, h2 % 12 + 12].flatMap(h => [0, 1].map(d => lgMk(a, d, h, b1))).filter(b => b > a && b - a <= 14 * 3600e3 && b <= now + 5 * 60e3).sort((x, y) => x - y); if (ends.length) { best = [a, ends[0]]; break; } } }
@@ -1955,8 +1957,10 @@ function lgBetween(recs, now, whom) {
 const LG_JUSTNOW = /\b(agora\w*|acab(?:ou|ei|ado)|acord\w+|ha (?:pouco|bocado)|mesmo ja|now|just|woke\w*|awake|up|ahora|acaba|despert\w+|recien|maintenant|vient|reveil\w*)\b/;
 // 108: "está com tosse e nariz entupido" is kept like the buttons write it, so that it can be said to be over (saude.js); anything more stays in the words said
 function lgSy(o) { if (o.k !== 'sym' || o.sy || !o.text || typeof vaSyOnly !== 'function' || typeof SA_SY !== 'object') return; const c = vaSyOnly(o.text, vaLc()); if (c.length) { o.sy = c; o.text = c.map(x => tr(SA_SY[x])).join(', '); } }
+/* "note qu'il a attrapé son hochet": who asks for a note gets a note */
+const LG_NOTED = { en: /^\s*(?:please |can you |just )?(?:(?:make|take|add|write|put|jot)(?: down)? a (?:quick )?note|note(?: down)?|write down|jot down|write|put down)(?: (?:that|of|here|to say))*[\s,:]+/i, es: /^\s*(?:por favor )?(?:(?:pon|ponme|haz|a[ñn]ade|escribe|apunta|guarda)(?:me)? una nota|nota|an[óo]ta(?:me|lo)?|ap[úu]nta(?:me|lo)?|escribe)(?: (?:de|que|ah[íi]|aqu[íi]))*[\s,:]+/i, fr: /^\s*(?:tu peux |peux-tu )?(?:(?:mets|ajoute|[ée]cris|fais)(?: une)? note|note[rz]?|marque[rz]?|[ée]cris)(?:[- ](?:que|bien|l[àa]|moi|ici))*(?:\s+qu['’ ]|[\s,:]+)/i };
 function lgPlan(text, now, ctx) {
-  const said = String(text || ''); now = now || Date.now(); text = lgSpans(lgAgoJoin(said));
+  const said = String(text || ''), denied = typeof vfDenied === 'function' && !(ctx && ctx.talk) ? vfDenied(said, typeof LANG === 'string' ? LANG : 'pt') : { text: said, out: [] }, plain = typeof vfLingo === 'function' ? vfLingo(denied.text, typeof LANG === 'string' ? LANG : 'pt') : denied.text; now = now || Date.now(); text = lgSpans(lgAgoJoin(plain));
   const recs = ledgerParse(text, now, ctx), on = typeof ASK_ON !== 'function' || ASK_ON(), whom = [];
   for (const alt of recs.alts || []) {
     const r2 = ledgerParse(text, now, { ...(ctx || {}), _clauses: alt });
@@ -1967,7 +1971,11 @@ function lgPlan(text, now, ctx) {
   delete recs.alts;
   // only names of symptoms, and some of them not known here: one symptom, and not a question about each word (108)
   if (recs.some(r => r._unk) && recs.every(r => r._unk || r.k === 'sym' || r.k === 'note') && typeof vaSyOnly === 'function' && vaSyOnly(said, vaLc()).length) recs.splice(0, recs.length, { k: 'sym', ts: now, text: said.trim(), _t: false, _cs: [0] });
-  let pi = 0; if (typeof piTake === 'function' && !(ctx && ctx._noPi) && piTake(said, now, ctx, recs)) { whom.length = 0; pi = 1; } // (the same sentence read by its clues: pistas.js)
+  let pi = 0; if (typeof piTake === 'function' && !(ctx && ctx._noPi) && piTake(plain, now, ctx, recs)) { whom.length = 0; pi = 1; } // (the same sentence read by its clues: pistas.js)
+  { const lc0 = lgLc(lgL()), cue = LG_NOTED[lc0]; if (cue && recs.length && recs.every(r => r._unk) && cue.test(said) && !/\d/.test(recs.map(r => r.text || '').join(' '))) { const x = said.replace(cue, '').trim(); if (x.split(/\s+/).length > 2) recs.splice(0, recs.length, { k: 'note', ts: recs[0].ts, text: x.charAt(0).toUpperCase() + x.slice(1), _k: 'note' }); } } // "note qu'il a attrapé son hochet": the person asked for a note, and there is no amount in it
+  if (typeof piQuiet === 'function' && !(ctx && ctx.talk)) piQuiet(recs, plain);
+  if (!recs.length && !denied.out.length && lgLc(lgL()) !== 'pt' && plain !== said && said.length < 80 && (piHas(piRx(piLc()).left, ' ' + lgNorm(said) + ' ') || piHas(piRx(piLc()).right, ' ' + lgNorm(said) + ' '))) recs.push({ k: 'note', ts: now, text: said.trim(), _unk: 1, _t: false, _cs: [0] }); // "no ha querido la izquierda, solo la derecha": a side was said, and nothing else
+  if (denied.out.length && (!recs.some(r => !r._unk) || denied.out.some(x => /\d/.test(vfQuick(x, lgLc(lgL())))))) { const all = !recs.some(r => !r._unk); if (all) recs.length = 0; const N = all ? ledgerParse(said, now, ctx) : []; if (N.length && N.every(r => r.k === 'note' && !r._unk && r._k !== 'bath')) recs.push(...N); /* ("ya no tiene fiebre" is worth a note) */ else if (all && piMarks(' ' + lgNorm(said).replace(/[|.,;:!?'’-]/g, ' ').replace(/\s+/g, ' ') + ' ', piRx(piLc())).length && !/\d/.test(denied.text)) recs.push({ k: 'note', ts: now, text: said.trim().replace(/^./, x => x.toUpperCase()).slice(0, 300), _t: false, _cs: [0] }); /* "no poo yet today", "he usually wakes at three to nurse": a note, as in Portuguese */ else recs.push({ k: 'note', ts: now, text: all ? said.trim() : denied.out.join('. '), _unk: 1, _t: false, _cs: [0] }); } // what did not happen is no record, and what was said is shown
   if (typeof piTrim === 'function' && !(ctx && ctx.talk)) piTrim(said, recs, now, whom);
   lgBetween(recs, now, whom);
   if (ctx && ctx.talk && !ctx._alt) lgDoubt(text, now, ctx, recs);
@@ -2173,6 +2181,7 @@ function lgRoute(text) {
   // a sign of alarm is answered at once, before anything else is worked out
   if (ASK_ON() && typeof nluParse === 'function') { const A = nluParse(text, null, { vocab: LS.get('askVocab', {}) }); if (A.intent === 'alarm' && !lgIsLog(text, A)) return 'ask'; }
   const told = lgPtTells(text); if (told) text = told;
+  if (typeof vfUnsure === 'function' && lgLc(lgL()) !== 'pt') { text = vfUnsure(text, LANG); const rq = VF_REQ[lgLc(lgL())].exec(text), x = rq && text.slice(rq[0].length); if (x && x.length > 8 && !/\?/.test(x) && lgPlanOnce(x).recs.some(r => !r._unk && r.k !== 'note')) text = x; } // "can you pop down that she finished her bottle": something told
   if (ASK_ON()) {
     // the new assistant takes questions; what happened goes on to be logged
     const P = nluParse(text, null, { vocab: LS.get('askVocab', {}) });

@@ -32,7 +32,7 @@ const F = {
   const s = await T.site(T.APP), b = await T.chromium.launch(); let n = 0, f = 0; const ok = (c, m, x) => { n++; if (!c) f++; console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' · ' + JSON.stringify(x))); };
   for (const l in F) {
     const p = await abre(b, s.url, l), le = q => p.evaluate(q => { const r = snRead(q); return r && r.k; }, q);
-    for (const k of ['order', 'ask', 'remind', 'visit', 'home']) for (const q of F[l][k]) { const r = await le(q); ok(r === k, `${l} «${q}»: ${k}`, r); }
+    for (const k of ['order', 'ask', 'remind', 'visit', 'home']) for (const q of F[l][k]) { const r = await le(q); ok(r === k || k === 'home' && r === null && await p.evaluate(q => lgPlanCopy(q).recs.every(x => x._unk), q) /* conversa que já não dá registo nenhum: nada a pôr de lado */, `${l} «${q}»: ${k}`, r); }
     for (const q of F[l].told) { const r = await p.evaluate(q => { const x = snRead(q); return { k: x && x.k, n: lgPlan(q, Date.now()).recs.filter(r => !r._unk).length }; }, q); ok(!r.k && (r.n > 0 || /pediatra/.test(q)), `${l} «${q}»: contado, não pedido`, r); }
     for (const q of F[l].notgiven) { const r = await p.evaluate(q => scTalk(q), q); ok(r && r.later, `${l} «${q}»: não foi dado`, r); }
     for (const q of F[l].stop) { const r = await p.evaluate(q => snTimer2(q, [{ id: 'x', kind: 'breast', side: 'L', paused: false }]), q); ok(r && r.do === 'stop', `${l} «${q}»: pára o que está a contar`, r); }

@@ -103,6 +103,7 @@ const SN_Q = {
 };
 const snMedName = text => { try { const L = mdNamed(text).list.filter(x => !x.odd); if (L.length) return L[0].name; } catch (e) { } const m = new RegExp('(?<![a-z0-9])(?:' + PI_GEN[vaLc()] + ')(?![a-z0-9])').exec(snFlat(text)); return m ? text.slice(m.index, m.index + m[0].length) : ''; };
 function snAsk(text) {
+  if (typeof vfUnsure === 'function' && LANG.slice(0, 2) !== 'pt') text = vfUnsure(LANG === 'es' ? text.replace(/(?<!\p{L})en cuanto (?=(?:le|la|lo|se|me|ha|he|hemos|nos) )/giu, 'cuando ') : text, LANG); // ("not sure how much" is what the person does not know)
   if (typeof lgTold === 'function' && lgTold(text) || snTells(text)) return null; const q2 = snAsk2(text); if (q2) return q2;
   const lc = vaLc(), W = SN_Q[lc], s = snFlat(text), R = piRx(lc), fx = typeof vozFix === 'function' ? snFlat(vozFix(text, LANG)) : s; let c = null, m = null; for (const k of ['norm', 'when', 'which', 'how']) { m = snRx(W[k]).exec(s); if (m) { c = k; break; } } const orno = snHas(W.orno, s), gain = snHas(W.gain, s) && (c || snHas('ou|or|o|alguma coisa|bem|assez|bien|something|algo', s)); if (!c && orno) c = 'orno'; if (!c && gain && !/\d/.test(fx)) c = 'gain'; if (!c) return null;
   // a detail asked halfway through something that was told ("levou o probiótico, quantas gotas, cinco") is not a question to the app
