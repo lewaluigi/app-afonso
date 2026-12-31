@@ -1292,7 +1292,7 @@ const LG_HEADW = {
   pt: ['(?:(?:o |a )?(?:perimetro|circunferencia|tamanho|medida) (?:cefalic[ao]|cranian[ao]|da cabec(?:a|inha))|\\bpc\\b|(?:a |de |da )?cabec(?:a|inha)\\b)', '(?:mede|mediu|media|tem|tinha|esta|estava|vai|deu|com|de|em|nos|e|foi|ja|agora|quase|uns|cerca|hoje|ficou)', '(?:de|do|da)'],
   es: ['(?:(?:el |la )?(?:perimetro|circunferencia|tamano|medida) (?:cefalic[ao]|craneal|craneano|de (?:la )?cabeza)|\\bpc\\b|(?:la |de )?cabeza\\b)', '(?:mide|midio|tiene|tenia|esta|estaba|va|con|de|en|es|fue|ya|ahora|casi|unos|hoy|por)', '(?:de|del)'],
   en: ['(?:(?:his |her |the )?head (?:circumference|circ|size|measurement)|\\bhc\\b|(?:his |her |the )?head\\b)', '(?:measures|measured|measuring|is|was|of|at|now|about|around|almost|today|its|has)', '(?:for the|for|of|around the|on the)'],
-  fr: ['(?:(?:le |la )?(?:perimetre|circonference|tour) (?:cranien|cranienne|de (?:la )?tete)|\\bpc\\b|(?:la|sa) tete (?=mesure|fait|est))', '(?:mesure|mesurait|fait|faisait|est|etait|a|de|du|maintenant|presque|environ|aujourd hui)', '(?:de|du|pour le|pour la)']
+  fr: ['(?:(?:le |la )?(?:perimetre|circonference|tour) (?:cranien|cranienne|de (?:la )?tete)|\\bpc\\b|(?:la|sa) tete(?= (?:mesure|fait|est))|(?:(?:la|sa) )?tete(?= (?:[a-z]+ ){0,3}\\d{2}(?:p\\d+)? ?(?:cm|centim)))', '(?:mesure|mesurait|fait|faisait|est|etait|a|de|du|maintenant|presque|environ|aujourd hui)', '(?:de|du|pour le|pour la)']
 };
 // A weight or a length out of the usual range, said with its unit ("900 gramas", "0,9 kg", "500 mm", "0,5 metros"), or a number that only makes sense in
 // another unit ("pesa 850", "mede 500"): read here so that the app can ask about it (medidas.js), instead of not knowing what it is.
