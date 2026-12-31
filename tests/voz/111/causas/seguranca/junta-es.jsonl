@@ -3,3 +3,4 @@
 {"f": "le di apiretal a las diez de la mañana y mañana tenemos pediatra", "q": "registo", "r": [{"t": "med", "med": "apiretal", "at": "10:00"}]}
 {"f": "pesa seis con doscientos no seis con trescientos", "q": "registo", "r": [{"t": "weight", "kg": 6.3}]}
 {"f":"la cuna mide 120 cm y la niña mide 66 cm","q":"registo","r":[{"t":"height","cm":66}]}
+{"f":"me puedes decir si ya le ha dado alguien el hierro, no quiero dárselo dos veces","q":"pergunta"}

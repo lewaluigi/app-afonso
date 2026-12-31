@@ -4,3 +4,4 @@
 {"f": "mudei a fralda ao pequeno às dez da manhã e bebeu noventa ml às onze da manhã", "q": "registo", "r": [{"t": "nappy", "at": "10:00"}, {"t": "bottle", "ml": 90, "at": "11:00"}]}
 {"f":"a mesa nova mede 80 cm e a cama mede 90 cm","q":"nada"}
 {"f":"a cama tem 90 cm e ele já mede 71 cm","q":"registo","r":[{"t":"height","cm":71}]}
+{"f":"podes ver se alguém já lhe deu o ferro para não darmos duas vezes","q":"pergunta"}
