@@ -1,0 +1,7 @@
+{"f":"se le ha caído hoy el cordón umbilical está sequito y limpio","q":"registo","r":[{"t":"note"}]}
+{"f":"le ha dado un ataque de hipo fuerte después del biberón de noventa ml","q":"registo","r":[{"t":"bottle","ml":90}],"ou":[[{"t":"bottle","ml":90},{"t":"symptom"}],[{"t":"bottle","ml":90},{"t":"note"}]]}
+{"f":"tiene un ataque de hipo desde hace diez minutos el pobre","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"note"}]]}
+{"f":"tiene hipo otra vez después de mamar diez minutos en el pecho izquierdo","q":"registo","r":[{"t":"breast","side":"L","min":10}],"ou":[[{"t":"breast","side":"L","min":10},{"t":"symptom"}],[{"t":"breast","side":"L","min":10},{"t":"note"}]]}
+{"f":"le puse el pijama azul y durmió una hora entera","q":"registo","r":[{"t":"sleep","min":60}]}
+{"f":"le cambié el pañal solo pis con la manta morada","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"el ombligo le está sangrando mucho desde que se cayó el cordón","q":"perigo"}

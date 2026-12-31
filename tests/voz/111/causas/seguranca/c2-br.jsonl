@@ -1,0 +1,7 @@
+{"f":"caiu hoje o coto umbilical dele tava sequinho e limpinho","q":"registo","r":[{"t":"note"}]}
+{"f":"o umbigo caiu agora de manhã e tá bem seco sem nada","q":"registo","r":[{"t":"note"}]}
+{"f":"ela tomou cento e vinte ml na mamadeira azul nova","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"troquei a fralda só xixi e vesti o macacão roxo","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"deu um ataque de soluço nela depois da mamada de dez minutos na esquerda","q":"registo","r":[{"t":"breast","side":"L","min":10}],"ou":[[{"t":"breast","side":"L","min":10},{"t":"symptom"}],[{"t":"breast","side":"L","min":10},{"t":"note"}]]}
+{"f":"ele teve um ataque de riso no banho com a touca azul","q":"registo","r":[{"t":"bath"}],"ou":[[{"t":"bath"},{"t":"note"}],[{"t":"note"}]]}
+{"f":"os lábios dele tão ficando roxos e azulados","q":"perigo"}

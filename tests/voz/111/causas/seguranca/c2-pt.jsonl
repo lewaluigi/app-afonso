@@ -1,0 +1,7 @@
+{"f":"olha caiu hoje o coto umbilical estava sequinho e limpo","q":"registo","r":[{"t":"note"}]}
+{"f":"o coto do umbigo caiu agora no banho e está todo seco e limpinho","q":"registo","r":[{"t":"note"}]}
+{"f":"mediu a cabeça trinta e nove centímetros e escreveu no livro azul","q":"registo","r":[{"t":"head","hc":39}]}
+{"f":"bebeu noventa ml de fórmula com o body azul novo","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"dormiu uma hora debaixo da manta roxa no berço","q":"registo","r":[{"t":"sleep","min":60}]}
+{"f":"deu-lhe um ataque de soluços depois do biberão de cem ml","q":"registo","r":[{"t":"bottle","ml":100}],"ou":[[{"t":"bottle","ml":100},{"t":"symptom"}],[{"t":"bottle","ml":100},{"t":"note"}]]}
+{"f":"olha o coto umbilical caiu e está a deitar muito sangue","q":"perigo"}

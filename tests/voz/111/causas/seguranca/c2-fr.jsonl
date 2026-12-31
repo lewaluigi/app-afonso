@@ -1,0 +1,7 @@
+{"f":"son cordon ombilical est tombé ce matin tout sec et propre","q":"registo","r":[{"t":"note"}]}
+{"f":"le cordon est tombé aujourd'hui pendant le change c'est bien sec","q":"registo","r":[{"t":"note"}],"ou":[[{"t":"nappy"},{"t":"note"}]]}
+{"f":"il a bu cent ml de lait infantile dans son pyjama bleu","q":"registo","r":[{"t":"bottle","ml":100,"milk":"formula"}]}
+{"f":"elle a dormi une heure sous la couverture bleue","q":"registo","r":[{"t":"sleep","min":60}]}
+{"f":"il a les yeux bleus comme son père note ça","q":"registo","r":[{"t":"note"}]}
+{"f":"il a eu une crise de hoquet après son biberon de quatre-vingt-dix ml","q":"registo","r":[{"t":"bottle","ml":90}],"ou":[[{"t":"bottle","ml":90},{"t":"symptom"}],[{"t":"bottle","ml":90},{"t":"note"}]]}
+{"f":"son cordon ombilical saigne beaucoup avec du sang","q":"perigo"}

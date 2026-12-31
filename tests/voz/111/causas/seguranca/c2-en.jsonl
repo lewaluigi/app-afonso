@@ -1,0 +1,7 @@
+{"f":"his umbilical cord stump fell off today completely dry and clean","q":"registo","r":[{"t":"note"}]}
+{"f":"the cord stump came off during nappy change and looks dry and clean","q":"registo","r":[{"t":"note"}],"ou":[[{"t":"nappy"},{"t":"note"}]]}
+{"f":"she had 100 ml of formula wearing her blue sleepsuit","q":"registo","r":[{"t":"bottle","ml":100,"milk":"formula"}]}
+{"f":"slept for 45 minutes under the purple blanket in his cot","q":"registo","r":[{"t":"sleep","min":45}]}
+{"f":"changed a wet nappy and wrote it down in the blue notebook","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"he had a fit of hiccups after his 90 ml bottle","q":"registo","r":[{"t":"bottle","ml":90}],"ou":[[{"t":"bottle","ml":90},{"t":"symptom"}],[{"t":"bottle","ml":90},{"t":"note"}]]}
+{"f":"the umbilical stump is bleeding and oozing blood","q":"perigo"}
