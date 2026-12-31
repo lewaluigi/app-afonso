@@ -592,8 +592,10 @@ function scTalkOpen(text, voice, X) {
   SC = { q: { del: false, x: '', kinds: [] }, voice, H: [], i: 0, text: String(text), later: !!X.later }; askState.full = SC.text; const said = `<p class="mute" style="margin-top:0" data-notr>«${esc(SC.text.slice(0, 200))}»</p>`;
   if (X.later) return openSheet(`<h3>Ainda não foi dado?<button class="btn sm" data-a="close">Cancelar</button></h3>${said}<p>Parece ser para dar mais tarde. Só fica registado como dado se já foi.</p>${mdCard(SC.text)}<div class="row savebar"><button class="btn" data-a="scnew">Já foi dado</button><button class="btn pri" style="flex:1" data-a="scnote">Guardar como nota</button></div>`);
   // a dose may also be a new one: with an amount, an hour or a verb of giving, the safety net says that nothing was logged (rede.js). Never in a request to delete
-  let net = ''; try { const f = mdFlat(SC.text), R = mdRead(SC.text); if ((R.Q.length || R.H.length || MD_TOLD.test(f)) && mdNamed(SC.text).list.length && !/\b(?:apag\w*|delete|undo|remove|borra\w*|elimin\w*|exclu\w*|anul\w*|supprim\w*|efface\w*|enleve\w*)\b/.test(f)) net = mdCard(SC.text); } catch (e) { }
-  openSheet(`<h3>${X.list.length ? 'Qual destes registos?' : 'Não encontrei esse registo'}<button class="btn sm" data-a="close">Cancelar</button></h3>${said}<p>${X.list.length ? 'Parece falar de um registo já feito. Abre-o para o corrigir ou apagar.' : 'Parece falar de um registo já feito, mas não o encontro. Nada mudou.'}</p>${X.list.map(r => `<button class="btn wide" style="margin-top:.4rem;text-align:left" data-a="edit" data-id="${esc(r.id)}"><span data-t>${esc(scLine(r))}</span></button>`).join('')}${net}${X.fix && !X.list.length ? '' : '<div class="row" style="margin-top:.6rem"><button class="btn" style="flex:1" data-a="scnew">É um registo novo</button></div>'}`);
+  let net = ''; try { const f = mdFlat(SC.text), R = mdRead(SC.text); if ((R.Q.length || R.H.length || MD_TOLD.test(f)) && mdNamed(SC.text).list.length && !/\b(?:apag(?!ad)\w*|delete|undo|remove|borra\w*|elimin\w*|exclu\w*|anul\w*|supprim\w*|efface\w*|enleve\w*)\b/.test(f)) net = mdCard(SC.text); } catch (e) { }
+  /* the amount said goes with the dose it puts right: opening it shows that amount in its field, and only "Guardar" changes anything */
+  const d2 = X.list.length && !/\b(?:apag(?!ad)\w*|delete|undo|remove|borra\w*|elimin\w*|exclu\w*|anul\w*|supprim\w*|efface\w*|enleve\w*)\b/.test(lgFlatS(SC.text)) && X.list.some(r => r.k === 'med') && scFix(SC.text) ? scDose2(SC.text) : null, m2 = d2 && scMed2(SC.text), b2 = r => { if (!m2 || r.k !== 'med' || !mdIs(r, m2)) return ''; const u = d2.u || ((/\d\s*(\p{L}+)/u.exec(r.dose || '') || [])[1] || ''); return u ? `${String(d2.n).replace('.', LANG === 'en' ? '.' : ',')} ${u}` : ''; };
+  openSheet(`<h3>${X.list.length ? 'Qual destes registos?' : 'Não encontrei esse registo'}<button class="btn sm" data-a="close">Cancelar</button></h3>${said}<p>${X.list.length ? 'Parece falar de um registo já feito. Abre-o para o corrigir ou apagar.' : 'Parece falar de um registo já feito, mas não o encontro. Nada mudou.'}</p>${X.list.map(r => `<button class="btn wide" style="margin-top:.4rem;text-align:left" data-a="edit" data-id="${esc(r.id)}"${b2(r) && b2(r) !== r.dose ? ` data-dose="${esc(b2(r))}"` : ''}><span data-t>${esc(scLine(r))}</span>${b2(r) && b2(r) !== r.dose ? `<br><small>${esc(tr('Abre com {d}').replace('{d}', b2(r)))}</small>` : ''}</button>`).join('')}${net}${X.fix && !X.list.length ? '' : '<div class="row" style="margin-top:.6rem"><button class="btn" style="flex:1" data-a="scnew">É um registo novo</button></div>'}`);
 }
 
 // ---------- what the reading of a new record leaves in doubt ----------
@@ -707,13 +709,35 @@ function scMedFix(text) {
   const a = new RegExp(`${B}${W[0]}${E}(?: \\S+){1,14}? ${W[1]}${E}${num}`).test(f) && new RegExp(`${B}${W[0]}${E}(?: \\S+){0,8}? ${SC_MEDN}`).test(f), b = new RegExp(`^(?:\\S+ ){0,3}?${W[2]}${E}(?: \\S+){1,5}? ${W[1]}${E}${num}`).test(f), c = new RegExp(`${B}${W[0]}${E}(?: \\S+){0,8}? (?:est\\w+|ta|tava|ficou|was|is|were|era|etait|est) ${W[3]}${E}`).test(f);
   if (!a && !b && !c) return false; try { const N = mdNamed(text); return N.list.length === 1; } catch (e) { return false; }
 }
+/* 111 (causa 4) · A dose put right twice in one breath, with the reason in the middle: "corrige o brufen para três, não, são quatro, enganei-me porque estava escuro, corrige para quatro".
+   One medicine, however long the reason: the dose in the diary is what opens, with the last amount said. "tinha posto cinco" is what it was, never the new amount. */
+const SC_D2 = {
+  pt: { v: '(?:corrig\\w*|corrij\\w*|mud\\w*|alter\\w*|troc\\w*|pass\\w*|emend\\w*|consert\\w*|arrum\\w*|poe|poem|ponha\\w*|mete|bota|coloca|ajust\\w*|retific\\w*)', to: '(?:para|pra|pro)', be: '(?:sao|e|foram|foi|eram|era|as)', no: '(?:nao|afinal|minto|alias|espera|quer dizer|digo)' },
+  en: { v: '(?:correct|change|fix|make|put|set|edit|switch|adjust|update|move)', to: '(?:to|it|it s|it to|that to)', be: "(?:it s|it was|it is|that s|was|is|were|should be|should have been)", no: '(?:no|actually|sorry|i mean|wait|rather)' },
+  es: { v: '(?:corr[ij]\\w*|cambi\\w*|pon\\w*|modific\\w*|arregl\\w*|ajust\\w*|rectific\\w*|pasal\\w*)', to: '(?:a|en|por)', be: '(?:son|es|fueron|fue|eran|era)', no: '(?:no|perdon|digo|miento|espera|en realidad)' },
+  fr: { v: '(?:corrig\\w*|chang\\w*|modifi\\w*|mets|met|mettez|passe\\w*|rectifi\\w*|ajust\\w*)', to: '(?:a|en|pour|par)', be: "(?:c est|c etait|etait|etaient|est|sont)", no: '(?:non|pardon|enfin|plutot|en fait|attends)' }
+};
+const SC_DN = '(\\d{1,3}(?:[.,p]\\d{1,2})?)(?: (?:e|and a|and|y|et) (mei[oa]|half|medi[oa]|demie?))?(?![\\d:])', SC_DU = '(ml|mls|mililitros?|mililitres?|millilitres?|milliliters?|mg|gotas?|gotinhas?|gotitas?|drops?|gouttes?)', SC_DX = '(?! ?(?:h|horas?|hours?|heures?|o ?clock|am|pm|min\\w*|dias?|days?|jours?|vez\\w*|veces|times|fois|kg|quilos?|kilos?|graus|degrees|grados|degres|cm)(?![a-z]))';
+function scDose2(text) {
+  const W = SC_D2[lgLc(lgL())]; let f = ''; try { f = ' ' + lgNorm(vozFix(String(text || ''), LANG)).replace(/['’]/g, ' ').replace(/,(?!\d)/g, ' ,').replace(/\s+/g, ' ') + ' '; } catch (e) { } if (!W || !f.trim()) return null;
+  const C = [], B = '(?<![a-z])', add = (re, k) => { for (const m of f.matchAll(new RegExp(re, 'g'))) { const G = m.slice(1).filter(x => x !== undefined), at = m.index + m[0].length; if (!G.length) continue; const n = parseFloat(m[1].replace(/[p,]/, '.')) + (m[2] ? .5 : 0); C.push({ n, u: m[3] || '', at, k }); } };
+  add(`${B}${W.v}(?![a-z])(?: (?!,)\\S+){0,8}? ${W.to} ${SC_DN}(?: ${SC_DU}(?![a-z]))?${SC_DX}`, 2); add(`${B}${W.no}(?: ,| ${W.no})* (?:${W.be} )?${SC_DN} ${SC_DU}(?![a-z])()`, 1); add(`${B}${W.no}(?: ,| ${W.no})* ${W.be} ${SC_DN}(?: ${SC_DU}(?![a-z]))?${SC_DX}`, 1); add(`${B}${W.v}(?![a-z])(?: ,| \\S+){0,2}? ${SC_DN} ${SC_DU}(?![a-z])()`, 2);
+  if (!C.length) return null; C.sort((a, b) => a.at - b.at || a.k - b.k); const z = C[C.length - 1], u = (z.u || (C.find(c => c.u) || {}).u || '').replace(/^m(?:l|ls|il\w*)$/, 'ml'); return z.n > 0 && z.n < 200 ? { n: z.n, u, many: new Set(C.map(c => c.at)).size, asked: C.some(c => c.k === 2) } : null;
+}
+/* the medicine it is about: the first one named that has a dose in the diary, or the only one named */
+function scMed2(text) { try { const N = mdNamed(text).list, f = mdKey(text), D = list('med').filter(r => Date.now() - r.ts < 7 * DAY), P = N.map(m => ({ m, i: f.indexOf(' ' + m.key + ' '), d: D.some(r => mdIs(r, m)) })), H = P.filter(x => x.d); return (H.length ? H.sort((a, b) => a.i - b.i)[0] : P.length === 1 ? P[0] : {}).m || null; } catch (e) { return null; } }
+function scTwice(text, f, lc) {
+  if (f.split(/\s+/).length > 90 || !/\d|[a-z]/.test(f)) return false; const d = scDose2(text); if (!d || !d.asked || !scMed2(text)) return false;
+  if (scKinds(lgL(), f).some(k => k !== 'med')) return false; if (scMeds(f).length > 1 && MD_TOLD.test(mdFlat(text))) return false; // (another dose told in the same talk is not swallowed)
+  return SC_FIX[lc].test(f) || d.many > 1;
+}
 const scFrFix = (lc, t, f) => lc === 'fr' ? lgFlatS(t.replace(/(?<!\p{L})(?:chang|pass)é\p{L}*(?!\p{L})/giu, ' ')) : f;
 function scFix(text) {
   const L = lgL(), lc = lgLc(L), t = String(text || '').normalize('NFC').trim(), f = lgFlatS(t);
-  if (!f || /\?\s*$/.test(t) || f.split(/\s+/).length > 28) return false;
+  if (!f || /\?\s*$/.test(t)) return false; const long = f.split(/\s+/).length > 28;
   if (/^(?:(?:ele|ela|o bebe|a bebe) )?(?:esta|ficou) mal (?:d[aoe]s? |com |dispost)/.test(f)) return false;
   if (/^(?:enganei|enganamos|enganou|engane) (?:a |la )?(?:fome|hambre)\b/.test(f)) return false;
-  if (SC_REM_W.test(f)) return false; if (scMedFix(t)) return true;
+  if (SC_REM_W.test(f)) return false; if (scTwice(t, f, lc)) return true; if (long) return false; if (scMedFix(t)) return true;
   if (/^(?:como|porque|por que|how|why|pourquoi|comment|onde|where|donde|quando|when|cuando|quand|quanto|quant[oa]s|cuant[oa]s|combien|what|which|qual|quais|quel|quelle|o que|posso|devo|sera|ja )\b/.test(f)) return false;
   const f0 = scFrFix(lc, t, f);
   if (lc === 'pt' && /\b(?:tive|tenho|vou ter|preciso|teve) de (?:lhe )?mudar\b/.test(f0)) return false;

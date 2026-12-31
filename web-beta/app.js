@@ -1133,7 +1133,8 @@ const A = {
     editSheet(r, true);
   },
   addpast() { openSheet(`<h3>Adicionar registo<button class="btn sm" data-a="close">Fechar</button></h3><div class="chips">${[['breast', 'Peito'], ['bottle', 'Biberão'], S().solids && ['solid', 'Sólidos'], ['sleep', 'Sono'], ['nappy', 'Fralda'], ['pump', 'Extração'], ['med', 'Medicação'], ['temp', 'Temperatura'], ['sym', 'Sintoma'], ['note', 'Nota'], ['tummy', 'Tempo de bruços'], ['growth', 'Crescimento']].filter(Boolean).map(([k, l]) => `<button data-a="new" data-v="${k}">${l}</button>`).join('')}</div>`); },
-  edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); if (r.k === 'rem') return remEdit(r.id); editSheet(r, false); } },
+  edit(d) { const r = recs.get(d.id); if (Date.now() - swiped < 450) return; if (r && !r.x) { $('#toast').classList.remove('on'); if (r.k === 'rem') return remEdit(r.id); editSheet(r, false);
+    if (d.dose && r.k === 'med') { const i = $('#sheet [name="dose"]'); if (i && i.value !== d.dose) { const was = i.value; i.value = d.dose; i.dispatchEvent(new Event('input', { bubbles: true })); if (was) i.insertAdjacentHTML('afterend', `<small data-notr>${esc(tr('Estava {d}').replace('{d}', was))}</small>`); } } } },
   undo(d) { const r = recs.get(d.id); if (!r) return; $('#toast').classList.remove('on'); tuUndo(d.id); if (tmUndo(d.id)) { render(); return toast('Anulado'); } toast(undoRec(d.id) ? 'Anulado' : 'Removido'); },
   // yesterday, at the hour that is in the field (T-44)
   tagy(d) { const el = $(`#sheet [name="${d.n}"]`), t = el && new Date(el.value).getTime(); if (el) { const n = new Date(t || Date.now()), y = new Date(); el.value = toLocal(el.dataset.t = new Date(y.getFullYear(), y.getMonth(), y.getDate() - 1, n.getHours(), n.getMinutes()).getTime()); el.dispatchEvent(new Event('input', { bubbles: true })); } haptic(); },

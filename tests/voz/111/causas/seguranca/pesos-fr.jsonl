@@ -1,0 +1,5 @@
+{"f": "on revient de chez le pédiatre, elle l'a pesé tout nu, six kilos trois cents, et puis elle l'a mesuré, soixante-deux centimètres", "q": "registo", "r": [{"t": "weight", "kg": 6.3}, {"t": "height", "cm": 62}]}
+{"f": "à la visite il pesait cinq kilos neuf cents, non, je lis mal le carnet, six kilos cent", "q": "registo", "r": [{"t": "weight", "kg": 6.1}]}
+{"f": "le médecin est content, il est passé à sept kilos et demi et il mesure soixante-sept centimètres", "q": "registo", "r": [{"t": "weight", "kg": 7.5}, {"t": "height", "cm": 67}]}
+{"f": "à la PMI elle pesait cinq kilos quatre, non, cinq kilos cinq, et elle mesure cinquante-neuf centimètres", "q": "registo", "r": [{"t": "weight", "kg": 5.5}, {"t": "height", "cm": 59}]}
+{"f": "la puéricultrice l'a mesurée, soixante et un centimètres, et l'a pesée, six kilos cent, elle a hurlé tout du long", "q": "registo", "r": [{"t": "weight", "kg": 6.1}, {"t": "height", "cm": 61}]}

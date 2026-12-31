@@ -1,0 +1,5 @@
+{"f": "just back from the baby clinic, the nurse stripped him off and he was six point three kilos and sixty two centimetres long", "q": "registo", "r": [{"t": "weight", "kg": 6.3}, {"t": "height", "cm": 62}]}
+{"f": "at the check up she weighed five point nine, no sorry I'm misreading the red book, six point one kilos", "q": "registo", "r": [{"t": "weight", "kg": 6.1}]}
+{"f": "the doctor's really pleased, he's gone up to seven and a half kilos and he's sixty seven centimetres now", "q": "registo", "r": [{"t": "weight", "kg": 7.5}, {"t": "height", "cm": 67}]}
+{"f": "weigh in today, five point four, no, five point five kilos, and the tape said fifty nine", "q": "registo", "r": [{"t": "weight", "kg": 5.5}, {"t": "height", "cm": 59}]}
+{"f": "health visitor measured her at sixty one centimetres and weighed her at six point one kilos, screamed the whole time", "q": "registo", "r": [{"t": "weight", "kg": 6.1}, {"t": "height", "cm": 61}]}

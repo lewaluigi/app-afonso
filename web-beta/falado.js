@@ -501,6 +501,8 @@ function ptFala(text) {
     R(`\\b(?:a que horas|quantas vezes|quanto tempo|quanto) (?:e que |foi que )?${E}${V}\\b[^.;?!]*?${FIM}`, mark); R(`\\bquando (?:${Q}${E}${V}\\b[^.;?!]*?${FIM}|${E}${V}(?: \\p{L}+){0,2} (?:pela |a )ultima vez)`, mark); R(`^ *quando ${E}${V} *\\??(?= *$)`, mark); }
   // whatever was silenced, the "não" of a dose that is still there is never lost: it would become a dose that was given
   s = s.replace(/(?<![\p{L}\p{N}])z_(n[ãa]o|nem|nunca)(?= (?:(?:z_)?(?:lhe|o|a|me|se) )?(?:tomou|tom[áa]mos|dei|demos|deu|levou)(?![\p{L}]))/giu, '$1');
+  /* "a pediatra ficou contente, aumentou para 5,5 quilos": who told it is set aside, never the weight or the length of the baby */
+  s = s.replace(/z_(aumentou|engordou|cresceu|pesou|pesa|pesava|mediu|mede|vai|est[áa]|tem|tinha|estava|chegou|passou|subiu|deu)((?: (?:z_)?(?:para|j[áa]|com|em|nos|aos|a|os|uns|quase|agora)){0,3}) (?:z_)?([2-9]|1[0-4])([.,]\d{1,3})? (?:z_)?(quilos?|kg)/giu, (m, v, w, n, d, u) => `${v}${w.replace(/z_/g, '')} ${n}${d || ''} ${u}`).replace(/z_(cresceu|mediu|mede|est[áa]|tem|tinha|estava|chegou|passou|vai)((?: (?:z_)?(?:para|j[áa]|com|em|nos|aos|a|os|uns|quase|agora)){0,3}) (?:z_)?([4-9]\d)([.,]\d)? (?:z_)?(cent[íi]metros|cm)/giu, (m, v, w, n, d, u) => `${v}${w.replace(/z_/g, '')} ${n}${d || ''} ${u}`);
   s = s.trim(); return /^\p{Lu}/u.test(String(text || '').trim()) ? s.replace(/^(z_)?(.)/u, (m, z, c) => (z || '') + c.toUpperCase()) : s; // the mark stays "z_": "Z_Vou" was a word nobody knew
 }
 const falaFlat = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
