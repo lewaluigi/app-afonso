@@ -433,7 +433,7 @@ function snRemOff(text) {
 }
 /* From vaText: '' when there was nothing else to say, or the rest, to log; null: it is not about a reminder. Only a tap deletes it. */
 function snOffDo(text) {
-  if (!me || VIEWER() || typeof remEdit !== 'function') return null; let r = null; try { r = snRemOff(text); } catch (e) { if (window.PI_LOUD) throw e; } if (!r) return null; micLog('ordem', 'remoff'); const one = r.L.length === 1 ? r.L[0] : null;
+  if (!me || VIEWER() || typeof remEdit !== 'function') return null; let r = null; try { r = snRemOff(text); } catch (e) { if (window.PI_LOUD) throw e; } if (!r) return null; if (r.none) try { if (vaParse(text).some(c => !c.weak)) return null; } catch (e) { } /* (the switch of a reminder of the app, in Mais) */ micLog('ordem', 'remoff'); const one = r.L.length === 1 ? r.L[0] : null;
   if (r.rest) { if (one) lgAlso = { del: 1, id: one.id, name: one.name }; else toast(tr(r.none ? 'Não encontrei esse lembrete' : 'Escolhe o lembrete em Mais › Lembretes e medicação')); return r.rest; }
   if (typeof vaLeave === 'function') vaLeave(); if (one) { remEdit(one.id); return ''; }
   document.body.classList.remove('open'); enter = true; tab = 'more'; msub = 'remind'; render(true); scrollTo({ top: 0 }); toast(tr(r.none ? 'Não encontrei esse lembrete' : 'Escolhe o lembrete')); return '';
