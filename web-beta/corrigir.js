@@ -693,13 +693,27 @@ const SC_FIX = {
   fr: /\b(?:corrig(?:e|er|e-?moi)|modifi(?:e|er)|rectifi(?:e|er)|chang(?:e|er)(?=\s+(?:le|la|l'|les|ce|cette|cet|mon|ma|son|sa)\s*\S+(?:\s+\S+){0,7}\s(?:a|en|par|pour)\s|\s+(?:l'heure|la\s+dose|le\s+biberon|la\s+tetee|la\s+temperature|la\s+sieste|le\s+dernier|la\s+derniere)\b)|pass(?:e|er)(?=\s+(?:le|la|l'|les|ce|cette)\s*\S+(?:\s+\S+){0,7}\s(?:a|en)\s)|(?:la\s+dose|le\s+biberon|la\s+tetee|la\s+couche|la\s+temperature|la\s+sieste)(?:\s+d(?:e|u|')\s*\S+)?\s+est\s+(?:fauss?e?|incorrecte?|erronee?))\b/
 };
 const SC_REM_W = /\b(?:lembretes?|avisos?|alarmes?|reminders?|alarms?|recordatorios?|rappels?)\b/;
+/* 111: "o brufen que apontei estava mal, foram três", "pus cinco de brufen mas eram três", "afinal o brufen foram três": it is the dose in the diary, and never another one */
+const SC_MEDN = '(?:\\d|um[a ]|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|mei[oa]|metade|one|two|three|four|five|six|seven|eight|nine|ten|half|uno|una |dos|cuatro|siete|ocho|nueve|diez|media|medio|une? |deux|trois|quatre|cinq|six|sept|huit|neuf|dix|demi)';
+const SC_MEDFIX = {
+  pt: ['(?:registei|registrei|apontei|anotei|marquei|escrevi|pus|meti|botei|coloquei|falei|disse)', '(?:foi|foram|era|eram|sao|e)', '(?:afinal|na verdade|na realidade|pensando bem)', '(?:mal(?! dispost| d[aoe])|errad\\w+|trocad\\w+)'],
+  en: ["(?:i|we|he|she|mum|dad)(?: ve| have|'ve)? ?(?:just )?(?:logged|put|noted|wrote|entered|recorded|said|typed)", "(?:was|were|it's|is|should have been|should be)", '(?:actually|in fact|on second thoughts|turns out)', '(?:wrong|incorrect|a mistake|off)'],
+  es: ['(?:registre|apunte|anote|marque|escribi|puse|meti|dije)', '(?:fue|fueron|era|eran|son|es)', '(?:en realidad|al final|la verdad es que|pensandolo bien)', '(?:mal|equivocad\\w+|incorrect\\w+)'],
+  fr: ["j'ai (?:note|enregistre|mis|marque|ecrit|dit|inscrit)", "(?:c'etait|c'est|etait|etaient|est)", '(?:en fait|finalement|en realite)', '(?:faux|fausse|mauvais\\w*|incorrecte?|errone\\w*)']
+};
+function scMedFix(text) {
+  const lc = lgLc(lgL()), W = SC_MEDFIX[lc]; if (!W || /\?\s*$/.test(text) || typeof mdNamed !== 'function') return false;
+  const f = lgFlatS(String(text)).replace(/[,.;:]+/g, ' ').replace(/\s+/g, ' '), B = '(?<![a-z])', E = '(?![a-z])', num = `(?: (?:so|apenas|mais|plutot|only|just|solo|de|como|mesmo))* ${SC_MEDN}`;
+  const a = new RegExp(`${B}${W[0]}${E}(?: \\S+){1,14}? ${W[1]}${E}${num}`).test(f) && new RegExp(`${B}${W[0]}${E}(?: \\S+){0,8}? ${SC_MEDN}`).test(f), b = new RegExp(`^(?:\\S+ ){0,3}?${W[2]}${E}(?: \\S+){1,5}? ${W[1]}${E}${num}`).test(f), c = new RegExp(`${B}${W[0]}${E}(?: \\S+){0,8}? (?:est\\w+|ta|tava|ficou|was|is|were|era|etait|est) ${W[3]}${E}`).test(f);
+  if (!a && !b && !c) return false; try { const N = mdNamed(text); return N.list.length === 1; } catch (e) { return false; }
+}
 const scFrFix = (lc, t, f) => lc === 'fr' ? lgFlatS(t.replace(/(?<!\p{L})(?:chang|pass)é\p{L}*(?!\p{L})/giu, ' ')) : f;
 function scFix(text) {
   const L = lgL(), lc = lgLc(L), t = String(text || '').normalize('NFC').trim(), f = lgFlatS(t);
   if (!f || /\?\s*$/.test(t) || f.split(/\s+/).length > 28) return false;
   if (/^(?:(?:ele|ela|o bebe|a bebe) )?(?:esta|ficou) mal (?:d[aoe]s? |com |dispost)/.test(f)) return false;
   if (/^(?:enganei|enganamos|enganou|engane) (?:a |la )?(?:fome|hambre)\b/.test(f)) return false;
-  if (SC_REM_W.test(f)) return false;
+  if (SC_REM_W.test(f)) return false; if (scMedFix(t)) return true;
   if (/^(?:como|porque|por que|how|why|pourquoi|comment|onde|where|donde|quando|when|cuando|quand|quanto|quant[oa]s|cuant[oa]s|combien|what|which|qual|quais|quel|quelle|o que|posso|devo|sera|ja )\b/.test(f)) return false;
   const f0 = scFrFix(lc, t, f);
   if (lc === 'pt' && /\b(?:tive|tenho|vou ter|preciso|teve) de (?:lhe )?mudar\b/.test(f0)) return false;

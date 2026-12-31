@@ -505,9 +505,32 @@ const PI_JUNK = /^(?:era|que|em|cada|narina|uma?|foram|foi|dado|dada|dei|deu|qua
 const PI_SKY = /(?<![a-z])(?:degrees|graus|grados|degres)(?: [a-z]+)? (?:outside|out there|la fora|na rua|ca fora|en la calle|ahi fuera|fuera|afuera|dehors)(?![a-z])/;
 const PI_KGWAS = /(?<![a-z])(?:pesava|pesaba|pesait|tinha|tenia|avait|weighed|was|era|etait|estava|estaba|faisait|antes|before|avant)(?![a-z]).*?\d.*(?<![a-z])(?:agora|ja (?:pesa|vai|esta|tem)|hoje|now|today|ahora|hoy|ya (?:pesa|esta|va)|maintenant|aujourd hui)(?![a-z])/;
 const PI_THING = /(?<![a-z])(?:pomadas?|cremes?|xaropes?|gel|spray|supositorios?|colirio|unguento|ointment|cream|syrup|drops|suppositor\w+|crema|jarabe|pomada|pommade|sirop|collyre|gouttes|gotas)(?![a-z])/;
+/* A name is a name (111): "gotas", "gotas da tarde", "each nostril" and who took it are not one. Without it, the confirmation asks which it was */
+const PI_NONAME = /^(?:got\w*|drops?|droplets?|gout\w*|pingo?s?|doses?|dosis|prises?|remedi\w*|medic\w*|meds?|caixa|tomas?|d[aoe]s?|del?|du|des|la|las|los|el|le|les|l|o|os|a|as|the|of|in|on|for|no|na|nos|nas|en|dans|dans|para|pra|pro|por|pour|to|ao|aos|al|au|aux|with|com|con|avec|minh\w*|meu|his|her|their|my|our|dele|dela|su|sus|son|sa|ses|sua|seu|manha|tarde|noite|dia|jantar|almoco|morning|afternoon|evening|night|nighttime|daily|bedtime|usual|manana|noche|matin|soir|midi|cada|each|every|both|either|chaque|ambas?|ambos|todas?|todos?|tudo|all|toutes?|tous|habitua\w*|costume|narin\w*|nariz\w*|nose|nostrils?|nasal\w*|nez|fosas?|olh\w+|eyes?|ojos?|yeux|oeil|ouvidos?|ears?|oidos?|oreilles?|boca|mouth|bouche|um|uma|uns|umas|one|un|una|une|dois|duas|two|dos|deux|que|agora|now|ahora|maintenant|mais|more|mas|encore|lhe|baby|bebe|menin[oa]|filh[oa]|miud[oa]|nin[oa]|hij[oa]|petite?|fils|fille)$/;
+const PI_FORPLACE = /^(?:got\w*|\w+ drops|drops|gout\w*) (?:para|pra|pro|for|in|pour|dans|del?|d[aoe]s?|du|des) (?:(?:o|os|a|as|the|el|la|los|las|le|les|l) )?(?:olh\w+|nariz|ouvidos?|eyes?|nose|ears?|ojos?|oidos?|yeux|nez|oreilles?)$/; /* ("gotas para os olhos" says which ones) */
+const PI_TOWHO = "(?:ao|à|aos|às|pro|pra|para o|para a|pro meu|pra minha|à minha|ao meu|to|for|a|al|a la|à la|au|à|pour|pour la|pour le)", PI_TOOK = "(?:tomou|levou|já tomou|toma|engoliu|recebeu|took|had|has had|got|swallowed|tomó|ha tomado|se tomó|recibió|a pris|a eu|prend|a bu)";
+function piNoName(text, recs) {
+  const T = String(text || '').normalize('NFC'); let hit = false;
+  for (const r of recs) {
+    if (r.k !== 'med' || r._unk || r.mid || !r.name) continue; const n = String(r.name), f = lgNorm(n).replace(/[^a-z0-9]+/g, ' ').trim();
+    try { if (mdOwn().some(x => pdName(x) === pdName(n))) continue; if (mdNamed(n).list.some(x => !x.odd)) continue; } catch (e) { continue; }
+    if (PI_FORPLACE.test(f)) continue; const w = f.split(' ').filter(x => x && !PI_NONAME.test(x)); if (!w.length) { r.name = ''; hit = true; continue; }
+    if (/^(?:xarope|antibiot\w*|suposit\w*|suppos\w*|syrup|jarabe|sirop|creme|cream|crema|pomada|ointment|pommade|spray|soro|suero|serum|saline|vitamin\w*|probiot\w*|colirio|collyre|vacin\w*|vaccin\w*|vacun\w*)$/.test(w[0])) continue;
+    const X = T.split(/\s+/).map(x => x.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '')).filter(x => w.includes(lgNorm(x))), who = X.length ? X.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+') : '', baby = lgNorm((S() || {}).name || '').split(/\s+/).filter(x => x.length > 2);
+    if (w.every(x => baby.includes(x)) || who && (new RegExp(`(?<!\\p{L})${PI_TOWHO}\\s+${who}(?!\\p{L})`, 'iu').test(T) || new RegExp(`(?:^|[,.;]\\s*|\\s(?:o|a|e|y|and|et|the|que)\\s+)${who}\\s+(?:já |ya |just |also |também )?${PI_TOOK}(?!\\p{L})`, 'iu').test(T) || new RegExp(`(?<!\\p{L})(?:gave|given|give)\\s+${who}\\s+(?:her|his|the|some|a|an|\\d|two|three|four|five|one|half)(?!\\p{L})`, 'iu').test(T))) { r.name = ''; hit = true; }
+  }
+  if (hit) { const M = recs.filter(r => r.k === 'med' && !r.name), Z = recs.filter(r => r.k === 'note' && lgNorm(r.text || '').split(/[^a-z0-9]+/).filter(Boolean).every(x => PI_NONAME.test(x))); if (M.length === 1) for (const z of Z) { if (z._t && !M[0]._t) { M[0].ts = z.ts; M[0]._t = z._t; if (z._hq) M[0]._hq = z._hq; } recs.splice(recs.indexOf(z), 1); } }
+  return hit;
+}
+/* "acordou às três a ferver, medi e tinha 38,5": an hour was said in the sentence, of something else, and the fever or the medicine has none. It may be that one or now: asked */
+const PI_NOWW = /(?<![a-z])(?:agora|acabei|acabamos|neste momento|ja medi|now|just|right this|ahora|acabo|acabamos|recien|maintenant|a l'instant|viens|vient|venons|tout de suite)(?![a-z])/;
+function piHourDoubt(text, recs, now) {
+  if (recs.length < 2 || recs.length > 5 || PI_NOWW.test(lgFlatS(String(text || '')))) return; const at = r => r.end > 0 && r.k === 'sleep' ? r.end : r.ts, O = recs.filter(r => !r._unk && r.k !== 'note' && r.k !== 'sym' && !/^(?:temp|med)$/.test(r.k) && now - at(r) > 20 * 6e4 && now - at(r) < 20 * 36e5), T = [...new Set(O.map(at))];
+  if (T.length !== 1) return; for (const [i, r] of recs.entries()) if (O.some(o => recs.indexOf(o) < i) && r.k === 'temp' && !r._unk && !r._t && !r._clk && !r._hq && Math.abs(r.ts - now) < 6e4) r._hq = { why: 'part', opts: [T[0], now] };
+}
 function piMedFix(text, recs, now, ctx) {
   const h = piMedFix1(text, recs, now, ctx), full = /(?<!\p{L})(?:soro fisiol[oó]gico|suero fisiol[oó]gico|s[ée]rum physiologique)(?!\p{L})/iu.exec(String(text)); if (full) for (const r of recs) if (r.k === 'med' && /^(?:soro|suero|serum)$/.test(lgNorm(r.name || ''))) r.name = full[0].toLowerCase().replace(/^./, x => x.toUpperCase());
-  return h;
+  piNoName(text, recs); piHourDoubt(text, recs, now); return h;
 }
 function piMedFix1(text, recs, now, ctx) {
   const K = recs.filter(r => r.k === 'growth' && r.kg && !r.cm && !r.hc); if (K.length === 2 && !K[0]._t && K[0].kg < K[1].kg && PI_KGWAS.test(lgFlatS(vozFix(String(text), LANG)).replace(/[^a-z0-9]+/g, ' '))) recs.splice(recs.indexOf(K[0]), 1); // «pesava 4,8, agora está com 5»: the weight of today is the one told

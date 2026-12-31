@@ -1942,13 +1942,14 @@ function lgDupClear(recs) {
 // yellow and asked ("A hora 08:30 é de qual registo?") until the family has answered twice the same way (aprender.js);
 // then that way is used with no yellow. Test version only.
 function lgBetween(recs, now, whom) {
+  for (let k = whom.length - 1; k >= 0; k--) if ((whom[k].b || []).some((x, y) => x && x.k === 'temp' && x._now && x._t && !((whom[k].a || [])[y] || x)._t)) whom.splice(k, 1); // ("at two ... and now she's 38": the fever is of now, as said)
   if (!(typeof NB_ON === 'function' && NB_ON())) return;
   const side = typeof lrnTimeSide === 'function' ? lrnTimeSide() : null;
   recs.forEach((r, i) => {
     if (!r._tail || !r._t || r._hq || r._unk) return;
     const j = r._ci != null ? recs.findIndex(x => x._ci === r._ci + 1 && !x._unk) : i + 1 < recs.length && !recs[i + 1]._unk ? i + 1 : -1, B = recs[j];
     // the next action in another sentence ("biberão de 120 às 9:30. pronto. e agora mudei a fralda"): the time is the one's before, for sure
-    if (j < 0 || B._t || B._hq || B._then || B._pd || whom.some(w => w.i === i || w.j === j)) return;
+    if (j < 0 || B._t || B._hq || B._then || B._pd || B._now || whom.some(w => w.i === i || w.j === j)) return;
     const a2 = { ...r, ts: B.ts, _t: false }, b2 = { ...B, ts: r.ts, _t: true }; if (r.end != null) a2.end = B.ts + (r.end - r.ts); if (B.end != null) b2.end = r.ts + (B.end - B.ts);
     if (side === 'next') { recs[i] = { ...a2 }; delete recs[i]._tail; recs[j] = b2; return; }
     if (side === 'prev') return;

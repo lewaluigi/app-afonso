@@ -119,7 +119,7 @@ T-20 pt|Tomou o antibiótico hoje às 8 da manhã|med [Antibiótico] 08:00
 T-20 pt|Dei 2,5 ml de brufen ontem ao jantar|med [Brufen]2,5 ml 1d 20:00?
 T-20 pt|Dei ben-u-ron esta madrugada às 4|med [Ben-u-ron] 04:00
 T-20 pt|Dei ben-u-ron para a febre às 13h|med [Ben-u-ron] 13:00
-T-20 pt|Dei as gotas ontem às 9 da noite|med [Gotas] 1d 21:00
+T-20 pt|Dei as gotas ontem às 9 da noite|med [] 1d 21:00
 T-20 pt|Dei o ben-u-ron no biberão às 9|med [Ben-u-ron] 09:00
 T-20 pt-BR|Dei o paracetamol ontem às cinco da tarde|med [Paracetamol] 1d 17:00
 T-20 pt-BR|Dei dipirona ontem à noite às 11|med [Dipirona] 1d 23:00

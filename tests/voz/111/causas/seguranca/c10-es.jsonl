@@ -1,0 +1,2 @@
+{"f": "a las once estaba caliente, le puse el termómetro y marcaba treinta y ocho y medio", "q": "registo", "r": [{"t": "temp", "c": 38.5, "at": "11:00"}]}
+{"f": "tomó 90 ml a las dos y ahora está a 38", "q": "registo", "r": [{"t": "bottle", "ml": 90, "at": "14:00"}, {"t": "temp", "c": 38}]}

@@ -1,0 +1,5 @@
+{"f": "às onze da manhã estava muito quentinho, fui medir e tinha 38,3", "q": "registo", "r": [{"t": "temp", "c": 38.3, "at": "11:00"}]}
+{"f": "chegou da creche às quatro com 38 de febre", "q": "registo", "r": [{"t": "temp", "c": 38, "at": "16:00"}]}
+{"f": "ontem à noite chegou aos trinta e nove", "q": "registo", "r": [{"t": "temp", "c": 39}], "duvida": "hora"}
+{"f": "bebeu 90 ml às duas e agora tem 38", "q": "registo", "r": [{"t": "bottle", "ml": 90, "at": "14:00"}, {"t": "temp", "c": 38}]}
+{"f": "comeu a sopa e agora está com 38,2", "q": "registo", "r": [{"t": "solid", "food": "sopa"}, {"t": "temp", "c": 38.2}]}

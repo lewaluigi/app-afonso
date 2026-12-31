@@ -73,7 +73,10 @@ A linha que vale é a da v3. Seladas por abrir: v2 (504) e v3 (523).
 ## Onde está (31/12, retomado depois da pausa)
 
 - Passo 1 feito, testado localmente: rede, rede-f, doses, varios, perigo-conversa, t108-dose-biberao e t108-voz-notas verdes; v1 98,3%, v2 97,1%, v3 87,0%, nenhuma frase pior. Ensaio novo `t111-causas` (frases em `tests/voz/111/causas`).
-- Próximo passo: ver o "Verificar tudo" deste commit e fazer o passo 2, a segurança (apagar lembrete, corrigir dose com emenda, lembrete do soro, causa 5, temperatura com a hora antes).
+- Passo 1 no GitHub (53014682936, bd69202): tudo verde menos `tempo` (primeira pergunta a frio 272 ms, passou sozinha); a fala ainda corria.
+- Passo 2 feito, testado localmente: apagar, cancelar ou mudar um lembrete abre o lembrete nas cinco línguas e nunca faz uma toma (`t111-apagar-lembrete`, 143/143); corrigir uma dose com emenda abre a toma do diário (`t111-corrigir-dose`, 123/123); limpar o nariz com soro é uma tarefa; "gotas", "gotas da tarde" e o nome do bebé deixam o nome vazio e a folha pergunta; a febre com a hora de outro registo dita antes pergunta a hora.
+- Próximo passo: "Verificar tudo" do passo 2 verde e avisar o dono com SHA e números. Depois o passo 3, pela ordem 3, 10, 8, 6, 9, 11, 7.
+- Ensaio mudado: `percebe-frases` T-20, "Dei as gotas ontem às 9 da noite", fica sem nome. O dono pediu que "gotas" não seja nome.
 - Ensaio mudado: `varios` (B1) aceita também o banho dito com o verbo quando fica registado como nota. O título já dizia "ou regista tudo"; antes o banho só era avisado.
 
 ## O que falta

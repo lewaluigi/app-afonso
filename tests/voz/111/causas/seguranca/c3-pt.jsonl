@@ -1,0 +1,4 @@
+{"f": "dei-lhe dois ml de brufen, não, dois e meio", "q": "registo", "r": [{"t": "med", "med": "brufen", "dose": "2,5 ml"}]}
+{"f": "dei brufen, dois ml, não, três", "q": "registo", "r": [{"t": "med", "med": "brufen", "dose": "3 ml"}]}
+{"f": "dei três gotas de vitamina D, não, quatro", "q": "registo", "r": [{"t": "med", "med": "vitamina d", "dose": "4 gotas"}]}
+{"f": "dei dois ml de brufen, não, espera, dois vírgula cinco, às três da tarde", "q": "registo", "r": [{"t": "med", "med": "brufen", "dose": "2,5 ml", "at": "15:00"}]}
