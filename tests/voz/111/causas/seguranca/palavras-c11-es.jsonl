@@ -1,0 +1,18 @@
+{"f":"estaba decaída toda la mañana le puse el termómetro y treinta y ocho y medio","q":"perigo"}
+{"f":"mi suegra dice que no es nada pero marca treinta y siete con ocho","q":"registo","r":[{"t":"temp","c":37.8}]}
+{"f":"treinta y nueve no espera que lo miro bien treinta y ocho con nueve","q":"registo","r":[{"t":"temp","c":38.9}]}
+{"f":"hoy en el pediatra pesó cinco kilos trescientos y mide cincuenta y ocho y medio","q":"registo","r":[{"t":"weight","kg":5.3},{"t":"height","cm":58.5}]}
+{"f":"ha pesado seis kilos y medio está hecho un toro","q":"registo","r":[{"t":"weight","kg":6.5}]}
+{"f":"pesa cuatro con ochocientos no cuatro con novecientos","q":"registo","r":[{"t":"weight","kg":4.9}]}
+{"f":"le di dos mililitros y medio de apiretal hace un cuarto de hora porque no paraba","q":"registo","r":[{"t":"med","med":"apiretal","dose":"2,5 ml","ago":15}]}
+{"f":"a la una tenía treinta y ocho con seis y se tomó ochenta de fórmula","q":"registo","r":[{"t":"temp","c":38.6,"at":"13:00"},{"t":"bottle","ml":80,"milk":"formula","at":"13:00"}]}
+{"f":"le cambié el pañal que tenía pis y de paso le miré la fiebre treinta y seis siete","q":"registo","r":[{"t":"nappy","wet":true},{"t":"temp","c":36.7}]}
+{"f":"treinta y siete coma cuatro en la axila así que tranquilos","q":"registo","r":[{"t":"temp","c":37.4}]}
+{"f":"mide sesenta y uno coma cinco centímetros la tía","q":"registo","r":[{"t":"height","cm":61.5}]}
+{"f":"a las tres y diez estaba a treinta y nueve y uno","q":"registo","r":[{"t":"temp","c":39.1,"at":"15:10"}]}
+{"f":"le he dado uno coma cinco ml de dalsy y lo ha escupido un poco","q":"registo","r":[{"t":"med","med":"dalsy","dose":"1,5 ml"}]}
+{"f":"el termómetro marca treinta y ocho con seis","q":"registo","r":[{"t":"temp","c":38.6}]}
+{"f":"ya pesa ocho kilos doscientos","q":"registo","r":[{"t":"weight","kg":8.2}]}
+{"f":"tiene treinta y siete y medio de fiebre","q":"registo","r":[{"t":"temp","c":37.5}]}
+{"f":"midió sesenta y cuatro y medio en el pediatra","q":"registo","r":[{"t":"height","cm":64.5}]}
+{"f":"le di tres con cinco ml de apiretal","q":"registo","r":[{"t":"med","med":"apiretal","dose":"3,5 ml"}]}

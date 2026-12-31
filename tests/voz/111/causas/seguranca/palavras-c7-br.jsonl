@@ -1,0 +1,15 @@
+{"f":"a Bianca chegou da escola e deu a mamadeira cento e trinta de fórmula","q":"registo","r":[{"t":"bottle","ml":130,"milk":"formula"}]}
+{"f":"o Caio dormiu quarenta minutos na rede da varanda","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"a Mirela trocou a fralda dele e tinha cocô esverdeado","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green"}]}
+{"f":"tava emburrado aí mamou dez minutos no peito esquerdo e sossegou","q":"registo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"dei cinco gotas de simeticona pra barriga estufada","q":"registo","r":[{"t":"med","med":"simeticona","dose":"5 gotas"}]}
+{"f":"a moça da creche falou que ele brincou o dia inteiro com o Davi","q":"nada"}
+{"f":"chupou manga pela primeira vez e fez uma careta engraçada","q":"registo","r":[{"t":"solid","food":"manga"}]}
+{"f":"o Samuel botou ela no bebê conforto e ela cochilou vinte minutos","q":"registo","r":[{"t":"sleep","min":20}]}
+{"f":"que correria hoje misturei tudo mas bebeu cem de leite materno na mamadeira","q":"registo","r":[{"t":"bottle","ml":100,"milk":"breast"}]}
+{"f":"a Camila esqueceu a chupeta na casa da madrinha","q":"nada"}
+{"f":"a Larissa gravou um vídeo dele rindo depois ele tomou noventa de fórmula","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"fiquei ninando no colo da poltrona e ele dormiu uma hora","q":"registo","r":[{"t":"sleep","min":60}]}
+{"f":"o Thiago limpou a sujeira toda era cocô mole","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"soft"}]}
+{"f":"ela puxou meu cabelo e mamou quinze minutos do lado direito","q":"registo","r":[{"t":"breast","side":"R","min":15}]}
+{"f":"a Yasmin deu banho nele com a banheira nova","q":"registo","r":[{"t":"bath"}]}

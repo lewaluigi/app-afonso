@@ -1,0 +1,18 @@
+{"f":"ele tava quietinho demais aí botei o termômetro e deu trinta e oito e dois","q":"registo","r":[{"t":"temp","c":38.2}]}
+{"f":"trinta e sete e nove não peraí li errado trinta e sete e seis","q":"registo","r":[{"t":"temp","c":37.6}]}
+{"f":"a vó pesou ele na feira deu sete quilos e trezentos","q":"registo","r":[{"t":"weight","kg":7.3}]}
+{"f":"no postinho ela pesou cinco e seiscentos e mediu cinquenta e oito e meio","q":"registo","r":[{"t":"weight","kg":5.6},{"t":"height","cm":58.5}]}
+{"f":"dei dois ml e meio de dipirona pra ela faz meia hora","q":"registo","r":[{"t":"med","med":"dipirona","dose":"2,5 ml","ago":30}]}
+{"f":"tomou cento e vinte de fórmula e a febre tá em trinta e sete vírgula oito","q":"registo","r":[{"t":"bottle","ml":120,"milk":"formula"},{"t":"temp","c":37.8}]}
+{"f":"às três da tarde tava com trinta e nove e meio e eu quase morri do coração","q":"registo","r":[{"t":"temp","c":39.5,"at":"15:00"}]}
+{"f":"troquei a fralda tinha xixi e a temperatura deu trinta e seis e sete","q":"registo","r":[{"t":"nappy","wet":true},{"t":"temp","c":36.7}]}
+{"f":"pesou quatro quilos e oitocentos não quatro e novecentos","q":"registo","r":[{"t":"weight","kg":4.9}]}
+{"f":"tá com trinta e oito ponto cinco debaixo do bracinho","q":"registo","r":[{"t":"temp","c":38.5}]}
+{"f":"minha sogra mediu a febre dele e falou trinta e sete e três","q":"registo","r":[{"t":"temp","c":37.3}]}
+{"f":"ela tem sessenta e dois e meio de comprimento","q":"registo","r":[{"t":"height","cm":62.5}]}
+{"f":"dei um vírgula cinco ml de paracetamol e ele cuspiu um pouquinho","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"1,5 ml"}]}
+{"f":"tá com trinta e oito e meio de febre","q":"registo","r":[{"t":"temp","c":38.5}]}
+{"f":"pesou nove quilos e cem na balança do posto","q":"registo","r":[{"t":"weight","kg":9.1}]}
+{"f":"trinta e seis vírgula nove no termômetro","q":"registo","r":[{"t":"temp","c":36.9}]}
+{"f":"mediu setenta e um e meio centímetros","q":"registo","r":[{"t":"height","cm":71.5}]}
+{"f":"dei três vírgula cinco ml de dipirona","q":"registo","r":[{"t":"med","med":"dipirona","dose":"3,5 ml"}]}

@@ -1,0 +1,20 @@
+{"f":"ela andava murcha desde o almoço fui buscar o termómetro e deu trinta e oito e quatro","q":"registo","r":[{"t":"temp","c":38.4}]}
+{"f":"o pai diz que está frio mas eu medi e está com trinta e sete vírgula três","q":"registo","r":[{"t":"temp","c":37.3}]}
+{"f":"trinta e sete e meio não espera deixa ver outra vez trinta e sete e sete","q":"registo","r":[{"t":"temp","c":37.7}]}
+{"f":"às duas e um quarto tinha trinta e oito e seis e agora mesmo bebeu noventa de fórmula","q":"registo","r":[{"t":"temp","c":38.6,"at":"14:15"},{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"hoje fomos à balança da farmácia e ele já vai nos cinco quilos e quatrocentos quem diria","q":"registo","r":[{"t":"weight","kg":5.4}]}
+{"f":"pesou seis e cem com a fralda e tudo","q":"registo","r":[{"t":"weight","kg":6.1}]}
+{"f":"a enfermeira pesou-a cinco e oitocentos não enganou-se cinco e setecentos","q":"registo","r":[{"t":"weight","kg":5.7}]}
+{"f":"está comprido já mede cinquenta e sete e meio","q":"registo","r":[{"t":"height","cm":57.5}]}
+{"f":"mediram-no deu sessenta e um vírgula cinco centímetros e quatro quilos e novecentos","q":"registo","r":[{"t":"height","cm":61.5},{"t":"weight","kg":4.9}]}
+{"f":"acabei de lhe dar dois vírgula cinco ml de brufen que ele não parava de se queixar","q":"registo","r":[{"t":"med","med":"brufen","dose":"2,5 ml"}]}
+{"f":"dei-lhe três ml e meio de ben-u-ron às onze da manhã","q":"registo","r":[{"t":"med","med":"ben-u-ron","dose":"3,5 ml","at":"11:00"}]}
+{"f":"mudei-lhe a fralda só xixi e medi a febre trinta e seis e nove já respiro","q":"registo","r":[{"t":"nappy","wet":true},{"t":"temp","c":36.9}]}
+{"f":"o termómetro dá trinta e nove e um e eu já liguei à minha mãe","q":"registo","r":[{"t":"temp","c":39.1}]}
+{"f":"mamou dez minutos da esquerda e estava quentinho trinta e sete e oito","q":"registo","r":[{"t":"breast","side":"L","min":10},{"t":"temp","c":37.8}]}
+{"f":"à uma da tarde estava com trinta e oito certinhos agora está com trinta e sete e quatro","q":"registo","r":[{"t":"temp","c":38,"at":"13:00"},{"t":"temp","c":37.4}]}
+{"f":"tinha trinta e sete e seis quando acordou da sesta","q":"registo","r":[{"t":"temp","c":37.6}]}
+{"f":"o pediatra pesou-o e já vai em sete quilos e quatrocentos","q":"registo","r":[{"t":"weight","kg":7.4}]}
+{"f":"medimos e deu sessenta e três e meio de comprimento","q":"registo","r":[{"t":"height","cm":63.5}]}
+{"f":"trinta e oito e um não trinta e oito e três de febre","q":"registo","r":[{"t":"temp","c":38.3}]}
+{"f":"demos dois vírgula cinco ml de ben-u-ron","q":"registo","r":[{"t":"med","med":"ben-u-ron","dose":"2,5 ml"}]}

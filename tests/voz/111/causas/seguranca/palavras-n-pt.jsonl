@@ -1,0 +1,17 @@
+{"f":"mamou vinte do peito direito","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"oito de um lado e sete do outro","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":8,"rm":7}]}
+{"f":"a tia pôs noventa no congelador","q":"registo","r":[{"t":"stash","ml":90,"where":null}]}
+{"f":"seis minutos na esquerda e depois adormeceu ao colo","q":"registo","r":[{"t":"breast","side":"L","min":6},{"t":"sleep"}]}
+{"f":"tirei cinquenta do peito esquerdo agora mesmo","q":"registo","r":[{"t":"pump","ml":50,"side":"L"}]}
+{"f":"vou pôr setenta no frigorífico toma nota","q":"registo","r":[{"t":"stash","ml":70,"where":null}]}
+{"f":"mamou doze na maminha direita e ficou satisfeito","q":"registo","r":[{"t":"breast","side":"R","min":12}]}
+{"f":"congelei cem no congelador esta manhã não às dez","q":"registo","r":[{"t":"stash","ml":100,"where":null,"at":"10:00"}]}
+{"f":"sete num lado e quatro no outro","q":"registo","r":[{"t":"breast","side":"B","min":11,"lm":7,"rm":4}]}
+{"f":"onze minutos no direito e apagou","q":"registo","r":[{"t":"breast","side":"R","min":11},{"t":"sleep"}]}
+{"f":"guardei dois frascos de setenta no frigorífico","q":"registo","r":[{"t":"stash","ml":70,"where":null}]}
+{"f":"mamou nove da esquerda agora","q":"registo","r":[{"t":"breast","side":"L","min":9}]}
+{"f":"a avó meteu cento e dez no frigorífico","q":"registo","r":[{"t":"stash","ml":110,"where":null}]}
+{"f":"cinco de um lado e onze do outro que fome","q":"registo","r":[{"t":"breast","side":"B","min":16,"lm":5,"rm":11}]}
+{"f":"treze minutos no esquerdo depois adormeceu na poltrona","q":"registo","r":[{"t":"breast","side":"L","min":13},{"t":"sleep"}]}
+{"f":"extraí sessenta do lado direito","q":"registo","r":[{"t":"pump","ml":60,"side":"R"}]}
+{"f":"mamou dezoito na maminha esquerda","q":"registo","r":[{"t":"breast","side":"L","min":18}]}

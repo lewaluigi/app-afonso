@@ -1,0 +1,16 @@
+{"f":"la Paqui se quedó con él y le cambió el pañal que solo tenía pis","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"estaba enfurruñada pero se tomó noventa de fórmula en el biberón","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"durmió cuarenta minutos en brazos del abuelo Ramiro","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"ha cenado puré de calabacín con merluza y ha dejado el plato limpio","q":"registo","r":[{"t":"solid","food":"calabacín"}]}
+{"f":"le encanta el sonajero que le trajo Pilarica","q":"nada"}
+{"f":"mamó diez minutos del izquierdo mientras Sofía coloreaba a nuestro lado","q":"registo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"vaya susto me ha dado el petardo pero él siguió durmiendo tan ancho una hora","q":"registo","r":[{"t":"sleep","min":60}]}
+{"f":"le puse polvos en el culete y el pañal tenía caca","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"el pequeñajo es un tragón se ha zampado ciento veinte de leche materna en biberón","q":"registo","r":[{"t":"bottle","ml":120,"milk":"breast"}]}
+{"f":"la profesora de Martina nos regaló unos patucos","q":"nada"}
+{"f":"se bañó con Hugo y acabaron los dos empapados","q":"registo","r":[{"t":"bath"}]}
+{"f":"le di cinco gotas de simeticona para los gases","q":"registo","r":[{"t":"med","med":"simeticona","dose":"5 gotas"}]}
+{"f":"Begoña trajo croquetas y yo le di el pecho derecho nueve minutos","q":"registo","r":[{"t":"breast","side":"R","min":9}]}
+{"f":"Iker le quitó el calcetín y yo le cambié el pañal con caca","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"mientras fregaba los platos se bebió cien de fórmula con su padre","q":"registo","r":[{"t":"bottle","ml":100,"milk":"formula"}]}
+{"f":"la canguro Noelia lo bañó antes de irse","q":"registo","r":[{"t":"bath"}]}

@@ -1,0 +1,17 @@
+{"f":"mamou vinte do peito esquerdo","q":"registo","r":[{"t":"breast","side":"L","min":20}]}
+{"f":"dez de um lado e cinco do outro","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":10,"rm":5}]}
+{"f":"botei oitenta na geladeira","q":"registo","r":[{"t":"stash","ml":80,"where":null}]}
+{"f":"coloquei cento e vinte no freezer","q":"registo","r":[{"t":"stash","ml":120,"where":null}]}
+{"f":"tirei sessenta do peito direito","q":"registo","r":[{"t":"pump","ml":60,"side":"R"}]}
+{"f":"nove minutos na direita e capotou","q":"registo","r":[{"t":"breast","side":"R","min":9},{"t":"sleep"}]}
+{"f":"mamou catorze no peito direito tava com fome","q":"registo","r":[{"t":"breast","side":"R","min":14}]}
+{"f":"guardou noventa na geladeira minha mãe","q":"registo","r":[{"t":"stash","ml":90,"where":null}]}
+{"f":"quinze minutos no esquerdo e dormiu","q":"registo","r":[{"t":"breast","side":"L","min":15},{"t":"sleep"}]}
+{"f":"sete de um lado e sete do outro","q":"registo","r":[{"t":"breast","side":"B","min":14,"lm":7,"rm":7}]}
+{"f":"congelei dois saquinhos de cem no freezer","q":"registo","r":[{"t":"stash","ml":100,"where":null}]}
+{"f":"mamou oito na esquerda","q":"registo","r":[{"t":"breast","side":"L","min":8}]}
+{"f":"mamou onze do lado direito","q":"registo","r":[{"t":"breast","side":"R","min":11}]}
+{"f":"pus cinquenta no congelador antes de sair","q":"registo","r":[{"t":"stash","ml":50,"where":null}]}
+{"f":"doze de um lado e três do outro","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":12,"rm":3}]}
+{"f":"dezesseis minutos no direito e apagou no meu braço","q":"registo","r":[{"t":"breast","side":"R","min":16},{"t":"sleep"}]}
+{"f":"tomou três onças de fórmula","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}

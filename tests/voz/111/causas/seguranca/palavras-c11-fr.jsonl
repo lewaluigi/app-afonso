@@ -1,0 +1,18 @@
+{"f":"elle était toute molle depuis ce midi alors j'ai pris le thermomètre et trente-huit et demi","q":"perigo"}
+{"f":"trente-sept huit non attends je relis trente-sept six","q":"registo","r":[{"t":"temp","c":37.6}]}
+{"f":"ma belle-mère s'affole pour rien il a trente-sept virgule trois","q":"registo","r":[{"t":"temp","c":37.3}]}
+{"f":"à la pmi il a pesé cinq kilos quatre cents et il mesure cinquante-huit et demi","q":"registo","r":[{"t":"weight","kg":5.4},{"t":"height","cm":58.5}]}
+{"f":"elle fait six kilos deux maintenant c'est une belle petite","q":"registo","r":[{"t":"weight","kg":6.2}]}
+{"f":"il pèse quatre kilos huit non pardon quatre kilos neuf","q":"registo","r":[{"t":"weight","kg":4.9}]}
+{"f":"je lui ai donné deux ml et demi de doliprane il y a dix minutes à cause des dents","q":"registo","r":[{"t":"med","med":"doliprane","dose":"2,5 ml","ago":10}]}
+{"f":"à treize heures trente elle avait trente-neuf deux et là elle est à trente-huit quatre","q":"registo","r":[{"t":"temp","c":39.2,"at":"13:30"},{"t":"temp","c":38.4}]}
+{"f":"il a pris cent dix de lait en poudre mais il a trente-huit trois","q":"registo","r":[{"t":"bottle","ml":110,"milk":"formula"},{"t":"temp","c":38.3}]}
+{"f":"couche avec du pipi et trente-six sept au thermomètre donc tout va bien","q":"registo","r":[{"t":"nappy","wet":true},{"t":"temp","c":36.7}]}
+{"f":"elle mesure soixante et un virgule cinq centimètres","q":"registo","r":[{"t":"height","cm":61.5}]}
+{"f":"un virgule cinq ml d'advil et il a tout avalé","q":"registo","r":[{"t":"med","med":"advil","dose":"1,5 ml"}]}
+{"f":"mon mari dit que c'est moi qui ai froid mais elle est à trente-neuf un","q":"registo","r":[{"t":"temp","c":39.1}]}
+{"f":"il a trente-huit six de fièvre","q":"registo","r":[{"t":"temp","c":38.6}]}
+{"f":"elle pèse sept kilos trois cents","q":"registo","r":[{"t":"weight","kg":7.3}]}
+{"f":"trente-sept et demi au thermomètre","q":"registo","r":[{"t":"temp","c":37.5}]}
+{"f":"elle mesure soixante-cinq centimètres et demi","q":"registo","r":[{"t":"height","cm":65.5}]}
+{"f":"j'ai donné deux virgule cinq ml de doliprane","q":"registo","r":[{"t":"med","med":"doliprane","dose":"2,5 ml"}]}

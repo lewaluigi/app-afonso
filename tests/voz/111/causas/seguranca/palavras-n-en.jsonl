@@ -1,0 +1,17 @@
+{"f":"fed twenty on the left","q":"registo","r":[{"t":"breast","side":"L","min":20}]}
+{"f":"eight on one side and seven on the other","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":8,"rm":7}]}
+{"f":"popped ninety in the freezer","q":"registo","r":[{"t":"stash","ml":90,"where":null}]}
+{"f":"six minutes on the left and then he nodded off","q":"registo","r":[{"t":"breast","side":"L","min":6},{"t":"sleep"}]}
+{"f":"pumped fifty from the left just now","q":"registo","r":[{"t":"pump","ml":50,"side":"L"}]}
+{"f":"stuck a hundred and ten in the fridge","q":"registo","r":[{"t":"stash","ml":110,"where":null}]}
+{"f":"nursed twelve on the right","q":"registo","r":[{"t":"breast","side":"R","min":12}]}
+{"f":"he had four ounces of formula","q":"registo","r":[{"t":"bottle","ml":120,"milk":"formula"}]}
+{"f":"i've put two bags of sixty in the freezer","q":"registo","r":[{"t":"stash","ml":60,"where":null}]}
+{"f":"eleven minutes on the right and she was out","q":"registo","r":[{"t":"breast","side":"R","min":11},{"t":"sleep"}]}
+{"f":"three oz bottle an hour ago","q":"registo","r":[{"t":"bottle","ml":90,"ago":60}]}
+{"f":"expressed seventy from the right","q":"registo","r":[{"t":"pump","ml":70,"side":"R"}]}
+{"f":"i stored a hundred in the freezer","q":"registo","r":[{"t":"stash","ml":100,"where":null}]}
+{"f":"four on one side then thirteen on the other","q":"registo","r":[{"t":"breast","side":"B","min":17,"lm":4,"rm":13}]}
+{"f":"she drank six ounces of formula at noon","q":"registo","r":[{"t":"bottle","ml":180,"milk":"formula","at":"12:00"}]}
+{"f":"fourteen minutes on the right and he dozed off","q":"registo","r":[{"t":"breast","side":"R","min":14},{"t":"sleep"}]}
+{"f":"got sixty from the left when i pumped","q":"registo","r":[{"t":"pump","ml":60,"side":"L"}]}

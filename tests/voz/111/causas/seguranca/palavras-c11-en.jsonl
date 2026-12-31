@@ -1,0 +1,18 @@
+{"f":"she's been clingy since lunch so i stuck the thermometer in her ear and it's thirty eight and a half","q":"registo","r":[{"t":"temp","c":38.5}]}
+{"f":"thirty seven and a half no wait let me look again thirty seven point nine","q":"registo","r":[{"t":"temp","c":37.9}]}
+{"f":"health visitor came round and he's five point two kilos now the little chunk","q":"registo","r":[{"t":"weight","kg":5.2}]}
+{"f":"he weighs four and a half kilos and he's fifty six and a half centimetres long","q":"registo","r":[{"t":"weight","kg":4.5},{"t":"height","cm":56.5}]}
+{"f":"i gave him two and a half ml of calpol about ten minutes ago because of his gums","q":"registo","r":[{"t":"med","med":"calpol","dose":"2.5 ml","ago":10}]}
+{"f":"she was thirty nine two at half past one and now thirty eight four","q":"registo","r":[{"t":"temp","c":39.2,"at":"13:30"},{"t":"temp","c":38.4}]}
+{"f":"temp's thirty six eight so that's normal and he's just had a wet nappy","q":"registo","r":[{"t":"temp","c":36.8},{"t":"nappy","wet":true}]}
+{"f":"she measured sixty one point five centimetres at the clinic","q":"registo","r":[{"t":"height","cm":61.5}]}
+{"f":"one point five ml of nurofen went down no bother","q":"registo","r":[{"t":"med","med":"nurofen","dose":"1.5 ml"}]}
+{"f":"weighed her on the kitchen scales five point eight no five point nine kilos","q":"registo","r":[{"t":"weight","kg":5.9}]}
+{"f":"he feels like a radiator thirty eight point seven under the arm","q":"registo","r":[{"t":"temp","c":38.7}]}
+{"f":"drank a hundred and ten of formula even though he's running thirty eight three","q":"registo","r":[{"t":"bottle","ml":110,"milk":"formula"},{"t":"temp","c":38.3}]}
+{"f":"my mum took his temperature at two o'clock and it was thirty seven and a half","q":"registo","r":[{"t":"temp","c":37.5,"at":"14:00"}]}
+{"f":"his temp was thirty eight point four","q":"registo","r":[{"t":"temp","c":38.4}]}
+{"f":"she weighs seven point two kilos now","q":"registo","r":[{"t":"weight","kg":7.2}]}
+{"f":"thirty seven and a half on the ear thermometer","q":"registo","r":[{"t":"temp","c":37.5}]}
+{"f":"he measured sixty six point five centimetres","q":"registo","r":[{"t":"height","cm":66.5}]}
+{"f":"gave him two and a half ml of calpol","q":"registo","r":[{"t":"med","med":"calpol","dose":"2.5 ml"}]}
