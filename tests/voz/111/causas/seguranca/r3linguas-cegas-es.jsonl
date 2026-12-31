@@ -1,0 +1,15 @@
+{"f":"mi suegra le ha dado el biberón y dice que se ha dejado un culín así que habrán sido ochenta o así","q":"registo","r":[{"t":"bottle","ml":80}]}
+{"f":"ha estado un cuarto de hora con la teta izquierda y la derecha ni la ha mirado","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"ya se nos ha quedado dormidita en el sofá","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"el pañal de las dos y media solo pis y el de ahora viene cargadito de caca marrón","q":"registo","r":[{"t":"nappy","wet":true,"at":"14:30"},{"t":"nappy","dirty":true,"color":"brown"}]}
+{"f":"apiretal uno coma ocho a las tres menos cuarto que estaba con décimas","q":"registo","r":[{"t":"med","med":"apiretal","dose":"1.8 ml","at":"14:45"}]}
+{"f":"en la revisión de hoy ha pesado seis kilos doscientos y mide sesenta y uno","q":"registo","r":[{"t":"weight","kg":6.2},{"t":"height","cm":61}]}
+{"f":"se echó un sueñito de cuarenta minutos en brazos de mi hermana","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"diez minutitos de un pecho y ocho del otro empezando por el derecho","q":"registo","r":[{"t":"breast","side":"B","rm":10,"lm":8,"min":18}]}
+{"f":"me saqué ciento diez antes de irme a trabajar a las siete de la mañana","q":"registo","r":[{"t":"pump","ml":110,"at":"07:00"}]}
+{"f":"se comió medio aguacate y unas tiritas de pollo a la una y cuarto","q":"registo","idade":30,"r":[{"t":"solid","food":"aguacate y pollo","at":"13:15"}]}
+{"f":"le puse el termómetro hace media hora y marcaba treinta y siete con nueve","q":"registo","r":[{"t":"temp","c":37.9,"ago":30}]}
+{"f":"se tomó noventa de los ciento veinte y se quedó dormido con la mamila en la boca","q":"registo","r":[{"t":"bottle","ml":90},{"t":"sleep"}]}
+{"f":"durmió de nueve y media a once y cuarto en su cuna qué milagro","q":"registo","r":[{"t":"sleep","from":"09:30","to":"11:15"}]}
+{"f":"cinco gotas de reuteri y luego el pecho izquierdo doce minutos","q":"registo","r":[{"t":"med","med":"reuteri","dose":"5 gotas"},{"t":"breast","side":"L","min":12}]}
+{"f":"otro pañal y otra vez verde y aguadísima la caca","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"runny"}]}

@@ -579,11 +579,13 @@ function piThings(text, recs) {
   if (!recs.some(r => r.k === 'growth')) return; const T = [lgNorm(text), lgNorm(typeof vozFixAll === 'function' ? vozFixAll(text, LANG) : text).replace(/(\d)p(\d)/g, '$1.$2').replace(/ z_/g, ' ').replace(/^z_/, '')];
   for (const t of T) for (const m of t.matchAll(PI_HOUSE)) { const v = +m[1].replace(',', '.'), i = recs.findIndex(r => r.k === 'growth' && [r.cm, r.kg, r.hc].some(x => x != null && Math.abs(x - v) < .01)); if (i >= 0 && t.split(m[1]).length === 2) recs.splice(i, 1); }
 }
+const PI_WITHB = /(?<!\p{L})(?:with (?:his|her|the|their)(?: \p{L}+)? (?:bottle|feed)|con (?:el|la|su)(?: \p{L}+)? ?(?:biber\p{L}+|bibe|bibi|toma)|avec (?:le|la|son|sa) (?:biberon|bib|t[ée]t[ée]e))(?!\p{L})/iu;
 const PI_SUPPO = /(?<!\p{L})(?:(une?|deux|1|2) )?(?:(demi)[- ])?suppos?(?:itoires?)?(?!\p{L})/iu;
 function piMedFix(text, recs, now, ctx) {
   piThings(text, recs);
   if (!(ctx && (ctx._mend || ctx.talk || ctx._alt || ctx._noPi))) text = piMend(text);
   const h = piMedFix1(text, recs, now, ctx), full = /(?<!\p{L})(?:soro fisiol[oó]gico|suero fisiol[oó]gico|s[ée]rum physiologique)(?!\p{L})/iu.exec(String(text)); if (full) for (const r of recs) if (r.k === 'med' && /^(?:soro|suero|serum)$/.test(lgNorm(r.name || ''))) r.name = full[0].toLowerCase().replace(/^./, x => x.toUpperCase());
+  { const M = recs.filter(r => r.k === 'med' && !r._unk), F = recs.filter(r => r.k === 'feed' && r.m !== 'solid'); if (piLc() !== 'pt' && M.length === 1 && F.length === 1 && !M[0]._t && !M[0]._hq && F[0]._t && PI_WITHB.test(String(text))) { M[0].ts = F[0].ts; M[0]._t = F[0]._t; if (F[0]._hq) M[0]._hq = { ...F[0]._hq }; } } /* "four drops with her bottle at two": given at that hour too */
   { const sp = PI_SUPPO.exec(String(text)), M = recs.filter(r => r.k === 'med' && !r._unk); if (sp && M.length === 1 && !M[0].dose && !/\d ?(?:mg|ml)/i.test(vozFix(String(text), LANG))) { M[0].dose = (sp[2] ? '0,5' : { deux: 2, 2: 2 }[(sp[1] || '').toLowerCase()] || 1) + ' suppo'; if (/^(?:demi )?suppo(?:sitoire)?s? (?:de |d )?(?=\p{L}{4})/iu.test(M[0].name || '')) M[0].name = M[0].name.replace(/^(?:demi )?suppo(?:sitoire)?s? (?:de |d )?/i, '').replace(/^./, x => x.toUpperCase()); } } /* "un demi suppo de perdolan": how many is the dose, and it is not in the name */
   piNoName(text, recs); piHourDoubt(text, recs, now); return h;
 }

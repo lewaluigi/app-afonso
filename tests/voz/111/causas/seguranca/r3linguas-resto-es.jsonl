@@ -1,0 +1,8 @@
+{"f":"veinte minutos la derecha y la izquierda no la ha querido","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"ya se me ha quedado dormidito por fin","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"el pañal de la una era de pis y el de ahora lleva caca amarilla","q":"registo","r":[{"t":"nappy","wet":true,"at":"13:00"},{"t":"nappy","dirty":true,"color":"yellow"}]}
+{"f":"se ha dormido encima de su abuela media horita","q":"registo","r":[{"t":"sleep","min":30}]}
+{"f":"durmió desde las diez hasta como las doce menos diez en la cuna","q":"registo","r":[{"t":"sleep","from":"10:00","to":"11:50"}]}
+{"f":"cuatro gotas de reuteri con el biberón de las dos que fueron cien mililitros","q":"registo","r":[{"t":"med","med":"reuteri","dose":"4 gotas","at":"14:00"},{"t":"bottle","ml":100,"at":"14:00"}]}
+{"f":"dalsy dos coma cinco a las cuatro en punto","q":"registo","r":[{"t":"med","med":"dalsy","dose":"2.5 ml","at":"16:00"}]}
+{"f":"nueve minutos de un lado y seis del otro ha empezado por la izquierda","q":"registo","r":[{"t":"breast","side":"B","lm":9,"rm":6,"min":15}]}
