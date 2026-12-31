@@ -1,0 +1,12 @@
+{"f":"a minha mulher deixou um saquinho de oitenta para congelar e já está no congelador","q":"registo","r":[{"t":"stash","ml":80,"where":"freezer"}]}
+{"f":"arrumei no frigorífico noventa ml do leite dela","q":"registo","r":[{"t":"stash","ml":90,"where":"fridge"}]}
+{"f":"está um frasquinho com sessenta no congelador que ela tirou ontem","q":"registo","r":[{"t":"stash","ml":60,"where":"freezer"}]}
+{"f":"a mãe tirou leite com a bomba e deu setenta e cinco","q":"registo","r":[{"t":"pump","ml":75}]}
+{"f":"a mãe tirou cento e dez mililitros do peito direito com a bomba","q":"registo","r":[{"t":"pump","ml":110,"side":"R"}]}
+{"f":"tirou leite do lado esquerdo sessenta ml e pus no frigorífico","q":"registo","r":[{"t":"pump","ml":60,"side":"L"},{"t":"stash","ml":60,"where":"fridge"}],"ou":[[{"t":"pump","ml":60,"side":"L"}]]}
+{"f":"pus no congelador mais um saco de cem ml","q":"registo","r":[{"t":"stash","ml":100,"where":"freezer"}]}
+{"f":"ela esteve na bomba e saíram noventa ml dos dois","q":"registo","r":[{"t":"pump","ml":90,"side":"B"}]}
+{"f":"bebeu sessentinha do biberão e virou a cara","q":"registo","r":[{"t":"bottle","ml":60}]}
+{"f":"papou oitentinha ml de leite","q":"registo","r":[{"t":"bottle","ml":80}]}
+{"f":"acabou o biberão era leite da mãe que estava no frigorífico noventa ml","q":"registo","r":[{"t":"bottle","ml":90,"milk":"breast"}]}
+{"f":"bebeu o leitinho em pó às duas da tarde cento e trinta","q":"registo","r":[{"t":"bottle","ml":130,"milk":"formula","at":"14:00"}]}

@@ -1,0 +1,12 @@
+{"f":"dei quatro gotas de dipirona não pera li errado foram seis gotas","q":"registo","r":[{"t":"med","med":"dipirona","dose":"6 gotas"}]}
+{"f":"deu trinta e oito e meio aí medi de novo com ele quietinho e deu trinta e sete e nove","q":"registo","r":[{"t":"temp","c":37.9}]}
+{"f":"o termômetro marcou trinta e nove eu não acreditei medi outra vez e era trinta e oito e um","q":"registo","r":[{"t":"temp","c":38.1}]}
+{"f":"a primeira deu 37,8 e a segunda deu 37,3 vale a segunda","q":"registo","r":[{"t":"temp","c":37.3}]}
+{"f":"cento e cinquenta não pera deixa eu olhar direito na mamadeira é cento e trinta de fórmula","q":"registo","r":[{"t":"bottle","ml":130,"milk":"formula"}]}
+{"f":"tomou noventa não minto foi cem ml que eu completei depois","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"cochilou das três às três e meia não pera até três e quarenta","q":"registo","r":[{"t":"sleep","from":"15:00","to":"15:40"}]}
+{"f":"soneca de vinte minutos não vinte não foi quase meia hora vinte e oito minutos","q":"registo","r":[{"t":"sleep","min":28}]}
+{"f":"dormiu do meio dia até uma hora quer dizer até uma e vinte da tarde","q":"registo","r":[{"t":"sleep","from":"12:00","to":"13:20"}]}
+{"f":"dei dois ml de paracetamol opa não dois e meio que ela já engordou","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"2,5 ml"}]}
+{"f":"mamou na direita quinze minutos não gente foi na esquerda tô doidinha","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"pesou seis quilos e cem não perdão seis e duzentos","q":"registo","r":[{"t":"weight","kg":6.2}]}

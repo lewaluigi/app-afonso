@@ -1,0 +1,10 @@
+{"f":"duas e quarenta ela tomou noventa ml","q":"registo","r":[{"t":"bottle","ml":90,"at":"2:40","h12":true}]}
+{"f":"uma e meia da tarde fez cocô","q":"registo","r":[{"t":"nappy","dirty":true,"at":"13:30"}]}
+{"f":"meio-dia ele tava com trinta e sete e meio","q":"registo","r":[{"t":"temp","c":37.5,"at":"12:00"}]}
+{"f":"ontem nove da noite dei dipirona oito gotas","q":"registo","r":[{"t":"med","med":"dipirona","dose":"8 gotas","at":"21:00","yday":true}]}
+{"f":"essa madrugada às quatro e vinte mamou no direito","q":"registo","r":[{"t":"breast","side":"R","at":"4:20"}]}
+{"f":"acordou seis e quinze da manhã","q":"registo","r":[{"t":"woke","at":"6:15"}]}
+{"f":"dormiu de uma até duas e meia da tarde","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"três horas da tarde banho","q":"registo","r":[{"t":"bath","at":"15:00"}]}
+{"f":"ela dormiu de meia noite até cinco da manhã direto","q":"registo","r":[{"t":"sleep","from":"0:00","to":"5:00"}]}
+{"f":"onze da manhã troquei a fralda só xixi","q":"registo","r":[{"t":"nappy","wet":true,"at":"11:00"}]}

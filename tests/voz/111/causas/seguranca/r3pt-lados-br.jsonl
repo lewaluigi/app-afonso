@@ -1,0 +1,10 @@
+{"f":"mamou meia hora nos dois","q":"registo","r":[{"t":"breast","side":"B","min":30}]}
+{"f":"ele mamou nos dois agora","q":"registo","r":[{"t":"breast","side":"B"}]}
+{"f":"dei os dois peitos quinze minutos no total","q":"registo","r":[{"t":"breast","side":"B","min":15}]}
+{"f":"ela pegou os dois às três da tarde vinte minutos ao todo","q":"registo","r":[{"t":"breast","side":"B","min":20,"at":"15:00"}]}
+{"f":"mamou cinco minutos no direito e dez no outro","q":"registo","r":[{"t":"breast","side":"B","min":15,"rm":5,"lm":10}]}
+{"f":"dei o esquerdo pra ele às cinco da manhã uns dez minutinhos eu caindo de sono","q":"registo","r":[{"t":"breast","side":"L","min":10,"at":"5:00"}]}
+{"f":"mamou só o direito doze minutos o esquerdo ela não quis nem saber","q":"registo","r":[{"t":"breast","side":"R","min":12}]}
+{"f":"ele ficou no peito direito uns vinte minutos acho que cochilou no meio","q":"registo","r":[{"t":"breast","side":"R","min":20}],"ou":[[{"t":"breast","side":"R","min":20},{"t":"sleep"}]]}
+{"f":"tava mamando no esquerdo desde duas da tarde até duas e vinte","q":"registo","r":[{"t":"breast","side":"L","from":"14:00","to":"14:20"}]}
+{"f":"mamou nos dois lados trinta e cinco minutos somando tudo","q":"registo","r":[{"t":"breast","side":"B","min":35}]}

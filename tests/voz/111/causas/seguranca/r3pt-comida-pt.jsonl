@@ -1,0 +1,10 @@
+{"f":"almoçou um caldinho de legumes às onze e meia da manhã","q":"registo","r":[{"t":"solid","food":"caldo de legumes","at":"11:30"}],"idade":30,"ou":[[{"t":"solid","food":"caldinho de legumes","at":"11:30"}]]}
+{"f":"papou a papinha toda de arroz sem uma careta","q":"registo","r":[{"t":"solid","food":"papa de arroz"}],"idade":26,"ou":[[{"t":"solid","food":"papinha de arroz"}]]}
+{"f":"comeu uma sopinha de curgete e metade ficou no babete","q":"registo","r":[{"t":"solid","food":"sopa de curgete"}],"idade":28,"ou":[[{"t":"solid","food":"sopinha de curgete"}]]}
+{"f":"há meia hora comeu um purezinho de maçã","q":"registo","r":[{"t":"solid","food":"puré de maçã","ago":30}],"idade":28}
+{"f":"lanchou um iogurtezinho natural às quatro da tarde","q":"registo","r":[{"t":"solid","food":"iogurte natural","at":"16:00"}],"idade":40}
+{"f":"provou abacate pela primeira vez e engoliu duas colheradas","q":"registo","r":[{"t":"solid","food":"abacate"}],"idade":26}
+{"f":"o arrozinho de peixe foi-se num instante à uma da tarde","q":"registo","r":[{"t":"solid","food":"arroz de peixe","at":"13:00"}],"idade":44}
+{"f":"comeu a sopinha de feijão verde ontem às sete e meia da noite","q":"registo","r":[{"t":"solid","food":"sopa de feijão verde","at":"19:30","yday":true}],"idade":36,"ou":[[{"t":"solid","food":"sopinha de feijão verde","at":"19:30","yday":true}]]}
+{"f":"à uma e meia da tarde comeu peixinho com batata","q":"registo","r":[{"t":"solid","food":"peixe com batata","at":"13:30"}],"idade":40}
+{"f":"dei-lhe uma papinha de fruta bebeu também oitenta ml","q":"registo","r":[{"t":"solid","food":"papa de fruta"},{"t":"bottle","ml":80}],"idade":30,"ou":[[{"t":"solid","food":"papinha de fruta"},{"t":"bottle","ml":80}]]}

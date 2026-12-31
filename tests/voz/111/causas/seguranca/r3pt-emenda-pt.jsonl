@@ -1,0 +1,14 @@
+{"f":"dei-lhe três ml de ben-u-ron espera que eu já não sei ler isto foram dois e meio","q":"registo","r":[{"t":"med","med":"ben-u-ron","dose":"2,5 ml"}]}
+{"f":"foram cinco gotas de vitamina d não espera deixa-me pôr os óculos foram quatro","q":"registo","r":[{"t":"med","med":"vitamina d","dose":"4 gotas"}]}
+{"f":"marcava trinta e oito e quatro mas o termómetro estava mal posto medi outra vez e deu trinta e sete e seis","q":"registo","r":[{"t":"temp","c":37.6}]}
+{"f":"na primeira medição deu trinta e nove assustei-me voltei a medir e afinal eram trinta e oito e dois","q":"registo","r":[{"t":"temp","c":38.2}]}
+{"f":"tinha 38,6 tornei a medir debaixo do braço e já só tinha 37,9","q":"registo","r":[{"t":"temp","c":37.9}],"ou":[[{"t":"temp","c":38.6},{"t":"temp","c":37.9}]]}
+{"f":"medi duas vezes a primeira deu trinta e sete e oito e a segunda trinta e sete e dois fica a segunda","q":"registo","r":[{"t":"temp","c":37.2}]}
+{"f":"oitenta não noventa espera deixa cá ver o biberão contra a luz são oitenta de leite adaptado","q":"registo","r":[{"t":"bottle","ml":80,"milk":"formula"}]}
+{"f":"dormiu quase duas horas uma hora e cinquenta para ser certinha","q":"registo","r":[{"t":"sleep","min":110}]}
+{"f":"fez uma sesta de meia hora não meia hora não foi foram quarenta e cinco minutos","q":"registo","r":[{"t":"sleep","min":45}]}
+{"f":"mamou das nove às nove e meia não minto até às nove e quarenta","q":"registo","r":[{"t":"breast","from":"9:00","to":"9:40","h12":true}]}
+{"f":"dormiu das duas da tarde até às três espera até às três e um quarto","q":"registo","r":[{"t":"sleep","from":"14:00","to":"15:15"}]}
+{"f":"bebeu setenta não foram setenta foram noventa ml eu é que li mal","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"peso cinco e duzentos não cinco e trezentos que ele estava a mexer-se","q":"registo","r":[{"t":"weight","kg":5.3}]}
+{"f":"mamou dez minutos na esquerda ai não foi na direita ando com a cabeça à roda","q":"registo","r":[{"t":"breast","side":"R","min":10}]}
