@@ -234,6 +234,7 @@ function piRead(text, now, ctx) {
   let v; try { v = vozFix(String(text), typeof LANG === 'string' ? LANG : 'pt'); } finally { try { VF_ASK = G[0]; } catch (e) { } try { VF_BOTTLE = G[1]; if (g2[0] && VF_BOTTLE.length !== g2[0].length) { const mg = VF_BOTTLE.mg; VF_BOTTLE.splice(0, VF_BOTTLE.length, ...g2[0]); VF_BOTTLE.mg = mg; } } catch (e) { } try { VF_GUESS = G[2]; if (g2[1]) VF_GUESS.splice(0, VF_GUESS.length, ...g2[1]); } catch (e) { } }
   let s = ' ' + lgNorm(v).replace(/[-«»"()]/g, ' ').replace(/[.,;!?…]+(?=\s|$)/g, ' | ').replace(/:(?!\d)/g, ' | ').replace(/\s+/g, ' ').trim() + ' ';
   s = s.replace(/ (?:minutos|minutes) (\d+) (?:e|y|et|and) (\d+) /, ' minutos $1 e $2 ');
+  s = s.replace(/ ([a-z]{4,}?)(?:h?umm+|uhm+|hmm+|ehm+|euh|ahn)(?= )/g, ' $1'); /* "poopedhmm": the hesitation glued to the word */
   s = piTidy(s, lc);
   const raw = ' ' + lgNorm(String(text)).replace(/[^a-z0-9]+/g, ' ') + ' '; if (/ z_/.test(s) && piHas(R.stash, s.replace(/ z_/g, ' '))) s = s.replace(/ z_/g, ' '); // (the words set aside are what says where the milk went)
   if (piHas(R.other, s) || /zz/.test(s.replace(/(?<![a-z])(?:gu|bu|fu|mu|di|dri|pu|sno|pi|ni|fi|do|wo|ja|snu)zz(?:l|y|i|e|a|$| )[a-z]*/g, ' '))) return null; /* ("guzzled" is only a word) */
