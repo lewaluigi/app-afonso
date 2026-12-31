@@ -1,0 +1,12 @@
+{"f":"a Carminho ficou com ela enquanto fui às compras e mudou-lhe a fralda só tinha xixi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"estava agarrado à minha blusa a palrar e bebeu noventa de fórmula sem protestar","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"o Tomé tomou cento e dez de leite materno no biberão que eu tinha tirado de madrugada","q":"registo","r":[{"t":"bottle","ml":110,"milk":"breast"}]}
+{"f":"dormiu quarenta minutos deitado em cima do avô Bernardo","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"comeu papa de aveia com pêra ralada que a Benedita fez","q":"registo","r":[{"t":"solid","food":"papa"}]}
+{"f":"adora o carrossel da avó ficou parado a olhar para aquilo","q":"nada"}
+{"f":"o Mateus já tinha acabado de arrotar quando mamou mais cinco minutos da direita","q":"registo","r":[{"t":"breast","side":"R","min":5}]}
+{"f":"a vizinha Célia trouxe um casaco amarelado para ele usar no batizado","q":"nada"}
+{"f":"calou-se logo que lhe peguei e mamou da esquerda vinte minutos","q":"registo","r":[{"t":"breast","side":"L","min":20}]}
+{"f":"dei-lhe simeticone quatro gotas porque andava aflito com gases","q":"registo","r":[{"t":"med","med":"simeticone","dose":"4 gotas"}]}
+{"f":"tomou banho com a Marta a segurar e a Matilde a cantar","q":"registo","r":[{"t":"bath"}]}
+{"f":"comeu puré de courgette e pastinaca metade foi para o chão","q":"registo","r":[{"t":"solid","food":"courgette"}]}

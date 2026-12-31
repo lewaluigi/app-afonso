@@ -1,0 +1,9 @@
+{"f":"Manon l'a gardé et lui a changé la couche y avait que du pipi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"il était tout grognon mais il a bu nonante de lait en poudre d'une traite","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"dormi quarante minutes contre l'épaule de Papi Marcel","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"il adore le hochet que Capucine lui a offert","q":"nada"}
+{"f":"tété dix minutes au sein gauche pendant que Tino dessinait à côté","q":"registo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"la voisine Odette tricote un bonnet pour l'hiver","q":"nada"}
+{"f":"avec Sacha on a changé la couche il y avait du caca bien mou","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"soft"}]}
+{"f":"il a siroté cent vingt de lait maternel au biberon chez sa marraine","q":"registo","r":[{"t":"bottle","ml":120,"milk":"breast"}]}
+{"f":"petite sieste de vingt minutes dans l'écharpe chez Lison","q":"registo","r":[{"t":"sleep","min":20}]}
