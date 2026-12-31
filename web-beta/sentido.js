@@ -660,9 +660,10 @@ function snPleaT(text, on) {
 function snRead(text, run) {
   text = String(text || '').trim(); if (!text || text.length > 400 || typeof vaLc !== 'function' || !SN_T[vaLc()]) return null; const alarm = () => { try { return nluParse(text, null, { vocab: {} }).intent === 'alarm'; } catch (e) { return false; } };
   { const N = snNoteRead(text); if (N) return N; } /* "escreve uma nota a dizer que...": what follows is the text of the note, whatever it says */
-  if (!alarm()) { const P = snPlea(text, run); if (P) return P.k === 'help' ? { k: 'ask', ask: P.say } : P.k === 'timer' ? { k: 'timer', text: P.say, T: P } : P.k === 'order' ? { k: 'order', a: P.a, text: P.say } : P; } /* the requests in other words */
+  const own = () => { try { const L = vaParse(text); return L.length && !L.some(c => c.weak) ? L : null; } catch (e) { return null; } };
+  if (!alarm()) { const P = snPlea(text, run); if (P && !(P.k === 'order' && own())) return P.k === 'help' ? { k: 'ask', ask: P.say } : P.k === 'timer' ? { k: 'timer', text: P.say, T: P } : P.k === 'order' ? { k: 'order', a: P.a, text: P.say } : P; } /* the requests in other words */
   if (snRemOff(text)) return null; /* (seen in vaText, for the bar, a long talk and the assistant) */
-  const own = () => { try { const L = vaParse(text); return L.length && !L.some(c => c.weak) ? L : null; } catch (e) { return null; } }; let old = null; try { old = remSaid(text); } catch (e) { }
+  let old = null; try { old = remSaid(text); } catch (e) { }
   { const q = snOrder2(text); if (q && q.a === 'askq' && !/\d/.test(snFx(text)) && !snHas('amanha|tomorrow|manana|demain|tonight|logo|todos os dias|meio dia|noon|midi', snFlat(text))) return { k: 'order', a: q.a, text: q.say }; }
   const R = snRemind(text); if (R && !(old && old.d.name && !R.d.free && (old.rest || '') !== '' === (R.rest !== '') && (old.d.dt || old.d.ev || old.d.hs)) && (R.d.free || !alarm())) return R; /* ("call the nursery" is not a call for help: what is a danger was already seen in lgTox) */ if (old) return null;
   if (own()) return null; const O = snOrder(text) || snOrder2(text); if (O && O.k === 'help') return { k: 'ask', ask: O.say }; if (O) return { k: 'order', a: O.a, text: O.say };

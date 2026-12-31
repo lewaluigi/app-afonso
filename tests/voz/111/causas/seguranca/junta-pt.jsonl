@@ -5,3 +5,4 @@
 {"f":"a mesa nova mede 80 cm e a cama mede 90 cm","q":"nada"}
 {"f":"a cama tem 90 cm e ele já mede 71 cm","q":"registo","r":[{"t":"height","cm":71}]}
 {"f":"podes ver se alguém já lhe deu o ferro para não darmos duas vezes","q":"pergunta"}
+{"f":"bebeu setenta, não, enganei-me, oitenta hum ml de leite e ficou satisfeito","q":"registo","r":[{"t":"bottle","ml":80}]}

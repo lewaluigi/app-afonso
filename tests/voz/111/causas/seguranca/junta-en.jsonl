@@ -3,3 +3,5 @@
 {"f": "gave him calpol at ten this morning and we've got the doctor again tomorrow", "q": "registo", "r": [{"t": "med", "med": "calpol", "at": "10:00"}]}
 {"f": "he had some porridge at 8 o'clock o'clock this morning", "q": "registo", "r": [{"t": "solid", "food": "porridge", "at": "08:00"}]}
 {"f":"the cot is 120 cm and she measures 68 cm","q":"registo","r":[{"t":"height","cm":68}]}
+{"f":"health visitor popped him on the scales and he's nine pounds six ounces now, proper little lump","q":"registo","r":[{"t":"weight","kg":4.25}]}
+{"f":"he had fifty, no hang on, ninety erm ml of formula and then a cuddle","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}

@@ -4,3 +4,5 @@
 {"f": "pesa seis con doscientos no seis con trescientos", "q": "registo", "r": [{"t": "weight", "kg": 6.3}]}
 {"f":"la cuna mide 120 cm y la niña mide 66 cm","q":"registo","r":[{"t":"height","cm":66}]}
 {"f":"me puedes decir si ya le ha dado alguien el hierro, no quiero dárselo dos veces","q":"pergunta"}
+{"f":"en la revisión pesó diez libras y dos onzas, la enfermera dice que va muy bien","q":"registo","r":[{"t":"weight","kg":4.59}]}
+{"f":"se tomó un biberón de ochenta, mejor dicho cien eh ml, y tan contento","q":"registo","r":[{"t":"bottle","ml":100}]}
