@@ -10,3 +10,6 @@
 {"f":"dei-lhe simeticone quatro gotas porque andava aflito com gases","q":"registo","r":[{"t":"med","med":"simeticone","dose":"4 gotas"}]}
 {"f":"tomou banho com a Marta a segurar e a Matilde a cantar","q":"registo","r":[{"t":"bath"}]}
 {"f":"comeu puré de courgette e pastinaca metade foi para o chão","q":"registo","r":[{"t":"solid","food":"courgette"}]}
+{"f":"o Rodrigo emprestou-nos o parque e ela dormiu lá meia hora de barriga cheia","q":"registo","r":[{"t":"sleep","min":30}]}
+{"f":"a minha cunhada Sílvia deu-lhe oitenta de leite materno no biberão porque eu fui ao dentista","q":"registo","r":[{"t":"bottle","ml":80,"milk":"breast"}]}
+{"f":"rasgou a fralda toda estava ensopada de xixi que aventura","q":"registo","r":[{"t":"nappy","wet":true}]}

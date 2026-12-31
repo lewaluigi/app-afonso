@@ -1,0 +1,17 @@
+{"f":"mamó veinte del pecho derecho","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"ocho de un lado y siete del otro","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":8,"rm":7}]}
+{"f":"metí noventa en el congelador","q":"registo","r":[{"t":"stash","ml":90,"where":null}]}
+{"f":"seis minutos en el izquierdo y se quedó dormida","q":"registo","r":[{"t":"breast","side":"L","min":6},{"t":"sleep"}]}
+{"f":"me saqué cincuenta del izquierdo ahora mismo","q":"registo","r":[{"t":"pump","ml":50,"side":"L"}]}
+{"f":"mi madre guardó setenta en la nevera","q":"registo","r":[{"t":"stash","ml":70,"where":null}]}
+{"f":"mamó doce del derecho","q":"registo","r":[{"t":"breast","side":"R","min":12}]}
+{"f":"se ha tomado tres onzas de fórmula","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"he puesto dos bolsitas de sesenta en el congelador","q":"registo","r":[{"t":"stash","ml":60,"where":null}]}
+{"f":"once minutos en el derecho y se durmió","q":"registo","r":[{"t":"breast","side":"R","min":11},{"t":"sleep"}]}
+{"f":"diez de un pecho y cinco del otro","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":10,"rm":5}]}
+{"f":"puse ciento veinte en la nevera","q":"registo","r":[{"t":"stash","ml":120,"where":null}]}
+{"f":"guardé ciento diez en el frigorífico","q":"registo","r":[{"t":"stash","ml":110,"where":null}]}
+{"f":"mamó dieciséis en el pecho izquierdo","q":"registo","r":[{"t":"breast","side":"L","min":16}]}
+{"f":"doce minutos en el derecho luego se durmió","q":"registo","r":[{"t":"breast","side":"R","min":12},{"t":"sleep"}]}
+{"f":"siete de un lado y luego once del otro","q":"registo","r":[{"t":"breast","side":"B","min":18,"lm":7,"rm":11}]}
+{"f":"saqué ochenta del pecho derecho","q":"registo","r":[{"t":"pump","ml":80,"side":"R"}]}

@@ -1,0 +1,17 @@
+{"f":"elle a tété vingt au sein droit","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"huit d'un côté et sept de l'autre","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":8,"rm":7}]}
+{"f":"j'ai mis quatre-vingt-dix au congélateur","q":"registo","r":[{"t":"stash","ml":90,"where":null}]}
+{"f":"six minutes à gauche et puis il s'est endormi","q":"registo","r":[{"t":"breast","side":"L","min":6},{"t":"sleep"}]}
+{"f":"j'ai tiré cinquante à gauche","q":"registo","r":[{"t":"pump","ml":50,"side":"L"}]}
+{"f":"mamie a rangé cent dix au frigo","q":"registo","r":[{"t":"stash","ml":110,"where":null}]}
+{"f":"il a tété douze à droite","q":"registo","r":[{"t":"breast","side":"R","min":12}]}
+{"f":"quatre onces de lait en poudre","q":"registo","r":[{"t":"bottle","ml":120,"milk":"formula"}]}
+{"f":"on a congelé deux sachets de soixante au congélateur","q":"registo","r":[{"t":"stash","ml":60,"where":null}]}
+{"f":"onze minutes à droite et elle s'est endormie","q":"registo","r":[{"t":"breast","side":"R","min":11},{"t":"sleep"}]}
+{"f":"huit minutes au sein droit et quarante ml de complément","q":"registo","r":[{"t":"breast","side":"R","min":8},{"t":"bottle","ml":40}]}
+{"f":"j'ai gardé soixante-dix au frigo","q":"registo","r":[{"t":"stash","ml":70,"where":null}]}
+{"f":"elle a tété seize du côté gauche","q":"registo","r":[{"t":"breast","side":"L","min":16}]}
+{"f":"j'ai mis cent vingt au réfrigérateur","q":"registo","r":[{"t":"stash","ml":120,"where":null}]}
+{"f":"douze minutes à gauche puis elle s'est assoupie","q":"registo","r":[{"t":"breast","side":"L","min":12},{"t":"sleep"}]}
+{"f":"il a bu trois onces de lait maternel","q":"registo","r":[{"t":"bottle","ml":90,"milk":"breast"}]}
+{"f":"quatre d'un côté et treize de l'autre","q":"registo","r":[{"t":"breast","side":"B","min":17,"lm":4,"rm":13}]}

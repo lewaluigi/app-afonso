@@ -13,3 +13,8 @@
 {"f":"o termómetro dá trinta e nove e um e eu já liguei à minha mãe","q":"registo","r":[{"t":"temp","c":39.1}]}
 {"f":"mamou dez minutos da esquerda e estava quentinho trinta e sete e oito","q":"registo","r":[{"t":"breast","side":"L","min":10},{"t":"temp","c":37.8}]}
 {"f":"à uma da tarde estava com trinta e oito certinhos agora está com trinta e sete e quatro","q":"registo","r":[{"t":"temp","c":38,"at":"13:00"},{"t":"temp","c":37.4}]}
+{"f":"tinha trinta e sete e seis quando acordou da sesta","q":"registo","r":[{"t":"temp","c":37.6}]}
+{"f":"o pediatra pesou-o e já vai em sete quilos e quatrocentos","q":"registo","r":[{"t":"weight","kg":7.4}]}
+{"f":"medimos e deu sessenta e três e meio de comprimento","q":"registo","r":[{"t":"height","cm":63.5}]}
+{"f":"trinta e oito e um não trinta e oito e três de febre","q":"registo","r":[{"t":"temp","c":38.3}]}
+{"f":"demos dois vírgula cinco ml de ben-u-ron","q":"registo","r":[{"t":"med","med":"ben-u-ron","dose":"2,5 ml"}]}

@@ -11,3 +11,8 @@
 {"f":"minha sogra mediu a febre dele e falou trinta e sete e três","q":"registo","r":[{"t":"temp","c":37.3}]}
 {"f":"ela tem sessenta e dois e meio de comprimento","q":"registo","r":[{"t":"height","cm":62.5}]}
 {"f":"dei um vírgula cinco ml de paracetamol e ele cuspiu um pouquinho","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"1,5 ml"}]}
+{"f":"tá com trinta e oito e meio de febre","q":"registo","r":[{"t":"temp","c":38.5}]}
+{"f":"pesou nove quilos e cem na balança do posto","q":"registo","r":[{"t":"weight","kg":9.1}]}
+{"f":"trinta e seis vírgula nove no termômetro","q":"registo","r":[{"t":"temp","c":36.9}]}
+{"f":"mediu setenta e um e meio centímetros","q":"registo","r":[{"t":"height","cm":71.5}]}
+{"f":"dei três vírgula cinco ml de dipirona","q":"registo","r":[{"t":"med","med":"dipirona","dose":"3,5 ml"}]}

@@ -8,3 +8,8 @@
 {"f":"Dolly knitted him a cardigan it's far too small","q":"nada"}
 {"f":"he was hungry and gulped a hundred and twenty of breast milk from the bottle","q":"registo","r":[{"t":"bottle","ml":120,"milk":"breast"}]}
 {"f":"poor thing had a dirty nappy all up his back i had to chuck the vest","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"Georgia dropped off some bootees and he slept half an hour while we nattered","q":"registo","r":[{"t":"sleep","min":30}]}
+{"f":"the bouncer broke so he had eighty of formula in the sling","q":"registo","r":[{"t":"bottle","ml":80,"milk":"formula"}]}
+{"f":"Freddie sneezed right in his face then i changed a wet nappy","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"he grabbed my necklace while feeding on the right for twelve minutes","q":"registo","r":[{"t":"breast","side":"R","min":12}]}
+{"f":"Imogen bathed him in the sink bless her","q":"registo","r":[{"t":"bath"}]}

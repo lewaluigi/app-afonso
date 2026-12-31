@@ -7,3 +7,8 @@
 {"f":"avec Sacha on a changé la couche il y avait du caca bien mou","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"soft"}]}
 {"f":"il a siroté cent vingt de lait maternel au biberon chez sa marraine","q":"registo","r":[{"t":"bottle","ml":120,"milk":"breast"}]}
 {"f":"petite sieste de vingt minutes dans l'écharpe chez Lison","q":"registo","r":[{"t":"sleep","min":20}]}
+{"f":"Clémence a prêté son transat et il y a dormi une demi-heure","q":"registo","r":[{"t":"sleep","min":30}]}
+{"f":"mon beau-frère Yannick lui a donné cent de lait en poudre au biberon","q":"registo","r":[{"t":"bottle","ml":100,"milk":"formula"}]}
+{"f":"elle a attrapé mes lunettes et elle a tété neuf minutes à droite","q":"registo","r":[{"t":"breast","side":"R","min":9}]}
+{"f":"Anaïs a changé la couche plein de pipi et elle rigolait","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"le facteur a sonné pendant qu'elle prenait son bain avec Romane","q":"registo","r":[{"t":"bath"}]}

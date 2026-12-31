@@ -10,3 +10,7 @@
 {"f":"la profesora de Martina nos regaló unos patucos","q":"nada"}
 {"f":"se bañó con Hugo y acabaron los dos empapados","q":"registo","r":[{"t":"bath"}]}
 {"f":"le di cinco gotas de simeticona para los gases","q":"registo","r":[{"t":"med","med":"simeticona","dose":"5 gotas"}]}
+{"f":"Begoña trajo croquetas y yo le di el pecho derecho nueve minutos","q":"registo","r":[{"t":"breast","side":"R","min":9}]}
+{"f":"Iker le quitó el calcetín y yo le cambié el pañal con caca","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"mientras fregaba los platos se bebió cien de fórmula con su padre","q":"registo","r":[{"t":"bottle","ml":100,"milk":"formula"}]}
+{"f":"la canguro Noelia lo bañó antes de irse","q":"registo","r":[{"t":"bath"}]}

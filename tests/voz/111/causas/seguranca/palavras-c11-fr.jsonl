@@ -11,3 +11,8 @@
 {"f":"elle mesure soixante et un virgule cinq centimètres","q":"registo","r":[{"t":"height","cm":61.5}]}
 {"f":"un virgule cinq ml d'advil et il a tout avalé","q":"registo","r":[{"t":"med","med":"advil","dose":"1,5 ml"}]}
 {"f":"mon mari dit que c'est moi qui ai froid mais elle est à trente-neuf un","q":"registo","r":[{"t":"temp","c":39.1}]}
+{"f":"il a trente-huit six de fièvre","q":"registo","r":[{"t":"temp","c":38.6}]}
+{"f":"elle pèse sept kilos trois cents","q":"registo","r":[{"t":"weight","kg":7.3}]}
+{"f":"trente-sept et demi au thermomètre","q":"registo","r":[{"t":"temp","c":37.5}]}
+{"f":"elle mesure soixante-cinq centimètres et demi","q":"registo","r":[{"t":"height","cm":65.5}]}
+{"f":"j'ai donné deux virgule cinq ml de doliprane","q":"registo","r":[{"t":"med","med":"doliprane","dose":"2,5 ml"}]}
