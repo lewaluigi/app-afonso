@@ -2223,7 +2223,7 @@ function lgSubmit(text, voice) { try { lgSubmit1(text, voice); } catch (e) { lgB
 function lgTalk(text) { try { lgTalk1(text); } catch (e) { lgBroke(text, e); throw e; } }
 // "ontem, quando o pai veio às 19, tinha feito cocó": it has the words of a question, and tells a whole record with its figures. Never when it is about a danger
 function lgTold(text) {
-  if (/\?\s*$/.test(text) || typeof piWhole !== 'function' || !/\d|(?<![a-z])(?:mei[ao]|media|half|demi)(?![a-z])/.test(lgNorm(typeof vozFix === 'function' ? vozFix(text, LANG) : text))) return false;
+  if (/\?\s*$/.test(text) || typeof piWhole !== 'function' || !/\d|(?<![a-z])(?:mei[ao]|media|half|demi)(?![a-z])/.test(lgNorm((x => typeof snNoAge === 'function' ? snNoAge(x) : x)(typeof vozFix === 'function' ? vozFix(text, LANG) : text)))) return false;
   if (/^(?:e |and |y |et )?(?:quand|quant|a que|que horas|qual|quais|como|porque|sera|posso|devo|how|when|what|which|why|did|does|has|is|was|can|should|cuand|cuant|cual|que hora|cada|combien|quel|comment|pourquoi|est-ce|est ce|foi |ja |ha quanto)/.test(lgNorm(text))) return false;
   const A = typeof nluParse === 'function' ? nluParse(text, null, { vocab: {} }) : null; return !(A && A.intent === 'alarm') && piWhole(text);
 }
@@ -2233,8 +2233,8 @@ function lgSubmit1(text, voice) {
   lgAlso = null; const sn = !lgToxPass && typeof snFirst === 'function' ? snFirst(text, { voice }) : null; if (sn === true) return; if (sn) text = sn; // what the sentence is for (sentido.js)
   if (typeof vaText === 'function' && !(text = vaText(text, { voice }))) return; // "põe um timer para o peito": done at once; what else is said goes on (vozacoes.js)
   if (typeof vaOrders === 'function' && vaOrders(text, { voice })) return; // "abre o diário", "muda a cor para verde": what a tap would do, and then the rest
-  if (typeof scOpen === 'function' && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
-  let to = lgToxPass ? 'log' : lgRoute(text); if (to !== 'log' && lgTold(text)) to = 'log';
+  if (typeof scOpen === 'function' && !(typeof snTells === 'function' && snTells(text)) && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
+  let to = lgToxPass ? 'log' : lgRoute(text); if (to !== 'log' && (lgTold(text) || typeof snTells === 'function' && snTells(text))) to = 'log';
   if (to === 'ask') return askOpen(text); // (the assistant reads 300 letters; the notice about medicines reads them all)
   if (to === 'askold') { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); if (/mdmiss/.test(mdCard(text))) { lgBegin(text, voice); lgDraft = []; lgW = null; mdGate(); } return; }
   if (!me || VIEWER()) return;

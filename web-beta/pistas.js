@@ -355,11 +355,13 @@ const PI_SPAT = /(?<![a-z])(?:cuspiu|deitou fora|bols(?:ou|ado)|vomit\w+|entorn\
 function piAside(text) {
   if (/(?<![a-z])(?:ia|iamos|was going to|were going to|iba a|ibamos a|allais|allait) .*(?<![a-z])(?:mas nao|but (?:i |we )?(?:didn|couldn|had no|ran out)|pero no|mais (?:je |on )?(?:n |pas))/.test(lgNorm(String(text)).replace(/['’]/g, ' '))) return true; // "ia mudar-lhe a fralda mas não tive tempo"
   const w = String(vozFix(String(text), LANG)).split(/\s+/).filter(x => /[\p{L}\d]/u.test(x)); return w.length > 0 && w.some(x => /^\W*z_/.test(x)) && w.every(x => /^\W*z_/.test(x) || /^\W*(?:hoje|ontem|agora|j[áa]|ainda|e|mas)\W*$/i.test(x)); }
+const PI_PLAN = / z_(?:logo|amanha|depois) (?:.* )?z_(?:dou|damos|vou|vamos)/;
 function piTake(text, now, ctx, recs) {
   if (ctx && (ctx.talk || ctx._alt) || typeof toxFind === 'function' && toxFind(String(text))) return false; let P = null; /* (what was swallowed is told as it was said, never as a bottle) */ try { P = piRead(text, now, ctx || {}); } catch (e) { if (typeof window !== 'undefined' && window.PI_LOUD) throw e; P = null; }
   if (!P || !P.recs || !P.recs.length || P.left.length) return false;
   if (recs.length && recs.every(r => r._unk) && P.recs.every(r => (PI_BARE(r) || r.m === 'solid' && !piMarks(P.s, piRx(vaLc())).some(m => m.k === 'eat')) && !r._t)) return false; // "parti uma colher", "a lata de leite acabou": one loose word is no record
   if (!recs.some(r => !r._unk && !/^(?:note|sym)$/.test(r.k)) && piAside(text)) return false; // "o arroz queimou-se", "ainda não fez cocó": falado.js knows it is not told of the baby, and set every word aside
+  if (/ z_/.test(P.s)) { const M = piMarks(P.s, piRx(vaLc())); if (M.length && M.every(m => P.s.slice(m.i - 2, m.i) === 'z_') && (recs.some(r => !r._unk) || PI_PLAN.test(P.s))) return false; } // "não quer dormir e levou a vacina às onze", "logo à noite dou-lhe banho, agora não": the words set aside open no record over what was told
   if (recs.some(r => r.k === 'note' && r._all)) return false; // a danger told: the note says it whole, and "asleep" or "won't wake up" is not a nap
   if (recs.some(r => r._upd)) return false; // (a sleep that is running and ends: ledger.js)
   if (PI_SPAT.test(P.s)) return false; // "bolsou 20 ml": what came up is neither a bottle nor a dose (corrigir.js keeps it as a note)
