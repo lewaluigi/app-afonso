@@ -69,7 +69,7 @@ const CP_R = [
   ['\\b(?:(?:e|que) )?(?:eu |a mae |depois )?aque(?:ci|ceu|cemos)(?:-o)? (?:o leit(?:e|inho) )?(?:e )?(?:(?:em|no) banho[- ]maria|(?:em|n)?(?:um|a|uma)? ?(?:agua|panela|tacho)[^,.;]{0,12}?quente)', ' '], ['\\b(?:em|no) banho[- ]maria\\b', ' '],
   ['\\bbiberom\\b', 'biberão'], ['\\bbiber(?:ao|on) (?:do|de|em) po\\b', 'biberão de leite em pó'],
   // words that only keep the talk going
-  ['\\b(?:pois (?:foi|e|claro)(?: e(?= (?:foi|foram)))?|(?:entao |ora )*(?:vamos la|vamos ver|bora la)|ou coisa assim|(?:coisa )?mais coisa menos coisa|ou la o que)\\b', ' '],
+  ['\\b(?:(?<!\\bde )pois (?:foi|e|claro)(?: e(?= (?:foi|foram)))?|(?:entao |ora )*(?:vamos la|vamos ver|bora la)|ou coisa assim|(?:coisa )?mais coisa menos coisa|ou la o que)\\b', ' '],
   ['\\b(?:eu )?olh(?:ei|aste) (?:bem )?(?:para|pr)[ao]? ?o? relogio(?: d[ao] \\p{L}+)?', ' '], ['\\b(?:a|há) hora d[oe] (?:almoco|jantar|lanche),? (?=(?:ao|as|a) )', ' '],
   ['\\b(?:d[oó]i-me|doem-me|ardem-me)[^,.;]{0,30}?(?= (?:por isso|mas|e|entao)\\b)', ' '], ['\\b(?:(?:estava|estou|tenho|esta) )?(?:tod[oa] |muito |os mamilos |a mama |o peito )*gretad[oa]s?\\b', ' '],
   ['\\b(?:eu |a mae )?(?:queria|ia|tentou|tentei) (?:lhe )?dar(?:-lhe)? (?:de )?mam(?:a|ar),? mas\\b', ' '],
@@ -144,8 +144,8 @@ const CP_R = [
   [`\\b(${CP_MM})(?: ml)? do que (?:es)?(?:tava|havia|tinha|ficou|sobrou)(?: \\p{L}+)? n[oa] ${CP_FR}`, '$1 ml de leite'],
   [`\\b(?:mandou|enfiou|virou|despachou|aviou|limpou|marchou|meteu)(?: (?:abaixo|para dentro|p[r]?a dentro|para o bucho|pro bucho|goela abaixo|num instante))* (?=(?:tod[oa] )?(?:um |uma |o |a |uns )?(?:biberao|biberon|bibe|mamadeira|${CP_ML} (?:ml|de)))`, 'bebeu '],
   [`\\b(beb(?:eu)|tomou|levou)( [^.;]{0,30}?(?:ha (?:uma hora|meia hora|${CP_N} (?:minutos|horas))|as ${FALA_HM}${FALA_PER})),? (?:e |depois |mas )+(agora(?: ha (?:bocado|bocadinho|pouco))?|ha (?:bocado|bocadinho|pouco)|as ${FALA_HM}${FALA_PER}) (?:bebeu |tomou )?mais (${CP_MM})(?: ml)?`, '$1$2. $3 bebeu $4 ml'],
-  [`\\b(?:mamou|papou) (${CP_ML})(?: ml)? (?=(?:n[oa]|de|do) (?:biber|bibe|mamadeira))`, 'bebeu $1 ml '], [`(?<!\\b(?:${FALA_H})(?: horas?| h)? e (?:(?:hum|ahn|uh|ne|tipo|ai|a|e) ){0,2})\\b(${CP_ML}) (?=d[eoa] (?:biber|mamadeira|leit|lata|formula|adaptado|po\\b))`, '$1 ml '],
-  [`\\b(${CP_MM})(?: ml)?( (?:ml )?(?:de |do )?(?:leit(?:e|inho) )?(?:materno|da mae|meu)[^,.;]{0,30}?),? (?:e |depois |mais |a seguir |tambem )+(${CP_MM})(?: ml)? (?:de|da|do) (?:leit(?:e|inho) )?(?:de |da |em |do )?(?:lata|formula|po|adaptado|artificial)(?: n[oa] mesm[oa] \\p{L}+)?`, (m, a, b, c, i, all) => (/\b(?:bebeu|tomou|mamou|dei|deu|levou)\b[^.;]*$/i.test(all.slice(0, i)) ? '' : 'bebeu ') + `${a} ml${b}. bebeu ${c} ml de leite adaptado`],
+  [`\\b(?:mamou|papou) (${CP_ML})(?: ml)? (?=(?:n[oa]|de|do) (?:biber|bibe|mamadeira))`, 'bebeu $1 ml '], [`(?<!(?:\\b(?:pelas|as)?(?:${FALA_H})(?: horas?| h)?(?: (?:hum|ahn|uh|ne|tipo))* e|\\b(?:pelas|as|das|ate as)|\\b(?:vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cento) e) (?:(?:hum|ahn|uh|ne|tipo|ai|a|e) ){0,2})(?<![\\d\\p{L}]:)\\b(${CP_ML}) (?=d[eoa] (?:biber|mamadeira|leit|lata|formula|adaptado|po\\b))`, '$1 ml '],
+  [`\\b(${CP_MM})(?: ml)?( (?:ml )?(?:de |do )?(?:leit(?:e|inho) )?(?:materno|da mae|meu)[^,.;]{0,30}?),? (?:e |depois |mais |a seguir |tambem )+(${CP_MM})(?: ml)? (?:de|da|do) (?:leit(?:e|inho) )?(?:de |da |em |do )?(?:lata|formula|po|adaptado|artificial)(?!\\p{L})(?: n[oa] mesm[oa] \\p{L}+)?`, (m, a, b, c, i, all) => (/\b(?:bebeu|tomou|mamou|dei|deu|levou)\b[^.;]*$/i.test(all.slice(0, i)) ? '' : 'bebeu ') + `${a} ml${b}. bebeu ${c} ml de leite adaptado`],
   [`\\b(?:teve|tomou|levou|bebeu|fez|dei|dei-lhe|deu|deu-lhe|demos) (?:(?:de|o|um) )?(?:complemento|suplemento)(?: (?:tambem|agora))?`, 'bebeu leite'],
   // what is of the grown-ups, or said to one another
   ['\\bnao sei(?: bem)? quanto (?:e que )?[^,.;]{0,14}?(?:leva|levava|cabe|tem|tinha|era|foi|deu)\\b', ' '],

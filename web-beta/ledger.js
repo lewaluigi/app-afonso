@@ -2268,7 +2268,7 @@ function lgSubmit1(text, voice) {
 function lgTalk1(text) {
   text = String(text || '').trim(); if (!text || !me || VIEWER() || lgHalf(text)) return;
   if (lgTox(text, { talk: true })) return; lgAlso = null;
-  if (typeof snFirst === 'function' && text.length < 200) { let z = null; try { z = snRead(text); } catch (e) { } const sn = z && z.k !== 'ask' ? snFirst(text, { voice: true }) : null; if (sn === true) return; if (sn) text = sn; } // one sentence said in the long talk is for the same thing as in the bar (sentido.js); a question never opens here
+  if (typeof snFirst === 'function' && text.length < 200) { let z = null; try { z = snRead(text); } catch (e) { } const sn = z && !/^(?:ask|timer|order)$/.test(z.k) ? snFirst(text, { voice: true }) : null; if (sn === true) return; if (sn) text = sn; } // one sentence said in the long talk is for the same thing as in the bar (sentido.js); a question never opens here
   if (typeof vaText === 'function' && !(text = vaText(text, { voice: true, live: !!(VT && VT.live) }))) return; // the timers that began during the recording are not begun again
   if (typeof vaOrders === 'function' && vaOrders(text, { voice: true, talk: true })) return;
   if (typeof scOpen === 'function' && scOpen(text, true)) return;
