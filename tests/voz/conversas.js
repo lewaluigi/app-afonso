@@ -184,6 +184,6 @@ const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.
   if (process.argv.includes('--motivos')) for (const lang of LANGS) { console.log('motivos ' + lang + ': ' + JSON.stringify(R0[lang].why || {})); if (process.env.MOTEX) fs.writeFileSync(process.env.MOTEX_F || 'motex.json', JSON.stringify(R0[lang].ex || [], null, 1)); }
   if (process.env.FAILS) fs.writeFileSync(process.env.FAILS, JSON.stringify(fails, null, 1));
   console.log(txt.split('\n## Primeiras falhas')[0]);
-  console.log(bad.length ? `✗ ${bad.length} invariantes por cumprir` : '✓ Todos os invariantes cumpridos');
+  console.log(bad.length ? `✗ ${bad.length} invariantes por cumprir: ${bad.join('; ')}` : '✓ Todos os invariantes cumpridos');
   process.exit(bad.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
