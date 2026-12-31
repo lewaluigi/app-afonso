@@ -173,10 +173,10 @@ if (require.main === module) (async () => {
     for (const f of FF.filter(blocks).slice(0, 30)) console.log(`✗ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);
     const amb = FF.filter(f => !blocks(f)); if (amb.length) console.log(`≈ ${amb.length} frases com ruído ou com duas leituras possíveis ficaram com a outra leitura, a amarelo e com pergunta (permitido, não conta como falha). Exemplos:`); for (const f of amb.slice(0, 5)) console.log(`  ≈ ${f.set} «${f.text}»: ${(f.res.errs || []).join('; ')}`);
     const txt = ['# Voz essencial: registos perdidos e a mais', '', `Gerado por \`node tests/voz/correr.js ${process.argv.slice(2).join(' ')}\` (${N} frases por língua e nível). Os dois números têm de ser zero.`, '', ...out, '', bad.length ? '**Por cumprir:**' : '**Tudo a zero.**', ...bad.map(x => '- ' + x), ''].join('\n');
-    fs.writeFileSync(OUT, txt); console.log(txt);
+    fs.writeFileSync(OUT, txt); console.log(txt); for (const x of bad) console.log('✗ ' + x); // (the log of GitHub Actions only shows the lines with ✗)
     // --falhas ficheiro: every phrase not perfect, as JSON, to look at the cases one by one
     if (arg('--falhas')) fs.writeFileSync(arg('--falhas'), JSON.stringify(R.worst.map(x => ({ lang: x.lang, lv: x.lv, text: x.text, exp: x.exp, got: x.got, timeBad: x.res.timeBad, lost: x.res.lost, extra: x.res.extra, errs: x.res.errs }))));
-    for (const x of R.worst.filter(w => w.res.lost || w.res.extra > 0).slice(0, 20)) console.log(`«${x.text}» (${x.lang}, nível ${x.lv})\n   esperado ${JSON.stringify(x.exp)}\n   obtido ${JSON.stringify(x.got)}`);
+    for (const x of R.worst.filter(w => w.res.lost || w.res.extra > 0).slice(0, 20)) console.log(`✗ «${x.text}» (${x.lang}, nível ${x.lv}) esperado ${JSON.stringify(x.exp)} obtido ${JSON.stringify(x.got)}`);
     process.exit(bad.length ? 1 : 0);
   }
 

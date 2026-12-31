@@ -1131,7 +1131,7 @@ function nluRepair(toks, lang) {
     if (done) continue;
     const t = toks[i];
     if (!t || nluKnown(t) || t.length < 4 || /\d/.test(t)) { out.push(t); continue; }
-    out.push(nluNearest(t, lang) || t);
+    out.push(typeof vfReal === 'function' && vfReal(t, lang) ? t : nluNearest(t, lang) || t);
   }
   return out.filter(t => t !== '');
 }

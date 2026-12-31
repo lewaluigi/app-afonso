@@ -75,7 +75,9 @@ A linha que vale é a da v3. Seladas por abrir: v2 (504) e v3 (523).
 - Passo 1 feito, testado localmente: rede, rede-f, doses, varios, perigo-conversa, t108-dose-biberao e t108-voz-notas verdes; v1 98,3%, v2 97,1%, v3 87,0%, nenhuma frase pior. Ensaio novo `t111-causas` (frases em `tests/voz/111/causas`).
 - Passo 1 no GitHub (53014682936, bd69202): tudo verde menos `tempo` (primeira pergunta a frio 272 ms, passou sozinha); a fala ainda corria.
 - Passo 2 feito, testado localmente: apagar, cancelar ou mudar um lembrete abre o lembrete nas cinco línguas e nunca faz uma toma (`t111-apagar-lembrete`, 143/143); corrigir uma dose com emenda abre a toma do diário (`t111-corrigir-dose`, 123/123); limpar o nariz com soro é uma tarefa; "gotas", "gotas da tarde" e o nome do bebé deixam o nome vazio e a folha pergunta; a febre com a hora de outro registo dita antes pergunta a hora.
-- Próximo passo: "Verificar tudo" do passo 2 verde e avisar o dono com SHA e números. Depois o passo 3, pela ordem 3, 10, 8, 6, 9, 11, 7.
+- "Verificar tudo" do passo 2: 53019572867 (c915651) apanhou o nome de medicamento desconhecido e o interruptor do lembrete da vitamina, já corrigidos (d3c1175). 53029886545 (5fefd70): 13 zonas verdes; `voz-essencial` ainda com registos perdidos ou a mais em frases com ruído forte (o ensaio passa a escrever quais) e `t108-versoes-104` passou dos 30 s uma vez (sozinho passa).
+- Passo 3, causas 11 e 7 e números sem unidade juntas (ramo guarda-111-palavras, 1675e28). Causas 3, 10 e 9 em guarda-111-emendas; causas 8 e 6 e os pedidos em guarda-111-conversa: a trabalhar.
+- Próximo passo: `voz-essencial` a zero, avisar o dono do passo 2, juntar os dois ramos que faltam.
 - Ensaio mudado: `percebe-frases` T-20, "Dei as gotas ontem às 9 da noite", fica sem nome. O dono pediu que "gotas" não seja nome.
 - Ensaio mudado: `varios` (B1) aceita também o banho dito com o verbo quando fica registado como nota. O título já dizia "ou regista tudo"; antes o banho só era avisado.
 
