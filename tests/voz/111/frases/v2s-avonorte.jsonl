@@ -1,0 +1,65 @@
+{"f":"há coisa de duas horas mamou","q":"registo","r":[{"t":"breast","ago":120}]}
+{"f":"no meu tempo a minha mulher dava de mamar no campo à sombra da ramada e ninguém contava minutos mas pronto aponta lá que ele mamou sete na direita","q":"registo","r":[{"t":"breast","side":"R","min":7}]}
+{"f":"bebeu setenta de biberão fez cocó e adormeceu tudo de enfiada como manda a lei","q":"registo","r":[{"t":"bottle","ml":70},{"t":"nappy","dirty":true},{"t":"sleep"}]}
+{"f":"bô ele hoje está com uma larica foi às duas mamas vinte e cinco minutos ao todo","q":"registo","r":[{"t":"breast","side":"B","min":25}]}
+{"f":"fomos dar uma volta no carrinho até à capela e mal passei o cruzeiro pumba a dormir isto eram umas onze da manhã","q":"registo","r":[{"t":"sleep","at":"11:00"}]}
+{"f":"esteve de barriga para baixo na manta oito minutos a levantar a cabecinha parecia um cágado","q":"registo","r":[{"t":"tummy","min":8}]}
+{"f":"já lhe dei a vitamina d uma pinguinha","q":"registo","r":[{"t":"med","med":"vitamina d","dose":"1 gota"}],"ou":[[{"t":"med","med":"vitamina d","dose":"1 pinguinha"}],[{"t":"med","med":"vitamina d","dose":"1 pinga"}]]}
+{"f":"escorregou-me do sofá e bateu com a cabeça primeiro chorou mas agora está mole e já vomitou duas vezes","q":"perigo"}
+{"f":"o meu pai dizia que barriga cheia não quer conversa e é bem verdade oitenta e cinco de biberão e está ali a rir-se","q":"registo","r":[{"t":"bottle","ml":85}]}
+{"f":"ora bem a minha filha veio a casa num pulinho e deu-lhe a mama esquerda um quarto de hora","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"de noite dormiu cinco horas seguidas disse-me o pai todo contente","q":"registo","r":[{"t":"sleep","min":300}]}
+{"f":"olhe eu ponho sempre um papelinho no frigorífico para não me esquecer e lá diz paracetamol três mililitros há uma hora","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"3 ml","ago":60}],"idade":30}
+{"f":"deu 36 9 não desculpe estou sem os óculos é 36 6","q":"registo","r":[{"t":"temp","c":36.6}]}
+{"f":"o meu neto é lindo não é ó vizinha entre entre que está frio","q":"nada"}
+{"f":"tomou o ben-u-ron","q":"registo","r":[{"t":"med","med":"ben-u-ron"}],"idade":30}
+{"f":"bateu uma sesta de hora e meia","q":"registo","r":[{"t":"sleep","min":90}]}
+{"f":"dei-lhe três pingas do biogaia que é para a barriguinha","q":"registo","r":[{"t":"med","med":"biogaia","dose":"3 pingas"}],"ou":[[{"t":"med","med":"biogaia","dose":"3 gotas"}]]}
+{"f":"ontem à noite às dez e meia mamou um quarto de hora na esquerda que a mãe esqueceu-se de pôr","q":"registo","r":[{"t":"breast","side":"L","min":15,"at":"22:30","yday":true}]}
+{"f":"às duas e meia da tarde foram cem mililitros de fórmula se é assim que se diz","q":"registo","r":[{"t":"bottle","ml":100,"milk":"formula","at":"14:30"}]}
+{"f":"acordou às duas da tarde e às duas e um quarto dei-lhe noventa mililitros","q":"registo","r":[{"t":"woke","at":"14:00"},{"t":"bottle","ml":90,"at":"14:15"}]}
+{"f":"tem vacina na sexta às dez e meia da manhã no centro de saúde eu é que o levo","q":"consulta","at":"10:30","dia":"sex","texto":"vacina no centro de saúde"}
+{"f":"mamou pouquito cinco minutos se tanto e ferrou-se-me a dormir","q":"registo","r":[{"t":"breast","min":5},{"t":"sleep"}]}
+{"f":"mudei-lhe a fralda só mijinha","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"ora eu estava a acender o lume e achei-o quente e o termómetro deu trinta e oito e meio deve ser da mantinha","q":"perigo","r":[{"t":"temp","c":38.5}]}
+{"f":"não tem febre não senhora está com trinta e sete certos","q":"registo","r":[{"t":"temp","c":37}]}
+{"f":"eia que presente cocó até às costas amarelinho tive de o lavar todo na pia","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow"}]}
+{"f":"abre o diário que eu quero ver o dia dele","q":"acao","faz":"abre_diario"}
+{"f":"à uma da tarde uma papinha de aveia e limpou o prato","q":"registo","r":[{"t":"solid","food":"papa de aveia","at":"13:00"}],"idade":34}
+{"f":"eu também passei pelas brasas confesso mas ele ferrou no sono à uma da tarde e acordou às duas e dez","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:10"}],"ou":[[{"t":"sleep","from":"13:00","to":"14:10"},{"t":"woke","at":"14:10"}],[{"t":"sleep","at":"13:00"},{"t":"woke","at":"14:10"}]]}
+{"f":"ontem às seis da tarde bebeu 100 ml e eu não apontei","q":"registo","r":[{"t":"bottle","ml":100,"at":"18:00","yday":true}]}
+{"f":"dez minutos de barriguinha para baixo bolsou e está com trinta e seis e sete","q":"registo","r":[{"t":"tummy","min":10},{"t":"symptom","note":"bolsou"},{"t":"temp","c":36.7}]}
+{"f":"para para que ele já largou a mama","q":"cronometro","faz":"para","t":"breast","aContar":"breast"}
+{"f":"mamou às duas ou às três ai a minha cabeça uma delas foi","q":"registo","r":[{"t":"breast","at":"2:00","h12":true}],"ou":[[{"t":"breast","at":"3:00","h12":true}],[{"t":"breast"}]]}
+{"f":"o anjinho já acordou","q":"registo","r":[{"t":"woke"}]}
+{"f":"dei as gotas das cólicas cinco gotas às onze da manhã","q":"registo","r":[{"t":"med","med":"gotas das cólicas","dose":"5 gotas","at":"11:00"}]}
+{"f":"mostra-me lá aqueles riscos do peso os gráficos ou como se chama","q":"acao","faz":"abre_graficos"}
+{"f":"já tomou banhinho na bacia às seis da tarde de ontem com a mãe","q":"registo","r":[{"t":"bath","at":"18:00","yday":true}]}
+{"f":"despertou há cinco minutos e está de olho arregalado","q":"registo","r":[{"t":"woke","ago":5}]}
+{"f":"olhe hoje provou pera cozida da nossa pereira fez uma careta mas comeu","q":"registo","r":[{"t":"solid","food":"pera cozida"}],"idade":26}
+{"f":"quando é que ele comeu pela última vez que está aqui a chuchar na mão","q":"pergunta","sobre":"feed"}
+{"f":"dei agora três mililitros de ben-u-ron avisa-me daqui a seis horas para ver se precisa outra vez","q":"lembrete","oque":"med","texto":"ver se precisa de ben-u-ron outra vez","daqui":360,"r":[{"t":"med","med":"ben-u-ron","dose":"3 ml"}],"idade":30}
+{"f":"já lhe dei a garrafinha às onze da manhã oitenta mililitros do leite da mãe","q":"registo","r":[{"t":"bottle","ml":80,"milk":"breast","at":"11:00"}]}
+{"f":"quanto é que ele já bebeu hoje de biberão","q":"pergunta","sobre":"bottle"}
+{"f":"fez cocó e xixi às três e um quarto da tarde","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true,"at":"15:15"}]}
+{"f":"amanhã às nove da manhã lembra-me da vitamina d","q":"lembrete","oque":"med","texto":"vitamina d","at":"09:00","dia":"amanha"}
+{"f":"ele está a respirar muito depressa e as costelinhas metem-se para dentro parece que lhe falta o ar","q":"perigo"}
+{"f":"vai começar a mamar na esquerda põe isso a contar","q":"cronometro","faz":"comeca","t":"breast","side":"L"}
+{"f":"era só xixi ai não espera que ele também largou um cocozito aqui no cantinho","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true}]}
+{"f":"virei costas um instante e o pequeno levou à boca o líquido da loiça ainda engoliu um bocado","q":"perigo","idade":45}
+{"f":"as pingas do ferro são às oito da manhã e às oito da noite todos os dias não me deixes falhar que a mãe ralha comigo","q":"lembrete","oque":"med","texto":"pingas do ferro","horas":["08:00","20:00"]}
+{"f":"vinte minutinhos de teta","q":"registo","r":[{"t":"breast","min":20}]}
+{"f":"caldinho de abóbora com frango há uma hora","q":"registo","r":[{"t":"solid","food":"caldo de abóbora com frango","ago":60}],"idade":36,"ou":[[{"t":"solid","food":"sopa de abóbora com frango","ago":60}]]}
+{"f":"a enfermeira passou-lhe a fita na cabeça trinta e nove certinhos","q":"registo","r":[{"t":"head","hc":39}]}
+{"f":"já se lhe deu a vitamina hoje ou não","q":"pergunta","sobre":"med"}
+{"f":"tem o nariz entupidito e umas borbulhinhas na cara nada de mais","q":"registo","r":[{"t":"symptom","note":"nariz entupido e borbulhas na cara"}]}
+{"f":"estava eu a cantar-lhe o malhão e ouço um estrondo lá em baixo pois claro cocó mole outra vez","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"soft"}]}
+{"f":"a minha filha deixou-me aqui um saquinho de setenta que é para ir pró congelador e já lá está","q":"registo","r":[{"t":"stash","ml":70,"where":"freezer"}]}
+{"f":"adormeceu agora no meu colo","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"pus cento e cinquenta de leite na arca congelado","q":"registo","r":[{"t":"stash","ml":150,"where":"freezer"}]}
+{"f":"de que lado mamou da última vez","q":"pergunta","sobre":"breast"}
+{"f":"a minha mãe media a febre com a costa da mão agora é estas pistolas olhe marcou trinta e seis e meio às dez da manhã","q":"registo","r":[{"t":"temp","c":36.5,"at":"10:00"}]}
+{"f":"pronto já arrotou como um homem podes continuar a contar a mamada","q":"cronometro","faz":"continua","t":"breast","aContar":"breast"}
+{"f":"o catraio pegou na mama às nove da manhã e só largou ao fim de meia hora carago","q":"registo","r":[{"t":"breast","at":"09:00","min":30}],"ou":[[{"t":"breast","from":"09:00","to":"09:30"}]]}
+{"f":"a mãe deu-lhe o ferro antes de sair às oito da manhã dez gotas","q":"registo","r":[{"t":"med","med":"ferro","dose":"10 gotas","at":"08:00"}]}
+{"f":"cocó castanho","q":"registo","r":[{"t":"nappy","dirty":true,"color":"brown"}]}

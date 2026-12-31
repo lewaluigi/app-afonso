@@ -1,0 +1,75 @@
+{"f":"primero se tomó cincuenta luego eructó como un camionero y después otros treinta así que ochenta y cinco no ochenta en el biberón","q":"registo","r":[{"t":"bottle","ml":80}],"ou":[[{"t":"bottle","ml":50},{"t":"bottle","ml":30}]]}
+{"f":"cayó rendido hará unos veinticinco minutos y ahí sigue con la boquita abierta","q":"registo","r":[{"t":"sleep","ago":25}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"avísame mañana a las nueve de la mañana para la vitamina d que se me va el santo al cielo","q":"lembrete","oque":"med","texto":"vitamina d","at":"09:00","dia":"amanha"}
+{"f":"peso cuatro kilos novecientos talla cincuenta y siete y medio y de cabeza treinta y ocho y medio que me lo han apuntado en la cartilla","q":"registo","r":[{"t":"weight","kg":4.9},{"t":"height","cm":57.5},{"t":"head","hc":38.5}]}
+{"f":"ya ha terminado con el pecho derecho","q":"registo","r":[{"t":"breast","side":"R"}],"ouq":[{"q":"cronometro","faz":"para","t":"breast","aContar":"breast"}]}
+{"f":"a ver hija que esto no sé si me oye mira el niño ha tomado el pecho quince minutos del lado izquierdo","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"un ratillo bocabajo hace veinte minutos hasta que protestó","q":"registo","r":[{"t":"tummy","ago":20}]}
+{"f":"cinco mililitros de dalsy hace una hora que estaba el pobre con los dientes que no veas","q":"registo","r":[{"t":"med","med":"dalsy","dose":"5 ml","ago":60}],"idade":56}
+{"f":"mamó diez minutos del derecho y después hizo pis encima mía cuando le quité el pañal","q":"registo","r":[{"t":"breast","side":"R","min":10},{"t":"nappy","wet":true}]}
+{"f":"he metido en el congelador una bolsita de ciento cincuenta de leche de la madre","q":"registo","r":[{"t":"stash","ml":150,"where":"freezer"}]}
+{"f":"bañadito y con su colonia que huele a gloria","q":"registo","r":[{"t":"bath"}]}
+{"f":"a qué hora fue el último pañal","q":"pergunta","sobre":"nappy"}
+{"f":"guarda que hay cien de leche más para la reserva en el frigorífico no espera en el congelador que ha dicho que al congelador","q":"registo","r":[{"t":"stash","ml":100,"where":"freezer"}]}
+{"f":"te digo una cosa le he dado las gotas","q":"registo","r":[{"t":"med","med":"gotas"}],"duvida":"que gotas são"}
+{"f":"ha crecido una barbaridad dice el pediatra que cincuenta y seis no cincuenta y nueve cincuenta y nueve centímetros mide ya","q":"registo","r":[{"t":"height","cm":59}]}
+{"f":"nada un poquito de teta tres minutos y se ha enfadado","q":"registo","r":[{"t":"breast","min":3}]}
+{"f":"dice mi hija que apunte que le dio teta anoche a las once y media de la noche del lado derecho","q":"registo","r":[{"t":"breast","side":"R","at":"23:30","yday":true}]}
+{"f":"que no se me olvide comprar pañales esta tarde a las seis","q":"lembrete","oque":"outro","texto":"comprar pañales","at":"18:00","dia":"hoje"}
+{"f":"espérate un momentito páralo que va a eructar y ahora seguimos con la toma","q":"cronometro","faz":"pausa","t":"breast","aContar":"breast"}
+{"f":"cambiadito está ya y en el pañal había de todo pis y caca","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true}]}
+{"f":"un bibi de fórmula de ciento diez a las doce y media del mediodía","q":"registo","r":[{"t":"bottle","ml":110,"milk":"formula","at":"12:30"}]}
+{"f":"el biberón de la una de la tarde fueron 95 de leche materna de la que había en la nevera","q":"registo","r":[{"t":"bottle","ml":95,"milk":"breast","at":"13:00"}]}
+{"f":"el biberón ese que acabo de apuntar eran 90 no 60 cámbialo","q":"acao","faz":"corrige_ultimo","r":[{"t":"bottle","ml":90}],"ou":[[{"t":"bottle","ml":60}]]}
+{"f":"que sí que sí que ha comido del pecho y se ha quedado como un bendito","q":"registo","r":[{"t":"breast"}],"ou":[[{"t":"breast"},{"t":"sleep"}]]}
+{"f":"la caca de hoy es marrón y durita como bolitas","q":"registo","r":[{"t":"nappy","dirty":true,"color":"brown","cons":"hard"}],"idade":32}
+{"f":"a las nueve de la mañana tenía 37 con 3 y ahora no se la he vuelto a tomar","q":"registo","r":[{"t":"temp","c":37.3,"at":"09:00"}]}
+{"f":"hace una hora más o menos estuvo mamando trece minutos por el lado del corazón vamos el izquierdo","q":"registo","r":[{"t":"breast","side":"L","min":13,"ago":60}]}
+{"f":"en la nevera quedan guardados 90 mililitros que los acabo de poner yo","q":"registo","r":[{"t":"stash","ml":90,"where":"fridge"}]}
+{"f":"madre mía qué caca ha hecho amarilla amarilla hasta la espalda le llegaba","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow"}]}
+{"f":"temperatura treinta y siete dos no miento treinta y seis dos que estoy sin gafas","q":"registo","r":[{"t":"temp","c":36.2}]}
+{"f":"recuérdame dentro de dos horas que le tengo que dar el biberón","q":"lembrete","oque":"outro","texto":"dar el biberón","daqui":120}
+{"f":"teta izquierda de las tres y cinco a las tres y veinte de esta tarde","q":"registo","r":[{"t":"breast","side":"L","from":"15:05","to":"15:20"}]}
+{"f":"pañal cambiado","q":"registo","r":[{"t":"nappy"}],"ou":[[{"t":"nappy","wet":true}],[{"t":"nappy","dirty":true}],[{"t":"nappy","wet":true,"dirty":true}]],"duvida":"xixi ou cocó"}
+{"f":"ha estado doce minutos","q":"registo","r":[{"t":"breast","min":12}],"ou":[[{"t":"sleep","min":12}],[{"t":"tummy","min":12}]],"duvida":"12 minutos a fazer o quê: mamar, dormir ou barriga para baixo"}
+{"f":"ha echado una bocanadita de leche después de comer nada importante pero ponlo","q":"registo","r":[{"t":"symptom"}]}
+{"f":"termómetro puesto y tiene treinta y seis y medio","q":"registo","r":[{"t":"temp","c":36.5}]}
+{"f":"tiene muchos mocos hoy","q":"registo","r":[{"t":"symptom"}]}
+{"f":"está bien de peso para el tiempo que tiene mi niño o lo ves flojito","q":"pergunta","sobre":"growth"}
+{"f":"las vacunas de los dos meses son el lunes a las doce del mediodía","q":"consulta","at":"12:00","dia":"seg","texto":"vacunas de los dos meses"}
+{"f":"otro pañal mojado y van ya no sé cuántos este niño es una fuente","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"no quería el biberón no quería y al final cuarenta y a regañadientes","q":"registo","r":[{"t":"bottle","ml":40}]}
+{"f":"para para que ya se ha soltado de la teta","q":"cronometro","faz":"para","t":"breast","aContar":"breast"}
+{"f":"el viernes a las diez y media de la mañana tiene pediatra apúntalo ahí bien","q":"consulta","at":"10:30","dia":"sex","texto":"pediatra"}
+{"f":"lo he tenido boca abajo en la mantita cinco minutos y levanta la cabeza que da gusto","q":"registo","r":[{"t":"tummy","min":5}]}
+{"f":"entonces ha dormido de once a doce y cuarto de esta mañana en el carrito dando vueltas por el parque","q":"registo","r":[{"t":"sleep","from":"11:00","to":"12:15"}]}
+{"f":"pues al final un supositorio de glicerina le he puesto porque llevaba el angelito tres días apretando y nada","q":"registo","r":[{"t":"med","med":"supositorio de glicerina","dose":"1 supositorio"}],"ou":[[{"t":"med","med":"supositorio de glicerina"}],[{"t":"med","med":"glicerina","dose":"1 supositorio"}]]}
+{"f":"con grumitos la caca como mostaza de la antigua dice la matrona que eso es lo normal","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow","cons":"seedy"}],"ou":[[{"t":"nappy","dirty":true,"cons":"seedy"}]]}
+{"f":"siete minutos en el izquierdo y nueve en el derecho ea","q":"registo","r":[{"t":"breast","side":"B","min":16,"lm":7,"rm":9}]}
+{"f":"cambia al otro pecho","q":"cronometro","faz":"troca","t":"breast","aContar":"breast"}
+{"f":"le di biberón a las tres","q":"registo","r":[{"t":"bottle","at":"3:00","h12":true}]}
+{"f":"a las once de la mañana le di un poquito de pera no de manzana manzana asada con la cuchara y la mitad al babero","q":"registo","r":[{"t":"solid","food":"manzana asada","at":"11:00"}],"idade":27}
+{"f":"otro biberón igualito que el de antes ponlo","q":"acao","faz":"repete_biberao"}
+{"f":"cinco gotas del probiótico ese para los cólicos en la cucharilla","q":"registo","r":[{"t":"med","med":"probiótico","dose":"5 gotas"}]}
+{"f":"dalsy no el apiretal eso el apiretal dos mililitros y medio se lo he dado ahora mismo","q":"registo","r":[{"t":"med","med":"apiretal","dose":"2,5 ml"}],"idade":48}
+{"f":"hoy se despertó a las siete y diez de la mañana según me ha dicho el padre","q":"registo","r":[{"t":"woke","at":"07:10"}]}
+{"f":"pañal de caca verde y blandita a las diez de la mañana","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"soft","at":"10:00"}]}
+{"f":"ábreme las gráficas que quiero enseñarle a la vecina lo que ha engordado","q":"acao","faz":"abre_graficos"}
+{"f":"se acaba de quedar frito","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"la madre le ha dado antes de irse a trabajar a las ocho menos cuarto de la mañana de los dos pechos","q":"registo","r":[{"t":"breast","side":"B","at":"07:45"}]}
+{"f":"yo le he dado el biberón a las nueve y veinte de la mañana y eran 70 no perdona 75 que lo tengo aquí marcado","q":"registo","r":[{"t":"bottle","ml":75,"at":"09:20"}]}
+{"f":"apúntame una toma de pecho del izquierdo hace veinte minutos","q":"registo","r":[{"t":"breast","side":"L","ago":20}]}
+{"f":"se ha puesto a dar sacudidas con los bracitos y las piernas y los ojos en blanco","q":"perigo"}
+{"f":"uy qué tragón está hoy mi niño veinte minutos ha estado ahí mamando y no se soltaba el tío","q":"registo","r":[{"t":"breast","min":20}]}
+{"f":"ay qué bien ha comido mi alma sesenta de leche de bote hace un cuarto de hora","q":"registo","r":[{"t":"bottle","ml":60,"milk":"formula","ago":15}]}
+{"f":"pues mira que ha cogido los dos pechos esta vez que normalmente uno y va que chuta pues hoy los dos un cuarto de hora en total","q":"registo","r":[{"t":"breast","side":"B","min":15}]}
+{"f":"hace diez minutos lo cambié y era caca no pis solo pis que la caca fue antes de comer","q":"registo","r":[{"t":"nappy","wet":true,"ago":10}],"ou":[[{"t":"nappy","wet":true,"ago":10},{"t":"nappy","dirty":true}]]}
+{"f":"abrió los ojos hace cinco minutos","q":"registo","r":[{"t":"woke","ago":5}]}
+{"f":"ea ya ha eructado sigue contando la teta","q":"cronometro","faz":"continua","t":"breast","aContar":"breast"}
+{"f":"las gotitas de la vitamina de ya están dadas","q":"registo","r":[{"t":"med","med":"vitamina d"}],"ou":[[{"t":"med","med":"vitamina de"}]]}
+{"f":"esta mañana a las diez y diez mamó del izquierdo ocho minutos creo no no fueron nueve que miré yo el reloj de la cocina","q":"registo","r":[{"t":"breast","side":"L","min":9,"at":"10:10"}]}
+{"f":"en la farmacia lo hemos pesado ayer y eran 5 kilos 50 gramos","q":"registo","r":[{"t":"weight","kg":5.05,"yday":true}]}
+{"f":"anoche a las diez de la noche le dieron el antibiótico la amoxicilina tres mililitros y medio","q":"registo","r":[{"t":"med","med":"amoxicilina","dose":"3,5 ml","at":"22:00","yday":true}],"idade":35}
+{"f":"papilla de cereales hace tres cuartos de hora","q":"registo","r":[{"t":"solid","food":"papilla de cereales","ago":45}],"idade":26}
+{"f":"36,8 en la axila","q":"registo","r":[{"t":"temp","c":36.8}]}
+{"f":"biberón de 120","q":"registo","r":[{"t":"bottle","ml":120}]}

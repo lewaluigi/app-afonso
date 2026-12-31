@@ -1,0 +1,75 @@
+{"f":"bottle's done","q":"registo","r":[{"t":"bottle"}]}
+{"f":"sorry got my hands full here um she's had a hundred no a hundred and five mil just now and i've got sick all down my back","q":"registo","r":[{"t":"bottle","ml":105},{"t":"symptom"}],"ou":[[{"t":"bottle","ml":105}]]}
+{"f":"looks like she's got a bit of nappy rash coming up","q":"registo","r":[{"t":"symptom"}]}
+{"f":"undo that","q":"acao","faz":"anula","ouq":[{"q":"acao","faz":"apaga_ultimo"}]}
+{"f":"she's up","q":"registo","r":[{"t":"woke"}]}
+{"f":"on his belly for four minutes no maybe five say five about quarter of an hour ago","q":"registo","r":[{"t":"tummy","min":5,"ago":15}]}
+{"f":"we did six minutes of tummy time on the mat before he started kicking off","q":"registo","r":[{"t":"tummy","min":6}]}
+{"f":"dirty nappy ten minutes ago brown sort of soft","q":"registo","r":[{"t":"nappy","dirty":true,"color":"brown","cons":"soft","ago":10}]}
+{"f":"formula eighty five at one o'clock","q":"registo","r":[{"t":"bottle","ml":85,"milk":"formula","at":"1:00","h12":true}]}
+{"f":"vitamin d one drop at eight this morning on his dummy","q":"registo","r":[{"t":"med","med":"vitamin d","dose":"1 drop","at":"08:00"}]}
+{"f":"just changed her there was a wee and a poo in there","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true}]}
+{"f":"show us the graphs","q":"acao","faz":"abre_graficos"}
+{"f":"he had two hours on my chest while i watched the snooker","q":"registo","r":[{"t":"sleep","min":120}],"ou":[[{"t":"note"}]]}
+{"f":"bath done smells lovely now","q":"registo","r":[{"t":"bath"}]}
+{"f":"er nappy yesterday evening at seven a poo and a wee didn't get round to putting it in","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true,"at":"19:00","yday":true}]}
+{"f":"i think she's swallowed some of that dishwasher tablet there's foam round her mouth","q":"perigo","idade":44}
+{"f":"just gave him 2.5 mil of calpol","q":"registo","r":[{"t":"med","med":"calpol","dose":"2.5 ml"}]}
+{"f":"can you stick down a breastfeed for quarter past one this afternoon she did the right side for er sixteen minutes i think it was","q":"registo","r":[{"t":"breast","side":"R","min":16,"at":"13:15"}]}
+{"f":"put ninety mil in the freezer","q":"registo","r":[{"t":"stash","ml":90,"where":"freezer"}]}
+{"f":"she nodded off in the car seat at ten past two this afternoon","q":"registo","r":[{"t":"sleep","at":"14:10"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"our lass had five of ibuprofen at six this morning","q":"registo","r":[{"t":"med","med":"ibuprofen","dose":"5","at":"06:00"}],"idade":60,"ou":[[{"t":"med","med":"ibuprofen","dose":"5 ml","at":"06:00"}],[{"t":"med","med":"ibuprofen","at":"06:00"}]]}
+{"f":"yeah so night feed done quarter to four this morning seventy mil of his mum's milk out the fridge went down a treat","q":"registo","r":[{"t":"bottle","ml":70,"milk":"breast","at":"03:45"}]}
+{"f":"well she's necked the whole lot hundred and ten mils of expressed milk","q":"registo","r":[{"t":"bottle","ml":110,"milk":"breast"}]}
+{"f":"gave her half a weetabix","q":"registo","r":[{"t":"solid","food":"half a weetabix"}],"idade":34}
+{"f":"she expressed both sides twenty minutes got a hundred and ten mil out of it","q":"registo","r":[{"t":"pump","side":"B","min":20,"ml":110}]}
+{"f":"right so she's just come off the left boob after about fifteen minutes","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"got the red book here so yesterday the head was thirty nine centimetres and weight five point four kilos","q":"registo","r":[{"t":"head","hc":39,"yday":true},{"t":"weight","kg":5.4,"yday":true}]}
+{"f":"do me a report i can take to the doctor's","q":"acao","faz":"relatorio"}
+{"f":"i made up a hundred and twenty but he's left some so er call it ninety five formula","q":"registo","r":[{"t":"bottle","ml":95,"milk":"formula"}]}
+{"f":"he's had a feed off his mum about half an hour ago twenty minutes ish on the right","q":"registo","r":[{"t":"breast","side":"R","min":20,"ago":30}]}
+{"f":"health visitor's just been he's five point two kilos","q":"registo","r":[{"t":"weight","kg":5.2}]}
+{"f":"clinic this morning at ten she was 4.95 kilos and 56 centimetres long","q":"registo","r":[{"t":"weight","kg":4.95,"at":"10:00"},{"t":"height","cm":56,"at":"10:00"}]}
+{"f":"i've put a sachet of gaviscon in her bottle there one sachet","q":"registo","r":[{"t":"med","med":"gaviscon","dose":"1 sachet"}]}
+{"f":"vitamin d every morning at eight set a reminder or i'll never remember it","q":"lembrete","oque":"med","texto":"vitamin d","horas":["08:00"]}
+{"f":"okay so catch up time she woke at two this afternoon had the left boob for ten minutes and did a massive poo","q":"registo","r":[{"t":"woke","at":"14:00"},{"t":"breast","side":"L","min":10},{"t":"nappy","dirty":true}],"ou":[[{"t":"woke","at":"14:00"},{"t":"breast","side":"L","min":10,"at":"14:00"},{"t":"nappy","dirty":true,"at":"14:00"}]]}
+{"f":"bath then a hundred mil bottle then out like a light","q":"registo","r":[{"t":"bath"},{"t":"bottle","ml":100},{"t":"sleep"}]}
+{"f":"swap sides","q":"cronometro","faz":"troca","t":"breast","aContar":"breast"}
+{"f":"had a kip hour and a half ish","q":"registo","r":[{"t":"sleep","min":90}]}
+{"f":"quick one on the right boob five minutes and he's conked out","q":"registo","r":[{"t":"breast","side":"R","min":5},{"t":"sleep"}],"ou":[[{"t":"breast","side":"R","min":5}]]}
+{"f":"has he done a poo today","q":"pergunta","sobre":"nappy"}
+{"f":"she slept from one till half two","q":"registo","r":[{"t":"sleep","from":"1:00","to":"2:30","h12":true}]}
+{"f":"wet nappy","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"head's thirty eight and a half centimetres round","q":"registo","r":[{"t":"head","hc":38.5}]}
+{"f":"missus fed him at ten to six this morning left side","q":"registo","r":[{"t":"breast","side":"L","at":"05:50"}]}
+{"f":"oh i forgot to put this in last night she had a feed at eleven at night both sides like half an hour","q":"registo","r":[{"t":"breast","side":"B","min":30,"at":"23:00","yday":true}]}
+{"f":"while i've got you vitamin d's been done and she had five minutes of tummy time","q":"registo","r":[{"t":"med","med":"vitamin d"},{"t":"tummy","min":5}]}
+{"f":"is she putting enough weight on do you reckon","q":"pergunta","sobre":"growth"}
+{"f":"forty minute nap in the pram round the park","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"been cluster feeding all afternoon this one but the last go was right side six minutes no sorry eight","q":"registo","r":[{"t":"breast","side":"R","min":8}]}
+{"f":"add it to the questions for the doctor ask about his flat head","q":"acao","faz":"pergunta_para_consulta","texto":"ask about his flat head"}
+{"f":"the missus has just pumped eighty mil off the left","q":"registo","r":[{"t":"pump","side":"L","ml":80}]}
+{"f":"make a note he smiled at me proper smiled when i got in from me shift","q":"registo","r":[{"t":"note"}]}
+{"f":"she's on amoxicillin every eight hours for five days can you remind us","q":"lembrete","oque":"med","texto":"amoxicillin","cada":8,"dias":5}
+{"f":"thirteen minutes on the left and four on the right she weren't that bothered about the second one to be honest","q":"registo","r":[{"t":"breast","side":"B","min":17,"lm":13,"rm":4}]}
+{"f":"finally asleep went off about ten minutes ago don't nobody breathe","q":"registo","r":[{"t":"sleep","ago":10}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"he keeps getting hiccups after his milk just jot that down will you","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"note"}]]}
+{"f":"remind me in three hours to get her up for a bottle","q":"lembrete","oque":"outro","texto":"get her up for a bottle","daqui":180}
+{"f":"hang on pause it he needs winding","q":"cronometro","faz":"pausa","t":"breast","aContar":"breast"}
+{"f":"he only wanted forty mil the monkey","q":"registo","r":[{"t":"bottle","ml":40}]}
+{"f":"little pot of yoghurt and some strawberries for dinner about half twelve","q":"registo","r":[{"t":"solid","food":"yoghurt and strawberries","at":"12:30"}],"idade":40}
+{"f":"me mum's given him colief four drops about two o'clock","q":"registo","r":[{"t":"med","med":"colief","dose":"4 drops","at":"2:00","h12":true}]}
+{"f":"temperature's thirty eight four and he's only two month old","q":"perigo","r":[{"t":"temp","c":38.4}]}
+{"f":"she's struggling to breathe her ribs are sucking right in","q":"perigo"}
+{"f":"length is fifty seven centimetres well he were wriggling but yeah fifty seven","q":"registo","r":[{"t":"height","cm":57}]}
+{"f":"he rolled off the changing table when i was doing his wee nappy and he cried a bit but now he's gone dead quiet and limp","q":"perigo","r":[{"t":"nappy","wet":true}]}
+{"f":"same bottle as before again please","q":"acao","faz":"repete_biberao"}
+{"f":"temperature's thirty six point eight","q":"registo","r":[{"t":"temp","c":36.8}]}
+{"f":"fed from two till twenty past on the left","q":"registo","r":[{"t":"breast","side":"L","from":"2:00","to":"2:20","h12":true}]}
+{"f":"left side twelve minutes","q":"registo","r":[{"t":"breast","side":"L","min":12}]}
+{"f":"she latched on the left did about seven minutes had a massive burp then went on the right for another nine","q":"registo","r":[{"t":"breast","side":"B","min":16,"lm":7,"rm":9}]}
+{"f":"gave her some nurofen twenty minutes ago five mil the orange one","q":"registo","r":[{"t":"med","med":"nurofen","dose":"5 ml","ago":20}],"idade":52}
+{"f":"put the health visitor in for monday two pm","q":"consulta","texto":"health visitor","dia":"seg","at":"14:00"}
+{"f":"her mum's just fed her both sides eight on the left and then eleven on the right","q":"registo","r":[{"t":"breast","side":"B","min":19,"lm":8,"rm":11}]}
+{"f":"fed her both sides twelve and ten","q":"registo","r":[{"t":"breast","side":"B","min":22}],"ou":[[{"t":"breast","side":"B","min":22,"lm":12,"rm":10}],[{"t":"breast","side":"B","min":22,"lm":10,"rm":12}]]}
+{"f":"how much milk has he had out the bottle today then","q":"pergunta","sobre":"bottle"}
