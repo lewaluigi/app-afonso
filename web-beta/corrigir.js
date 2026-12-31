@@ -290,9 +290,21 @@ function scWhich(L, rest, Q) {
 // spoke of any medicine and proposed another)
 const SC_GENMED = /^(?:remedios?|medicamentos?|medicin[ae]s?|medicaments?|medications?|meds?|medicacao|medicacion|doses?|dosis|toma|vitaminas?|vitamins?|vitamines?|antibiotic\w*|suplementos?|supplements?|\d.*)$/;
 function scMeds(s) { const A = scMeds0(s).filter(x => !x.toks.every(t => /^cremes?(?: nao\b.*)?$/.test(t.join(' ')))); if (A.length) return A; const L = lgL(), w = scNorm(s).split(' ').filter(w => w && lgKindW(L, w) === 'med' && !SC_GENMED.test(w) && !SC_FORM.test(w) && !/^cremes?$/.test(w) && !L.starters.test(w)); return w.map(x => ({ q: x, toks: [[x]], near: [] })); }
+const SC_MED_QUAL = /^(?:fisiologic\w*|oral|nasal|rectal|topico?|oftalmic\w*|infantil|pediatric\w*|adult\w*|forte?|plus|max|junior|baby|kids|extra|rapid|retard|ultra|d\d?|c|b\d+|k\d?|e|a|zinc|zinco|ferro|iron|hierro|fer|salin\w*|hipertonic\w*|isotonic\w*)$/;
 function scMeds0(s) {
   if (typeof nluMedAsk !== 'function') return []; const names = [...new Set([...list('med').map(r => r.name), ...lgMeds().map(m => m.name)].filter(Boolean))], m = nluMedAsk(String(s), names);
-  return m && (!m.unsure || lgL().med.test(' ' + lgNorm(m.q) + ' ') || names.some(x => nluMedIs(x, m))) ? m.toks.map(t => ({ toks: [t], q: m.q })) : [];
+  const trim = t => {
+    if (names.some(x => nluMedIs(x, { toks: [t], q: m.q }))) return t;
+    if (t.length > 1) {
+      const hit = names.map(x => nluMedFull(x)).filter(fx => fx.length && fx.every(w => t.includes(w))).sort((a, b) => b.length - a.length)[0];
+      if (hit && t.filter(w => !hit.includes(w)).every(w => !SC_MED_QUAL.test(w) && !(typeof NLU_MED_KNOWN !== 'undefined' && NLU_MED_KNOWN.has(w)))) return hit;
+    }
+    return t;
+  };
+  const toks = m ? m.toks.map(trim) : [];
+  if (m && (!m.unsure || lgL().med.test(' ' + lgNorm(m.q) + ' ') || names.some(x => nluMedIs(x, { toks, q: m.q })))) return toks.map(t => ({ toks: [t], q: m.q }));
+  if (typeof mdNamed === 'function') { const md = mdNamed(String(s)).list.filter(x => !x.odd); if (md.length) return md.map(x => ({ q: x.name, toks: [nluMedFull(x.name)] })).filter(x => x.toks[0].length); }
+  return [];
 }
 const SC_FIRST = /(?<![a-z])(?:primeir[oa]|primer[oa]?|first|premiere?)(?![a-z])/;
 const SC_BACK = /\b(?:penultim[ao]s?|(?:antes d[oa]|anterior a[ol]?|antes del?(?: la)?|before the|avant (?:le|la)) (?:ultim[ao]|last|derniere?)|before last|last but one|second (?:to )?last|(?:l')?avant-derniere?)\b/;
@@ -581,7 +593,7 @@ function scTalkOpen(text, voice, X) {
   if (X.later) return openSheet(`<h3>Ainda não foi dado?<button class="btn sm" data-a="close">Cancelar</button></h3>${said}<p>Parece ser para dar mais tarde. Só fica registado como dado se já foi.</p>${mdCard(SC.text)}<div class="row savebar"><button class="btn" data-a="scnew">Já foi dado</button><button class="btn pri" style="flex:1" data-a="scnote">Guardar como nota</button></div>`);
   // a dose may also be a new one: with an amount, an hour or a verb of giving, the safety net says that nothing was logged (rede.js). Never in a request to delete
   let net = ''; try { const f = mdFlat(SC.text), R = mdRead(SC.text); if ((R.Q.length || R.H.length || MD_TOLD.test(f)) && mdNamed(SC.text).list.length && !/\b(?:apag\w*|delete|undo|remove|borra\w*|elimin\w*|exclu\w*|anul\w*|supprim\w*|efface\w*|enleve\w*)\b/.test(f)) net = mdCard(SC.text); } catch (e) { }
-  openSheet(`<h3>${X.list.length ? 'Qual destes registos?' : 'Não encontrei esse registo'}<button class="btn sm" data-a="close">Cancelar</button></h3>${said}<p>${X.list.length ? 'Parece falar de um registo já feito. Abre-o para o corrigir ou apagar.' : 'Parece falar de um registo já feito, mas não o encontro. Nada mudou.'}</p>${X.list.map(r => `<button class="btn wide" style="margin-top:.4rem;text-align:left" data-a="edit" data-id="${esc(r.id)}"><span data-t>${esc(scLine(r))}</span></button>`).join('')}${net}<div class="row" style="margin-top:.6rem"><button class="btn" style="flex:1" data-a="scnew">É um registo novo</button></div>`);
+  openSheet(`<h3>${X.list.length ? 'Qual destes registos?' : 'Não encontrei esse registo'}<button class="btn sm" data-a="close">Cancelar</button></h3>${said}<p>${X.list.length ? 'Parece falar de um registo já feito. Abre-o para o corrigir ou apagar.' : 'Parece falar de um registo já feito, mas não o encontro. Nada mudou.'}</p>${X.list.map(r => `<button class="btn wide" style="margin-top:.4rem;text-align:left" data-a="edit" data-id="${esc(r.id)}"><span data-t>${esc(scLine(r))}</span></button>`).join('')}${net}${X.fix && !X.list.length ? '' : '<div class="row" style="margin-top:.6rem"><button class="btn" style="flex:1" data-a="scnew">É um registo novo</button></div>'}`);
 }
 
 // ---------- what the reading of a new record leaves in doubt ----------
@@ -672,12 +684,57 @@ function scAfter(text, plan, now) {
 // Proposing the change itself ("de 90 para 120 ml") is off: four independent checks found sentences that would change or
 // delete the wrong record, or write a wrong value. The app shows the records and the person opens the right one.
 let scDirect = false;
+const SC_FIX = {
+  pt: /\b(?:corr(?:ig(?:e|ir)(?:-?me)?|ij(?:o|a|as)(?:-?me)?)|retific(?:o|a)|emend(?:a|ar|es?)|consert(?:a|ar|es?)|arrum(?:a|ar|es?)(?!.*(?:leite|congelador|freezer|frigorifico|geladeira))|alter(?:a|ar|es?)|(?:mud(?:a|ar|es?)|troc(?:a|ar|es?)|pass(?:a|ar|es?))(?=(?:\s+\S+){0,8}\s(?:para|pra|pro|pr[oa]s?|por|a ser)\s|\s+(?:la\s+|ai\s+)?(?:a\s+hora|o\s+horario|a\s+dose|a\s+quantidade|o\s+lado|a\s+mama|o\s+peito)\b)|(?:(?:ta|esta|ficou|estao)\s+(?:errad[oa]s?|mal(?:\s+(?:registad\w*|apontad\w*|anotad\w*|marcad\w*|escrit\w*|poe|coloca|bota|mete|corrig\w*|mud\w*|alter\w*|era|eram|foi|foram)|[\s,.;!]*$))|(?:botei|registei|registrei|apontei|anotei|marquei|escrevi|falei)\s+(?:errado|mal)|enganei(?:-?me)?\s+(?:n[oa]|com)|me\s+enganei\s+(?:n[oa]|com)))\b/,
+  en: /\b(?:correct(?:ing)?|amend(?:ing)?|edit(?:ing)?|update|updating|fix(?:ing)?(?=\s+(?:the|that|this|my|his|her|it)\b)|chang(?:e|ing)(?=(?:\s+\S+){0,8}\s(?:to|into)\s|\s+(?:the|that|this|my)\s+(?:time|hour|dose|amount|side|bottle|feed|breastfeed|temp|temperature|sleep|nap)\b)|(?:dose|amount|time|bottle|feed|nappy|diaper|temp|temperature|sleep|nap|record|entry)\s+(?:is|was)\s+(?:wrong|incorrect)|should\s+be\b.*\bnot\b)\b/,
+  es: /\b(?:corr(?:ig(?:e|eme|el[oa]s?)|egir|ij(?:o|a|as))|modific(?:a|ar|ame|al[oa]s?)|arregl(?:a|ar|ame|al[oa]s?)|rectific(?:a|ar)|cambi(?:a|ar|ame|al[oa]s?)(?=(?:\s+\S+){0,8}\s(?:a|por|en|que)\s|\s+(?:la\s+hora|la\s+dosis|el\s+horario|la\s+cantidad|el\s+lado|el\s+pecho|el\s+biberon)\b)|(?:la\s+dosis|el\s+biberon|la\s+toma|el\s+panal|la\s+temperatura|la\s+siesta)(?:\s+d(?:e|el)\s+\S+)?\s+esta\s+(?:mal|equivocad[oa])|puse\s+mal)\b/,
+  fr: /\b(?:corrig(?:e|er|e-?moi)|modifi(?:e|er)|rectifi(?:e|er)|chang(?:e|er)(?=\s+(?:le|la|l'|les|ce|cette|cet|mon|ma|son|sa)\s*\S+(?:\s+\S+){0,7}\s(?:a|en|par|pour)\s|\s+(?:l'heure|la\s+dose|le\s+biberon|la\s+tetee|la\s+temperature|la\s+sieste|le\s+dernier|la\s+derniere)\b)|pass(?:e|er)(?=\s+(?:le|la|l'|les|ce|cette)\s*\S+(?:\s+\S+){0,7}\s(?:a|en)\s)|(?:la\s+dose|le\s+biberon|la\s+tetee|la\s+couche|la\s+temperature|la\s+sieste)(?:\s+d(?:e|u|')\s*\S+)?\s+est\s+(?:fauss?e?|incorrecte?|erronee?))\b/
+};
+const SC_REM_W = /\b(?:lembretes?|avisos?|alarmes?|reminders?|alarms?|recordatorios?|rappels?)\b/;
+const scFrFix = (lc, t, f) => lc === 'fr' ? lgFlatS(t.replace(/(?<!\p{L})(?:chang|pass)é\p{L}*(?!\p{L})/giu, ' ')) : f;
+function scFix(text) {
+  const L = lgL(), lc = lgLc(L), t = String(text || '').normalize('NFC').trim(), f = lgFlatS(t);
+  if (!f || /\?\s*$/.test(t) || f.split(/\s+/).length > 28) return false;
+  if (/^(?:(?:ele|ela|o bebe|a bebe) )?(?:esta|ficou) mal (?:d[aoe]s? |com |dispost)/.test(f)) return false;
+  if (/^(?:enganei|enganamos|enganou|engane) (?:a |la )?(?:fome|hambre)\b/.test(f)) return false;
+  if (SC_REM_W.test(f)) return false;
+  if (/^(?:como|porque|por que|how|why|pourquoi|comment|onde|where|donde|quando|when|cuando|quand|quanto|quant[oa]s|cuant[oa]s|combien|what|which|qual|quais|quel|quelle|o que|posso|devo|sera|ja )\b/.test(f)) return false;
+  const f0 = scFrFix(lc, t, f);
+  if (lc === 'pt' && /\b(?:tive|tenho|vou ter|preciso|teve) de (?:lhe )?mudar\b/.test(f0)) return false;
+  if (lc === 'es' && /\b(?:acabo|acaba|acabamos|tengo|tuve|tenido|hay|voy|vamos|va|iba) (?:de|que|a) (?:le |la |lo )?cambiar\b/.test(f0)) return false;
+  if (lc === 'fr' && /\b(?:du|dois|doit|devais|faut|fallait|vais|va|viens de|vient de) changer\b/.test(f0)) return false;
+  if (!SC_FIX[lc].test(f0)) return false;
+  const Q = SC_W[lc];
+  return scKinds(L, f).length > 0 || scMeds(f).length > 0 || Q.last.test(f) || Q.rec.test(f);
+}
+function scCleanK(L, ks, txt) {
+  let out = [...ks];
+  if (out.includes('breast') || out.includes('bottle') || out.includes('solid')) out = out.filter(k => k !== 'feed');
+  if (out.includes('feed') && (L.left.test(' ' + txt + ' ') || L.right.test(' ' + txt + ' ') || /\b(?:peito|mama|mamad\w*|breast\w*|nursing|pecho|teta|sein|tetee\w*|lado|side|cote|minut\w*|min)\b/.test(txt)) && !/\b(?:ml|mililitr\w*|millilitr\w*|oz|formula|lata|po|biber\w*|mamadeira|bottle\w*)\b/.test(txt)) out = out.map(k => k === 'feed' ? 'breast' : k);
+  return [...new Set(out)];
+}
 // the records a correction may speak of: of the kinds and medicines said, the ones it seems to be first, never only those
 function scList(q, H, text, now) {
-  const L = lgL(), f = lgFlatS(String(text)), meds = [f, ...f.split(/[,;.](?!\d)\s*/)].flatMap(x => scMeds(x)), kinds = [...new Set([...(q.kinds || []), ...scKinds(L, f)])], all = scRecs({ kinds: [], when: null }, now).filter(r => now - (r.end || r.ts) < 7 * DAY);
+  const L = lgL(), lc = lgLc(L), t = String(text), f = lgFlatS(t), meds = [f, ...f.split(/[,;.](?!\d)\s*/)].flatMap(x => scMeds(x));
+  let kinds = scCleanK(L, [...new Set([...(q.kinds || []), ...scKinds(L, f)])], f);
   if (!meds.length && !kinds.length && /\b(?:noite|night|noche|nuit)\b/.test(f)) kinds.push('sleep');
-  const is = r => r.k === 'med' ? meds.some(m => nluMedIs(r.name || '', m)) || !meds.length && kinds.includes('med') : kinds.includes(vfKind(r)) || r.k === 'feed' && kinds.includes('feed'), R = all.filter(is), hit = H.map(h => h.r);
-  return [...new Map([...hit, ...(R.length ? R : hit.length || meds.length || kinds.length ? [] : all)].map(r => [r.id, r])).values()].sort((a, b) => (b.end || b.ts) - (a.end || a.ts)).slice(0, 12);
+  const all = scRecs({ kinds: [], when: null }, now).filter(r => now - (r.end || r.ts) < 7 * DAY);
+  const match = (ms, ks) => {
+    const otherK = ks.filter(k => k !== 'med' && k !== 'feed');
+    return r => {
+      if (ms.length && !otherK.length) return r.k === 'med' && ms.some(m => nluMedIs(r.name || '', m));
+      return r.k === 'med' ? ms.some(m => nluMedIs(r.name || '', m)) || !ms.length && ks.includes('med') : ks.includes(vfKind(r)) || r.k === 'feed' && ks.includes('feed');
+    };
+  };
+  const f0 = scFrFix(lc, t, f), fm = SC_FIX[lc] && SC_FIX[lc].exec(f0);
+  let pri = [];
+  if (fm && fm.index > 0) {
+    const sub = f.slice(fm.index), ms = scMeds(sub), ks = scCleanK(L, scKinds(L, sub), sub);
+    if (ms.length || ks.length) pri = all.filter(match(ms, ks));
+  }
+  const R = all.filter(match(meds, kinds)), hit = H.map(h => h.r), byTs = (a, b) => (b.end || b.ts) - (a.end || a.ts);
+  const base = R.length ? R : hit.length || meds.length || kinds.length ? [] : all;
+  return [...new Map([...hit, ...pri.sort(byTs), ...base.sort(byTs)].map(r => [r.id, r])).values()].slice(0, 12);
 }
 // A whole record that puts itself right half way ("foram 80, ai não, 70", "não larga do peito, foram 35 minutos") is a new one. Not when it points at a record
 // of the diary, starts by putting something right, is about a medicine, or the same thing is already written at that time
@@ -697,32 +754,44 @@ function scNew(text) {
 // ("tirei leite às seis, noventa, não foram cem, foram noventa": done, at its hour, and with everything it needs)
 const scTimed = text => { const f = lgFlatS(String(text)); return SC_DONE.test(f.split(/\s+/).slice(0, 6).join(' ')) && (f.split(/\s+/).length > 10 || typeof vozFix === 'function' && /\d ?h|(?:as|at|a las?) \d/.test(lgFlatS(vozFix(String(text), LANG)))); };
 const SC_PLAN = /^(?:\S+ ){0,2}?(?:era para|eram para|estive para|ia|iamos|was going|were going|nearly|almost|iba|ibamos|j'allais|on allait) .*(?<![a-z])(?:nao|not|didn't|didnt|no|pas|non)(?![a-z])/;
+function scHarm(text, q) {
+  // (the fever itself is a value that can be corrected: "afinal tem 37,8 de febre"; what else is said with it still counts)
+  if (typeof nluParse === 'function' && !(q && q.del)) { let P = null; const s = String(text).replace(/\d+/g, ' ').replace(/\b(febre|temperatura|fever|temperature|temp|fiebre|fi[eè]vre|temp[eé]rature|graus|degrees|grados|degr[eé]s)\b/gi, m => q && q.kinds && q.kinds.length === 1 && q.kinds[0] === 'temp' || /\b(?:febre|temperatura|fever|temperature|temp|fiebre|fi[eè]vre|temp[eé]rature)\b/i.test(text) && /\b\d\d[.,]\d\b/.test(text) ? ' ' : m); try { P = nluParse(s, null, { vocab: {} }); } catch (e) { } if (P && P.intent === 'alarm') return true; }
+  // too much of a medicine is never a value to put right in silence
+  if (/\b(a mais|demais|demasiad[oa]s?|de mas|overdose|sobredos\w*|surdos\w*|too much|too many|extra dose|de trop|engoliu|swallowed|se trago|avale)\b/.test(lgNorm(text)) && /\b(ml|gotas?|dose|doses|dosis|comprimidos?|pastillas?|tablets?|pills?|comprimes?|drops|gouttes|medic\w*|remedio|xarope)\b/.test(lgNorm(text))) return true;
+  return false;
+}
 function scOpen(text, voice) {
-  if (scPass || !me || VIEWER()) return false;
+  if (scPass || !me || VIEWER() || SC_REM_W.test(lgFlatS(String(text || '')))) return false;
+  let q = null; try { q = scRead(text); } catch (e) { return false; }
+  const fix = scFix(text);
   // it names a medicine and no dose of it is in the diary: there is nothing to put right, it is a dose to log (the safety net, rede.js)
   // and a dose told with no word of correction is a new dose: the same one in the diary is asked about by the confirmation
-  let novo = false; try { const N = mdNamed(text), D = list('med').filter(r => Math.abs(Date.now() - r.ts) < 48 * 3600e3); const R = mdRead(text); if ((N.list.length || N.gen) && (R.Q.length || R.H.length || MD_TOLD.test(mdFlat(text))) && (!D.some(r => !N.list.length || N.list.some(m => mdIs(r, m))) || MD_TOLD.test(mdFlat(text)) && !MD_NO[mdL()].test(mdFlat(text)) && !/\b(?:apag\w*|delete|remove|borra\w*|elimin\w*|supprim\w*|efface\w*|mud\w*|change|cambi\w*|chang\w*|altera\w*|corr\w*|foi|foram|was|era|fue|fueron|etait|c'etait|last|ultim[oa]|dernier\w*)\b/.test(mdFlat(text)))) novo = true; } catch (e) { }
-  let q = null; try { q = scRead(text); } catch (e) { return false; }
+  let novo = false; if (!fix && !(q && q.del)) try { const N = mdNamed(text), D = list('med').filter(r => Math.abs(Date.now() - r.ts) < 48 * 3600e3); const R = mdRead(text); if ((N.list.length || N.gen) && (R.Q.length || R.H.length || MD_TOLD.test(mdFlat(text))) && (!D.some(r => !N.list.length || N.list.some(m => mdIs(r, m))) || MD_TOLD.test(mdFlat(text)) && !MD_NO[mdL()].test(mdFlat(text)) && !/\b(?:apag\w*|delete|remove|borra\w*|elimin\w*|supprim\w*|efface\w*|mud\w*|change|cambi\w*|chang\w*|altera\w*|corr\w*|foi|foram|was|era|fue|fueron|etait|c'etait|last|ultim[oa]|dernier\w*)\b/.test(mdFlat(text)))) novo = true; } catch (e) { }
   if (q && !q.strong && !q.del && SC_PLAN.test(lgFlatS(String(text)).trim())) q = null; // ("era para lhe dar, mas não dei")
-  if (!q) { let X = null; try { if (!(typeof nluParse === 'function' && nluParse(String(text), null, { vocab: {} }).intent === 'alarm')) X = scTalk(text, Date.now()); } catch (e) { } if (!X || novo && !X.later || !X.later && scNew(text)) return false; if (!X.q) { scTalkOpen(text, voice, X); return true; } if (!scDirect) { const l0 = scList(X.q, X.H, text, Date.now()); if (!l0.length && scAlone(text)) return false; scTalkOpen(text, voice, { list: l0 }); return true; } SC = { q: X.q, voice, H: X.H.slice(0, 4), i: X.H.length > 1 ? -1 : 0, text: String(text) }; scSheet(); return true; }
+  if (!q) {
+    let X = null; try { if (!(typeof nluParse === 'function' && nluParse(String(text), null, { vocab: {} }).intent === 'alarm')) X = scTalk(text, Date.now()); } catch (e) { }
+    if (!X && !scDirect && fix && !scHarm(text, null)) { scTalkOpen(text, voice, { list: scList({ kinds: [] }, [], text, Date.now()), fix: true }); return true; }
+    if (!X || novo && !X.later || !X.later && !fix && scNew(text)) return false;
+    if (!X.q) { scTalkOpen(text, voice, fix ? { ...X, fix: true } : X); return true; }
+    if (!scDirect) { const l0 = scList(X.q, X.H, text, Date.now()); if (!l0.length && !fix && scAlone(text)) return false; scTalkOpen(text, voice, { list: l0, fix }); return true; }
+    SC = { q: X.q, voice, H: X.H.slice(0, 4), i: X.H.length > 1 ? -1 : 0, text: String(text) }; scSheet(); return true;
+  }
   if (novo) return false;
-  if (!q.strong && !q.del && !q.bare && !(!scTimed(text) && /\d/.test(lgNorm(vozFix(String(q.x || ''), LANG))) && /\d/.test(lgNorm(vozFix(String(q.old || ''), LANG))) && !/(?<![a-z])(?:ai|ah|oh|ups|oops|espera|peraii?|wait|hang on|enganei-me|me enganei|uy|ay|attends|que digo|minto)(?![a-z])/.test(lgFlatS(String(text)))) && scNew(text)) return false; // ("80, ai não, 70" and "não larga do peito" are told now; "foi 90, não 70" may be one in the diary)
+  if (!fix && !q.strong && !q.del && !q.bare && !(!scTimed(text) && /\d/.test(lgNorm(vozFix(String(q.x || ''), LANG))) && /\d/.test(lgNorm(vozFix(String(q.old || ''), LANG))) && !/(?<![a-z])(?:ai|ah|oh|ups|oops|espera|peraii?|wait|hang on|enganei-me|me enganei|uy|ay|attends|que digo|minto)(?![a-z])/.test(lgFlatS(String(text)))) && scNew(text)) return false; // ("80, ai não, 70" and "não larga do peito" are told now; "foi 90, não 70" may be one in the diary)
   // a question, or a sign of alarm, goes where it always went ("mandou-me corrigir", "não respira" are never corrections)
-  if (lgIsQuestion(text) || /\b(como|porque|how|why|por que|pourquoi|comment)\b/.test(lgNorm(text))) return false;
-  // (the fever itself is a value that can be corrected: "afinal tem 37,8 de febre"; what else is said with it still counts)
-  if (typeof nluParse === 'function' && !q.del) { let P = null; const s = String(text).replace(/\d+/g, ' ').replace(/\b(febre|temperatura|fever|temperature|temp|fiebre|fi[eè]vre|temp[eé]rature|graus|degrees|grados|degr[eé]s)\b/gi, m => q.kinds.length === 1 && q.kinds[0] === 'temp' ? ' ' : m); try { P = nluParse(s, null, { vocab: {} }); } catch (e) { } if (P && P.intent === 'alarm') return false; }
-  // too much of a medicine is never a value to put right in silence
-  if (/\b(a mais|demais|demasiad[oa]s?|de mas|overdose|sobredos\w*|surdos\w*|too much|too many|extra dose|de trop|engoliu|swallowed|se trago|avale)\b/.test(lgNorm(text)) && /\b(ml|gotas?|dose|doses|dosis|comprimidos?|pastillas?|tablets?|pills?|comprimes?|drops|gouttes|medic\w*|remedio|xarope)\b/.test(lgNorm(text))) return false;
+  if (!fix && lgIsQuestion(text) || /^(?:como|porque|how|why|por que|pourquoi|comment)\b/.test(lgNorm(text)) || !fix && /\b(como|porque|how|why|por que|pourquoi|comment)\b/.test(lgNorm(text))) return false;
+  if (scHarm(text, q)) return false;
   const now = Date.now(), H = scFind(q, now);
-  if (q.soft && !(H[0] && H[0].o && now - (H[0].r.end || H[0].r.ts) < 6 * 3600e3)) return false;
-  if (q.bare && !H.length) return false;
+  if (q.soft && !fix && !(H[0] && H[0].o && now - (H[0].r.end || H[0].r.ts) < 6 * 3600e3)) return false;
+  if (q.bare && !fix && !H.length) return false;
   // a new record next to an old one: "o último biberão foi às 10h40" with one at 10:30 may put it right; with one at 7:00 it is another
-  if (q.unsure && !q.soft) {
+  if (q.unsure && !q.soft && !fix) {
     const near = H.filter(h => h.o && Math.abs((h.o.end || h.o.ts) - (h.r.end || h.r.ts)) <= 45 * MIN); let own = []; if (q.bare && !q.subj) { try { own = (ledgerParse(String(text), now) || []).filter(x => !x._unk && x.k !== 'note'); } catch (e) { } }
     if (!near.length || own.length) return false; H.length = 0; H.push(...near);
   }
-  if (!H.length && !q.strong && !q.old && !q.del && scMore(lgL(), q.x).length) return false; // "afinal o cocó tinha sangue": says more than a value
-  if (!scDirect) { const l0 = scList(q, H, text, now); if (!l0.length && !q.del && scAlone(text)) return false; scTalkOpen(text, voice, { list: l0 }); return true; }
+  if (!H.length && !fix && !q.strong && !q.old && !q.del && scMore(lgL(), q.x).length) return false; // "afinal o cocó tinha sangue": says more than a value
+  if (!scDirect) { const l0 = scList(q, H, text, now); if (!l0.length && !q.del && !fix && !q.strong && scAlone(text)) return false; scTalkOpen(text, voice, { list: l0, fix: fix || !!q.del }); return true; }
   SC = { q, voice, H, i: q.pick && H.length > 1 ? -1 : 0, text: String(text) }; scSheet(); return true;
 }
 // a dose this big is asked about, as in a new record (ledger.js): "2,5" heard as "25"
