@@ -5,3 +5,4 @@
 {"f":"the cot is 120 cm and she measures 68 cm","q":"registo","r":[{"t":"height","cm":68}]}
 {"f":"health visitor popped him on the scales and he's nine pounds six ounces now, proper little lump","q":"registo","r":[{"t":"weight","kg":4.25}]}
 {"f":"he had fifty, no hang on, ninety erm ml of formula and then a cuddle","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"tummy time for ten minutes, then he nursed on the right for twelve, and he had a bottle too","q":"registo","r":[{"t":"tummy","min":10},{"t":"breast","side":"R","min":12},{"t":"bottle"}]}

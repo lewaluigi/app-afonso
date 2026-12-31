@@ -6,3 +6,4 @@
 {"f":"me puedes decir si ya le ha dado alguien el hierro, no quiero dárselo dos veces","q":"pergunta"}
 {"f":"en la revisión pesó diez libras y dos onzas, la enfermera dice que va muy bien","q":"registo","r":[{"t":"weight","kg":4.59}]}
 {"f":"se tomó un biberón de ochenta, mejor dicho cien eh ml, y tan contento","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"a las nueve de la mañana la acosté y le cambié el pañal, tenía pis","q":"registo","r":[{"t":"sleep","at":"09:00"},{"t":"nappy","wet":true,"at":"09:00"}]}
