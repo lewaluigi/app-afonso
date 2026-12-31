@@ -191,6 +191,7 @@ CP_R.unshift(
   ['\\beu (?:tambem )?(?:passei pelas brasas|cochilei|dei uma cabecada)(?: (?:confesso|tambem|um bocado))*(?:,? mas)?\\b', ' '],
   [`\\bdo meio[- ]?dia e (meia|${FALA_MIN}) (?:as|a|ate|ate as) (${CP_HR}${CP_DP}?)${CP_NOH}`, (m, q, b) => /^meia$/i.test(q) ? `das 12h30 ${cpArt(b, 'as')}` : m],
   [`\\bmediu (?=${CP_TP}\\b(?! ?(?:cm|centimetros|e meio cent)))`, (m, i, all) => cpHas('\\bcent|\\bcm\\b|\\bcompriment|\\baltura', all) || !/^(?:trinta e \S+|3\d) ?(?:e|[.,]|virgula|ponto)/.test(falaFlat(all.slice(i + m.length)).trim()) ? m : 'tinha '],
+  [`\\b(?:ali|la|ai) (?:por|pel[ao]s?) (${CP_HR}${CP_DP})`, (m, h) => cpArt(h, 'as')],
   ['\\bbateu (?:uma |um )?(sesta|sestinha|soneca|sonequinha|cochilo)\\b', 'dormiu uma $1'],
   [`\\b((${CP_N})(?: minutos| min)?|quarto de hora) ((?:n|d)[oa]) (?:lado |mama |maminha |peito )?(${CP_S})((?:,? (?:e|mais|depois|a seguir|logo|com|quase|uns|mais ou menos))+) ((${CP_N})(?: minutos| min)?) (?:n|d)[oa] outr[oa](?: lado| mama| maminha| peito)?\\b`, (m, a, a1, p, sd, j, b) => `${/minutos|hora/i.test(a) ? a : a + ' minutos'} ${p} ${sd}${j} ${/minutos/i.test(b) ? b : b + ' minutos'} ${/^esq/i.test(sd) ? 'da direita' : 'da esquerda'}`],
   [`\\b(?:um |uma |o )?supositorio (?:de |do )?(?=[^;?]*\\b(?:${CP_N}|\\d+) ?(?:miligramas|mg)\\b)`, (m, i, all) => cpMed(all.slice(0, i) + all.slice(i + m.length)) ? '' : m],
