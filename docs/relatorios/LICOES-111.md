@@ -76,3 +76,6 @@ Depois da segunda ronda, as frases já lidas davam 93 a 97%, e as da terceira vo
 
 ## 23. Juntar ficheiros de som de várias partes: o índice recomeça
 A medida caiu para 3% porque cada parte conta do zero. Regra: ver o alinhamento antes de acreditar num número que cai a pique.
+
+## 24. As frases dos nossos escritores pareciam-se com as que já conhecíamos
+Nas nossas, a app dava mais de 90%; em 500 frases de pessoas de fora, 72%. Regra: escritores novos recebem situações, não géneros de frase, e escrevem conversa à volta do assunto, emendas e várias coisas na mesma frase. As seladas v2 e v3, do género antigo, não contam para as duas seladas seguidas.

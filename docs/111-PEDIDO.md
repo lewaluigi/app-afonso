@@ -81,3 +81,22 @@ Ensaio completo, «Verificar tudo» e emulador verdes no mesmo SHA, atualizaçã
 3. No Hoje, um medicamento por dar aparece uma só vez.
 4. Títulos dos lembretes antigos na língua da app.
 E uma coisa que o dono fixou na 110: a app nunca sugere dose, intervalo nem duração, e nunca diz se já se pode dar.
+
+# Prova às cegas feita por fora (31/12), pedido do dono
+500 frases de pessoas de fora, medidas com `medir.js` no `65c8e5a`: 72% certas ou com a pergunta certa (pt-PT 75%, outras línguas 66 a 72%). A 110 dá 53%. Há outra metade fechada para a prova final, que o dono faz por fora. Não se pedem as frases.
+
+Corrigir por esta ordem, em TODAS as línguas, com ensaios de frases novas:
+1. PERIGO SEM 112 (4 em 50): vómito verde ou em jato, vómito com sangue vivo, lábios ou unhas azuis com falta de ar. Falhou em pt-PT, inglês, francês e espanhol. Cruzar todos os perigos com todas as línguas.
+2. ALARME A MAIS: a queda normal do coto umbilical, seco e limpo; a palavra «azul» longe do corpo do bebé; soluços em espanhol.
+3. EMENDAS A MEIO DA FRASE: «X, não, Y, pronto, Y». Vale o último valor confirmado. Horas, ml, lados, peso e doses com vírgula.
+4. CORRIGIR UM REGISTO: «corrige a dose/o biberão/a mamada para...» cria registos novos em vez de abrir o que existe. Com medicamentos dá duas tomas: é grave.
+5. MEDICAMENTO INVENTADO: o nome do bebé, «gotas», «gotas da tarde» ou «em cada narina» ficam como nome. Se não houver nome, pergunta.
+6. NOTAS: «aponta/escreve/regista uma nota a dizer que...». Tudo o que vem a seguir é o texto da nota, sem o transformar em sono, mamada ou fralda.
+7. O CORRETOR DE PALAVRAS ESTRAGA: troca palavras certas por parecidas, até nomes próprios. Só mexe quando a frase não se percebe sem isso.
+8. SINTOMAS EM CONVERSA: pele seca, espirros, sobressaltos, mãos frias, cara vermelha de chorar ou de fazer força. Guardar como sintoma, com as palavras da pessoa.
+9. DUPLICADOS: «acordou às X, dormiu desde Y» dá dois sonos; «teve fome, dei-lhe biberão» dá dois biberões.
+10. HORAS: a hora dita antes, noutra parte da frase («eram nove e meia», «antes de deitar às...»), perde-se e fica a atual. Em medicamentos e febre, com dúvida, pergunta.
+11. TEMPERATURA em francês e espanhol: perde as décimas («trente-sept deux», «treinta y siete con dos»).
+
+Os escritores estavam a fazer frases parecidas com as conhecidas. Pedir-lhes conversa à volta do assunto, emendas e várias coisas na mesma frase.
+Mantêm-se as metas, as duas seladas seguidas e nenhum push para o main. Quando cumprir, parar e dar os SHAs.
