@@ -1,0 +1,3 @@
+# corre.sh nome [lingua]
+export SP=/tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad NODE_PATH=/opt/node-tools/node_modules TZ=Europe/Lisbon; M=$SP/111/o-geral/minhas; cd $M; for n in $1; do node gera.js $n; done; F=""; for n in $1; do F="$F $(ls $M/$n.jsonl $M/$n-*.jsonl)"; done; [ -n "$2" ] && F=$(ls $F | grep -- "$2"); cd $SP/prova/c-geral; node tests/voz/111/medir.js $F --falhas --saida $M/r.json > $M/r.txt 2>&1; grep "^| Tudo\|^| pt \|^| pt-BR\|^| en\|^| es\|^| fr\|^| tipo\|^graves" $M/r.txt; node -e '
+const L=JSON.parse(require("fs").readFileSync("'$M'/r.json"));for(const x of L)if(["a_mais","errada"].includes(x.n)||x.grave.length)console.log(x.l,x.tipo||"",x.n,x.grave+"","«"+x.f+"»",(x.errs||[]).join("; ").slice(0,160))'

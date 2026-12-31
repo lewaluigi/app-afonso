@@ -1,0 +1,95 @@
+{"f":"já pode apanhar sol na praia com três meses ou é muito cedo","q":"pergunta"}
+{"f":"a partir de quando é que posso começar a dar sopa","q":"pergunta"}
+{"f":"ele tem estado a crescer como deve ser","q":"pergunta"}
+{"f":"é preciso acordá-lo de noite para mamar ou deixo-o dormir","q":"pergunta"}
+{"f":"quanto tempo é que o leite tirado aguenta no frigorífico","q":"pergunta"}
+{"f":"posso dar-lhe chupeta ou faz mal","q":"pergunta"}
+{"f":"quantas vezes por dia é que ele deve fazer cocó","q":"pergunta"}
+{"f":"e se ele não quiser mamar o que é que eu faço","q":"pergunta"}
+{"f":"estou a dar leite a mais não estou","q":"pergunta"}
+{"f":"consegues dizer-me se já levou a vitamina hoje","q":"pergunta"}
+{"f":"quanto é que ele dormiu de ontem para hoje","q":"pergunta"}
+{"f":"a última vez que mudei a fralda foi quando","q":"pergunta"}
+{"f":"será que é cólicas ou é fome quando chora assim","q":"pergunta"}
+{"f":"já passou muito tempo desde a última mamada","q":"pergunta"}
+{"f":"está bom o peso dele para a idade","q":"pergunta"}
+{"f":"que temperatura é que já é febre","q":"pergunta"}
+{"f":"devo pôr-lhe casaco com este tempo","q":"pergunta"}
+{"f":"quando é que lhe nascem os dentes","q":"pergunta"}
+{"f":"é normal bolsar depois de todas as mamadas","q":"pergunta"}
+{"f":"hoje já dormiu mais do que ontem","q":"pergunta"}
+{"f":"então e quanto é que ele tem mamado por dia","q":"pergunta"}
+{"f":"porque é que ele fica com as mãos frias","q":"pergunta"}
+{"f":"explica-me lá como é que se mexe nesta aplicação","q":"acao","faz":"ajuda"}
+{"f":"isto trabalha como que eu nunca usei uma coisa destas","q":"acao","faz":"ajuda"}
+{"f":"ajuda-me aqui que não sei usar isto","q":"acao","faz":"ajuda"}
+{"f":"o que é que esta app faz","q":"acao","faz":"ajuda"}
+{"f":"o que é que eu posso dizer aqui","q":"acao","faz":"ajuda"}
+{"f":"desfaz isso que não era nada disso","q":"acao","faz":"anula"}
+{"f":"ai não volta atrás volta atrás","q":"acao","faz":"anula"}
+{"f":"anula lá isso","q":"acao","faz":"anula"}
+{"f":"tira isso daí que foi engano meu","q":"acao","faz":"apaga_ultimo"}
+{"f":"apaga lá que eu não queria registar isso","q":"acao","faz":"apaga_ultimo"}
+{"f":"esquece o último que pus está errado","q":"acao","faz":"apaga_ultimo"}
+{"f":"aquilo que eu disse agora não está certo quero mudar","q":"acao","faz":"corrige_ultimo"}
+{"f":"o que registei há bocado está errado deixa-me corrigir","q":"acao","faz":"corrige_ultimo"}
+{"f":"deixa-me ver o que se passou hoje no diário","q":"acao","faz":"abre_diario"}
+{"f":"quero ver tudo o que já foi apontado hoje","q":"acao","faz":"abre_diario"}
+{"f":"quero ver a curva do crescimento dele","q":"acao","faz":"abre_graficos"}
+{"f":"põe-me aí os gráficos à frente","q":"acao","faz":"abre_graficos"}
+{"f":"preciso de um papel com isto tudo para mostrar na consulta","q":"acao","faz":"relatorio"}
+{"f":"tira-me o PDF para a pediatra","q":"acao","faz":"relatorio"}
+{"f":"exporta os dados para levar ao médico","q":"acao","faz":"relatorio"}
+{"f":"agora quem está com ele é o pai","q":"acao","faz":"muda_quem"}
+{"f":"a partir de agora sou eu a mãe","q":"acao","faz":"muda_quem"}
+{"f":"escurece-me isto que está de noite","q":"acao","faz":"tema"}
+{"f":"abre as definições","q":"acao","faz":"abre_definicoes"}
+{"f":"leva-me às configurações","q":"acao","faz":"abre_definicoes"}
+{"f":"lembra-me de perguntar à médica se posso dar-lhe banho todos os dias","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"na consulta tenho de perguntar se a mancha nas costas é normal","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"perguntar à pediatra porque é que ele espirra tanto aponta aí essa dúvida","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"tenho uma dúvida para a consulta se já pode dormir no quarto dele guarda","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"foi o mesmo biberão de há pouco volta a pôr","q":"acao","faz":"repete_biberao"}
+{"f":"agora sim agarrou a direita podes começar a contar","q":"cronometro","faz":"comeca","t":"breast","side":"R"}
+{"f":"fechou os olhos agora mesmo começa a marcar a sesta","q":"cronometro","faz":"comeca","t":"sleep"}
+{"f":"vai para a barriguinha agora mete o tempo a contar","q":"cronometro","faz":"comeca","t":"tummy"}
+{"f":"estou a pôr a bomba no peito arranca o cronómetro","q":"cronometro","faz":"comeca","t":"pump"}
+{"f":"bora lá que vai começar no peito esquerdo","q":"cronometro","faz":"comeca","t":"breast","side":"L"}
+{"f":"anda siga que ele já voltou à mama","q":"cronometro","faz":"continua","aContar":"breast"}
+{"f":"já passou o soluço retoma lá","q":"cronometro","faz":"continua","aContar":"breast"}
+{"f":"pronto segue que ele quer mais","q":"cronometro","faz":"continua","aContar":"breast"}
+{"f":"dá aí um tempo que ele engasgou-se com o arroto não dá para um segundo que vou mudar de posição","q":"cronometro","faz":"pausa","aContar":"breast"}
+{"f":"aguenta um instante que vou só pô-lo a arrotar","q":"cronometro","faz":"pausa","aContar":"breast"}
+{"f":"já chega acabou a mamada","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"ok fechou por hoje largou a maminha","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"já acordou o menino para o sono","q":"cronometro","faz":"para","aContar":"sleep"}
+{"f":"agora vai para a mama direita","q":"cronometro","faz":"troca","aContar":"breast","side":"R"}
+{"f":"vou pô-lo do outro lado","q":"cronometro","faz":"troca","aContar":"breast"}
+{"f":"amanhã de manhã às nove não me posso esquecer da vitamina d avisa","q":"lembrete","oque":"med","texto":"vitamina d","at":"09:00","dia":"amanha"}
+{"f":"daqui a uma hora diz-me que tenho de esterilizar os biberões","q":"lembrete","oque":"outro","texto":"esterilizar","daqui":60}
+{"f":"às oito da noite dá-me um toque para pôr o creme ao menino","q":"lembrete","oque":"outro","texto":"creme","at":"20:00"}
+{"f":"o antibiótico é de doze em doze horas durante cinco dias manda-me avisos","q":"lembrete","oque":"med","texto":"antibiótico","cada":12,"dias":5}
+{"f":"ferro às oito da manhã e às oito da noite todos os dias põe-me alarmes","q":"lembrete","oque":"med","texto":"ferro","horas":["08:00","20:00"]}
+{"f":"dei brufen agora dois ml e meio e daqui a oito horas avisa-me outra vez","q":"lembrete","oque":"med","texto":"brufen","daqui":480,"r":[{"t":"med","med":"brufen","dose":"2,5 ml"}]}
+{"f":"amanhã lembra-me de ir buscar fraldas à farmácia","q":"lembrete","oque":"outro","texto":"fraldas","dia":"amanha"}
+{"f":"quinta às três e meia da tarde vamos à pediatra com ele","q":"consulta","at":"15:30","dia":"qui"}
+{"f":"depois de amanhã às nove da manhã é o teste do pezinho","q":"consulta","at":"09:00","dia":"depois"}
+{"f":"aponta que terça às onze da manhã ele tem vacina","q":"consulta","at":"11:00","dia":"ter"}
+{"f":"a enfermeira vem cá a casa sexta às quatro e um quarto da tarde","q":"consulta","at":"16:15","dia":"sex"}
+{"f":"escreve que hoje virou-se sozinho de barriga para cima","q":"registo","r":[{"t":"note"}]}
+{"f":"regista aí que a avó veio cá hoje e ele fez-lhe festas","q":"registo","r":[{"t":"note"}]}
+{"f":"põe uma nota a dizer que o creme novo lhe fez borbulhas","q":"registo","r":[{"t":"note"}]}
+{"f":"toma nota para eu não me esquecer o leite novo está no armário de cima","q":"registo","r":[{"t":"note"}]}
+{"f":"deixa escrito para o pai que o termómetro está na gaveta","q":"registo","r":[{"t":"note"}]}
+{"f":"aponta lá uma coisa hoje segurou a cabeça sozinho","q":"registo","r":[{"t":"note"}]}
+{"f":"onde é que puseste o comando da televisão","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"o carteiro já passou hoje","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"estou tão cansada que nem consigo pensar","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"vai lá abaixo buscar a roupa que está a chover","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"quem é o menino mais lindo da mãe és tu és","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"liga à tua mãe que ela já telefonou duas vezes","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"hoje jantamos o quê frango outra vez","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"chiu não faças barulho","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"olha que o arroz está a queimar","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"já vou já vou espera aí","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"a vizinha do terceiro teve gémeos imagina","q":"nada","ou":[[{"t":"note"}]]}

@@ -1,0 +1,377 @@
+# pt
+P|já pode apanhar sol na praia com três meses ou é muito cedo
+P|a partir de quando é que posso começar a dar sopa
+P|ele tem estado a crescer como deve ser
+P|é preciso acordá-lo de noite para mamar ou deixo-o dormir
+P|quanto tempo é que o leite tirado aguenta no frigorífico
+P|posso dar-lhe chupeta ou faz mal
+P|quantas vezes por dia é que ele deve fazer cocó
+P|e se ele não quiser mamar o que é que eu faço
+P|estou a dar leite a mais não estou
+P|consegues dizer-me se já levou a vitamina hoje
+P|quanto é que ele dormiu de ontem para hoje
+P|a última vez que mudei a fralda foi quando
+P|será que é cólicas ou é fome quando chora assim
+P|já passou muito tempo desde a última mamada
+P|está bom o peso dele para a idade
+P|que temperatura é que já é febre
+P|devo pôr-lhe casaco com este tempo
+P|quando é que lhe nascem os dentes
+P|é normal bolsar depois de todas as mamadas
+P|hoje já dormiu mais do que ontem
+P|então e quanto é que ele tem mamado por dia
+P|porque é que ele fica com as mãos frias
+A:ajuda|explica-me lá como é que se mexe nesta aplicação
+A:ajuda|isto trabalha como que eu nunca usei uma coisa destas
+A:ajuda|ajuda-me aqui que não sei usar isto
+A:ajuda|o que é que esta app faz
+A:ajuda|o que é que eu posso dizer aqui
+A:anula|desfaz isso que não era nada disso
+A:anula|ai não volta atrás volta atrás
+A:anula|anula lá isso
+A:apaga_ultimo|tira isso daí que foi engano meu
+A:apaga_ultimo|apaga lá que eu não queria registar isso
+A:apaga_ultimo|esquece o último que pus está errado
+A:corrige_ultimo|aquilo que eu disse agora não está certo quero mudar
+A:corrige_ultimo|o que registei há bocado está errado deixa-me corrigir
+A:abre_diario|deixa-me ver o que se passou hoje no diário
+A:abre_diario|quero ver tudo o que já foi apontado hoje
+A:abre_graficos|quero ver a curva do crescimento dele
+A:abre_graficos|põe-me aí os gráficos à frente
+A:relatorio|preciso de um papel com isto tudo para mostrar na consulta
+A:relatorio|tira-me o PDF para a pediatra
+A:relatorio|exporta os dados para levar ao médico
+A:muda_quem|agora quem está com ele é o pai
+A:muda_quem|a partir de agora sou eu a mãe
+A:tema|escurece-me isto que está de noite
+A:abre_definicoes|abre as definições
+A:abre_definicoes|leva-me às configurações
+A:pergunta_para_consulta|lembra-me de perguntar à médica se posso dar-lhe banho todos os dias
+A:pergunta_para_consulta|na consulta tenho de perguntar se a mancha nas costas é normal
+A:pergunta_para_consulta|perguntar à pediatra porque é que ele espirra tanto aponta aí essa dúvida
+A:pergunta_para_consulta|tenho uma dúvida para a consulta se já pode dormir no quarto dele guarda
+A:repete_biberao|foi o mesmo biberão de há pouco volta a pôr
+C:comeca:breast:R|agora sim agarrou a direita podes começar a contar
+C:comeca:sleep|fechou os olhos agora mesmo começa a marcar a sesta
+C:comeca:tummy|vai para a barriguinha agora mete o tempo a contar
+C:comeca:pump|estou a pôr a bomba no peito arranca o cronómetro
+C:comeca:breast:L|bora lá que vai começar no peito esquerdo
+C:continua|anda siga que ele já voltou à mama
+C:continua|já passou o soluço retoma lá
+C:continua|pronto segue que ele quer mais
+C:pausa|dá aí um tempo que ele engasgou-se com o arroto não dá para um segundo que vou mudar de posição
+C:pausa|aguenta um instante que vou só pô-lo a arrotar
+C:para|já chega acabou a mamada
+C:para|ok fechou por hoje largou a maminha
+C:para:sleep|já acordou o menino para o sono
+C:troca::R|agora vai para a mama direita
+C:troca|vou pô-lo do outro lado
+Loque:'med',texto:'vitamina d',at:'09:00',dia:'amanha'|amanhã de manhã às nove não me posso esquecer da vitamina d avisa
+Loque:'outro',texto:'esterilizar',daqui:60|daqui a uma hora diz-me que tenho de esterilizar os biberões
+Loque:'outro',texto:'creme',at:'20:00'|às oito da noite dá-me um toque para pôr o creme ao menino
+Loque:'med',texto:'antibiótico',cada:12,dias:5|o antibiótico é de doze em doze horas durante cinco dias manda-me avisos
+Loque:'med',texto:'ferro',horas:['08:00','20:00']|ferro às oito da manhã e às oito da noite todos os dias põe-me alarmes
+Loque:'med',texto:'brufen',daqui:480,r:[{t:'med',med:'brufen',dose:'2,5 ml'}]|dei brufen agora dois ml e meio e daqui a oito horas avisa-me outra vez
+Loque:'outro',texto:'fraldas',dia:'amanha'|amanhã lembra-me de ir buscar fraldas à farmácia
+Vat:'15:30',dia:'qui'|quinta às três e meia da tarde vamos à pediatra com ele
+Vat:'09:00',dia:'depois'|depois de amanhã às nove da manhã é o teste do pezinho
+Vat:'11:00',dia:'ter'|aponta que terça às onze da manhã ele tem vacina
+Vat:'16:15',dia:'sex'|a enfermeira vem cá a casa sexta às quatro e um quarto da tarde
+T|escreve que hoje virou-se sozinho de barriga para cima
+T|regista aí que a avó veio cá hoje e ele fez-lhe festas
+T|põe uma nota a dizer que o creme novo lhe fez borbulhas
+T|toma nota para eu não me esquecer o leite novo está no armário de cima
+T|deixa escrito para o pai que o termómetro está na gaveta
+T|aponta lá uma coisa hoje segurou a cabeça sozinho
+N|onde é que puseste o comando da televisão
+N|o carteiro já passou hoje
+N|estou tão cansada que nem consigo pensar
+N|vai lá abaixo buscar a roupa que está a chover
+N|quem é o menino mais lindo da mãe és tu és
+N|liga à tua mãe que ela já telefonou duas vezes
+N|hoje jantamos o quê frango outra vez
+N|chiu não faças barulho
+N|olha que o arroz está a queimar
+N|já vou já vou espera aí
+N|a vizinha do terceiro teve gémeos imagina
+# br
+P|já posso dar água de coco pra ele ou só depois dos seis meses
+P|ela tá com peso bom pra idade
+P|faz quanto tempo que ele mamou
+P|será que tem problema dormir de lado
+P|que horas mesmo foi a última mamadeira
+P|quantos cocôs ele fez hoje
+P|o neném dormiu bem essa noite foi quanto
+P|a gente já deu a vitamina hoje cê lembra
+P|com quantos meses pode começar a papinha
+P|é normal ele ficar com soluço toda hora assim
+P|posso dar chá de camomila pra cólica
+P|ele tá ganhando peso direito
+A:ajuda|como que mexe nesse aplicativo me explica
+A:ajuda|não tô entendendo nada disso aqui me ajuda
+A:ajuda|que que esse app faz
+A:anula|desfaz aí que saiu errado
+A:apaga_ultimo|apaga isso daí foi sem querer
+A:apaga_ultimo|deleta esse que eu acabei de falar tá errado
+A:corrige_ultimo|esse último tá errado conserta pra mim
+A:abre_diario|deixa eu ver o histórico de hoje
+A:abre_graficos|me mostra o gráfico de crescimento
+A:relatorio|gera um PDF pra eu mandar pro pediatra
+A:relatorio|monta um resumão pra consulta
+A:tema|deixa a tela escura aí tá machucando meu olho
+A:abre_definicoes|abre as configurações pra mim
+A:muda_quem|agora é o papai que tá cuidando
+A:pergunta_para_consulta|não posso esquecer de perguntar pra doutora se pode furar a orelha
+A:pergunta_para_consulta|anota uma dúvida pro pediatra ele ronca é normal
+A:repete_biberao|mais uma mamadeira igual à última
+C:comeca:breast:L|bora ele pegou o esquerdo pode contar
+C:comeca:sleep|botei no berço agora marca o soninho
+C:comeca:pump|vou ordenhar agora liga o tempo aí
+C:continua|pronto arrotou pode voltar a contar
+C:continua|ele quis de novo continua aí
+C:pausa|segura aí um minutinho vou trocar ele de posição
+C:para|acabou acabou largou o peito
+C:troca|passa pro outro peito
+Loque:'med',texto:'vitamina',at:'08:00',dia:'amanha'|amanhã oito da manhã me cutuca pra dar a vitamina
+Loque:'med',texto:'antibiótico',cada:12,dias:10|o antibiótico é de doze em doze horas por dez dias não me deixa esquecer hein
+Loque:'outro',texto:'tirar o frango',daqui:120|me avisa em duas horas pra tirar o frango do freezer
+Loque:'med',texto:'dipirona',daqui:360,r:[{t:'med',med:'dipirona',dose:'5 gotas'}]|acabei de dar cinco gotas de dipirona me avisa daqui a seis horas
+Loque:'outro',texto:'ligar',at:'14:00',dia:'amanha'|amanhã às duas da tarde preciso ligar pro convênio me lembra
+Vat:'09:30',dia:'ter'|terça nove e meia da manhã tem pediatra
+Vat:'14:00',dia:'amanha'|amanhã às duas da tarde é a vacina dela no posto anota aí
+T|anota aí que ela virou de bruços sozinha hoje
+T|escreve pra mãe dele que acabou o lenço umedecido
+T|bota aí uma observação ele não gostou do banho hoje
+N|cadê meu celular alguém viu
+N|vem cá coisinha gostosa da vovó
+N|amanhã cê vai trabalhar que horas
+N|hoje tá um calorão danado né
+N|desliga essa televisão pelo amor de deus
+N|peraí que tão batendo na porta
+# en
+P|can he have water when it's this hot or just milk
+P|is he the right weight for his age
+P|how long's it been since she last ate
+P|when can we start giving him solids
+P|should I wake her up for a feed or let her sleep
+P|did we do his vitamin d today or not
+P|do you know if she's had her iron yet today
+P|what counts as a fever in a baby
+P|is she sleeping enough for two months
+P|how long does breast milk last in the fridge
+P|is green poo normal
+P|how many times did he wake up last night
+P|has he been eating more than last week
+P|which side did we finish on
+P|am I feeding her too much do you think
+P|why does he keep hiccupping
+P|when's his next dose due
+P|is it safe for her to sleep on her side
+P|how's his weight looking
+A:ajuda|how am I supposed to use this thing
+A:ajuda|I haven't a clue how this works help me out
+A:ajuda|what can this app do
+A:ajuda|what can I say to you
+A:anula|undo that it wasn't what I meant
+A:anula|oops take that back
+A:apaga_ultimo|scrap that last bit I said it wrong
+A:apaga_ultimo|get rid of what I just said it's wrong
+A:corrige_ultimo|I messed up that last entry let me fix it
+A:corrige_ultimo|that's not right I want to change what I just logged
+A:abre_diario|let me see everything from today
+A:abre_diario|bring up today's log would you
+A:abre_graficos|show me his growth chart
+A:abre_graficos|can I have a look at the graphs
+A:relatorio|I need something printed for the GP
+A:relatorio|export it all as a pdf for the health visitor
+A:tema|make the screen darker it's the middle of the night
+A:abre_definicoes|open settings
+A:abre_definicoes|take me to the settings please
+A:muda_quem|it's dad on duty now
+A:pergunta_para_consulta|I need to ask the doctor if that rash is anything to worry about
+A:pergunta_para_consulta|put a question down for the midwife is it ok to use lavender oil
+A:pergunta_para_consulta|remind me to ask the health visitor about his soft spot
+A:repete_biberao|same as the last bottle please
+C:comeca:breast:L|right he's latched on the left start counting
+C:comeca:sleep|she's just gone in the cot start the clock
+C:comeca:pump|hooking myself up to the pump now start timing
+C:comeca:tummy|on his belly now time it
+C:comeca:breast:R|go on then right side now start the timer
+C:continua|he's latched again keep the timer going
+C:continua|burped her carry on
+C:pausa|two secs he needs a burp pause that
+C:pausa|hold it there a minute she's got wind
+C:para|that's him finished stop it
+C:para|she's come off stop the clock
+C:para:sleep|he's woken up stop the nap
+C:troca|other boob now
+C:troca::R|moving her to the right side
+Loque:'med',texto:'vitamin d',horas:['09:00']|every morning at nine remind me about the vitamin d
+Loque:'outro',texto:'sterilise',daqui:60|in an hour tell me to sterilise the bottles
+Loque:'med',texto:'antibiotic',cada:12,dias:5|the antibiotic's every twelve hours for five days set me some reminders
+Loque:'med',texto:'calpol',daqui:240,r:[{t:'med',med:'calpol',dose:'2.5 ml'}]|she's just had 2.5 ml of calpol give me a nudge in four hours
+Loque:'outro',texto:'call the nursery',at:'10:00',dia:'amanha'|I've got to call the nursery tomorrow at ten in the morning don't let me forget
+Vat:'14:30',dia:'ter'|he's seeing the doctor on tuesday at half past two in the afternoon
+Vat:'09:15',dia:'amanha'|health visitor's coming tomorrow at quarter past nine in the morning
+Vat:'11:00',dia:'qui'|put in the clinic for thursday at eleven in the morning
+T|jot down that she rolled over for the first time today
+T|write this down the blue dummy is in the changing bag
+T|note for his dad we're out of wipes
+T|log that he laughed at the dog today
+N|where did you put the remote
+N|I'm absolutely shattered
+N|who's a gorgeous boy then you are
+N|the postman's at the door
+N|shall we get a takeaway tonight
+N|turn the telly down would you
+N|what time are your parents coming over
+N|it's chucking it down out there
+N|hang on I'm on the phone
+# es
+P|ya puede beber agua con este calor o es pronto
+P|tiene buen peso para su edad
+P|cuánto hace que no come
+P|a partir de cuándo se le puede dar fruta
+P|la despierto para darle el pecho o la dejo dormir
+P|sabes si hoy ya ha tomado la vitamina
+P|a partir de qué temperatura es fiebre
+P|cuánto aguanta la leche materna en la nevera
+P|es normal la caca verde
+P|cuántas veces se ha despertado esta noche
+P|estará comiendo bastante
+P|por qué tiene tanto hipo este niño
+P|está creciendo bien la niña
+P|puede dormir de lado o es peligroso
+P|cuándo fue la última vez que hizo caca
+P|dime si le hemos dado ya el hierro
+P|hoy ha comido más que ayer
+A:ajuda|no tengo ni idea de cómo va esto ayúdame
+A:ajuda|explícame cómo funciona este cacharro
+A:ajuda|qué puedo decirte
+A:ajuda|para qué sirve esta aplicación
+A:anula|deshazlo que me he equivocado
+A:anula|no no eso no quítalo anula
+A:anula|vuelve atrás que no era eso
+A:apaga_ultimo|quita eso que he dicho que está mal
+A:apaga_ultimo|bórralo que me he equivocado
+A:corrige_ultimo|lo último que apunté está mal quiero cambiarlo
+A:corrige_ultimo|me he equivocado antes déjame corregirlo
+A:abre_diario|enséñame lo que llevamos apuntado hoy
+A:abre_diario|quiero ver el historial de ayer
+A:abre_diario|a ver el diario
+A:abre_graficos|quiero ver la gráfica del peso
+A:abre_graficos|déjame ver las curvas de crecimiento
+A:relatorio|necesito un papel con todo para la pediatra
+A:relatorio|sácame un PDF para el médico
+A:tema|pon la pantalla oscura que me deslumbra
+A:abre_definicoes|abre los ajustes
+A:abre_definicoes|llévame a la configuración
+A:muda_quem|ahora está el papá con ella
+A:pergunta_para_consulta|tengo que preguntarle al pediatra si es normal que ronque
+A:pergunta_para_consulta|apunta una duda para la consulta si puede dormir en su cuarto
+A:repete_biberao|otro bibe igual que el último
+C:comeca:breast:R|ya se ha enganchado al derecho empieza a contar
+C:comeca:sleep|lo acabo de dejar en la cuna cuenta el sueño
+C:comeca:pump|me pongo a sacarme leche ponme el tiempo
+C:comeca:tummy|la pongo boca abajo pon el crono
+C:comeca:breast:L|vamos que empieza con la teta izquierda
+C:continua|ya ha eructado sigue contando
+C:continua|ha vuelto a coger el pecho dale otra vez
+C:pausa|espera un momentito que tiene que eructar
+C:pausa|para un segundo que lo cambio de postura
+C:para|ya está ha soltado el pecho para
+C:para|se acabó ya no quiere más páralo
+C:para:sleep|ya se ha despertado para el sueño
+C:troca|lo paso al otro pecho
+C:troca::L|ahora le toca el izquierdo cambia
+Loque:'med',texto:'vitamina d',horas:['09:00']|todas las mañanas a las nueve recuérdame la vitamina d
+Loque:'outro',texto:'esterilizar',daqui:60|en una hora avísame para esterilizar los biberones
+Loque:'med',texto:'antibiótico',horas:['09:00','21:00'],dias:5|antibiótico a las nueve de la mañana y a las nueve de la noche durante cinco días ponme alarma
+Loque:'med',texto:'apiretal',daqui:360,r:[{t:'med',med:'apiretal',dose:'2 ml'}]|le he dado dos mililitros de apiretal ahora recuérdamelo en seis horas
+Loque:'outro',texto:'guardería',at:'10:00',dia:'amanha'|mañana a las diez de la mañana tengo que llamar a la guardería que no se me pase
+Vat:'16:30',dia:'jue'|el jueves a las cuatro y media de la tarde tiene revisión
+Vat:'10:00',dia:'mar'|apunta que el martes a las diez de la mañana le toca vacuna
+T|apunta que hoy se ha dado la vuelta solo
+T|escribe ahí que quedan pocas toallitas
+T|deja una nota para el padre el chupete azul está en el bolso
+T|anota que hoy ha sujetado la cabeza ella sola
+N|dónde has puesto el mando
+N|qué calor hace hoy por dios
+N|quién es la cosita más bonita de la abuela
+N|baja la tele que no oigo
+N|han llamado al timbre
+N|estoy muerta de sueño
+N|qué cenamos esta noche
+N|ya voy ya voy
+# fr
+P|est-ce qu'elle a le bon poids pour son âge
+P|ça fait longtemps qu'il a pas mangé non
+P|à partir de quand on peut lui donner des légumes
+P|je la réveille pour la tétée ou je la laisse dormir
+P|tu sais si elle a eu sa vitamine aujourd'hui
+P|c'est quoi de la fièvre chez un bébé à partir de combien
+P|le lait tiré ça se garde combien de temps au frigo
+P|c'est normal le caca vert
+P|il s'est réveillé combien de fois cette nuit
+P|est-ce qu'il mange assez
+P|pourquoi il a tout le temps le hoquet
+P|elle grandit bien ou pas
+P|il peut dormir sur le côté ou c'est dangereux
+P|on a déjà donné le fer aujourd'hui ou pas
+P|il a plus dormi qu'hier non
+P|il peut boire de l'eau avec cette chaleur
+A:ajuda|je comprends rien à cette appli aide-moi
+A:ajuda|comment ça marche ce truc
+A:ajuda|qu'est-ce que je peux te dire
+A:ajuda|à quoi elle sert cette application
+A:anula|annule c'était pas ça
+A:anula|oups reviens en arrière
+A:anula|défais ça je me suis trompé
+A:apaga_ultimo|enlève ce que je viens de dire c'est faux
+A:apaga_ultimo|supprime ça j'ai dit n'importe quoi
+A:corrige_ultimo|je me suis trompée sur le dernier je veux le changer
+A:corrige_ultimo|ce que j'ai noté tout à l'heure est faux laisse-moi corriger
+A:abre_diario|montre-moi tout ce qu'on a noté aujourd'hui
+A:abre_diario|je veux voir l'historique d'hier
+A:abre_graficos|fais voir la courbe de poids
+A:abre_graficos|je voudrais voir les graphiques
+A:relatorio|il me faut un pdf pour la pédiatre
+A:relatorio|sors-moi un récapitulatif pour le médecin
+A:tema|mets l'écran en noir ça me brûle les yeux
+A:abre_definicoes|ouvre les réglages
+A:abre_definicoes|va dans les paramètres
+A:muda_quem|maintenant c'est papa qui s'en occupe
+A:pergunta_para_consulta|il faut que je demande au docteur si les boutons c'est normal
+A:pergunta_para_consulta|note une question pour la sage-femme est-ce que je peux prendre de l'ibuprofène en allaitant
+A:repete_biberao|pareil que le dernier biberon
+C:comeca:breast:L|ça y est il a pris le gauche compte
+C:comeca:sleep|je viens de la coucher lance le chrono
+C:comeca:pump|je me branche au tire-lait démarre le temps
+C:comeca:tummy|je le mets sur le ventre chronomètre
+C:comeca:breast:R|allez c'est parti sein droit
+C:continua|il a fait son rot tu peux reprendre
+C:continua|elle retète continue de compter
+C:pausa|attends deux secondes il doit faire son rot
+C:pausa|mets pause je le change de position
+C:para|c'est bon il a lâché arrête
+C:para|elle en veut plus stoppe
+C:para:sleep|il est réveillé arrête la sieste
+C:troca|je le passe de l'autre côté
+C:troca::R|on passe au sein droit
+Loque:'med',texto:'vitamine d',horas:['09:00']|tous les matins à neuf heures rappelle-moi la vitamine d
+Loque:'outro',texto:'stériliser',daqui:60|dans une heure dis-moi de stériliser les biberons
+Loque:'med',texto:'antibiotique',cada:12,dias:5|l'antibiotique c'est toutes les douze heures pendant cinq jours préviens-moi
+Loque:'med',texto:'doliprane',daqui:360,r:[{t:'med',med:'doliprane',dose:'2 ml'}]|il vient d'avoir 2 ml de doliprane rappelle-moi dans six heures
+Loque:'outro',texto:'crèche',at:'10:00',dia:'amanha'|demain à dix heures du matin je dois appeler la crèche me laisse pas oublier
+Vat:'16:30',dia:'qui'|jeudi à seize heures trente on a rendez-vous chez le pédiatre
+Vat:'10:00',dia:'ter'|note que mardi à dix heures elle a son vaccin
+T|écris qu'aujourd'hui il s'est retourné tout seul
+T|note qu'il reste presque plus de lingettes
+T|laisse un mot pour papa la tétine bleue est dans le sac
+N|t'as mis où la télécommande
+N|je suis crevée
+N|qui c'est le plus beau des bébés
+N|baisse le son on s'entend plus
+N|on mange quoi ce soir
+N|ça sonne à la porte
+N|j'arrive j'arrive

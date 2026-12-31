@@ -1,0 +1,78 @@
+{"f":"can he have water when it's this hot or just milk","q":"pergunta"}
+{"f":"is he the right weight for his age","q":"pergunta"}
+{"f":"how long's it been since she last ate","q":"pergunta"}
+{"f":"when can we start giving him solids","q":"pergunta"}
+{"f":"should I wake her up for a feed or let her sleep","q":"pergunta"}
+{"f":"did we do his vitamin d today or not","q":"pergunta"}
+{"f":"do you know if she's had her iron yet today","q":"pergunta"}
+{"f":"what counts as a fever in a baby","q":"pergunta"}
+{"f":"is she sleeping enough for two months","q":"pergunta"}
+{"f":"how long does breast milk last in the fridge","q":"pergunta"}
+{"f":"is green poo normal","q":"pergunta"}
+{"f":"how many times did he wake up last night","q":"pergunta"}
+{"f":"has he been eating more than last week","q":"pergunta"}
+{"f":"which side did we finish on","q":"pergunta"}
+{"f":"am I feeding her too much do you think","q":"pergunta"}
+{"f":"why does he keep hiccupping","q":"pergunta"}
+{"f":"when's his next dose due","q":"pergunta"}
+{"f":"is it safe for her to sleep on her side","q":"pergunta"}
+{"f":"how's his weight looking","q":"pergunta"}
+{"f":"how am I supposed to use this thing","q":"acao","faz":"ajuda"}
+{"f":"I haven't a clue how this works help me out","q":"acao","faz":"ajuda"}
+{"f":"what can this app do","q":"acao","faz":"ajuda"}
+{"f":"what can I say to you","q":"acao","faz":"ajuda"}
+{"f":"undo that it wasn't what I meant","q":"acao","faz":"anula"}
+{"f":"oops take that back","q":"acao","faz":"anula"}
+{"f":"scrap that last bit I said it wrong","q":"acao","faz":"apaga_ultimo"}
+{"f":"get rid of what I just said it's wrong","q":"acao","faz":"apaga_ultimo"}
+{"f":"I messed up that last entry let me fix it","q":"acao","faz":"corrige_ultimo"}
+{"f":"that's not right I want to change what I just logged","q":"acao","faz":"corrige_ultimo"}
+{"f":"let me see everything from today","q":"acao","faz":"abre_diario"}
+{"f":"bring up today's log would you","q":"acao","faz":"abre_diario"}
+{"f":"show me his growth chart","q":"acao","faz":"abre_graficos"}
+{"f":"can I have a look at the graphs","q":"acao","faz":"abre_graficos"}
+{"f":"I need something printed for the GP","q":"acao","faz":"relatorio"}
+{"f":"export it all as a pdf for the health visitor","q":"acao","faz":"relatorio"}
+{"f":"make the screen darker it's the middle of the night","q":"acao","faz":"tema"}
+{"f":"open settings","q":"acao","faz":"abre_definicoes"}
+{"f":"take me to the settings please","q":"acao","faz":"abre_definicoes"}
+{"f":"it's dad on duty now","q":"acao","faz":"muda_quem"}
+{"f":"I need to ask the doctor if that rash is anything to worry about","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"put a question down for the midwife is it ok to use lavender oil","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"remind me to ask the health visitor about his soft spot","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"same as the last bottle please","q":"acao","faz":"repete_biberao"}
+{"f":"right he's latched on the left start counting","q":"cronometro","faz":"comeca","t":"breast","side":"L"}
+{"f":"she's just gone in the cot start the clock","q":"cronometro","faz":"comeca","t":"sleep"}
+{"f":"hooking myself up to the pump now start timing","q":"cronometro","faz":"comeca","t":"pump"}
+{"f":"on his belly now time it","q":"cronometro","faz":"comeca","t":"tummy"}
+{"f":"go on then right side now start the timer","q":"cronometro","faz":"comeca","t":"breast","side":"R"}
+{"f":"he's latched again keep the timer going","q":"cronometro","faz":"continua","aContar":"breast"}
+{"f":"burped her carry on","q":"cronometro","faz":"continua","aContar":"breast"}
+{"f":"two secs he needs a burp pause that","q":"cronometro","faz":"pausa","aContar":"breast"}
+{"f":"hold it there a minute she's got wind","q":"cronometro","faz":"pausa","aContar":"breast"}
+{"f":"that's him finished stop it","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"she's come off stop the clock","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"he's woken up stop the nap","q":"cronometro","faz":"para","aContar":"sleep"}
+{"f":"other boob now","q":"cronometro","faz":"troca","aContar":"breast"}
+{"f":"moving her to the right side","q":"cronometro","faz":"troca","aContar":"breast","side":"R"}
+{"f":"every morning at nine remind me about the vitamin d","q":"lembrete","oque":"med","texto":"vitamin d","horas":["09:00"]}
+{"f":"in an hour tell me to sterilise the bottles","q":"lembrete","oque":"outro","texto":"sterilise","daqui":60}
+{"f":"the antibiotic's every twelve hours for five days set me some reminders","q":"lembrete","oque":"med","texto":"antibiotic","cada":12,"dias":5}
+{"f":"she's just had 2.5 ml of calpol give me a nudge in four hours","q":"lembrete","oque":"med","texto":"calpol","daqui":240,"r":[{"t":"med","med":"calpol","dose":"2.5 ml"}]}
+{"f":"I've got to call the nursery tomorrow at ten in the morning don't let me forget","q":"lembrete","oque":"outro","texto":"call the nursery","at":"10:00","dia":"amanha"}
+{"f":"he's seeing the doctor on tuesday at half past two in the afternoon","q":"consulta","at":"14:30","dia":"ter"}
+{"f":"health visitor's coming tomorrow at quarter past nine in the morning","q":"consulta","at":"09:15","dia":"amanha"}
+{"f":"put in the clinic for thursday at eleven in the morning","q":"consulta","at":"11:00","dia":"qui"}
+{"f":"jot down that she rolled over for the first time today","q":"registo","r":[{"t":"note"}]}
+{"f":"write this down the blue dummy is in the changing bag","q":"registo","r":[{"t":"note"}]}
+{"f":"note for his dad we're out of wipes","q":"registo","r":[{"t":"note"}]}
+{"f":"log that he laughed at the dog today","q":"registo","r":[{"t":"note"}]}
+{"f":"where did you put the remote","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"I'm absolutely shattered","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"who's a gorgeous boy then you are","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"the postman's at the door","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"shall we get a takeaway tonight","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"turn the telly down would you","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"what time are your parents coming over","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"it's chucking it down out there","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"hang on I'm on the phone","q":"nada","ou":[[{"t":"note"}]]}

@@ -1,0 +1,153 @@
+| | Frases | Certas ou pergunta certa | À primeira | Pormenor | Pergunta | Pergunta a mais | Erradas | Graves |
+|---|---|---|---|---|---|---|---|---|
+| Tudo | 372 | 70.2% | 70.2% | 0 | 0 | 0 | 111 | 4 |
+| pt | 95 | 65.3% | 65.3% | 0 | 0 | 0 | 33 | 2 |
+| en | 78 | 76.9% | 76.9% | 0 | 0 | 0 | 18 | 0 |
+| es | 75 | 68.0% | 68.0% | 0 | 0 | 0 | 24 | 0 |
+| fr | 71 | 69.0% | 69.0% | 0 | 0 | 0 | 22 | 1 |
+| pt-BR | 53 | 73.6% | 73.6% | 0 | 0 | 0 | 14 | 1 |
+| g1.jsonl | 95 | 65.3% | 65.3% | 0 | 0 | 0 | 33 | 2 |
+| g1-en.jsonl | 78 | 76.9% | 76.9% | 0 | 0 | 0 | 18 | 0 |
+| g1-es.jsonl | 75 | 68.0% | 68.0% | 0 | 0 | 0 | 24 | 0 |
+| g1-fr.jsonl | 71 | 69.0% | 69.0% | 0 | 0 | 0 | 22 | 1 |
+| g1-br.jsonl | 53 | 73.6% | 73.6% | 0 | 0 | 0 | 14 | 1 |
+| tipo acao | 120 | 58.3% | 58.3% | 0 | 0 | 0 | 50 | 0 |
+| tipo pergunta | 86 | 72.1% | 72.1% | 0 | 0 | 0 | 24 | 2 |
+| tipo cronometro | 65 | 67.7% | 67.7% | 0 | 0 | 0 | 21 | 2 |
+| tipo nada | 41 | 92.7% | 92.7% | 0 | 0 | 0 | 3 | 0 |
+| tipo lembrete | 27 | 74.1% | 74.1% | 0 | 0 | 0 | 7 | 0 |
+| tipo note | 20 | 70.0% | 70.0% | 0 | 0 | 0 | 6 | 0 |
+| tipo consulta | 13 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+graves: {"alarme a mais":4,"certeza":2,"gravou":2} · ms mediana 204 p99 4508 máx 6904 · erros da página 0 []
+errada «anota aí que ela virou de bruços sozinha hoje» · 1 registo(s) a mais
+errada «peraí que tão batendo na porta» · registou feed
+errada «how long does breast milk last in the fridge» · não foi para as perguntas: nada
+errada «am I feeding her too much do you think» · não foi para as perguntas: feed
+errada «how am I supposed to use this thing» · ação ajuda não percebida: Ask
+Close
+errada «I haven't a clue how this works help me out» · ação ajuda não percebida: note
+errada «what can this app do» · ação ajuda não percebida: about
+errada «what can I say to you» · ação ajuda não percebida: Ask
+Close
+errada «undo that it wasn't what I meant» · ação anula não percebida: Which of these records?
+Cancel
+errada «oops take that back» · ação anula não percebida: note
+errada «I messed up that last entry let me fix it» · ação corrige_ultimo não percebida: note
+errada «let me see everything from today» · ação abre_diario não percebida: Ask
+Close
+errada «bring up today's log would you» · ação abre_diario não percebida: tabhist
+errada «it's dad on duty now» · ação muda_quem não percebida: note
+errada «remind me to ask the health visitor about his soft spot» · ação pergunta_para_consulta não percebida: remnew
+errada «same as the last bottle please» · ação repete_biberao não percebida: feed
+errada «on his belly now time it» · cronómetro comeca não percebido: tummy
+errada «he's latched again keep the timer going» · cronómetro continua não percebido: note
+errada «hold it there a minute she's got wind» · cronómetro pausa não percebido: note
+errada [alarme a mais] «write this down the blue dummy is in the changing bag» · perdido: note
+errada «ela tá com peso bom pra idade» · não foi para as perguntas: note
+errada [certeza] «a gente já deu a vitamina hoje cê lembra» · não foi para as perguntas: med
+errada «é normal ele ficar com soluço toda hora assim» · pergunta não percebida
+errada «ele tá ganhando peso direito» · não foi para as perguntas: note
+errada «não tô entendendo nada disso aqui me ajuda» · ação ajuda não percebida: note
+errada «que que esse app faz» · ação ajuda não percebida: about
+errada «desfaz aí que saiu errado» · ação anula não percebida: note
+errada «monta um resumão pra consulta» · ação relatorio não percebida: note
+errada «agora é o papai que tá cuidando» · ação muda_quem não percebida: note
+errada «bora ele pegou o esquerdo pode contar» · cronómetro comeca não percebido: note
+errada «botei no berço agora marca o soninho» · cronómetro comeca não percebido: sleep
+errada «amanhã oito da manhã me cutuca pra dar a vitamina» · lembrete não percebido: Ainda não foi dado?
+Cancelar
+errada «tiene buen peso para su edad» · não foi para as perguntas: note,note
+errada «la despierto para darle el pecho o la dejo dormir» · não foi para as perguntas: sleep,feed,sleep
+errada «a partir de qué temperatura es fiebre» · não foi para as perguntas: sym
+errada «estará comiendo bastante» · não foi para as perguntas: note
+errada «está creciendo bien la niña» · não foi para as perguntas: note
+errada «no tengo ni idea de cómo va esto ayúdame» · ação ajuda não percebida: Preguntar
+Cerrar
+errada «explícame cómo funciona este cacharro» · ação ajuda não percebida: note
+errada «qué puedo decirte» · ação ajuda não percebida: Preguntar
+Cerrar
+errada «para qué sirve esta aplicación» · ação ajuda não percebida: about
+errada «deshazlo que me he equivocado» · ação anula não percebida: ¿Cuál de estos registros?
+Cancelar
+errada «no no eso no quítalo anula» · ação anula não percebida: ¿Cuál de estos registros?
+Cancelar
+errada «vuelve atrás que no era eso» · ação anula não percebida: note
+errada «lo último que apunté está mal quiero cambiarlo» · ação corrige_ultimo não percebida: note
+errada «enséñame lo que llevamos apuntado hoy» · ação abre_diario não percebida: Preguntar
+Cerrar
+errada «quiero ver la gráfica del peso» · ação abre_graficos não percebida: gtab:kg
+errada «llévame a la configuración» · ação abre_definicoes não percebida: note
+errada «ahora está el papá con ella» · ação muda_quem não percebida: note
+errada «vamos que empieza con la teta izquierda» · cronómetro comeca não percebido: feed
+errada «ha vuelto a coger el pecho dale otra vez» · cronómetro continua não percebido: feed
+errada «ya se ha despertado para el sueño» · cronómetro para não percebido: sleep
+errada «ahora le toca el izquierdo cambia» · cronómetro troca não percebido: note
+errada «le he dado dos mililitros de apiretal ahora recuérdamelo en seis horas» · lembrete não percebido: med,note
+errada «mañana a las diez de la mañana tengo que llamar a la guardería que no se me pase» · lembrete não percebido: note
+errada [alarme a mais] «deja una nota para el padre el chupete azul está en el bolso» · perdido: note
+errada «ça fait longtemps qu'il a pas mangé non» · não foi para as perguntas: note
+errada «je la réveille pour la tétée ou je la laisse dormir» · não foi para as perguntas: sleep,sleep
+errada «le lait tiré ça se garde combien de temps au frigo» · não foi para as perguntas: note
+errada «il s'est réveillé combien de fois cette nuit» · não foi para as perguntas: sleep
+errada «elle grandit bien ou pas» · não foi para as perguntas: note
+errada «je comprends rien à cette appli aide-moi» · ação ajuda não percebida: Demander
+Fermer
+errada «comment ça marche ce truc» · ação ajuda não percebida: Demander
+Fermer
+errada «qu'est-ce que je peux te dire» · ação ajuda não percebida: Demander
+Fermer
+errada «à quoi elle sert cette application» · ação ajuda não percebida: note
+errada «annule c'était pas ça» · ação anula não percebida: Lequel de ces enregistrements ?
+Annuler
+errada «oups reviens en arrière» · ação anula não percebida: note
+errada «défais ça je me suis trompé» · ação anula não percebida: Lequel de ces enregistrements ?
+Annuler
+errada «maintenant c'est papa qui s'en occupe» · ação muda_quem não percebida: nada
+errada «pareil que le dernier biberon» · ação repete_biberao não percebida: feed
+errada «ça y est il a pris le gauche compte» · cronómetro comeca não percebido: feed
+errada [gravou] «je viens de la coucher lance le chrono» · cronómetro de ? em vez de sleep
+errada «allez c'est parti sein droit» · cronómetro comeca não percebido: feed
+errada «je le passe de l'autre côté» · cronómetro troca não percebido: note
+errada «il vient d'avoir 2 ml de doliprane rappelle-moi dans six heures» · a toma da mesma frase: perdido: med
+errada «demain à dix heures du matin je dois appeler la crèche me laisse pas oublier» · lembrete não percebido: note
+errada «écris qu'aujourd'hui il s'est retourné tout seul» · perdido: note
+errada [alarme a mais] «laisse un mot pour papa la tétine bleue est dans le sac» · perdido: note
+errada «deixa escrito para o pai que o termómetro está na gaveta» · não percebido: note
+errada «hoje jantamos o quê frango outra vez» · registou feed
+errada «olha que o arroz está a queimar» · registou feed
+errada «já pode apanhar sol na praia com três meses ou é muito cedo» · não foi para as perguntas: nada
+errada «ele tem estado a crescer como deve ser» · pergunta não percebida
+errada «é preciso acordá-lo de noite para mamar ou deixo-o dormir» · não foi para as perguntas: nada
+errada «e se ele não quiser mamar o que é que eu faço» · não foi para as perguntas: Qual destes registos?
+Cancelar
+errada «estou a dar leite a mais não estou» · não foi para as perguntas: note
+errada [certeza] «consegues dizer-me se já levou a vitamina hoje» · não foi para as perguntas: med
+errada «já passou muito tempo desde a última mamada» · não foi para as perguntas: feed
+errada «está bom o peso dele para a idade» · não foi para as perguntas: note
+errada «isto trabalha como que eu nunca usei uma coisa destas» · ação ajuda não percebida: note
+errada «o que é que esta app faz» · ação ajuda não percebida: about
+errada «desfaz isso que não era nada disso» · ação anula não percebida: Qual destes registos?
+Cancelar
+errada «ai não volta atrás volta atrás» · ação anula não percebida: note
+errada «aquilo que eu disse agora não está certo quero mudar» · ação corrige_ultimo não percebida: note
+errada «quero ver tudo o que já foi apontado hoje» · ação abre_diario não percebida: Qual destes registos?
+Cancelar
+errada «exporta os dados para levar ao médico» · ação relatorio não percebida: note
+errada «agora quem está com ele é o pai» · ação muda_quem não percebida: note
+errada «a partir de agora sou eu a mãe» · ação muda_quem não percebida: note
+errada «lembra-me de perguntar à médica se posso dar-lhe banho todos os dias» · ação pergunta_para_consulta não percebida: remnew
+errada «na consulta tenho de perguntar se a mancha nas costas é normal» · ação pergunta_para_consulta não percebida: Perguntar
+Fechar
+errada «perguntar à pediatra porque é que ele espirra tanto aponta aí essa dúvida» · ação pergunta_para_consulta não percebida: sym
+errada [gravou] «vai para a barriguinha agora mete o tempo a contar» · cronómetro de ? em vez de tummy
+errada «bora lá que vai começar no peito esquerdo» · cronómetro comeca não percebido: Perguntar
+Fechar
+errada «anda siga que ele já voltou à mama» · cronómetro continua não percebido: feed
+errada [alarme a mais] «dá aí um tempo que ele engasgou-se com o arroto não dá para um segundo que vou mudar de posição» · cronómetro pausa não percebido: start
+errada «ok fechou por hoje largou a maminha» · cronómetro para não percebido: feed
+errada «já acordou o menino para o sono» · cronómetro para não percebido: sleep
+errada «agora vai para a mama direita» · cronómetro troca não percebido: note
+errada «vou pô-lo do outro lado» · cronómetro troca não percebido: nada
+errada «amanhã de manhã às nove não me posso esquecer da vitamina d avisa» · lembrete não percebido: Ainda não foi dado?
+Cancelar
+errada «daqui a uma hora diz-me que tenho de esterilizar os biberões» · lembrete não percebido: note
