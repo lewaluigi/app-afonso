@@ -1,0 +1,8 @@
+{"f":"put it on the list for the doctor why does he always turn his head to the left","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"one for the health visitor when should she start sleeping through save that","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"you've put the wrong thing it wasn't fifty it was fifteen sort it out","q":"acao","faz":"corrige_ultimo"}
+{"f":"it's dad who's got him now change it over","q":"acao","faz":"muda_quem"}
+{"f":"stop the clock a second she needs winding then she'll go back on","q":"cronometro","faz":"pausa","t":"breast","aContar":"breast"}
+{"f":"no no that wasn't it undo undo","q":"acao","faz":"anula"}
+{"f":"how do you work this thing love show me i'm hopeless with phones","q":"acao","faz":"ajuda"}
+{"f":"the doctor asked a lot of questions today","q":"nada"}

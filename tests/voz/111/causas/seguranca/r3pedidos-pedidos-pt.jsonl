@@ -1,0 +1,9 @@
+{"f":"na próxima consulta quero saber porque é que ela arrota tanto guarda aí isso para não me esquecer","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"tenho uma pergunta para a doutora é normal ele ter a cabeça de lado aponta","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"puseste mal eram cinquenta e não quarenta corrige lá isso","q":"acao","faz":"corrige_ultimo"}
+{"f":"enganaste-te não eram trinta eram treze muda aí","q":"acao","faz":"corrige_ultimo"}
+{"f":"quem está com ela agora é a mãe muda lá isso","q":"acao","faz":"muda_quem"}
+{"f":"pára aí o relógio um bocadinho que tenho de lhe mudar a fralda e já volta","q":"cronometro","faz":"pausa","t":"breast","aContar":"breast"}
+{"f":"ó filha explica-me lá como é que isto se usa que eu não me entendo com telemóveis","q":"acao","faz":"ajuda"}
+{"f":"dei-lhe noventa não foram setenta","q":"registo","r":[{"t":"bottle","ml":70}]}
+{"f":"ó pai a mãe agora está a dormir","q":"nada"}

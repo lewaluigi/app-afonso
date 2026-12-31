@@ -1,0 +1,5 @@
+{"f":"las gotas son a las nueve de la mañana y a las nueve de la noche no me dejes fallar","q":"lembrete","oque":"med","horas":["09:00","21:00"]}
+{"f":"que no se me pase llamar al pediatra mañana a las cinco de la tarde","q":"lembrete","oque":"outro","at":"17:00","dia":"amanha"}
+{"f":"quiero que me pites cada ocho horas para el antibiótico durante diez días","q":"lembrete","oque":"med","cada":8,"dias":10}
+{"f":"esta noche a las diez avísame de poner la lavadora","q":"lembrete","oque":"outro","at":"22:00","dia":"hoje"}
+{"f":"el jarabe a las ocho y a las veinte cinco días seguidos tú acuérdamelo que yo no estoy en lo que estoy","q":"lembrete","oque":"med","horas":["08:00","20:00"],"dias":5}

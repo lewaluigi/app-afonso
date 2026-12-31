@@ -1,0 +1,7 @@
+{"f":"apúntame para la pediatra por qué regurgita tanto","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"una pregunta para la doctora se le puede dar agua ya guárdala","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"lo que has puesto está mal no eran noventa eran setenta cámbialo","q":"acao","faz":"corrige_ultimo"}
+{"f":"ahora con el niño está el padre cámbialo ahí","q":"acao","faz":"muda_quem"}
+{"f":"para el tiempo un segundito que tiene que eructar y luego sigue","q":"cronometro","faz":"pausa","t":"breast","aContar":"breast"}
+{"f":"uy no eso no quítalo quítalo","q":"acao","faz":"anula","ouq":[{"q":"acao","faz":"apaga_ultimo"}]}
+{"f":"hija cómo funciona este cacharro explícamelo despacio","q":"acao","faz":"ajuda"}

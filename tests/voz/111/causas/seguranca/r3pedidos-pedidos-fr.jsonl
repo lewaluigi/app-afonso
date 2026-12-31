@@ -1,0 +1,8 @@
+{"f":"question pour le pédiatre pourquoi il a toujours la tête du même côté","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"ajoute aux questions pour le docteur est-ce qu'il faut lui donner de l'eau","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"ce que tu as noté est faux ce n'était pas quatre-vingt-dix c'était soixante-dix corrige","q":"acao","faz":"corrige_ultimo"}
+{"f":"maintenant c'est papa qui est avec lui change","q":"acao","faz":"muda_quem"}
+{"f":"attends arrête le chrono une petite minute il doit faire son rot et il reprend après","q":"cronometro","faz":"pausa","t":"breast","aContar":"breast"}
+{"f":"non non c'était pas ça annule annule","q":"acao","faz":"anula"}
+{"f":"comment ça marche ce truc explique-moi moi et les téléphones","q":"acao","faz":"ajuda"}
+{"f":"le docteur m'a posé plein de questions","q":"nada"}

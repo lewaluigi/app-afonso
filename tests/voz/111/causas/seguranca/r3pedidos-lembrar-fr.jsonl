@@ -1,0 +1,5 @@
+{"f":"il faut que tu me sonnes tous les jours à neuf heures du matin pour la vitamine d","q":"lembrete","oque":"med","horas":["09:00"]}
+{"f":"l'antibiotique c'est à huit heures et à vingt heures pendant sept jours ne me laisse pas rater ça","q":"lembrete","oque":"med","horas":["08:00","20:00"],"dias":7}
+{"f":"j'ai besoin d'un rappel dans quatre heures pour le doliprane","q":"lembrete","oque":"med","daqui":240}
+{"f":"que je n'oublie pas d'acheter des couches ce soir à dix-huit heures","q":"lembrete","oque":"outro","at":"18:00","dia":"hoje"}
+{"f":"je lui ai donné le doliprane à huit heures j'ai failli oublier","q":"registo","r":[{"t":"med","med":"doliprane","at":"08:00"}]}
