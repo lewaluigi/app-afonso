@@ -643,9 +643,11 @@ function vdTen(W, F, n, NW, L, big) {
   if (how === 'point' && m.v < 10) { const q = vdNum(W, F, m.j, NW, L); if (q && q.v < 10 && !/[,.;:!?]$/.test(W[m.j - 1]) && VD_KG.test(F[q.j] || '')) return { d: '' + m.v + q.v, v: m.v * 10 + q.v, j: q.j, how, k }; } /* "four point seven five kilos" */
   return { d: String(m.v), v: m.v, j: m.j, how, one: VD_ONE.test(F[k]), k };
 }
+const VF_GLUE = /(?<!\p{L})(\p{L}{2,}?)(ml|cm|kg|mg|min)(?!\p{L})/iu;
 function vfDeci(s, L) {
   if (L === 'fr') for (const [re, to] of VD_BELG) s = s.replace(re, to);
   const NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}; if (!/\d|\p{L}/u.test(s)) return s;
+  if (VF_GLUE.test(s)) s = s.replace(new RegExp(VF_GLUE.source, 'giu'), (m, w, u) => NW[VF_FLAT(w)] != null ? w + ' ' + u : m); /* "setenta e doiscm": the number first, and only then its unit */
   const W = s.split(/\s+/).filter(Boolean), F = W.map(w => /^é[,.]?$/i.test(w) ? 'é' : VS_FLAT(w).replace(/[’`´]/g, "'")), sep = L === 'en' ? '.' : ',', U = { pt: ['graus', 'quilos', 'cm'], en: ['degrees', 'kilos', 'cm'], es: ['grados', 'kilos', 'cm'], fr: ['degrés', 'kilos', 'cm'] }[L]; if (!U) return s;
   const N = []; for (let i = 0; i < W.length;) { const n = /^(?:um|uma|un|una|uno|une|a|one)$/.test(F[i]) ? null : vdNum(W, F, i, NW, L); if (n) { N.push({ ...n, i }); i = n.j; } else i++; } if (!N.length) return s;
   const hot = F.some(f => VD_TCUE.test(f)), heavy = F.some(f => VD_WGT.test(f) || VD_KG.test(f)), out = [];
