@@ -247,6 +247,19 @@ public class VoskSpeechPlugin extends Plugin {
             }
         } catch (Exception e) { grammar = null; }
         final String gram = grammar;
+        // the sentences parents say (web-beta/vozgram.js): with them Vosk listens a second time to the same sound. Only words of the first
+        // reading open a record; the page chooses between the two (hipoteses.js) and shows what was understood before it is saved
+        String sentences = null;
+        try {
+            JSArray w = gram != null ? null : call.getArray("phrases");
+            if (w != null && w.length() > 0) {
+                org.json.JSONArray g = new org.json.JSONArray();
+                for (int i = 0; i < w.length() && i < 5000; i++) { String x = w.optString(i, ""); if (x.matches("[\\p{L} '-]{1,80}")) g.put(x.toLowerCase()); }
+                g.put("[unk]");
+                if (g.length() > 1) sentences = g.toString();
+            }
+        } catch (Exception e) { sentences = null; }
+        final String sent = sentences;
         // several readings (test version, web-beta/hipoteses.js): Vosk gives up to 5 alternatives, the page chooses
         Integer mx = call.getInt("max");
         maxAlt = mx == null ? 1 : Math.max(1, Math.min(5, mx));
@@ -258,7 +271,7 @@ public class VoskSpeechPlugin extends Plugin {
             try {
                 stopAll();
                 if (model == null || !l.equals(modelLang)) { if (model != null) model.close(); model = null; model = new Model(dir(l).getAbsolutePath()); modelLang = l; }
-                rec = gram == null ? new Recognizer(model, RATE) : new Recognizer(model, RATE, gram);
+                rec = gram != null ? new Recognizer(model, RATE, gram) : sent != null ? new Twice(model, RATE, sent, Math.max(2, maxAlt)) : new Recognizer(model, RATE);
                 if (maxAlt > 1) rec.setMaxAlternatives(maxAlt);
                 service = new SpeechService(rec, RATE);
                 listening = true;
@@ -293,6 +306,42 @@ public class VoskSpeechPlugin extends Plugin {
         });
     }
 
+    // Two recognisers on the same sound: the free one, whose sentences and pauses are the ones that count, and one that knows the sentences of the
+    // records. What the second one heard goes in the same answer, under "second". On a phone too slow for both, the second one stops: the sound comes first.
+    private static class Twice extends Recognizer {
+        private Recognizer two;
+        private final java.util.ArrayList<org.json.JSONArray> parts = new java.util.ArrayList<>();
+        private final float rate;
+        private long spent = 0, sound = 0;
+        Twice(Model m, float rate, String sentences, int max) throws java.io.IOException { super(m, rate); this.rate = rate; two = new Recognizer(m, rate, sentences); two.setMaxAlternatives(max); }
+        @Override public boolean acceptWaveForm(short[] d, int n) {
+            if (two != null) {
+                long t = System.nanoTime();
+                try { if (two.acceptWaveForm(d, n)) keep(two.getResult()); } catch (Throwable e) { drop(); }
+                spent += System.nanoTime() - t; sound += (long) (n / rate * 1e9);
+                if (sound > 1500000000L && spent > sound * 0.4) drop();
+            }
+            return super.acceptWaveForm(d, n);
+        }
+        @Override public String getResult() { return join(super.getResult()); }
+        @Override public String getFinalResult() { return join(super.getFinalResult()); }
+        @Override public void close() { drop(); super.close(); }
+        private void drop() { Recognizer r = two; two = null; parts.clear(); if (r != null) { try { r.close(); } catch (Throwable e) { } } }
+        private void keep(String json) { try { org.json.JSONArray al = new JSONObject(json).optJSONArray("alternatives"), a = new org.json.JSONArray(); for (int i = 0; al != null && i < al.length(); i++) { String t = clean(al.getJSONObject(i).optString("text", "")); if (!t.isEmpty()) a.put(t); } if (a.length() > 0) parts.add(a); } catch (Exception e) { } }
+        // the best of each part, and then one part at a time with its other readings
+        private String join(String json) {
+            if (two == null) return json;
+            try {
+                keep(two.getFinalResult()); org.json.JSONArray out = new org.json.JSONArray(); java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>();
+                if (!parts.isEmpty()) { seen.add(line(-1, 0)); for (int i = 0; i < parts.size(); i++) for (int k = 1; k < parts.get(i).length(); k++) seen.add(line(i, k)); }
+                parts.clear(); for (String s : seen) { if (out.length() < 5) out.put(s); }
+                if (out.length() == 0) return json;
+                JSONObject o = new JSONObject(json); if (o.optJSONArray("alternatives") == null) o.put("alternatives", new org.json.JSONArray().put(new JSONObject().put("text", o.optString("text", "")))); o.put("second", out); return o.toString();
+            } catch (Throwable e) { parts.clear(); return json; }
+        }
+        private String line(int at, int k) { StringBuilder b = new StringBuilder(); for (int i = 0; i < parts.size(); i++) { if (b.length() > 0) b.append(' '); b.append(parts.get(i).optString(i == at ? k : 0, "")); } return b.toString(); }
+    }
+
     private void segment(String err) {
         long now = System.currentTimeMillis();
         JSObject r = new JSObject(); r.put("seg", seg); r.put("ms", now - segT); r.put("err", err);
@@ -323,9 +372,11 @@ public class VoskSpeechPlugin extends Plugin {
     private static JSArray alts(String json) {
         try {
             org.json.JSONArray al = new JSONObject(json).optJSONArray("alternatives");
-            if (al == null || al.length() < 2) return null;
+            org.json.JSONArray two = new JSONObject(json).optJSONArray("second");
+            if (al == null || al.length() < 2 && two == null) return null;
             JSArray a = new JSArray();
             for (int i = 0; i < al.length() && i < 5; i++) { String t = clean(al.getJSONObject(i).optString("text", "")); if (t.isEmpty()) continue; JSObject x = new JSObject(); x.put("text", t); x.put("conf", -1); a.put(x); }
+            for (int i = 0; two != null && i < two.length() && i < 5; i++) { String t = clean(two.optString(i, "")); if (t.isEmpty()) continue; JSObject x = new JSObject(); x.put("text", t); x.put("conf", -1); x.put("f", 1); a.put(x); }
             return a.length() > 1 ? a : null;
         } catch (Exception e) { return null; }
     }

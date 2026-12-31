@@ -15,7 +15,7 @@ async function abre(b, url, lang = 'pt') {
   await p.evaluate(() => { try { document.body.classList.remove('open'); } catch (e) { } window.confirm = () => false; });
   return p;
 }
-const NA = ({ f, now, aContar, idade }) => {
+const NA = ({ f, now, aContar, idade, alts }) => {
   const limpa = () => { document.body.classList.remove('open'); const to = document.querySelector('#toast'); if (to) { to.classList.remove('on'); to.textContent = ''; } try { vaBusy = null; vaLeft = null; VT = null; } catch (e) { } try { lgW = null; lgDraft = []; lgCtx = null; } catch (e) { } try { mdCur = null; } catch (e) { } try { askQ = ''; } catch (e) { } try { remD = null; } catch (e) { } try { lgAlso = null; } catch (e) { } tab = 'home'; };
   const poe = r => put({ id: r.id || newId(), ...r }, true);
   limpa(); for (const r of [...recs.values()]) if (r.k !== 'settings' && !r.x && !/^(profile|bebe)/.test(r.id)) put({ ...r, x: 1 }, true);
@@ -25,6 +25,7 @@ const NA = ({ f, now, aContar, idade }) => {
   render(true); limpa(); const antes = new Map([...recs].map(([k, r]) => [k, JSON.stringify(r)])), t0 = performance.now(); let err = null, ordens = [];
   try { if (typeof vaParse === 'function') ordens = (vaParse(f, { now: Date.now(), run: aContar ? [{ id: 'x', kind: aContar, side: 'L', paused: false }] : [] }) || []).map(c => c.a + (c.v != null && c.v !== '' ? ':' + c.v : '')); } catch (e) { }
   const corridas = [], vr0 = window.vaRun; try { vaRun = async c => { corridas.push(c.a + (c.v != null && c.v !== '' ? ':' + c.v : '') + (c.k && c.k !== c.a && /^new:appt/.test(c.k) ? ' ' + c.k : '')); return vr0(c); }; } catch (e) { }
+  try { nbReset(); if (alts) { const k = nbPick(alts.map(x => typeof x === 'string' ? { text: x, conf: -1 } : { ...x, conf: -1 }), Date.now()); nbNote(k, true); f = k ? k.text : ''; } } catch (e) { err = 'alts: ' + e.message; } /* como fica depois do microfone */
   try { lgSubmit(f, true); } catch (e) { err = String(e.message).slice(0, 160); }
   try { vaRun = vr0; } catch (e) { } let fv = f; try { const z = typeof snRead === 'function' && snRead(f, aContar ? [{ id: 'x', kind: aContar, side: 'L', paused: false }] : []); if (z && z.k === 'timer') fv = z.text; } catch (e) { } for (const c of corridas) if (!ordens.includes(c)) ordens.push(c); /* o que correu mesmo */
   let vr = [], nlu = null; try { vr = vaRead(fv, { lc: vaLc(), now: Date.now(), run: aContar ? [{ id: 'x', kind: aContar, side: 'L', paused: false }] : [], pend: aContar ? 'side' : null }).map(c => ({ do: c.do, kind: c.kind, side: c.side })); } catch (e) { } const ms = performance.now() - t0; try { const P = nluParse(f, null, { vocab: {} }); nlu = { intent: P.intent, q: !!P.q, conf: P.conf }; } catch (e) { } const  open = document.body.classList.contains('open'), sh = document.querySelector('#sheet'), vis = open ? sh : document.querySelector('#app') || document.body, txt = (vis.innerText || '').replace(/[\u2060\u200b]/g, '');
@@ -34,7 +35,7 @@ const NA = ({ f, now, aContar, idade }) => {
   const rasc = open || (typeof lgDraft !== 'undefined' && lgDraft && lgDraft.length) ? (lgDraft || []).map(tira) : [];
   const botoes = open ? [...sh.querySelectorAll('button[data-a]')].map(b => b.dataset.a + (b.dataset.v ? ':' + b.dataset.v : '') + '|' + b.innerText.replace(/\s+/g, ' ').trim().slice(0, 50)) : [];
   const severo = open && !!sh.querySelector('.severe, .callbig, a[href^="tel:"]');
-  const w = typeof lgW !== 'undefined' && lgW && lgW.cur ? lgW.cur : null, res = { recs: rasc, pergunta: w ? { f: w.f, i: w.i } : null, h: open ? (sh.querySelector('h3') || {}).innerText : '', open, tab: tab + (typeof asub !== 'undefined' ? '/' + asub : ''), askQ: typeof askQ !== 'undefined' ? askQ : '', botoes, perigo: severo, ordens, vr, nlu, conta, gravou, lembrete: open && document.querySelector('#rem-end, #sheet [name="nd"], #sheet [data-a="remsave"]') && typeof remD !== 'undefined' && remD ? { ...remD, was: undefined } : open && typeof lgAlso !== 'undefined' && lgAlso && document.querySelector('#lgalso') ? { ...lgAlso } : null, toast: (document.querySelector('#toast.on') || {}).innerText || '', txt: txt.slice(0, 700), ms, err };
+  const w = typeof lgW !== 'undefined' && lgW && lgW.cur ? lgW.cur : null, res = { recs: rasc, pergunta: w ? { f: w.f, i: w.i } : null, h: open ? (sh.querySelector('h3') || {}).innerText : '', open, tab: tab + (typeof asub !== 'undefined' ? '/' + asub : ''), askQ: typeof askQ !== 'undefined' ? askQ : '', botoes, perigo: severo, ordens, vr, nlu, conta, gravou, lembrete: open && document.querySelector('#rem-end, #sheet [name="nd"], #sheet [data-a="remsave"]') && typeof remD !== 'undefined' && remD ? { ...remD, was: undefined } : open && typeof lgAlso !== 'undefined' && lgAlso && document.querySelector('#lgalso') ? { ...lgAlso } : null, toast: (document.querySelector('#toast.on') || {}).innerText || '', txt: txt.slice(0, 700), ms, err, ...(alts ? { ouvido: f } : {}) };
   limpa(); return res;
 };
 async function le(p, casos) { const out = []; for (const c of casos) out.push(await p.evaluate(`(${NA.toString()})(${JSON.stringify({ now: NOW, ...c })})`)); return out; }

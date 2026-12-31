@@ -2,11 +2,13 @@
 /* O assistente ligado na versão de testes. Uso: node tests/assistente/app.test.js [url] */
 const { chromium } = require('playwright'); const { demo } = require('./demo.js');
 const url = process.argv[2] || 'http://127.0.0.1:8767/';
+{ const d = new Date(); if (d.getHours() < 12) { const o = Date.now, k = new Date(d).setHours(16, 0, 0, 0) - d; Date.now = () => o() + k; } } /* a pergunta é sobre hoje: de madrugada ainda não há registos de hoje, e não há sugestões a seguir */
 let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('  ✗ ' + m); } };
 async function page(b, extra) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-PT', timezoneId: 'Europe/Lisbon' });
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await p.addInitScript(extra => { if (location.protocol !== 'http:' || sessionStorage.getItem('s')) return; const set = (k, v) => localStorage.setItem('bt:' + k, JSON.stringify(v)); set('me', 'Mãe'); set('ver', 9999); set('hideInstall', true); for (const k in extra) set(k, extra[k]); sessionStorage.setItem('s', 1); }, extra || {});
+  if (new Date().getHours() < 12) await p.clock.install({ time: Date.now() });
   await p.goto('about:blank'); await p.goto(url); await p.waitForTimeout(400);
   const dm = demo(21, Date.now());
   await p.evaluate(([recs, s]) => { setS(s, true); for (const r of recs) put({ ...r }, true); render(true); }, [dm.recs, { name: 'Bebé', dob: dm.settings.dob, meds: dm.settings.meds }]);

@@ -510,11 +510,12 @@ body.open #lbar{visibility:hidden}
 #lbar.rec .mic{display:grid!important;background:var(--temp);color:var(--on);border:0}
 #lbar.rec .send{display:none!important}
 .lgl{margin-bottom:var(--s4)}
-.lgrow{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3);border-top:.5px solid var(--line)}
+.lgrow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3);border-top:.5px solid var(--line)}
 .lgrow:first-child{border-top:0}
 .lgrow .d{width:2rem;height:2rem;border-radius:50%;background:var(--c);color:var(--on);display:grid;place-items:center;flex:none}
 .lgrow .d svg{width:1.1rem;height:1.1rem}
-.lgrow .b{flex:1;display:flex;flex-direction:column}
+.lgrow .b{flex:1 1 5.5rem;min-width:0;display:flex;flex-direction:column}/* the hour goes to the next line before a word is broken */
+.lgfoot{margin-top:.6rem;justify-content:space-between;align-items:center;flex-wrap:wrap}.lgfoot small{flex:1 1 9rem}
 .lgrow .b b{font-weight:600}
 .lgrow button.b{background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:var(--tap);justify-content:center}
 .lgtx{display:flex;gap:var(--s2);align-items:flex-start;margin-bottom:var(--s3)}
@@ -988,7 +989,7 @@ html:not([data-cor]),html:not([data-cor]) body{background:transparent}
 .hjc-d{display:flex;align-items:center;justify-content:space-between;gap:min(.6rem,2cqw);margin:var(--s1) 0 2px;min-height:2rem;padding:.3rem min(.75rem,3cqw);border-radius:var(--r-md);background:var(--pill);color:var(--pill-ink);font-size:min(var(--t-ui),3.75cqw);line-height:1.2;white-space:nowrap}
 .hjc-d span{font-variant-numeric:tabular-nums}.hjc-d>span{font-size:.92em}
 .hjm{display:flex;align-items:center;gap:var(--s2)}.hjm .hjc-h{flex:1 1 auto;width:auto;min-width:0}
-.hjdues{margin-top:var(--s2)}.hjdue .remb{padding-left:0}
+.hjdues{margin-top:var(--s2)}.hjdue{flex-wrap:wrap}.hjdue .remb{padding-left:0}.remr.hjdue>button:not(.remb){flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;hyphens:auto}
 .hjm-b{flex:none;min-height:2.75rem;padding:0 min(.7rem,3cqw);border-radius:var(--r-md);font-size:min(var(--t-sub),4cqw);font-weight:700}
 .hjm .hjc-h{gap:min(.5rem,2cqw)}.hjm svg{width:min(1.7rem,8cqw);height:min(1.7rem,8cqw)}.hjm .hjc-t b{font-size:min(1.0625rem,4.6cqw)}
 .hj2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:var(--s2)}

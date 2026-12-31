@@ -161,7 +161,7 @@ function snRead(text, run) {
 // From lgSubmit1, right after the signs of danger. true: done, a sheet is open. A string: the text to go on with. null: as it was.
 function snFirst(text, o) {
   let r = null; try { r = snRead(text); } catch (e) { if (window.PI_LOUD) throw e; micLog('error', 'sentido: ' + e.message); } if (!r) return null; micLog('sentido', r.k);
-  if (r.k === 'ask') { askOpen(r.ask); return true; } if (/^(?:order|timer)$/.test(r.k)) return r.text; if (!me || VIEWER()) return null;
+  if (r.k === 'ask') { if (typeof ASK_ON === 'function' && !ASK_ON()) return null; askOpen(r.ask); return true; } if (/^(?:order|timer)$/.test(r.k)) return r.text; if (!me || VIEWER()) return null;
   if (r.k === 'visit') { vaLeave(); editSheet({ id: newId(), k: 'appt', ...r.d }, true); vaFoot(!!(o && o.voice)); return true; }
   if (r.k === 'remind') { if (r.rest) { lgAlso = r.d; return r.rest; } vaQueue([{ k: 'remnew', a: 'remnew', text, d: r.d }], '', !!(o && o.voice)); return true; } return null;
 }

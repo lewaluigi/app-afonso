@@ -7,6 +7,7 @@ Os ruídos são imitações feitas aqui, com semente fixa, 10 dB abaixo da voz: 
 
 Uso: python3 tools/som-111.py <modelo do Vosk> <frases.jsonl> <saida.jsonl> [--piper voz.onnx] [--wav pasta] [--so-som] [--palavras lista.json]
        --palavras: ouve só as palavras dos registos, como a opção «Só palavras de registos» da app
+       --frases: ouve duas vezes, livre e com as frases dos registos (web-beta/vozgram.js), como a app da 111
 """
 import json, os, subprocess, sys, types
 import numpy as np
@@ -21,6 +22,19 @@ if op('--palavras'):
     import re
     GR = json.dumps([x.lower() for x in json.load(open(op('--palavras'), encoding='utf-8')) if re.fullmatch(r"[^\W\d_][^\W\d_'-]{0,29}", x)][:2000] + ['[unk]'], ensure_ascii=False)
     pf.KaldiRecognizer = (lambda K: lambda m, sr: K(m, sr, GR))(pf.KaldiRecognizer)
+
+
+FR = json.dumps(json.load(open(op('--frases'), encoding='utf-8')) + ['[unk]'], ensure_ascii=False) if op('--frases') else None
+
+
+def ouve(model, d):
+    """As hipóteses da escuta livre e, à frente, as da escuta com as frases dos registos: escolhe a app (nbPick)."""
+    a = pf.hear(model, d)
+    if not FR or not any(a): return a
+    K = pf.KaldiRecognizer; pf.KaldiRecognizer = lambda m, sr: K(m, sr, FR)
+    try: b = [' '.join(x.replace('[unk]', ' ').split()) for x in pf.hear(model, d)]
+    finally: pf.KaldiRecognizer = K
+    return [x for x in a[:5] if x] + [{'text': x, 'f': 1} for x in dict.fromkeys(b[:5]) if x] or ['']
 
 
 def espeak(t, tom, vel):
@@ -48,7 +62,7 @@ def main():
                 if WAV:
                     import wave
                     with wave.open(os.path.join(WAV, f'{i:04d}-{z}.wav'), 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(d)
-                if not SO: o.write(json.dumps({'i': i, 'z': z, 'alts': pf.hear(model, d)}, ensure_ascii=False) + '\n')
+                if not SO: o.write(json.dumps({'i': i, 'z': z, 'alts': ouve(model, d)}, ensure_ascii=False) + '\n')
             o.flush()
             if i % 25 == 24: print(i + 1, 'frases', flush=True)
 

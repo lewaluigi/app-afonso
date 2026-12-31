@@ -13,8 +13,10 @@ const IGUAIS = {
   stopfeed: [['tmend'], 'o mesmo botão «Parar» na faixa de Hoje, que agora serve para todos os cronómetros'],
   switch: [['tmside:R', 'tmside:L', 'tmside'], 'o mesmo botão «→ Direita» ou «→ Esquerda» na faixa de Hoje']
 };
+/* Avisos que passaram para outro sítio do Hoje: [título de antes, título de agora, porquê]. O nome, o botão e o ver-se sem deslizar continuam a ser exigidos. */
+const AVISOS_IGUAIS = [[/^(.+): está na hora$/, 'Por dar: $1', 'pedido do dono para a 111: um medicamento por dar aparece uma só vez no Hoje, no cartão dos medicamentos, com o botão de o marcar como dado']];
 /* Folhas e ecrãs que mudaram de nome: nome da 106: [nomes de agora, porquê]. */
-const FOLHAS = { 'folha: Fralda': [['ecrã: Hoje'], 'os botões da folha da fralda estão agora no cartão, no próprio ecrã'] };
+const FOLHAS = { 'folha: Reparações aprendidas': [['folha: O que aprendi'], 'o pedido do dono para a 111 deu-lhe outro nome: tem as reparações e também as formas de falar aprendidas'], 'folha: Fralda': [['ecrã: Hoje'], 'os botões da folha da fralda estão agora no cartão, no próprio ecrã'] };
 (async () => {
   const s = await L.serve(), b = await L.chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] }), N = await I.ler(b, s.url, V.acoes, 1); await b.close(); s.close();
   for (const e in V.estados) {
@@ -30,7 +32,7 @@ const FOLHAS = { 'folha: Fralda': [['ecrã: Hoje'], 'os botões da folha da fral
   const limpo = t => t.replace(/\s+/g, ' ');
   for (const av in V.avisos) for (const m in V.avisos[av]) {
     const A = N.avisos[av][m], falta = [], escondido = [];
-    for (const x of V.avisos[av][m]) { const y = A.find(z => limpo(z.titulo) === limpo(x.titulo)); if (!y || x.acoes.some(c => !y.acoes.includes(c))) falta.push(x.titulo); else if (I.AVISOS[av].G && x.vista && !y.vista && !/refeição por volta|hora de comer/.test(x.titulo)) escondido.push([x.titulo, y.baixo, y.lim]); }
+    for (const x of V.avisos[av][m]) { const y = A.find(z => limpo(z.titulo) === limpo(x.titulo)) || AVISOS_IGUAIS.map(([d, p]) => d.test(limpo(x.titulo)) && A.find(z => limpo(z.titulo) === limpo(x.titulo).replace(d, p))).find(Boolean); if (!y || x.acoes.some(c => !y.acoes.includes(c))) falta.push(x.titulo); else if (I.AVISOS[av].G && x.vista && !y.vista && !/refeição por volta|hora de comer/.test(x.titulo)) escondido.push([x.titulo, y.baixo, y.lim]); }
     ok(`T-107-27 aviso ${av}, ${m}: os mesmos avisos com os mesmos botões`, !falta.length, falta); ok(`T-107-27 aviso ${av}, ${m}: à vista sem deslizar`, !escondido.length, escondido);
   }
   ok('T-107-27: o inventário da 106 está inteiro', Object.keys(V.estados.registos.achou).length > 280 && Object.keys(V.avisos).length === Object.keys(I.AVISOS).length && V.versao === 106, V.versao);

@@ -14,8 +14,11 @@ const IGUAIS = {
   'hjcard:temp': [['q:temp'], 'tocar no cartão da temperatura abre logo a folha para medir'],
   hjwoke: [['hjwoke', 'q:sleep'], 'sem sono registado há 3 dias o cartão do sono não aparece; o sono regista-se em «Mais registos»'],
 };
+/* Avisos que passaram para outro sítio do Hoje: [título de antes, título de agora, porquê]. O nome, o botão e o ver-se sem deslizar continuam a ser exigidos. */
+const AVISOS_IGUAIS = [[/^(.+): está na hora$/, 'Por dar: $1', 'pedido do dono para a 111: um medicamento por dar aparece uma só vez no Hoje, no cartão dos medicamentos, com o botão de o marcar como dado']];
 /* Folhas e ecrãs que mudaram de nome: nome da 107: [nomes de agora, porquê]. */
 const FOLHAS = {
+  'folha: Reparações aprendidas': [['folha: O que aprendi'], 'o pedido do dono para a 111 deu-lhe outro nome: tem as reparações e também as formas de falar aprendidas'],
 };
 const limpo = t => t.replace(/\s+/g, ' ');
 async function ecras() {
@@ -32,7 +35,7 @@ async function ecras() {
   }
   for (const av in V.avisos) for (const m in V.avisos[av]) {
     const A = N.avisos[av][m], falta = [], escondido = [];
-    for (const x of V.avisos[av][m]) { const y = A.find(z => limpo(z.titulo) === limpo(x.titulo)); if (!y || x.acoes.some(c => !y.acoes.includes(c))) falta.push(x.titulo); else if (I.AVISOS[av].G && x.vista && !y.vista && !/refeição por volta|hora de comer/.test(x.titulo)) escondido.push([x.titulo, y.baixo, y.lim]); }
+    for (const x of V.avisos[av][m]) { const y = A.find(z => limpo(z.titulo) === limpo(x.titulo)) || AVISOS_IGUAIS.map(([d, p]) => d.test(limpo(x.titulo)) && A.find(z => limpo(z.titulo) === limpo(x.titulo).replace(d, p))).find(Boolean); if (!y || x.acoes.some(c => !y.acoes.includes(c))) falta.push(x.titulo); else if (I.AVISOS[av].G && x.vista && !y.vista && !/refeição por volta|hora de comer/.test(x.titulo)) escondido.push([x.titulo, y.baixo, y.lim]); }
     ok(`T-108-35 aviso ${av}, ${m}: os mesmos avisos com os mesmos botões`, !falta.length, falta); ok(`T-108-35 aviso ${av}, ${m}: à vista sem deslizar`, !escondido.length, escondido);
   }
 }

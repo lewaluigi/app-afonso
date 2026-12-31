@@ -596,7 +596,7 @@ function vHome() {
   const dawn = LS.get('dawn', false), simple = dawn || LS.get('simple', false);
   document.documentElement.toggleAttribute('data-dawn', dawn); lookSoon();
   if (dawn) h = h.replace(open0, () => `${open0}<p class="hj-who"><b>${nameHtml(s.name)}</b> <small>${esc(ageText())}</small></p>`);
-  h += (arc && (tuSee('sleep') || running('sleep')) ? hjTop(now, { plain: simple && !dawn }) : '') + '</div>' + hjCards(now, { plain: simple && !dawn }) + '<div class="hj-rest">';
+  h += (arc && (tuSee('sleep') || running('sleep')) ? hjTop(now, { plain: simple && !dawn }) : '') + '</div>' + hjCards(now, { plain: simple && !dawn, warn: al.some(a => !a.med && !a.rem && a.lvl !== 'info') }) + '<div class="hj-rest">';
   if (dawn) return h + tuBtn() + `<button class="dawnx" data-a="dawn">Sair do ecrã de madrugada</button>` + hjNext0(now, {}) + `</div>`;
   // Everything that has no card waits behind "Mais registos".
   h += `<div class="hj-more">${ASK_ON() ? `<button class="btn wide askbtn" data-a="askopen" aria-haspopup="dialog">${ic('chat')}Perguntar</button>` : ''}<button class="btn wide morelog" data-a="morelog" aria-haspopup="dialog">Mais registos<span class="chev" aria-hidden="true">›</span></button>${tuBtn()}</div>` + hjNext0(now, { plain: simple && !dawn });

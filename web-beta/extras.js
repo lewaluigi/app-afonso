@@ -175,7 +175,7 @@ class NativeSR {
     speech('abort').catch(() => { });
     await new Promise(r => setTimeout(r, 150)); this._switching = false; if (this._done) return;
     this._listen('VoskSpeech');
-    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous, max: typeof NB_ON === 'function' && NB_ON() ? NB_MAX : 1 }); micLog('native-start', 'Vosk'); }
+    try { await vosk('start', { lang: vk.l, partial: !!this.interimResults, ...voskHints(), cont: !!this.continuous, max: typeof NB_ON === 'function' && NB_ON() ? NB_MAX : 1 }); micLog('native-start', 'Vosk'); }
     catch (err) { this._fail('network', 'vosk: ' + (err && err.message || err)); this._finish(); }
   }
   start() {
@@ -189,7 +189,7 @@ class NativeSR {
       if (!e.engine) { this._fail('offline-none', micEngText(e, true)); return this._finish(); }
       if (e.engine === 'vosk') {
         this._listen('VoskSpeech');
-        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults, words: micHints().words, cont: !!this.continuous, max: typeof NB_ON === 'function' && NB_ON() ? NB_MAX : 1 });
+        const r = await vosk('start', { lang: e.lang, partial: !!this.interimResults, ...voskHints(), cont: !!this.continuous, max: typeof NB_ON === 'function' && NB_ON() ? NB_MAX : 1 });
         return micLog('native-start', 'Vosk · ' + e.lang + (r && r.model ? '' : ''));
       }
       this._vk = e.engine === 'system' && typeof voskHas === 'function' ? await voskHas(this.lang) : null; // ready in case the network fails
@@ -206,9 +206,12 @@ class NativeSR {
 }
 // Hints for the recogniser: the logging phrases of this language and the medicines saved here (vozfix.js).
 // The app's lexicon (lexico.js): the family's words first, then the logging phrases; Vosk gets every word of it.
+// (the sentences of the records, for the second listening of the offline voice: vozgram.js)
+const micPhrases = own => { try { return typeof vozPhrases === 'function' && !LS.get('voskWords', false) && (typeof NB_ON !== 'function' || NB_ON()) ? vozPhrases(LANG, own) : null; } catch (e) { return null; } };
+const voskHints = () => { const h = micHints(); return { words: h.words, ...(h.phrases ? { phrases: h.phrases } : {}) }; };
 const micHints = () => {
   // Vosk: the words spelled as said (the rules' words have no accents)
-  if (typeof vozLexicon === 'function') { const X = vozLexicon(); return { bias: X.bias, words: LS.get('voskWords', false) ? vozWords(LANG, X.bias) : null }; }
+  if (typeof vozLexicon === 'function') { const X = vozLexicon(); return { bias: X.bias, words: LS.get('voskWords', false) ? vozWords(LANG, X.bias) : null, phrases: micPhrases(X.bias) }; }
   const meds = (S().meds || []).map(m => m.name); return typeof vozBias === 'function' ? { bias: vozBias(LANG, meds), words: LS.get('voskWords', false) ? vozWords(LANG, meds) : null } : {};
 };
 // A small, quiet line that does not interrupt (the variant in use, once).

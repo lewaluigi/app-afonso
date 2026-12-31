@@ -301,7 +301,10 @@ function piRead(text, now, ctx) {
 }
 const piSig = r => { const v = lgVals(r); return lgKind(r) + '|' + JSON.stringify(Object.keys(v).sort().map(k => [k, typeof v[k] === 'number' ? Math.round(v[k] * 100) / 100 : lgNorm(v[k])])) + '|' + Math.round((r.ts || 0) / 12e4) + '|' + Math.round((r.end || 0) / 12e4); };
 // a piece the old reader could not place: does it hold anything that could be a record, or is it only talk?
-function piTalk(t, P, all) { const s = ' ' + lgNorm(typeof vozFix === 'function' ? t : t).replace(/[-|.,;:!?]/g, ' ').replace(/\s+/g, ' ') + ' ', R = piRx(piLc()), F = new Set(P && P.E ? P.E.map(e => e.fam) : []); return !piDanger(t) && (all || !/\d/.test(s)) && !piMarks(s, R).some(m => !/^(?:nappyS|milkw|eat|drink)$/.test(m.k) && !F.has(PI_FAM[m.k] || m.k)) && !piHas(R.left, s) && !piHas(R.right, s); }
+// "fez blá blá", "bebeu trufo": the verb of a record with a word the app does not know after it was probably misheard. It is shown, never thrown away as talk
+const PI_DID = /^ (?:e |and |y |et )?(?:depois |then |luego |puis )?(?:fez|bebeu|tomou|comeu|mamou|did|drank|ate|took|hizo|bebio|tomo|comio|(?:il |elle )?a (?:fait|bu|mange|pris)) (\S+(?: \S+)?) $/;
+const piMis = s => { const m = PI_DID.exec(s); if (!m || typeof nbKnown !== 'function') return false; const k = nbKnown(typeof lgL === 'function' ? lgL() : null); return m[1].split(' ').some(w => !k(w)); };
+function piTalk(t, P, all) { const s = ' ' + lgNorm(typeof vozFix === 'function' ? t : t).replace(/[-|.,;:!?]/g, ' ').replace(/\s+/g, ' ') + ' ', R = piRx(piLc()), F = new Set(P && P.E ? P.E.map(e => e.fam) : []); return !piMis(s) && !piDanger(t) && (all || !/\d/.test(s)) && !piMarks(s, R).some(m => !/^(?:nappyS|milkw|eat|drink)$/.test(m.k) && !F.has(PI_FAM[m.k] || m.k)) && !piHas(R.left, s) && !piHas(R.right, s); }
 // what happened and is a danger is never thrown away as talk
 function piDanger(t) { try { const a = typeof nluParse === 'function' ? nluParse(String(t || ''), null, { vocab: {} }) : null; return !!(a && a.intent === 'alarm') || typeof hurtFind === 'function' && !!hurtFind(String(t || '')) || typeof toxFind === 'function' && !!toxFind(String(t || '')); } catch (e) { return true; } }
 // The two readings together; changes `recs` (of ledger.js) in place. Returns true when the clues were kept.

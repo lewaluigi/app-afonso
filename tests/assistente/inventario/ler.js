@@ -91,7 +91,7 @@ async function abrir(b, url, st) {
 }
 const lerAvisos = p => p.evaluate(() => {
   scrollTo(0, 0); const lb = $('#lbar'), nv = $('#nav'), lim = Math.min(innerHeight, ...[lb, nv].filter(e => e && !e.hidden && e.checkVisibility()).map(e => e.getBoundingClientRect().top)), hd = $('#hdr'), topo = hd.checkVisibility() ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
-  return [...document.querySelectorAll('#view .alert, #view .bkwarn, #view .card.install, #view .card.hand, #view .nextf')].filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(), t = e.querySelector('b') || e.querySelector('span') || e; return { titulo: t.textContent.replace(/\d+/g, '#').replace(/\u2060/g, '').trim(), acoes: [...e.querySelectorAll('[data-a],a[href]')].map(x => x.dataset.a || x.getAttribute('href')), vista: r.top >= topo - 1 && r.bottom <= lim + 1, baixo: Math.round(r.bottom), lim: Math.round(lim) }; });
+  return [...document.querySelectorAll('#view .alert, #view .bkwarn, #view .card.install, #view .card.hand, #view .nextf, #view .hjm')].map(e => e.matches('.hjm') ? e.parentElement : e).filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(), t = e.querySelector('.hjc-t b') || e.querySelector('b') || e.querySelector('span') || e; return { titulo: t.textContent.replace(/\d+/g, '#').replace(/\u2060/g, '').trim(), acoes: [...e.querySelectorAll('[data-a],a[href]')].map(x => x.dataset.a || x.getAttribute('href')), vista: r.top >= topo - 1 && r.bottom <= lim + 1, baixo: Math.round(r.bottom), lim: Math.round(lim) }; });
 });
 // mais: toques a mais que se seguem; um cartão que abre os seus botões gasta um, e o ensaio continua a exigir «no máximo mais um toque»
 async function ler(b, url, conhecidas, mais = 0) {

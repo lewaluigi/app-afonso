@@ -165,7 +165,7 @@ const T = {
   },
   async avisos({ b, url }) {
     const p = await phone(b, url); await seed(p, [...days(3, NOW), { k: 'temp', ts: NOW - HOUR, c: 38.4 }]); const r = await p.evaluate(() => { const a = document.querySelector('.alert'), h = document.querySelector('.hj-c'); return h ? [a.getBoundingClientRect().bottom <= h.getBoundingClientRect().top + 1, a.querySelectorAll('a[href^="tel:"]').length] : null; }); ok('T-107-27 o aviso da febre está antes do arco, com as chamadas', !!r && r[0] && r[1] === 2, r);
-    const q = await phone(b, url); await seed(q, []); const c = await q.evaluate(() => { const e = document.querySelector('.hj .alert .btn.pri'); if (!e) return null; const s = getComputedStyle(e); return [s.color, s.backgroundColor]; }); ok('T-107-27 o botão «Marcar como dado» do aviso lê-se', !!c && c[0] !== c[1], c); await q.context().close(); await p.context().close();
+    const q = await phone(b, url); await seed(q, []); const c = await q.evaluate(() => { const e = document.querySelector('.hj .alert .btn.pri, #view .hjdue [data-a="given"]') /* (111: o aviso do medicamento passou para o cartão dos medicamentos) */; if (!e) return null; const s = getComputedStyle(e); return [s.color, s.backgroundColor]; }); ok('T-107-27 o botão «Marcar como dado» do aviso lê-se', !!c && c[0] !== c[1], c); await q.context().close(); await p.context().close();
   }
 };
 (async () => { const s = await L.serve(), b = await L.chromium.launch(); for (const k in T) if (k !== 'iconeCom') if (!only || only.split(',').includes(k)) try { await T[k]({ b, url: s.url }); } catch (e) { ok(k + ': rebentou', false, e.message); } await b.close(); s.close(); console.log(`${n - bad}/${n} ` + (bad ? 'FALHOU' : 'ok')); process.exit(bad ? 1 : 0); })();

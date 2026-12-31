@@ -44,11 +44,11 @@ module.exports = ({ add, app, A, V }) => {
   app('assistente', 'corrigir-guardado', { t: 60 }); // corrigir e apagar pela barra o que já está guardado (T-104c): dia, nome, tipo e dose
   app('assistente', 'varios'); // T-104x: vários registos numa frase, valores e horas errados, medicamento negado, erros a gravar
   app('assistente', 't111-comentarios'); // 111: nenhum comentário a engolir código
-  add('voz', 'rapido-111', ['node', 'tests/voz/111/rapido.test.js'], { t: 180, so: true }); // 111: resposta abaixo de meio segundo com o processador 4 vezes mais lento
-  app('assistente', 't111-doses'); app('assistente', 't111-lembrar'); app('assistente', 't111-aprende'); // 111: aprende formas de falar, e nunca medicamentos, doses, febre nem perigos
+  add('fala', 'rapido-111', ['node', 'tests/voz/111/rapido.test.js'], { t: 180, so: true }); // 111: resposta abaixo de meio segundo com o processador 4 vezes mais lento
+  app('assistente', 't111-doses'); app('assistente', 't111-lembrar'); app('assistente', 't111-aprende'); app('assistente', 't111-escuta'); // 111: aprende formas de falar, e nunca medicamentos, doses, febre nem perigos
   app('assistente', 'dose-ouvida', { t: 420 }); // T-104x: a quantidade ouvida, o botão «Ouvi», «Voltar», a frase à vista, «papá» e as hipóteses
   add('voz', 'regras-prontas', ['node', V + 'regras-prontas.test.js']); // T-105p: uma frase não prende o ecrã a preparar regras que não lhe servem, e nenhuma que lhe sirva fica de fora
-  add('voz', 'calado', ['node', A('calado')]); // T-105i a T-105k: o que se cala como conversa nunca leva um registo atrás, nem o «não» de uma toma
+  add('fala', 'calado', ['node', A('calado')]); // T-105i a T-105k: o que se cala como conversa nunca leva um registo atrás, nem o «não» de uma toma
   app('assistente', 'perigo-conversa'); // T-104z: quedas e engasgos na conversa contínua, e o centro antivenenos de cada país confirmado
   app('assistente', 't107-perigo'); // T-107w: todos os sinais de alarme com «muito», por outra ordem, aos pares e com «o que faço?»
   app('assistente', 'aviso-registo'); // T-105n: a ajuda da febre mostra o registo contado na mesma frase e avisa se ficar por guardar
@@ -151,16 +151,16 @@ module.exports = ({ add, app, A, V }) => {
   // 108 fim: ensaios
   // voz
   for (const f of ['mic-extras', 'hipoteses', 'frases', 'aprender', 'corrigir', 'vosk-oferta', 'vosk', 'hora-entre', 'pixel-94', 'repetidas', 'voz', 'conversa', 'nano', 'nano-frases']) app('voz', f);
-  add('voz', 'ponta-a-ponta', ['node', V + 'ponta-a-ponta.test.js'], { so: true }); // microfone imitado em tempo real: ao lado de provas pesadas falha por falta de processador
-  add('voz', 't111-palavras', ['node', V + '111/palavras.test.js']); // 111: palavras pequenas, ordem e números por extenso dão sempre o mesmo registo
-  add('voz', 'voz-essencial', ['node', V + 'correr.js', '--essencial', '--relatorio', '{saida}/voz-essencial.md'], { so: true }); // cinco línguas ao mesmo tempo: a par das «conversas», que são outras cinco, passou do tempo (52098425100)
-  add('voz', 'falado-pt', ['node', V + 'falado.js', '--certas', V + 'conjuntos/falado-pt-certas.json']); // as 300 frases faladas: as que já saem certas não podem voltar atrás
-  add('voz', 'tester-f1', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f1.txt', '--certas', V + 'conjuntos/tester-f1-certas.json']); add('voz', 'adversarial-voz', ['node', A('adversarial-voz')]);
-  add('voz', 'tester-f2', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2.txt', '--certas', V + 'conjuntos/tester-f2-certas.json']); add('voz', 'tester-f2b', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2b.txt', '--certas', V + 'conjuntos/tester-f2b-certas.json']);
+  add('fala', 'ponta-a-ponta', ['node', V + 'ponta-a-ponta.test.js'], { so: true }); // microfone imitado em tempo real: ao lado de provas pesadas falha por falta de processador
+  add('fala', 't111-palavras', ['node', V + '111/palavras.test.js']); // 111: palavras pequenas, ordem e números por extenso dão sempre o mesmo registo
+  add('fala', 'voz-essencial', ['node', V + 'correr.js', '--essencial', '--relatorio', '{saida}/voz-essencial.md'], { so: true }); // cinco línguas ao mesmo tempo: a par das «conversas», que são outras cinco, passou do tempo (52098425100)
+  add('fala', 'falado-pt', ['node', V + 'falado.js', '--certas', V + 'conjuntos/falado-pt-certas.json']); // as 300 frases faladas: as que já saem certas não podem voltar atrás
+  add('fala', 'tester-f1', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f1.txt', '--certas', V + 'conjuntos/tester-f1-certas.json']); add('fala', 'adversarial-voz', ['node', A('adversarial-voz')]);
+  add('fala', 'tester-f2', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2.txt', '--certas', V + 'conjuntos/tester-f2-certas.json']); add('fala', 'tester-f2b', ['node', V + 'falado.js', '--conjunto', V + 'conjuntos/tester-f2b.txt', '--certas', V + 'conjuntos/tester-f2b-certas.json']);
   for (const x of ['tester-f3', 'tester-f3b', 'tester-f4', 'tester-f5', 'tester-f5b', 'tester-f6']) add('voz', x, ['node', V + 'falado.js', '--conjunto', V + `conjuntos/${x}.txt`, '--certas', V + `conjuntos/${x}-certas.json`]);
-  add('voz', 'horas-duvidosas', ['node', V + 'horas-duvidosas.test.js']); // T-106h: a hora que vem de palavras duvidosas, ou em que as hipóteses não concordam, fica a amarelo com pergunta
-  add('voz', 'conversa-casos', ['node', V + 'conversa-casos.js']);
-  add('voz', 'conversas', ['node', V + 'conversas.js', '--n', '5000', '--relatorio', '{saida}/conversas.md'], { longo: true });
+  add('fala', 'horas-duvidosas', ['node', V + 'horas-duvidosas.test.js']); // T-106h: a hora que vem de palavras duvidosas, ou em que as hipóteses não concordam, fica a amarelo com pergunta
+  add('fala', 'conversa-casos', ['node', V + 'conversa-casos.js']);
+  add('fala', 'conversas', ['node', V + 'conversas.js', '--n', '5000', '--relatorio', '{saida}/conversas.md'], { longo: true });
   // publicação
   add('atualizacao', 'atualizar', ['node', A('atualizar')]); add('atualizacao', 'atualizar-live', ['node', A('atualizar'), '--pasta', 'web']); // a publicação também o corre com o live, que pode ser de uma versão anterior (51910781385)
   add('atualizacao', 'misturas', ['node', 'tests/assistente/salvar2/misturas.js', '24'], { t: 420 });
