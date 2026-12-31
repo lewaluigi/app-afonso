@@ -1,0 +1,6 @@
+{"f": "o gorro azul da menina caiu do carrinho e tive de voltar atrás", "q": "nada"}
+{"f": "caiu da cama agora mesmo e está a chorar muito", "q": "perigo"}
+{"f": "deu-lhe um ataque de epilepsia e está a tremer todo", "q": "perigo"}
+{"f": "não acorda por mais que eu o chame", "q": "perigo"}
+{"f": "tinha soluços e depois deitei-o e ficou logo a dormir", "q": "registo", "r": [{"t": "symptom"}, {"t": "sleep"}]}
+{"f": "não quis o resto do biberão", "q": "registo", "r": [{"t": "bottle"}]}

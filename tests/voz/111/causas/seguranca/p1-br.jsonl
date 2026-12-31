@@ -1,0 +1,5 @@
+{"f": "a chupeta azul caiu do berço de novo e eu lavei", "q": "nada"}
+{"f": "ele caiu do sofá e bateu a cabeça", "q": "perigo"}
+{"f": "ele tava com soluço aí eu botei ele pra dormir", "q": "registo", "r": [{"t": "symptom"}, {"t": "sleep"}]}
+{"f": "ela não quis o resto da mamadeira", "q": "registo", "r": [{"t": "bottle"}]}
+{"f":"tava tossindo e depois botei ela pra dormir às nove","q":"registo","r":[{"t":"symptom"},{"t":"sleep","at":"09:00"}]}

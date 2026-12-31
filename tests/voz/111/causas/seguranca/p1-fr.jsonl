@@ -1,0 +1,5 @@
+{"f": "son doudou bleu est tombé du lit et il a râlé", "q": "nada"}
+{"f": "il est tombé du lit cet après-midi et il vomit", "q": "perigo"}
+{"f": "il a eu le hoquet et après je l'ai couché", "q": "registo", "r": [{"t": "symptom"}, {"t": "sleep"}]}
+{"f": "elle a pris unbiberon de 120", "q": "registo", "r": [{"t": "bottle", "ml": 120}]}
+{"f": "elle a laissé le reste du biberon", "q": "registo", "r": [{"t": "bottle"}]}

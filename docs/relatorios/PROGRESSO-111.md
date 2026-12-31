@@ -70,29 +70,11 @@ Certas ou com a pergunta certa; entre parênteses, erros graves. A 111 é o `65c
 
 A linha que vale é a da v3. Seladas por abrir: v2 (504) e v3 (523).
 
-## PAUSA (31/12, pedida pelo dono)
-**Tudo parado. Só se retoma quando o dono disser «CONTINUA», e em modo poupado:** no máximo 2 corretores; primeiro o da segurança, sozinho, com as causas 1, 2, 5 e 4; depois de cada causa, só os ensaios da zona; a bateria inteira só no fim da volta; escritores novos só com as 11 causas corrigidas; guardar no GitHub no fim de cada causa.
+## Onde está (31/12, retomado depois da pausa)
 
-O que cada ramo tem (nada disto está na `guarda-111`, porque não foi medido depois de junto):
-- `guarda-111-seguro` (`6c8b429`, a partir do `5535d38`, mais antigo): medicamentos, medidas, décimas e perigos ditos por outras palavras; ensaio `t111-seguro`. Faltam as medidas finais. Traz também o guia dos corretores e as instruções novas dos escritores (`docs/relatorios/kit-111/`).
-- `guarda-111-pt` (`efe9401`, a partir do `906d310`): regras novas em `falado.js`, a meio e por ensaiar; frases para as causas 3, 9 e 10.
-- `guarda-111-est` (`a2fc913`, a partir do `906d310`): só frases para as causas 3, 9, 10 e 11. A app não foi mexida.
-- `guarda-111-geral` (`fb6fc83`, a partir do `906d310`): só o ensaio `t111-geral` (corrigir, lembretes, notas, palavras, sintomas). A app não foi mexida.
-
-As 11 causas:
-1. Perigo sem 112: regras novas no ramo seguro, feitas antes do teste de fora. Falta a tabela de todos os perigos por todas as línguas (vómito verde, em jato ou com sangue; lábios ou unhas azuis).
-2. Alarme a mais: em parte no ramo seguro. Faltam o coto umbilical, o «azul» longe do corpo e os soluços em espanhol.
-3. Emendas a meio: começada em português; nas outras línguas só há frases.
-4. Corrigir um registo: por fazer; há ensaio.
-5. Medicamento inventado: em parte no ramo seguro. Faltam o nome do bebé, «gotas da tarde» e «em cada narina».
-6. Notas: por fazer; há ensaio.
-7. Corretor de palavras: por fazer; há ensaio.
-8. Sintomas em conversa: por fazer; há ensaio.
-9. Duplicados: por fazer; há frases.
-10. Horas ditas antes: começada em português; nas outras línguas só há frases.
-11. Décimas em francês e espanhol: há regras no ramo seguro, por medir. Sem elas, as 36 frases do ramo est falham todas.
-
-**Primeiro passo ao retomar:** juntar `guarda-111-seguro` à ponta da `guarda-111` numa cópia à parte, medir v1 a v3 e correr os ensaios da segurança; só depois a causa 1. O «Verificar tudo» 52881188297 e o som 52881190512, no `65c8e5a`, ficaram a correr no GitHub: ver o resultado antes de começar.
+- Passo 1 feito, testado localmente: rede, rede-f, doses, varios, perigo-conversa, t108-dose-biberao e t108-voz-notas verdes; v1 98,3%, v2 97,1%, v3 87,0%, nenhuma frase pior. Ensaio novo `t111-causas` (frases em `tests/voz/111/causas`).
+- Próximo passo: ver o "Verificar tudo" deste commit e fazer o passo 2, a segurança (apagar lembrete, corrigir dose com emenda, lembrete do soro, causa 5, temperatura com a hora antes).
+- Ensaio mudado: `varios` (B1) aceita também o banho dito com o verbo quando fica registado como nota. O título já dizia "ou regista tudo"; antes o banho só era avisado.
 
 ## O que falta
 1. Acabar de correr os ensaios antigos na versão nova (voz-essencial com 20 000 frases incluído).

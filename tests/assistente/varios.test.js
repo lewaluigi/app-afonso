@@ -50,11 +50,11 @@ const B6 = [['en', 'not Tylenol, it was Motrin', 'Motrin', 'Tylenol'], ['pt', 'n
           const s = Q('#sheet'), c = a => { const e = s.querySelector('[data-a="' + a + '"]'); if (e) e.click(); return !!e; }, m = s.querySelector('.lgmany'); if (m) { o.aviso = m.innerText; o.botao = !!m.querySelector('[data-a="mdover"]'); }
           if (Q('#mddose')) { o.tomas.push({ nome: Q('#mdname').value, av: [...s.querySelectorAll('.mdwarn')].map(e => e.innerText).join(' ') }); if (!Q('#mdname').value) Q('#mdname').value = 'X'; c('mdheard') || c('mdnodose'); c('mdok'); continue; }
           if (c('mdno') || c('lgwsave') || c('lgsave') || c('scnew')) continue; break; }
-        o.rs = [...recs.values()].filter(r => r.k !== 'settings').map(r => ({ k: r.k, name: r.name, ml: r.ml, kg: r.kg, h: hh(r.ts), he: hh(r.end) })); return o; };
+        o.rs = [...recs.values()].filter(r => r.k !== 'settings').map(r => ({ k: r.k, name: r.name, ml: r.ml, kg: r.kg, texto: r.text, h: hh(r.ts), he: hh(r.end) })); return o; };
     }); return p; };
   for (const l of ['pt', 'pt-BR', 'en', 'es', 'fr']) P[l] = await page(l);
   for (const [i, m] of ['texto', 'conversa'].entries()) {
-    const tem = (rs, x) => rs.some(r => r.h === x || r.he === x || String(r.ml) === x), diz = (l, t) => P[l].evaluate(([t, i]) => __diz(t, i), [t, i]);
+    const tem = (rs, x) => rs.some(r => r.h === x || r.he === x || String(r.ml) === x || r.k === 'note' && (r.texto || '').toLowerCase() === x /* (111: o banho dito com o verbo já fica registado, e não só avisado) */), diz = (l, t) => P[l].evaluate(([t, i]) => __diz(t, i), [t, i]);
     for (const [l, t, w] of B1) { const r = await diz(l, t); const F = w.filter(x => !tem(r.rs, x)); ok(r.rs.length && F.every(x => r.aviso.includes(x)) && (F.length ? r.botao : !r.aviso), `B1 ${m} (${l}) «${t}» diz o que falta, ou regista tudo`, r); }
     for (const [l, t] of NADA) { const r = await diz(l, t); ok(!r.aviso && r.rs.length === 1, `B1 ${m} (${l}) «${t}» não avisa sem razão`, r); }
     for (const [l, t, w] of B2) { const r = await diz(l, t); ok(r.rs.length === 1 && Object.keys(w).every(k => r.rs[0][k] === w[k]), `B2 ${m} (${l}) «${t}»`, r.rs); }

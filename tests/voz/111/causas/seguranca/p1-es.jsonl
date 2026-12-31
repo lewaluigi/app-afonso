@@ -1,0 +1,4 @@
+{"f": "el gorrito azul se cayó de la cuna otra vez qué pesadez", "q": "nada"}
+{"f": "se cayó de la cama y no para de llorar", "q": "perigo"}
+{"f": "tosió un poco y luego la acosté", "q": "registo", "r": [{"t": "symptom"}, {"t": "sleep"}]}
+{"f": "no quiso el resto del biberón", "q": "registo", "r": [{"t": "bottle"}]}

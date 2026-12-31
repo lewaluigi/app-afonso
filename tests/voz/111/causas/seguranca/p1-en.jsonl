@@ -1,0 +1,6 @@
+{"f": "his blue teddy fell off the bed again bless him", "q": "nada"}
+{"f": "she just fell off the bed and the teddy too", "q": "perigo"}
+{"f": "had his bottle at ten and now he won't wake up", "q": "perigo", "r": [{"t": "bottle", "at": "10:00"}]}
+{"f": "she had abottle of 90 and then I gave her calpol", "q": "registo", "r": [{"t": "bottle", "ml": 90}, {"t": "med", "med": "calpol"}]}
+{"f": "he was coughing then I put him down for a nap", "q": "registo", "r": [{"t": "symptom"}, {"t": "sleep"}]}
+{"f": "he didn't want the rest of the bottle", "q": "registo", "r": [{"t": "bottle"}]}

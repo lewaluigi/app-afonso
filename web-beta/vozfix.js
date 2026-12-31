@@ -296,6 +296,7 @@ const TEN = '(?:treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)(?: y
     [`${B}(?:the )?(?:third|fourth|fifth|second|\\d(?:nd|rd|th)) (?:one |nappy |time |feed |bottle )?(?:since|today|this) ?(?:lunch(?:time)?|this morning|this afternoon|yesterday|breakfast|midday|noon|morning|afternoon)?${E}`, ' ']
   ];
   const es = [
+    [`${B}(?:rechaz\\p{L}+|dej\\p{L}+|no (?:quiso|quer[íi]a|quiere)) (?:el resto|lo que quedaba|lo [úu]ltimo) (?:del|de su|de la) (?=(?:bibe\\p{L}*|toma)${E})`, 'no terminó el '],
     again('bueno|o|vamos|digo', 'no', 'ser[íi]an|eran|fueron|han sido|m[áa]s bien|unos|como|casi'),
     [`${B}nada de (?=(?:caca|pis|pip[íi])${E})`, 'sin '], [`${B}no ((?:(?:se|me|le) )*(?:(?:ha|he|han) )?(?:tomado|bebido|dado|dormido|di|tom[óo]|fueron|eran) )(?:\\d+|${TEN}|${NUMW.es})( ml| minutos)?,? sino (?=\\d|${TEN}|${NUMW.es})`, '$1'],
     /* the milk that was in the fridge, and was drunk: where it came from is not a bag put away now */
@@ -421,7 +422,7 @@ function vfDenied(text, lang) {
   for (const re of [D.re, D.cu]) for (let from = 0, k = 0; k < 6; k++) { const m = re.exec(s.slice(from)); if (!m) break; const i = from + m.index, tail = s.slice(i + m[0].length), e = VF_DENY.end[L].exec(tail), j = i + m[0].length + (e ? e.index : tail.length), piece = s.slice(i, j);
     /* an amount in it that is not an hour, nor since when: something was told as well, and is left as it was */
     const told = re === D.re && /\d/.test(vfQuick(piece, L).replace(/(?<!\p{L})(?:since|for|at|in|desde|en|hace|a las?|depuis|[àa]|il y a|for the last|this|today|hoy|hace) (?:(?:las?|the last|the past|about|around|m[áa]s de|plus de|over) )*\d+(?:[:h]\d*)?/giu, ' '));
-    if (VF_DENY.some[L].test(piece) && re === D.re || told) { from = i + m[0].length; continue; } out.push(piece.trim()); s = s.slice(0, i) + ' ' + s.slice(j); from = i; }
+    if (VF_DENY.some[L].test(piece) && re === D.re || told || typeof hurtFind === 'function' && (hurtFind(piece) || {}).grave) { /* ("won't wake up" is a danger, and not something that did not happen) */ from = i + m[0].length; continue; } out.push(piece.trim()); s = s.slice(0, i) + ' ' + s.slice(j); from = i; }
   return { text: out.length ? s.replace(/\s+/g, ' ').replace(/^[\s,.;]+/, '').replace(/(?:\s(?:but|and|so|pero|y|mais|et|donc))?[\s,;]*$/iu, '').trim() : s, out };
 }
 /* the number words in figures, only to know that there is one */
@@ -450,9 +451,14 @@ function vozFixAll(text, lang) { const L0 = vfLang(lang); return vfSure(vfHalf(v
 /* What is said of doses and measures and hides the number, put in plain words before anything is read (111). vfSaid works on the words as they came, vfSure on the figures. */
 const VS_FLAT = w => VF_FLAT(w).replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
 const VS_UNIT = /^(?:ml|mls|mil[il]{1,2}lit\w+|milliliters?|millilitres?|gotas?|gotinhas?|gotitas?|drops?|gouttes?|jatos?|puffs?)$/, VS_FILL = /^(?:que|what|quoi|hum+|h?um+h|uh|er|erm|eh|euh|ah|ai|oh|foram|foi|eram|era|sim|yes|yeah|oui|si|it|was|were|fueron|fue|etait|claro)$/;
+const VS_REST = { pt: /(?<!\p{L})(?:recusou|rejeitou|(?:já )?não quis(?: mais)?|deixou) (?:o resto|o que sobrou|o que restava|o fim) (?:d[oae] |do seu )(?=(?:biber\p{L}+|mamadeira)(?!\p{L}))/giu, en: /\b(?:refused|rejected|turned down|did(?:n['’]?t| not) (?:want|take)|left) (?:the |what was )?(?:rest|left|end|last)(?: bit)? (?:of|in) (?=(?:the |his |her |a )?bottle\b)/gi, es: /(?<!\p{L})(?:rechaz\p{L}+|dej\p{L}+|(?:ya )?no (?:quiso|quer[íi]a|quiere)) (?:m[áa]s )?(?:el resto|lo que quedaba|lo [úu]ltimo) (?:del |de su )(?=(?:bibe\p{L}*)(?!\p{L}))/giu, fr: /(?<!\p{L})(?:a refus[ée]e?|n['’]a pas voulu|a pas voulu|a laiss[ée]e?) (?:le reste|la fin) (?:du |de son )(?=biberon)/giu }, VS_RESTTO = { pt: 'não acabou o ', en: "didn't finish ", es: 'no terminó el ', fr: "n'a pas fini le " };
 const VS_CORR = { pt: /^(?:minto|digo|enganei-me|enganei|alias|corrijo|errei|perai|desculpa)$/, en: /^(?:sorry|wait|actually|oops|scratch)$/, es: /^(?:digo|perdon|miento|corrijo)$/, fr: /^(?:pardon|enfin|plutot|oups)$/ }, VS_NO = /^(?:nao|no|not|non|pas)$/, VS_AT = /^(?:as|a|at|las|la|ha|pelas|vers|desde|since|depuis|hace|around|about|ate|until|till|past)$/;
 function vfSaid(s, L) {
   if (L === 'fr') s = s.replace(/(?<![\p{L}])y ?['’]a (?=\d|une?\b|deux|trois|quatre|cinq|dix|quinze|vingt|trente|quelques|environ|à peu|peu)/giu, 'il y a ').replace(/\bil il y a\b/gi, 'il y a');
+  s = s.replace(/(?<!\p{L})(uma?|une?|una|le|el|o|a)(?=(?:biber\p{L}{2}|mamadeira|bottle)(?!\p{L}))/giu, '$1 '); /* "umbiberón", "abottle": the two words said in one */
+  if (L === 'pt') s = s.replace(/(?<!\p{L})umamadeira(?!\p{L})/giu, 'uma mamadeira').replace(/(?<=\p{L}[,.]?) a[íi] (?=(?:(?:eu|a gente|n[óo]s|a m[ãa]e|o pai) )?(?:deit|botei|coloquei|pus|botamos|colocamos)\p{L}*(?:-\p{L}+)?(?: (?:ele|ela|o beb[êe]|a beb[êe]|o nen[êe]m?|a nen[êe]m?))?(?: (?:para|pra|a) (?:z_)?dormir| n[oa] (?:ber[çc]o|cama)|[,.]|$))/giu, ' e depois '); /* "tossiu, aí eu botei ele pra dormir" */
+  if (L === 'pt') s = s.replace(/(?<!\p{L})(?:botei|coloquei|pus|meti|botamos|colocamos|pusemos|metemos)(?:-?l?[oa])?(?: (?:ele|ela))? (?=(?:para|pra|a) (?:z_)?dormir(?!\p{L}))/giu, 'deitei-o '); /* "botei ela pra dormir" */
+  s = s.replace(VS_REST[L], (m, i, all) => L === 'pt' && /^mam/i.test(String(all).slice(i + m.length)) ? 'não acabou a ' : VS_RESTTO[L]); /* the rest was refused: some of it was had */
   if (L === 'en') s = s.replace(/\bdropper ?full?s?\b/gi, 'dropper').replace(/\b(?:the|a|our|school) (?:school |health |practice )?nurse(?= (?:just |has |had |then |also )?(?:measured|said|says|weighed|told|took|checked|came|did|wrote|rang|called|reckons|got|plotted|put|gave)\b)/gi, 'she').replace(/\bthe nurse['’]s\b/gi, 'she is');
   if (L === 'en') s = s.replace(/\b(half|quarter) past (\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (?=(?:\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b)[^,;]{0,16}\b(?:mls?|mil|millilit\w+|drops?)\b)/gi, (m, h, n) => (/^\d/.test(n) ? n : ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'].indexOf(n.toLowerCase()) + 1) + (/half/i.test(h) ? ':30 ' : ':15 ')); /* «at half past two four ml»: the hour, and then the dose */
   s = s.replace(VS_ONE[L], '1 ');
@@ -505,7 +511,7 @@ function vfSure(t, L) {
     t = t.replace(VS_CON, '$1' + sep + '$2'); const ill = body.test(t) && hot.test(t) && !/per[ií]m|p[ée]rim|circ|tour de/i.test(t), ctx = VS_CTX.test(t) || ill, no = !ill && VS_NOTC.test(t), milky = VS_MILKY.test(t);
     if (ctx || !no && !milky) t = t.replace(VS_DEC, (m, a, b, off, all) => !ill && new RegExp(body.source + '[^.;]{0,30}$', 'iu').test(all.slice(0, off)) ? m : a + sep + b);
     if (!no && (!hot.test(t) || ill) && !milky && !new RegExp('(?<![\\p{L}])' + VS_DEG[L] + '(?![\\p{L}])', 'iu').test(t)) {
-      t = t.replace(/(?<![\d.,:/])(3[4-9]|4[0-2])[.,](\d)(?![\d]|[.,:]\d)(?! ?(?:kg|g|ml|cm|quil|kil|min|h|h\p{L}+|%|euros|got|graus|deg|gra)(?![\p{L}]))/giu, (m, a, b) => a + sep + b + deg);
+      t = t.replace(/(?<![\d.,:/])(3[4-9]|4[0-2])[.,](\d)(?![\d]|[.,:]\d)(?! ?(?:kg|g|ml|cm|quil|kil|min|h|h\p{L}+|%|euros|got\p{L}*|drops?|gouttes?|mg|mcg|µg|ui|iu|mili\p{L}+|milli\p{L}+|unid\p{L}+|units?|graus|deg|gra)(?![\p{L}]))/giu, (m, a, b) => a + sep + b + deg);
       t = t.replace(VS_INT, m => m + deg); }
     else if (!no && !milky && L === 'fr') t = t.replace(VS_INT, m => /degr/i.test(t) ? m : m + deg);
   }

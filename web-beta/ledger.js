@@ -812,6 +812,8 @@ function lgNoTime(L, ws, now) {
   for (const re of [L.am, L.pm]) { const tail = lgNorm(out.slice(a).join(' ')), m = re && re.exec(tail); if (m && m.index === 0) { out.splice(a, m[0].split(' ').length); break; } }
   return out;
 }
+/* "la bañé y luego…": the verb alone, cut from the sentence, is written as what it was */
+const lgBathed = t => /^(?:ba[ñn](?:é|e|ó|o|amos|ado|ada|aron))$/i.test(t) ? 'Baño' : /^(?:baign[ée]e?|lav[ée]e?)$/i.test(t) ? 'Bain' : /^bathed$/i.test(t) ? 'Bath' : t;
 function lgSaid(L, c, now, keepCase) {
   let ws = lgNoTime(L, lgWords(c).split(' ').filter(Boolean), now);
   const lose = w => { const f = lgNorm(w).replace(/[^a-z0-9-]/g, ''); return !f || LG_LINK.test(f) || L.fillers.test(f) && !/^(pouco|bocado|bocadinho|muito|bem)$/.test(f) || LG_HES.test(f) || L.then.test(f) || /^(tipo|pronto|entao|so|like|well|so|pues|bueno|genre|alors|puis|ensuite|depois|then|luego|despues)$/.test(f); };
@@ -1704,7 +1706,7 @@ function ledgerRead(text, now, ctx) {
       const gi = cw.findIndex((x, k) => /^\d+(p\d+)?$/.test(x.f) && cw[k + 1] && /^(g|gr|grs|gramas|gramos|grams|grammes)$/.test(cw[k + 1].f)), gv = gi >= 0 ? +cw[gi].f.replace('p', '.') : 0;
       if (food && L.solid.test(n)) add({ k: 'feed', m: 'solid', food: food.slice(0, 80), ...(gv > 0 && gv < 2000 ? { g: gv } : {}) }); else if (/\b(solid[oe]?s?|papa|papinha|papilla|puree)\b/.test(n)) add({ k: 'feed', m: 'solid' }); else add({ k: 'feed' });
     }
-    else if (L.bath.test(n)) add({ k: 'note', text: lgSaid(L, c, now), _k: 'bath' });
+    else if (L.bath.test(n)) add({ k: 'note', text: lgBathed(lgSaid(L, c, now)), _k: 'bath' });
     else if (LG_NOFEVER.test(n0) && !L.sym.test(n) || LG_SALINE.test(n) && !L.sym.test(n.replace(/\b(nariz|nose|nez)\b/g, ' '))) add({ k: 'note', text: lgAsSaid(raw), _k: 'note', _all: 1 });
     else if (L.sym.test(n) || L.temp.test(n)) add({ k: 'sym', text: lgSaid(L, c, now) });
     else if (LG_WATER[lgLc(L)].test(n) && !LG_MILKW.test(n) && /\b(dei|deu|demos|provou|tomou|bebeu|gave|had|drank|sips?|gole|goles|sorbo|sorbos|gorgee|gorgees|di|dio|dimos|tomo|probo|donne|pris|bu)\b/.test(n)) add({ k: 'note', text: lgAsSaid(raw), _k: 'note', _all: 1, _water: 1 });
@@ -1764,7 +1766,7 @@ function ledgerRead(text, now, ctx) {
   // "120.000 litros" read as 120 ml, "deixa-me a de escada" as "dez minutos cada": the value is shown in yellow
   for (const g of guess) {
     const r = g.f === 'ml' ? out.find(x => !x._hv && (x.ml === g.v || x.k === 'med' && Math.abs(parseFloat(String(x.dose || '').replace(',', '.')) - g.v) < 0.01)) : g.f === 'each' ? out.find(x => !x._hv && x.k === 'feed' && x.m === 'breast' && (x.lm === g.v && x.rm === g.v || x.end - x.ts === 2 * g.v * MIN)) : null;
-    if (r) r._hv = { f: g.f, v: g.v };
+    if (r) { r._hv = { f: g.f, v: g.v }; if (r.k === 'med' && g.f === 'ml') r._dq = 1; } /* (a dose guessed is always asked) */
     if (g.f === 'tm') for (const x of out) { const d = new Date(x.ts); if (x._t && !x._unk && d.getHours() % 12 === g.v[0] % 12 && d.getMinutes() === g.v[1] && !x._hq) x._hq = { why: 'which' }; }
   }
   // "estaba muy inquieto a las 12 tomó Dalsy": how the baby was, said in the same part as an action, with one time for
@@ -2176,7 +2178,7 @@ function lgPtTells(text) {
   if (NLU_REQ.test(n)) return null; // "quero saber quanto bebeu ontem" asks, it does not tell (T-12)
   if (/^quando (?!foi\b|e que\b|devo\b|posso\b)/.test(n) && (n.match(LG_PAST2) || []).length > 1 && good()) return n.replace(/^quando /, '');
   if (typeof ptFala !== 'function') return null; const f = ptFala(text), k = f.split(/\s+/).filter(w => !/^\W*z_/.test(w)).join(' ').replace(/^(?:porque|que|pois|e) (?=\p{L}+(?:ou|eu|iu|ez)\b)/u, '');
-  return k !== f.trim().replace(/^(?:e|pois) /, '') && k.length > 3 && good() ? k : null;
+  return k !== f.trim().replace(/^(?:e|pois) /, '') && k.length > 3 && !/^d[oae]s? (?!\p{L}+ (?:às?|as)? ?\d)/u.test(k) && good() ? k : null; /* ("do biberão" alone tells nothing) */
 }
 function lgRoute(text) {
   // a sign of alarm is answered at once, before anything else is worked out

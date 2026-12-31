@@ -1,0 +1,13 @@
+'use strict';
+/* 111 · As causas encontradas na prova de fora, cada uma com frases nossas nas cinco línguas: tudo certo ou com a pergunta certa, e nenhum erro grave.
+   As frases estão em tests/voz/111/causas/<zona>/<causa>-<língua>.jsonl.   Uso: node tests/assistente/t111-causas.test.js [zona/causa] */
+const fs = require('fs'), path = require('path'), { mede } = require('../voz/111/medir.js'), D = path.join(__dirname, '../voz/111/causas'), so = process.argv.slice(2).find(x => /\//.test(x) && !/^http/.test(x));
+/* [causa, o mínimo de frases: a lista só cresce] */
+const CAUSAS = [['seguranca/c1', 90], ['seguranca/c4', 15], ['seguranca/p1', 21]];
+(async () => {
+  let ok = 0, bad = 0; const t = (v, n) => { v ? ok++ : bad++; if (!v) console.log('  ✗ ' + n); };
+  for (const [c, min] of CAUSAS.filter(x => !so || x[0] === so)) { const [z, k] = c.split('/'), F = fs.readdirSync(path.join(D, z)).filter(f => f.startsWith(k + '-') && f.endsWith('.jsonl')).map(f => path.join(D, z, f)), { out, errs } = await mede(F);
+    t(out.length >= min && !errs.length, `${c}: ${out.length} frases, eram ${min}; erros na página: ${errs.slice(0, 2)}`);
+    for (const x of out) t(/^(?:certa|pormenor|pergunta)$/.test(x.n) && !x.grave.length, `${c} (${x.l}) «${x.e.f}»: ${x.n} ${x.grave.join()} ${x.errs.join(', ')}`); }
+  console.log(`${ok}/${ok + bad} passaram`); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
