@@ -7,4 +7,4 @@
 {"f":"ela comeu purezinho de batata com carninha","q":"registo","r":[{"t":"solid","food":"puré de batata com carne"}],"idade":40,"ou":[[{"t":"solid","food":"purê de batata com carne"}]]}
 {"f":"comeu cuscuz com leite às sete da manhã","q":"registo","r":[{"t":"solid","food":"cuscuz com leite","at":"7:00"}],"idade":44}
 {"f":"comeu meia bananinha amassada e cuspiu o resto","q":"registo","r":[{"t":"solid","food":"meia banana amassada"}],"idade":27,"ou":[[{"t":"solid","food":"banana amassada"}],[{"t":"solid","food":"bananinha amassada"}],[{"t":"solid","food":"meia bananinha amassada"}]]}
-{"f":"jantou sopinha de mandioquinha seis da tarde ontem","q":"registo","r":[{"t":"solid","food":"sopa de mandioquinha","at":"18:00","yday":true}],"idade":32,"ou":[[{"t":"solid","food":"sopinha de mandioquinha","at":"18:00","yday":true}]]}
+{"f":"jantou sopinha de mandioquinha às seis da tarde de ontem","q":"registo","r":[{"t":"solid","food":"sopa de mandioquinha","at":"18:00","yday":true}],"idade":32,"ou":[[{"t":"solid","food":"sopinha de mandioquinha","at":"18:00","yday":true}]]}
