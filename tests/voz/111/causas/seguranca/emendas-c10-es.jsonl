@@ -1,0 +1,24 @@
+{"f":"serían las once de la mañana llamaron a la puerta y él se tomó cien mililitros","q":"registo","r":[{"t":"bottle","ml":100,"at":"11:00"}]}
+{"f":"el reloj del horno marcaba las dos y veinte y se hizo caca","q":"registo","r":[{"t":"nappy","dirty":true,"at":"14:20"}]}
+{"f":"era la una y media estaba yo cocinando y se quedó dormido","q":"registo","r":[{"t":"sleep","at":"13:30"}]}
+{"f":"antes de acostarse a las nueve de la noche ayer se tomó ciento cincuenta mililitros","q":"registo","r":[{"t":"bottle","ml":150,"at":"21:00","yday":true}]}
+{"f":"acababa de llegar mi suegra eran las doce y le cambié un pañal de pis","q":"registo","r":[{"t":"nappy","wet":true,"at":"12:00"}]}
+{"f":"ya eran las cuatro de la tarde cuando por fin se despertó","q":"registo","r":[{"t":"woke","at":"16:00"}]}
+{"f":"dieron las tres en el reloj de la iglesia y comió puré de calabaza","q":"registo","r":[{"t":"solid","food":"calabaza","at":"15:00"}]}
+{"f":"llegué a casa a las diez de la mañana le puse el termómetro y tenía treinta y ocho con uno","q":"registo","r":[{"t":"temp","c":38.1,"at":"10:00"}]}
+{"f":"a eso de la una sonó el teléfono y yo le estaba dando apiretal dos mililitros","q":"registo","r":[{"t":"med","med":"apiretal","dose":"2 ml","at":"13:00"}]}
+{"f":"salimos a pasear a las cinco de la tarde ayer y antes le di el pecho derecho","q":"registo","r":[{"t":"breast","side":"R","at":"17:00","yday":true}]}
+{"f":"eran las siete de la mañana todo oscuro y me saqué noventa mililitros","q":"registo","r":[{"t":"pump","ml":90,"at":"07:00"}]}
+{"f":"antes de acostarla, eran las nueve y media de la mañana, tenía 38,1","q":"registo","r":[{"t":"temp","c":38.1,"at":"09:30"}]}
+{"f":"después del baño, serían las once y cuarto de la mañana, le tomé la temperatura y tenía treinta y siete con nueve","q":"registo","r":[{"t":"temp","c":37.9,"at":"11:15"}]}
+{"f":"después de la toma, serían como las diez de la mañana, le puse el termómetro y marcó 38","q":"registo","r":[{"t":"temp","c":38,"at":"10:00"}]}
+{"f":"antes de la siesta, eran las tres de la tarde, le di cuatro ml de apiretal","q":"registo","r":[{"t":"med","med":"apiretal","dose":"4 ml","at":"15:00"}]}
+{"f":"antes del biberón, era mediodía, le tomé la fiebre y tenía 38,5","q":"registo","r":[{"t":"temp","c":38.5,"at":"12:00"}]}
+{"f":"después de comer, sería la una de la tarde, le di tres ml de dalsy","q":"registo","r":[{"t":"med","med":"dalsy","dose":"3 ml","at":"13:00"}]}
+{"f":"antes de llevarla a la guarde, eran las ocho menos cuarto de la mañana, marcaba 37,8","q":"registo","r":[{"t":"temp","c":37.8,"at":"07:45"}]}
+{"f":"al salir del baño, eran las diez y media de la mañana, el termómetro ponía 38,2","q":"registo","r":[{"t":"temp","c":38.2,"at":"10:30"}]}
+{"f":"eran las once de la mañana, llamaron a la puerta, y se tomó noventa ml","q":"registo","r":[{"t":"bottle","ml":90,"at":"11:00"}]}
+{"f":"el reloj marcaba las dos de la tarde y se hizo caca","q":"registo","r":[{"t":"nappy","dirty":true,"at":"14:00"}]}
+{"f":"era mediodía, yo estaba cocinando, y se durmió","q":"registo","r":[{"t":"sleep","at":"12:00"}]}
+{"f":"fue sobre las diez de la mañana cuando mamó del izquierdo","q":"registo","r":[{"t":"breast","side":"L","at":"10:00"}]}
+{"f":"serían las tres de la tarde y se bebió cien ml","q":"registo","r":[{"t":"bottle","ml":100,"at":"15:00"}]}

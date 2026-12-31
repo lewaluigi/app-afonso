@@ -1,0 +1,15 @@
+{"f":"madre mía qué día el niño se ha tomado cien no perdona ciento veinte de fórmula","q":"registo","r":[{"t":"bottle","ml":120,"milk":"formula"}]}
+{"f":"le di el pecho a la una digo a las dos el izquierdo unos diez minutos","q":"registo","r":[{"t":"breast","side":"L","min":10,"at":"14:00"}]}
+{"f":"creía que era pis pero era caca verde","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green"}]}
+{"f":"la siesta fue de una a dos no de una a dos y media de la tarde","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"tenía treinta y siete y medio no treinta y ocho y medio cuando le puse el termómetro","q":"registo","r":[{"t":"temp","c":38.5}]}
+{"f":"pesa cinco kilos doscientos ay no cinco kilos trescientos","q":"registo","r":[{"t":"weight","kg":5.3}]}
+{"f":"ocho minutos en el izquierdo y cinco en el derecho no siete en el derecho","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":8,"rm":7}]}
+{"f":"me saqué sesenta mililitros del derecho no del izquierdo que me lío","q":"registo","r":[{"t":"pump","ml":60,"side":"L"}]}
+{"f":"le cambié el pañal tenía caca no era solo pis","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"se tomó cien pero dejó veinte así que ochenta en el biberón","q":"registo","r":[{"t":"bottle","ml":80}]}
+{"f":"se ha tomado ochenta mililitros, no, perdón, cien","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"mamó del izquierdo, ay no, del derecho, once minutos","q":"registo","r":[{"t":"breast","side":"R","min":11}]}
+{"f":"le cambié el pañal a las nueve de la mañana, digo, a las diez, tenía caca","q":"registo","r":[{"t":"nappy","dirty":true,"at":"10:00"}]}
+{"f":"durmió cuarenta minutos, no, cincuenta y cinco","q":"registo","r":[{"t":"sleep","min":55}]}
+{"f":"tenía treinta y siete con cinco, espera, treinta y siete con ocho","q":"registo","r":[{"t":"temp","c":37.8}]}

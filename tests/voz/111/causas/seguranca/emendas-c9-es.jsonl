@@ -1,0 +1,17 @@
+{"f":"se levantó a las tres y cuarto llevaba dormido desde las dos","q":"registo","r":[{"t":"sleep","from":"14:00","to":"15:15"}]}
+{"f":"acaba de despertarse dormía desde las tres","q":"registo","r":[{"t":"sleep","from":"15:00","to":"16:40"}]}
+{"f":"tenía hambre le preparé el biberón y se bebió ciento diez","q":"registo","r":[{"t":"bottle","ml":110}]}
+{"f":"se hizo caca le cambié el pañal lleno de caca amarilla","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow"}]}
+{"f":"quería teta le di la teta derecha quince minutos","q":"registo","r":[{"t":"breast","side":"R","min":15}]}
+{"f":"durmió de una a tres de la tarde dos horas enteras","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}
+{"f":"le di un baño le encantó el baño","q":"registo","r":[{"t":"bath"}]}
+{"f":"le hice papilla y se comió la papilla de cereales","q":"registo","r":[{"t":"solid","food":"papilla"}]}
+{"f":"pañal mojado le cambié el pañal era pis","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"se durmió a la una y se despertó a las dos y media","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"pedía leche le di leche ochenta mililitros de leche materna","q":"registo","r":[{"t":"bottle","ml":80,"milk":"breast"}]}
+{"f":"despierto a las doce después de dormir desde las diez de la mañana","q":"registo","r":[{"t":"sleep","from":"10:00","to":"12:00"}]}
+{"f":"se despertó a las tres de la tarde, llevaba dormido desde la una","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}
+{"f":"tenía hambre, le preparé el biberón y se bebió ciento diez","q":"registo","r":[{"t":"bottle","ml":110}]}
+{"f":"se hizo caca, le cambié el pañal, era una caca grande","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"acaba de despertarse, dormía desde las tres de la tarde","q":"registo","r":[{"t":"sleep","from":"15:00","to":"16:40"}]}
+{"f":"quería teta, le di el pecho derecho siete minutos","q":"registo","r":[{"t":"breast","side":"R","min":7}]}

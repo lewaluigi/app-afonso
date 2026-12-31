@@ -1,0 +1,25 @@
+{"f":"must have been about eleven this morning the postman came and she had a hundred mil","q":"registo","r":[{"t":"bottle","ml":100,"at":"11:00"}]}
+{"f":"the clock in the kitchen said twenty past two and he did a massive poo","q":"registo","r":[{"t":"nappy","dirty":true,"at":"14:20"}]}
+{"f":"it was gone one o'clock and he finally had his carrot puree","q":"registo","r":[{"t":"solid","food":"carrot","at":"13:00"}]}
+{"f":"before bed at eight last night she had a hundred and fifty mil","q":"registo","r":[{"t":"bottle","ml":150,"at":"20:00","yday":true}]}
+{"f":"it was half nine this morning when i pumped eighty mil","q":"registo","r":[{"t":"pump","ml":80,"at":"09:30"}]}
+{"f":"just as the news came on at one she fell asleep in my arms","q":"registo","r":[{"t":"sleep","at":"13:00"}]}
+{"f":"my mum rang at ten this morning and right then he woke up","q":"registo","r":[{"t":"woke","at":"10:00"}]}
+{"f":"i got home from the shops at three and changed a wet nappy","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:00"}]}
+{"f":"it was noon exactly i took her temperature and it was thirty eight two","q":"registo","r":[{"t":"temp","c":38.2,"at":"12:00"}]}
+{"f":"the church bells were ringing three o'clock and i gave him three mil of calpol","q":"registo","r":[{"t":"med","med":"calpol","dose":"3 ml","at":"15:00"}]}
+{"f":"before his bath at seven last night i gave him nurofen two mil","q":"registo","r":[{"t":"med","med":"nurofen","dose":"2 ml","at":"19:00","yday":true}]}
+{"f":"before putting her down, it was half nine this morning, she was thirty eight point two","q":"registo","r":[{"t":"temp","c":38.2,"at":"09:30"}]}
+{"f":"after her bath, it was quarter past eleven this morning, i took her temperature and it was 37.9","q":"registo","r":[{"t":"temp","c":37.9,"at":"11:15"}]}
+{"f":"after the feed, it must have been about ten this morning, i checked and she was at 38.1","q":"registo","r":[{"t":"temp","c":38.1,"at":"10:00"}]}
+{"f":"before her nap, it was half one in the afternoon, i gave her three ml of calpol","q":"registo","r":[{"t":"med","med":"calpol","dose":"3 ml","at":"13:30"}]}
+{"f":"just before his bottle, it was about eleven this morning, his temperature was 38.3","q":"registo","r":[{"t":"temp","c":38.3,"at":"11:00"}]}
+{"f":"while i was changing her nappy, it was ten past two this afternoon, she felt hot and it said 38.6","q":"registo","r":[{"t":"temp","c":38.6,"at":"14:10"}]}
+{"f":"after lunch, it was one in the afternoon, i gave him two and a half ml of nurofen","q":"registo","r":[{"t":"med","med":"nurofen","dose":"2.5 ml","at":"13:00"}]}
+{"f":"before the nursery run, it was half seven this morning, he was 37.8","q":"registo","r":[{"t":"temp","c":37.8,"at":"07:30"}]}
+{"f":"once she was out of the bath, it was twenty to ten this morning, the thermometer read thirty eight four","q":"registo","r":[{"t":"temp","c":38.4,"at":"09:40"}]}
+{"f":"it was eleven this morning, the postman came, and she drank eighty mil","q":"registo","r":[{"t":"bottle","ml":80,"at":"11:00"}]}
+{"f":"the clock said quarter past two and he did a poo","q":"registo","r":[{"t":"nappy","dirty":true,"at":"14:15"}]}
+{"f":"it was noon, i was having lunch, and he fell asleep","q":"registo","r":[{"t":"sleep","at":"12:00"}]}
+{"f":"the news had just started at one this afternoon and she fed on the left","q":"registo","r":[{"t":"breast","side":"L","at":"13:00"}]}
+{"f":"it was around ten this morning that he had ninety mil","q":"registo","r":[{"t":"bottle","ml":90,"at":"10:00"}]}

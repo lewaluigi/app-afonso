@@ -1,0 +1,19 @@
+{"f":"ai que cansaço olha o miúdo mamou da direita sete minutos não foram nove nove minutos e depois adormeceu","q":"registo","r":[{"t":"breast","side":"R","min":9},{"t":"sleep"}],"ou":[[{"t":"breast","side":"R","min":9}]]}
+{"f":"dei-lhe o biberão às cinco para as três quer dizer às três e cinco com oitenta ml","q":"registo","r":[{"t":"bottle","ml":80,"at":"15:05"}]}
+{"f":"a senhora da balança disse seis e trezentos espera que eu tenho aqui o papel seis e quatrocentos","q":"registo","r":[{"t":"weight","kg":6.4}]}
+{"f":"ele bebeu cento e vinte não sobraram vinte portanto foram cem","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"pensava que era só xixi mas afinal era cocó amarelo","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow"}]}
+{"f":"mudei-lhe a fralda agora tinha cocó não minto era só xixi estou a ver mal com esta luz","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"dormiu três quartos de hora três quartos não meia hora vá","q":"registo","r":[{"t":"sleep","min":30}]}
+{"f":"dei-lhe um vírgula cinco de paracetamol não dois vírgula cinco ml foi dois vírgula cinco","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"2,5 ml"}]}
+{"f":"tem trinta e sete e oito não trinta e oito e sete de febre foi trinta e oito e sete","q":"registo","r":[{"t":"temp","c":38.7}]}
+{"f":"a sesta começou à uma não à uma e um quarto e acabou às três da tarde","q":"registo","r":[{"t":"sleep","from":"13:15","to":"15:00"}]}
+{"f":"tirei noventa ml da esquerda ou melhor da direita com a bomba","q":"registo","r":[{"t":"pump","ml":90,"side":"R"}]}
+{"f":"o comprimento dela são sessenta e dois sessenta e dois não sessenta e três centímetros e pesa seis quilos","q":"registo","r":[{"t":"height","cm":63},{"t":"weight","kg":6}]}
+{"f":"bebeu trinta não trinta foi ontem hoje foram cinquenta ml","q":"registo","r":[{"t":"bottle","ml":50}]}
+{"f":"às oito da manhã mamou dez minutos não às oito não às nove da manhã é que foi","q":"registo","r":[{"t":"breast","min":10,"at":"09:00"}]}
+{"f":"bebeu cento e dez, espera, cento e trinta, foi cento e trinta","q":"registo","r":[{"t":"bottle","ml":130}],"ou":[[{"t":"breast","min":130}]]}
+{"f":"mamou da esquerda sete minutos, ai não, foram nove","q":"registo","r":[{"t":"breast","side":"L","min":9}]}
+{"f":"dormiu das duas às três, não, das duas às três e meia da tarde","q":"registo","r":[{"t":"sleep","from":"14:00","to":"15:30"}]}
+{"f":"a fralda era de xixi, minto, era de cocó","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"dei o biberão às onze da manhã, quer dizer, às dez e meia, de noventa ml","q":"registo","r":[{"t":"bottle","ml":90,"at":"10:30"}]}

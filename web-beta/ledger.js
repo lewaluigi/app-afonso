@@ -2245,11 +2245,11 @@ function lgSubmit1(text, voice) {
   text = String(text || '').trim(); if (!text || lgHalf(text)) return;
   if (lgTox(text, { voice })) return;
   const mine = t => typeof cpPre === 'function' && LANG.slice(0, 2) === 'pt' ? cpPre(t) : t; let own = mine(text); /* a value put right in the same breath is not one of the diary to correct, and "quanto foi, não vi" asks nothing (falado.js) */
-  lgAlso = null; const sn = !lgToxPass && typeof snFirst === 'function' && !(own !== text && !lgIsQuestion(text) && (() => { try { const z = snRead(text); return z && z.k === 'ask' && lgPlanOnce(own).recs.some(r => !r._unk && r.k !== 'note') && !(snRead(own) || 0).ask; } catch (e) { return false; } })()) ? snFirst(text, { voice }) : null; if (sn === true) return; if (sn) { text = sn; own = mine(text); } // what the sentence is for (sentido.js)
+  lgAlso = null; const pmOk = !lgToxPass && typeof piNew1 === 'function' && piNew1(text), sn = !pmOk && !lgToxPass && typeof snFirst === 'function' && !(own !== text && !lgIsQuestion(text) && (() => { try { const z = snRead(text); return z && z.k === 'ask' && lgPlanOnce(own).recs.some(r => !r._unk && r.k !== 'note') && !(snRead(own) || 0).ask; } catch (e) { return false; } })()) ? snFirst(text, { voice }) : null; if (sn === true) return; if (sn) { text = sn; own = mine(text); } // what the sentence is for (sentido.js)
   if (typeof vaText === 'function' && !(text = vaText(text, { voice }))) return; if (lgAlso && lgAlso.del) own = mine(text); // "põe um timer para o peito": done at once; what else is said goes on (vozacoes.js)
   if (typeof vaOrders === 'function' && vaOrders(text, { voice })) return; // "abre o diário", "muda a cor para verde": what a tap would do, and then the rest
-  if (typeof scOpen === 'function' && !(typeof snTells === 'function' && snTells(text)) && scOpen(own, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
-  let to = lgToxPass ? 'log' : lgRoute(own); if (to !== 'log' && (lgTold(text) || typeof snTells === 'function' && snTells(text))) to = 'log';
+  if (!pmOk && typeof scOpen === 'function' && !(typeof snTells === 'function' && snTells(text)) && scOpen(own, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
+  let to = lgToxPass || pmOk ? 'log' : lgRoute(own); if (to !== 'log' && (lgTold(text) || typeof snTells === 'function' && snTells(text))) to = 'log';
   if (to === 'ask') return askOpen(text); // (the assistant reads 300 letters; the notice about medicines reads them all)
   if (to === 'askold') { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); if (/mdmiss/.test(mdCard(text))) { lgBegin(text, voice); lgDraft = []; lgW = null; mdGate(); } return; }
   if (!me || VIEWER()) return;

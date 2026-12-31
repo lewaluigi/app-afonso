@@ -78,6 +78,9 @@ A linha que vale é a da v3. Seladas por abrir: v2 (504) e v3 (523).
 - "Verificar tudo" do passo 2: 53019572867 (c915651) apanhou o nome de medicamento desconhecido e o interruptor do lembrete da vitamina, já corrigidos (d3c1175). 53029886545 (5fefd70): 13 zonas verdes; `voz-essencial` ainda com registos perdidos ou a mais em frases com ruído forte (o ensaio passa a escrever quais) e `t108-versoes-104` passou dos 30 s uma vez (sozinho passa).
 - Passo 3, causas 11 e 7 e números sem unidade juntas (ramo guarda-111-palavras, 1675e28). Causas 3, 10 e 9 em guarda-111-emendas; causas 8 e 6 e os pedidos em guarda-111-conversa: a trabalhar.
 - Próximo passo: `voz-essencial` a zero, avisar o dono do passo 2, juntar os dois ramos que faltam.
+- Junção de guarda-111-conversa (causas 8 e 6), com a mesma régua: antes v1 98,4, v1s 96,4, v2 97,4, v3 88,9; depois 98,1, 96,4, 97,6 e 90,1. Trouxe frases com um registo a menos, corrigidas a seguir.
+- Junção de guarda-111-emendas (causas 3, 9 e 10): antes v1 98,1, v1s 96,4, v2 97,6, v3 90,3; depois 98,0, 96,5, 98,2 e 91,4. Graves nas quatro: 1.
+- Próximo passo: ensaios antigos na versão junta, "Verificar tudo" em guarda-111-seguranca e, com verde, avançar a guarda-111.
 - Ensaio mudado: `percebe-frases` T-20, "Dei as gotas ontem às 9 da noite", fica sem nome. O dono pediu que "gotas" não seja nome.
 - Ensaio mudado: `varios` (B1) aceita também o banho dito com o verbo quando fica registado como nota. O título já dizia "ou regista tudo"; antes o banho só era avisado.
 
