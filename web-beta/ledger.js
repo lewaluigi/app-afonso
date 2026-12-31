@@ -1963,6 +1963,7 @@ function lgSy(o) { if (o.k !== 'sym' || o.sy || !o.text || typeof vaSyOnly !== '
 /* "note qu'il a attrapé son hochet": who asks for a note gets a note */
 const LG_NOTED = { en: /^\s*(?:please |can you |just )?(?:(?:make|take|add|write|put|jot)(?: down)? a (?:quick )?note|note(?: down)?|write down|jot down|write|put down)(?: (?:that|of|here|to say))*[\s,:]+/i, es: /^\s*(?:por favor )?(?:(?:pon|ponme|haz|a[ñn]ade|escribe|apunta|guarda)(?:me)? una nota|nota|an[óo]ta(?:me|lo)?|ap[úu]nta(?:me|lo)?|escribe)(?: (?:de|que|ah[íi]|aqu[íi]))*[\s,:]+/i, fr: /^\s*(?:tu peux |peux-tu )?(?:(?:mets|ajoute|[ée]cris|fais)(?: une)? note|note[rz]?|marque[rz]?|[ée]cris)(?:[- ](?:que|bien|l[àa]|moi|ici))*(?:\s+qu['’ ]|[\s,:]+)/i };
 function lgPlan(text, now, ctx) {
+  if (typeof VF_NOW !== 'undefined') VF_NOW = now && Math.abs(now - Date.now()) > 6e4 ? now : 0;
   const said = String(text || ''), denied = typeof vfDenied === 'function' && !(ctx && ctx.talk) ? vfDenied(typeof vfSay === 'function' ? vfSay(said, vfLang(typeof LANG === 'string' ? LANG : 'pt')) : said, typeof LANG === 'string' ? LANG : 'pt') : { text: said, out: [] }, plain = typeof vfLingo === 'function' ? vfLingo(denied.text, typeof LANG === 'string' ? LANG : 'pt') : denied.text; now = now || Date.now(); text = lgSpans(lgAgoJoin(plain));
   const recs = ledgerParse(text, now, ctx), on = typeof ASK_ON !== 'function' || ASK_ON(), whom = [];
   for (const alt of recs.alts || []) {
