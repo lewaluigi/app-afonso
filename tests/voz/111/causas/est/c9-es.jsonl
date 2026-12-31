@@ -1,0 +1,11 @@
+{"f":"se despertó a las tres dormía desde la una y media","q":"registo","r":[{"t":"sleep","from":"13:30","to":"15:00"}]}
+{"f":"se durmió a la una y se despertó a las tres menos cuarto","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:45"}]}
+{"f":"se ha despertado a las dos llevaba durmiendo desde las doce","q":"registo","r":[{"t":"sleep","from":"12:00","to":"14:00"}]}
+{"f":"se acaba de despertar dormía desde las tres","q":"registo","r":[{"t":"sleep","from":"15:00","to":"16:40"}]}
+{"f":"tenía hambre y le di un biberón de cien","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"lloraba de hambre así que le he dado el bibe noventa mililitros","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"quería comer y le puse al pecho izquierdo diez minutos","q":"registo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"se había hecho caca y le he cambiado el pañal","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"estaba mojado así que le cambié el pañal","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"tenía hambre a las dos y se tomó un biberón ciento diez","q":"registo","r":[{"t":"bottle","ml":110,"at":"14:00"}]}
+{"f":"despierta a las tres de la tarde dormida desde la una","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}

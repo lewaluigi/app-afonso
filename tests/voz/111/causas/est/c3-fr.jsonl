@@ -1,0 +1,13 @@
+{"f":"elle a bu quatre-vingts non quatre-vingt-dix voilà quatre-vingt-dix","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"il a pris cent dix non attends cent vingt oui cent vingt millilitres","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"biberon à quinze heures non quinze heures trente voilà quinze heures trente de cent millilitres","q":"registo","r":[{"t":"bottle","ml":100,"at":"15:30"}]}
+{"f":"je lui ai donné le biberon à quatorze heures non à treize heures nonante ml","q":"registo","r":[{"t":"bottle","ml":90,"at":"13:00"}]}
+{"f":"sein gauche non droit oui droit quinze minutes","q":"registo","r":[{"t":"breast","side":"R","min":15}]}
+{"f":"quinze minutes à droite non vingt vingt minutes à droite","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"elle pèse cinq virgule deux non cinq virgule quatre oui cinq virgule quatre kilos","q":"registo","r":[{"t":"weight","kg":5.4}]}
+{"f":"sieste de quarante minutes non cinquante bon cinquante minutes","q":"registo","r":[{"t":"sleep","min":50}]}
+{"f":"je l'ai changé à quatorze heures non quatorze heures trente c'était un caca","q":"registo","r":[{"t":"nappy","dirty":true,"at":"14:30"}]}
+{"f":"soixante enfin non soixante-dix soixante-dix ml de lait en poudre","q":"registo","r":[{"t":"bottle","ml":70,"milk":"formula"}]}
+{"f":"j'ai tiré quatre-vingts non pardon soixante ml à gauche","q":"registo","r":[{"t":"pump","ml":60,"side":"L"}]}
+{"f":"il s'est réveillé à quinze heures non quinze heures quinze","q":"registo","r":[{"t":"woke","at":"15:15"}]}
+{"f":"elle mesure soixante non soixante et un soixante et un centimètres","q":"registo","r":[{"t":"height","cm":61}]}

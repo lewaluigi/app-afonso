@@ -1,0 +1,11 @@
+{"f":"il s'est réveillé à quinze heures il dormait depuis treize heures trente","q":"registo","r":[{"t":"sleep","from":"13:30","to":"15:00"}]}
+{"f":"endormie à treize heures et réveillée à quinze heures moins le quart","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:45"}]}
+{"f":"réveillé à quatorze heures il dormait depuis midi","q":"registo","r":[{"t":"sleep","from":"12:00","to":"14:00"}]}
+{"f":"elle vient de se réveiller elle dormait depuis quinze heures","q":"registo","r":[{"t":"sleep","from":"15:00","to":"16:40"}]}
+{"f":"il avait faim je lui ai donné un biberon de cent","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"elle pleurait de faim alors je lui ai donné le bib nonante millilitres","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"il voulait manger je l'ai mis au sein gauche dix minutes","q":"registo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"elle avait fait caca donc j'ai changé la couche","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"il était tout mouillé je lui ai changé la couche","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"il avait faim à quatorze heures il a bu un biberon cent dix","q":"registo","r":[{"t":"bottle","ml":110,"at":"14:00"}]}
+{"f":"elle s'est réveillée à onze heures elle dormait depuis dix heures","q":"registo","r":[{"t":"sleep","from":"10:00","to":"11:00"}]}

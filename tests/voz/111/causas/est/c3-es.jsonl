@@ -1,0 +1,13 @@
+{"f":"se ha tomado ochenta no noventa bueno noventa","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"bebió ciento diez no espera ciento veinte sí ciento veinte mililitros","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"biberón a las tres no a las tres y media vale a las tres y media de cien mililitros","q":"registo","r":[{"t":"bottle","ml":100,"at":"15:30"}]}
+{"f":"le di el bibe a las dos ay no a la una noventa mililitros","q":"registo","r":[{"t":"bottle","ml":90,"at":"13:00"}]}
+{"f":"pecho izquierdo no derecho sí derecho quince minutos","q":"registo","r":[{"t":"breast","side":"R","min":15}]}
+{"f":"quince minutos en el derecho no veinte veinte minutos en el derecho","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"pesa cinco coma dos no cinco coma cuatro vale cinco coma cuatro kilos","q":"registo","r":[{"t":"weight","kg":5.4}]}
+{"f":"la siesta fue de cuarenta minutos no de cincuenta bueno cincuenta","q":"registo","r":[{"t":"sleep","min":50}]}
+{"f":"le cambié a las dos no a las dos y media y era caca","q":"registo","r":[{"t":"nappy","dirty":true,"at":"14:30"}]}
+{"f":"fueron sesenta bueno no setenta setenta mililitros de fórmula","q":"registo","r":[{"t":"bottle","ml":70,"milk":"formula"}]}
+{"f":"me he sacado ochenta no espera sesenta mililitros del izquierdo","q":"registo","r":[{"t":"pump","ml":60,"side":"L"}]}
+{"f":"se despertó a las tres no a las tres y cuarto","q":"registo","r":[{"t":"woke","at":"15:15"}]}
+{"f":"mide sesenta no sesenta y uno sesenta y un centímetros","q":"registo","r":[{"t":"height","cm":61}]}

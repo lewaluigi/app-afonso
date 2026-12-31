@@ -1,0 +1,12 @@
+{"f":"elle est un peu chaude j'ai pris sa température trente-sept deux","q":"registo","r":[{"t":"temp","c":37.2}]}
+{"f":"trente-huit quatre le pauvre il pleure sans arrêt","q":"registo","r":[{"t":"temp","c":38.4}]}
+{"f":"il y a une heure elle avait trente-sept neuf mais elle joue tranquille","q":"registo","r":[{"t":"temp","c":37.9,"ago":60}]}
+{"f":"depuis les vaccins il est à trente-huit trois","q":"registo","r":[{"t":"temp","c":38.3}]}
+{"f":"le thermomètre affiche trente-neuf un ça m'inquiète un peu","q":"registo","r":[{"t":"temp","c":39.1}]}
+{"f":"couche mouillée et température trente-sept six","q":"registo","r":[{"t":"nappy","wet":true},{"t":"temp","c":37.6}]}
+{"f":"il a bu cent ml et il a trente-sept cinq","q":"registo","r":[{"t":"bottle","ml":100},{"t":"temp","c":37.5}]}
+{"f":"trente-huit neuf non attends trente-huit cinq j'avais mal lu","q":"registo","r":[{"t":"temp","c":38.5}]}
+{"f":"à quatorze heures il était à trente-huit huit","q":"registo","r":[{"t":"temp","c":38.8,"at":"14:00"}]}
+{"f":"trente-six huit sous le bras tout va bien","q":"registo","r":[{"t":"temp","c":36.8}]}
+{"f":"38 2 dans l'oreille ce matin à neuf heures","q":"registo","r":[{"t":"temp","c":38.2,"at":"09:00"}]}
+{"f":"bon ben trente-sept trois c'est rien du tout","q":"registo","r":[{"t":"temp","c":37.3}]}
