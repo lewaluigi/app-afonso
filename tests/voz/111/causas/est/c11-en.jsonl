@@ -1,0 +1,12 @@
+{"f":"poor thing's been grizzly all day so i took her temperature and it was thirty eight three","q":"registo","r":[{"t":"temp","c":38.3}]}
+{"f":"just checked him with the ear thing thirty seven two so we're fine","q":"registo","r":[{"t":"temp","c":37.2}]}
+{"f":"thirty nine one she's burning up i've stripped her down to her vest","q":"registo","r":[{"t":"temp","c":39.1}]}
+{"f":"she had her jabs this morning and now she's at thirty eight four","q":"registo","r":[{"t":"temp","c":38.4}]}
+{"f":"thermometer says 36 7 nothing to panic about","q":"registo","r":[{"t":"temp","c":36.7}]}
+{"f":"he was thirty eight six about an hour ago but he's perked up","q":"registo","r":[{"t":"temp","c":38.6,"ago":60}]}
+{"f":"changed a wet nappy and took his temp thirty seven eight","q":"registo","r":[{"t":"nappy","wet":true},{"t":"temp","c":37.8}]}
+{"f":"took ninety mil and his temperature is thirty seven five","q":"registo","r":[{"t":"bottle","ml":90},{"t":"temp","c":37.5}]}
+{"f":"it said thirty eight nine no hang on thirty eight five i need my glasses","q":"registo","r":[{"t":"temp","c":38.5}]}
+{"f":"thirty seven nine at ten past three this afternoon","q":"registo","r":[{"t":"temp","c":37.9,"at":"15:10"}]}
+{"f":"she felt hot so i checked and it's thirty eight one","q":"registo","r":[{"t":"temp","c":38.1}]}
+{"f":"38 2 under her arm at two o'clock","q":"registo","r":[{"t":"temp","c":38.2,"at":"14:00"}]}

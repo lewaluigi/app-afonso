@@ -1,0 +1,10 @@
+{"f":"gente ele mamou no direito não no esquerdo isso esquerdo uns quinze minutos","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"tomou cem ml não cento e vinte isso cento e vinte de fórmula","q":"registo","r":[{"t":"bottle","ml":120,"milk":"formula"}]}
+{"f":"dormiu às oito da noite ontem não às nove da noite nove isso","q":"registo","r":[{"t":"sleep","at":"21:00","yday":true}]}
+{"f":"troquei a fralda às dez da manhã não onze da manhã e era cocô","q":"registo","r":[{"t":"nappy","dirty":true,"at":"11:00"}]}
+{"f":"ela pesou quatro e novecentos não peraí cinco e cem é cinco e cem","q":"registo","r":[{"t":"weight","kg":5.1}]}
+{"f":"tirei sessenta ml na bomba não setenta setenta ml agora","q":"registo","r":[{"t":"pump","ml":70}]}
+{"f":"acordou às quatro da manhã não minto cinco da manhã cinco","q":"registo","r":[{"t":"woke","at":"05:00"}]}
+{"f":"o vô deu a mamadeira pra ele oitenta não noventa noventa ml o vô falou","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"mamou dez minutos dez não quinze pronto quinze no peito esquerdo","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"soneca de quarenta minutos não cinquenta cinquenta minutos no carrinho","q":"registo","r":[{"t":"sleep","min":50}]}

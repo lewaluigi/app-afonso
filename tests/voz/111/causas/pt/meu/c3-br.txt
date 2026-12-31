@@ -1,0 +1,10 @@
+gente ele mamou no direito não no esquerdo isso esquerdo uns quinze minutos => breast side=L min=15
+tomou cem ml não cento e vinte isso cento e vinte de fórmula => bottle ml=120 milk=formula
+dormiu às oito da noite ontem não às nove da noite nove isso => sleep at=21:00 yday
+troquei a fralda às dez da manhã não onze da manhã e era cocô => nappy dirty at=11:00
+ela pesou quatro e novecentos não peraí cinco e cem é cinco e cem => weight kg=5.1
+tirei sessenta ml na bomba não setenta setenta ml agora => pump ml=70
+acordou às quatro da manhã não minto cinco da manhã cinco => woke at=05:00
+o vô deu a mamadeira pra ele oitenta não noventa noventa ml o vô falou => bottle ml=90
+mamou dez minutos dez não quinze pronto quinze no peito esquerdo => breast side=L min=15
+soneca de quarenta minutos não cinquenta cinquenta minutos no carrinho => sleep min=50

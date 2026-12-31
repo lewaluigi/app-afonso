@@ -1,0 +1,71 @@
+{"f":"est-ce qu'elle a le bon poids pour son âge","q":"pergunta"}
+{"f":"ça fait longtemps qu'il a pas mangé non","q":"pergunta"}
+{"f":"à partir de quand on peut lui donner des légumes","q":"pergunta"}
+{"f":"je la réveille pour la tétée ou je la laisse dormir","q":"pergunta"}
+{"f":"tu sais si elle a eu sa vitamine aujourd'hui","q":"pergunta"}
+{"f":"c'est quoi de la fièvre chez un bébé à partir de combien","q":"pergunta"}
+{"f":"le lait tiré ça se garde combien de temps au frigo","q":"pergunta"}
+{"f":"c'est normal le caca vert","q":"pergunta"}
+{"f":"il s'est réveillé combien de fois cette nuit","q":"pergunta"}
+{"f":"est-ce qu'il mange assez","q":"pergunta"}
+{"f":"pourquoi il a tout le temps le hoquet","q":"pergunta"}
+{"f":"elle grandit bien ou pas","q":"pergunta"}
+{"f":"il peut dormir sur le côté ou c'est dangereux","q":"pergunta"}
+{"f":"on a déjà donné le fer aujourd'hui ou pas","q":"pergunta"}
+{"f":"il a plus dormi qu'hier non","q":"pergunta"}
+{"f":"il peut boire de l'eau avec cette chaleur","q":"pergunta"}
+{"f":"je comprends rien à cette appli aide-moi","q":"acao","faz":"ajuda"}
+{"f":"comment ça marche ce truc","q":"acao","faz":"ajuda"}
+{"f":"qu'est-ce que je peux te dire","q":"acao","faz":"ajuda"}
+{"f":"à quoi elle sert cette application","q":"acao","faz":"ajuda"}
+{"f":"annule c'était pas ça","q":"acao","faz":"anula"}
+{"f":"oups reviens en arrière","q":"acao","faz":"anula"}
+{"f":"défais ça je me suis trompé","q":"acao","faz":"anula"}
+{"f":"enlève ce que je viens de dire c'est faux","q":"acao","faz":"apaga_ultimo"}
+{"f":"supprime ça j'ai dit n'importe quoi","q":"acao","faz":"apaga_ultimo"}
+{"f":"je me suis trompée sur le dernier je veux le changer","q":"acao","faz":"corrige_ultimo"}
+{"f":"ce que j'ai noté tout à l'heure est faux laisse-moi corriger","q":"acao","faz":"corrige_ultimo"}
+{"f":"montre-moi tout ce qu'on a noté aujourd'hui","q":"acao","faz":"abre_diario"}
+{"f":"je veux voir l'historique d'hier","q":"acao","faz":"abre_diario"}
+{"f":"fais voir la courbe de poids","q":"acao","faz":"abre_graficos"}
+{"f":"je voudrais voir les graphiques","q":"acao","faz":"abre_graficos"}
+{"f":"il me faut un pdf pour la pédiatre","q":"acao","faz":"relatorio"}
+{"f":"sors-moi un récapitulatif pour le médecin","q":"acao","faz":"relatorio"}
+{"f":"mets l'écran en noir ça me brûle les yeux","q":"acao","faz":"tema"}
+{"f":"ouvre les réglages","q":"acao","faz":"abre_definicoes"}
+{"f":"va dans les paramètres","q":"acao","faz":"abre_definicoes"}
+{"f":"maintenant c'est papa qui s'en occupe","q":"acao","faz":"muda_quem"}
+{"f":"il faut que je demande au docteur si les boutons c'est normal","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"note une question pour la sage-femme est-ce que je peux prendre de l'ibuprofène en allaitant","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"pareil que le dernier biberon","q":"acao","faz":"repete_biberao"}
+{"f":"ça y est il a pris le gauche compte","q":"cronometro","faz":"comeca","t":"breast","side":"L"}
+{"f":"je viens de la coucher lance le chrono","q":"cronometro","faz":"comeca","t":"sleep"}
+{"f":"je me branche au tire-lait démarre le temps","q":"cronometro","faz":"comeca","t":"pump"}
+{"f":"je le mets sur le ventre chronomètre","q":"cronometro","faz":"comeca","t":"tummy"}
+{"f":"allez c'est parti sein droit","q":"cronometro","faz":"comeca","t":"breast","side":"R"}
+{"f":"il a fait son rot tu peux reprendre","q":"cronometro","faz":"continua","aContar":"breast"}
+{"f":"elle retète continue de compter","q":"cronometro","faz":"continua","aContar":"breast"}
+{"f":"attends deux secondes il doit faire son rot","q":"cronometro","faz":"pausa","aContar":"breast"}
+{"f":"mets pause je le change de position","q":"cronometro","faz":"pausa","aContar":"breast"}
+{"f":"c'est bon il a lâché arrête","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"elle en veut plus stoppe","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"il est réveillé arrête la sieste","q":"cronometro","faz":"para","aContar":"sleep"}
+{"f":"je le passe de l'autre côté","q":"cronometro","faz":"troca","aContar":"breast"}
+{"f":"on passe au sein droit","q":"cronometro","faz":"troca","aContar":"breast","side":"R"}
+{"f":"tous les matins à neuf heures rappelle-moi la vitamine d","q":"lembrete","oque":"med","texto":"vitamine d","horas":["09:00"]}
+{"f":"dans une heure dis-moi de stériliser les biberons","q":"lembrete","oque":"outro","texto":"stériliser","daqui":60}
+{"f":"l'antibiotique c'est toutes les douze heures pendant cinq jours préviens-moi","q":"lembrete","oque":"med","texto":"antibiotique","cada":12,"dias":5}
+{"f":"il vient d'avoir 2 ml de doliprane rappelle-moi dans six heures","q":"lembrete","oque":"med","texto":"doliprane","daqui":360,"r":[{"t":"med","med":"doliprane","dose":"2 ml"}]}
+{"f":"demain à dix heures du matin je dois appeler la crèche me laisse pas oublier","q":"lembrete","oque":"outro","texto":"crèche","at":"10:00","dia":"amanha"}
+{"f":"jeudi à seize heures trente on a rendez-vous chez le pédiatre","q":"consulta","at":"16:30","dia":"qui"}
+{"f":"note que mardi à dix heures elle a son vaccin","q":"consulta","at":"10:00","dia":"ter"}
+{"f":"écris qu'aujourd'hui il s'est retourné tout seul","q":"registo","r":[{"t":"note"}]}
+{"f":"note qu'il reste presque plus de lingettes","q":"registo","r":[{"t":"note"}]}
+{"f":"laisse un mot pour papa la tétine bleue est dans le sac","q":"registo","r":[{"t":"note"}]}
+{"f":"t'as mis où la télécommande","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"je suis crevée","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"qui c'est le plus beau des bébés","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"baisse le son on s'entend plus","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"on mange quoi ce soir","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"ça sonne à la porte","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"j'arrive j'arrive","q":"nada","ou":[[{"t":"note"}]]}

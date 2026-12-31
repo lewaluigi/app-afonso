@@ -1,0 +1,53 @@
+{"f":"já posso dar água de coco pra ele ou só depois dos seis meses","q":"pergunta"}
+{"f":"ela tá com peso bom pra idade","q":"pergunta"}
+{"f":"faz quanto tempo que ele mamou","q":"pergunta"}
+{"f":"será que tem problema dormir de lado","q":"pergunta"}
+{"f":"que horas mesmo foi a última mamadeira","q":"pergunta"}
+{"f":"quantos cocôs ele fez hoje","q":"pergunta"}
+{"f":"o neném dormiu bem essa noite foi quanto","q":"pergunta"}
+{"f":"a gente já deu a vitamina hoje cê lembra","q":"pergunta"}
+{"f":"com quantos meses pode começar a papinha","q":"pergunta"}
+{"f":"é normal ele ficar com soluço toda hora assim","q":"pergunta"}
+{"f":"posso dar chá de camomila pra cólica","q":"pergunta"}
+{"f":"ele tá ganhando peso direito","q":"pergunta"}
+{"f":"como que mexe nesse aplicativo me explica","q":"acao","faz":"ajuda"}
+{"f":"não tô entendendo nada disso aqui me ajuda","q":"acao","faz":"ajuda"}
+{"f":"que que esse app faz","q":"acao","faz":"ajuda"}
+{"f":"desfaz aí que saiu errado","q":"acao","faz":"anula"}
+{"f":"apaga isso daí foi sem querer","q":"acao","faz":"apaga_ultimo"}
+{"f":"deleta esse que eu acabei de falar tá errado","q":"acao","faz":"apaga_ultimo"}
+{"f":"esse último tá errado conserta pra mim","q":"acao","faz":"corrige_ultimo"}
+{"f":"deixa eu ver o histórico de hoje","q":"acao","faz":"abre_diario"}
+{"f":"me mostra o gráfico de crescimento","q":"acao","faz":"abre_graficos"}
+{"f":"gera um PDF pra eu mandar pro pediatra","q":"acao","faz":"relatorio"}
+{"f":"monta um resumão pra consulta","q":"acao","faz":"relatorio"}
+{"f":"deixa a tela escura aí tá machucando meu olho","q":"acao","faz":"tema"}
+{"f":"abre as configurações pra mim","q":"acao","faz":"abre_definicoes"}
+{"f":"agora é o papai que tá cuidando","q":"acao","faz":"muda_quem"}
+{"f":"não posso esquecer de perguntar pra doutora se pode furar a orelha","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"anota uma dúvida pro pediatra ele ronca é normal","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"mais uma mamadeira igual à última","q":"acao","faz":"repete_biberao"}
+{"f":"bora ele pegou o esquerdo pode contar","q":"cronometro","faz":"comeca","t":"breast","side":"L"}
+{"f":"botei no berço agora marca o soninho","q":"cronometro","faz":"comeca","t":"sleep"}
+{"f":"vou ordenhar agora liga o tempo aí","q":"cronometro","faz":"comeca","t":"pump"}
+{"f":"pronto arrotou pode voltar a contar","q":"cronometro","faz":"continua","aContar":"breast"}
+{"f":"ele quis de novo continua aí","q":"cronometro","faz":"continua","aContar":"breast"}
+{"f":"segura aí um minutinho vou trocar ele de posição","q":"cronometro","faz":"pausa","aContar":"breast"}
+{"f":"acabou acabou largou o peito","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"passa pro outro peito","q":"cronometro","faz":"troca","aContar":"breast"}
+{"f":"amanhã oito da manhã me cutuca pra dar a vitamina","q":"lembrete","oque":"med","texto":"vitamina","at":"08:00","dia":"amanha"}
+{"f":"o antibiótico é de doze em doze horas por dez dias não me deixa esquecer hein","q":"lembrete","oque":"med","texto":"antibiótico","cada":12,"dias":10}
+{"f":"me avisa em duas horas pra tirar o frango do freezer","q":"lembrete","oque":"outro","texto":"tirar o frango","daqui":120}
+{"f":"acabei de dar cinco gotas de dipirona me avisa daqui a seis horas","q":"lembrete","oque":"med","texto":"dipirona","daqui":360,"r":[{"t":"med","med":"dipirona","dose":"5 gotas"}]}
+{"f":"amanhã às duas da tarde preciso ligar pro convênio me lembra","q":"lembrete","oque":"outro","texto":"ligar","at":"14:00","dia":"amanha"}
+{"f":"terça nove e meia da manhã tem pediatra","q":"consulta","at":"09:30","dia":"ter"}
+{"f":"amanhã às duas da tarde é a vacina dela no posto anota aí","q":"consulta","at":"14:00","dia":"amanha"}
+{"f":"anota aí que ela virou de bruços sozinha hoje","q":"registo","r":[{"t":"note"}]}
+{"f":"escreve pra mãe dele que acabou o lenço umedecido","q":"registo","r":[{"t":"note"}]}
+{"f":"bota aí uma observação ele não gostou do banho hoje","q":"registo","r":[{"t":"note"}]}
+{"f":"cadê meu celular alguém viu","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"vem cá coisinha gostosa da vovó","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"amanhã cê vai trabalhar que horas","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"hoje tá um calorão danado né","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"desliga essa televisão pelo amor de deus","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"peraí que tão batendo na porta","q":"nada","ou":[[{"t":"note"}]]}

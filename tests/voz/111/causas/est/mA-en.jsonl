@@ -1,0 +1,68 @@
+{"f":"thirty eight one an hour ago","q":"registo","r":[{"t":"temp","c":38.1,"ago":60}]}
+{"f":"took her temperature thirty six eight all good","q":"registo","r":[{"t":"temp","c":36.8}]}
+{"f":"he's thirty nine two and he's really hot","q":"registo","r":[{"t":"temp","c":39.2}]}
+{"f":"37 9 on the ear thermometer","q":"registo","r":[{"t":"temp","c":37.9}]}
+{"f":"temp thirty eight five at three o'clock","q":"registo","r":[{"t":"temp","c":38.5,"at":"15:00"}]}
+{"f":"it's reading thirty six five","q":"registo","r":[{"t":"temp","c":36.5}]}
+{"f":"her temperature was thirty seven eight this lunchtime at half twelve","q":"registo","r":[{"t":"temp","c":37.8,"at":"12:30"}]}
+{"f":"thirty seven six then i checked again and it was thirty seven one","q":"registo","r":[{"t":"temp","c":37.1}]}
+{"f":"thirty eight oh under the arm","q":"registo","r":[{"t":"temp","c":38}]}
+{"f":"he's thirty eight","q":"registo","r":[{"t":"temp","c":38}]}
+{"f":"she was thirty seven at ten this morning","q":"registo","r":[{"t":"temp","c":37,"at":"10:00"}]}
+{"f":"temperature 38 4 half an hour ago","q":"registo","r":[{"t":"temp","c":38.4,"ago":30}]}
+{"f":"checked him and it's thirty six six so nothing to worry about","q":"registo","r":[{"t":"temp","c":36.6}]}
+{"f":"seventy five mil of the powder stuff at midday","q":"registo","r":[{"t":"bottle","ml":75,"milk":"formula","at":"12:00"}]}
+{"f":"he had four ounces of formula","q":"registo","r":[{"t":"bottle","ml":120,"milk":"formula"}],"ou":[[{"t":"bottle","ml":113,"milk":"formula"}],[{"t":"bottle","ml":118,"milk":"formula"}]]}
+{"f":"two ounces of breast milk an hour ago","q":"registo","r":[{"t":"bottle","ml":60,"milk":"breast","ago":60}],"ou":[[{"t":"bottle","ml":57,"milk":"breast","ago":60}],[{"t":"bottle","ml":59,"milk":"breast","ago":60}]]}
+{"f":"five oz bottle just now","q":"registo","r":[{"t":"bottle","ml":150}],"ou":[[{"t":"bottle","ml":142}],[{"t":"bottle","ml":148}]]}
+{"f":"ninety mil of powdered milk down the hatch","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"forty then another fifty so ninety in total from the bottle","q":"registo","r":[{"t":"bottle","ml":90}],"ou":[[{"t":"bottle","ml":40},{"t":"bottle","ml":50}]]}
+{"f":"she took thirty mil and then sixty more so ninety all in","q":"registo","r":[{"t":"bottle","ml":90}],"ou":[[{"t":"bottle","ml":30},{"t":"bottle","ml":60}]]}
+{"f":"he's dropped off","q":"registo","r":[{"t":"sleep"}]}
+{"f":"she's gone down for a nap","q":"registo","r":[{"t":"sleep"}]}
+{"f":"finally out like a light","q":"registo","r":[{"t":"sleep"}]}
+{"f":"he's just gone off to sleep","q":"registo","r":[{"t":"sleep"}]}
+{"f":"fell asleep in the pushchair ten minutes ago","q":"registo","r":[{"t":"sleep","ago":10}]}
+{"f":"she's down","q":"registo","r":[{"t":"sleep"}]}
+{"f":"nap from one to two no sorry one to half past two","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"he slept from ten till quarter past eleven this morning","q":"registo","r":[{"t":"sleep","from":"10:00","to":"11:15"}]}
+{"f":"had twenty minutes shuteye in the car","q":"registo","r":[{"t":"sleep","min":20}]}
+{"f":"forty winks for her half an hour it was","q":"registo","r":[{"t":"sleep","min":30}]}
+{"f":"nap was half an hour say forty minutes","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"left side eight minutes no wait it was the right yeah right eight minutes","q":"registo","r":[{"t":"breast","side":"R","min":8}]}
+{"f":"fed on the left for twelve no the right it was the right twelve minutes","q":"registo","r":[{"t":"breast","side":"R","min":12}]}
+{"f":"started on the right five minutes then swapped to the left for another ten","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":10,"rm":5}]}
+{"f":"boob at four this morning left side i was half asleep","q":"registo","r":[{"t":"breast","side":"L","at":"04:00"}]}
+{"f":"nursed on the left at two in the morning can't remember how long i was shattered","q":"registo","r":[{"t":"breast","side":"L","at":"02:00"}]}
+{"f":"ten minutes on the left then she fell asleep on me","q":"registo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"she's done a yellow one really seedy","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow","cons":"seedy"}]}
+{"f":"big brown one all up his back","q":"registo","r":[{"t":"nappy","dirty":true,"color":"brown"}]}
+{"f":"another runny one","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"runny"}]}
+{"f":"just a wet one","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"it was a green slimy one","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"mucousy"}]}
+{"f":"nappy was soaking when i got her up at seven","q":"registo","r":[{"t":"nappy","wet":true,"at":"07:00"}]}
+{"f":"wet and dirty at ten past two","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true,"at":"14:10"}]}
+{"f":"snotty nose today but he's eating fine","q":"registo","r":[{"t":"symptom"}]}
+{"f":"bit of a cough but she's feeding ok","q":"registo","r":[{"t":"symptom"}]}
+{"f":"fed on the left nine minutes and brought a bit up","q":"registo","r":[{"t":"breast","side":"L","min":9},{"t":"symptom"}]}
+{"f":"sicked up a bit after that","q":"registo","r":[{"t":"symptom"}]}
+{"f":"drank a hundred and ten and was sick a bit","q":"registo","r":[{"t":"bottle","ml":110},{"t":"symptom"}]}
+{"f":"weighed her yesterday six point two kilos","q":"registo","r":[{"t":"weight","kg":6.2,"yday":true}]}
+{"f":"health visitor weighed him five kilos eight","q":"registo","r":[{"t":"weight","kg":5.8}]}
+{"f":"he is sixty one centimetres long now","q":"registo","r":[{"t":"height","cm":61}]}
+{"f":"four kilos nine hundred on the scales this morning at ten","q":"registo","r":[{"t":"weight","kg":4.9,"at":"10:00"}]}
+{"f":"she's sixty and a half centimetres","q":"registo","r":[{"t":"height","cm":60.5}]}
+{"f":"pumped eighty mil from the right","q":"registo","r":[{"t":"pump","ml":80,"side":"R"}]}
+{"f":"my wife pumped a hundred and twenty and put it in the freezer","q":"registo","r":[{"t":"pump","ml":120},{"t":"stash","ml":120,"where":"freezer"}]}
+{"f":"expressed seventy off the left boob twenty minutes ago","q":"registo","r":[{"t":"pump","ml":70,"side":"L","ago":20}]}
+{"f":"popped sixty mil in the fridge","q":"registo","r":[{"t":"stash","ml":60,"where":"fridge"}]}
+{"f":"gave her the sixty that was in the fridge","q":"registo","r":[{"t":"bottle","ml":60}]}
+{"f":"had some carrot puree i made this morning","q":"registo","r":[{"t":"solid","food":"carrot puree"}]}
+{"f":"porridge and banana for breakfast at eight","q":"registo","r":[{"t":"solid","food":"porridge and banana","at":"08:00"}]}
+{"f":"had her tea already fish fingers and peas","q":"registo","r":[{"t":"solid","food":"fish fingers and peas"}],"ou":[[{"t":"solid","food":"fish and peas"}]]}
+{"f":"bathed him about twenty minutes ago","q":"registo","r":[{"t":"bath","ago":20}]}
+{"f":"quick bath tonight done","q":"registo","r":[{"t":"bath"}]}
+{"f":"tummy time for six minutes","q":"registo","r":[{"t":"tummy","min":6}]}
+{"f":"a couple of hours back he had a hundred mil","q":"registo","r":[{"t":"bottle","ml":100,"ago":120}]}
+{"f":"woke up at quarter past two","q":"registo","r":[{"t":"woke","at":"14:15"}]}
+{"f":"she woke up about ten minutes ago","q":"registo","r":[{"t":"woke","ago":10}]}

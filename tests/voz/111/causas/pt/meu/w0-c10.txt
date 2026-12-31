@@ -1,0 +1,30 @@
+| | Frases | Certas ou pergunta certa | À primeira | Pormenor | Pergunta | Pergunta a mais | Erradas | Graves |
+|---|---|---|---|---|---|---|---|---|
+| Tudo | 39 | 71.8% | 64.1% | 2 | 1 | 3 | 8 | 0 |
+| pt | 31 | 71.0% | 61.3% | 2 | 1 | 2 | 7 | 0 |
+| pt-BR | 8 | 75.0% | 75.0% | 0 | 0 | 1 | 1 | 0 |
+| c10-pt.jsonl | 31 | 71.0% | 61.3% | 2 | 1 | 2 | 7 | 0 |
+| c10-br.jsonl | 8 | 75.0% | 75.0% | 0 | 0 | 1 | 1 | 0 |
+| tipo bottle | 12 | 58.3% | 41.7% | 2 | 0 | 2 | 3 | 0 |
+| tipo breast | 7 | 57.1% | 57.1% | 0 | 0 | 0 | 3 | 0 |
+| tipo nappy | 6 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo sleep | 4 | 75.0% | 75.0% | 0 | 0 | 0 | 1 | 0 |
+| tipo woke | 3 | 66.7% | 66.7% | 0 | 0 | 0 | 1 | 0 |
+| tipo bath | 2 | 50.0% | 50.0% | 0 | 0 | 1 | 0 | 0 |
+| tipo pump | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo weight | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo solid | 1 | 100.0% | 0.0% | 0 | 1 | 0 | 0 | 0 |
+| tipo height | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo tummy | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+graves: {} · ms mediana 126 p99 2303 máx 2303 · erros da página 0 []
+errada «antes de dormir às oito da noite ontem ela tomou cento e cinquenta ml» · 1 registo(s) a mais
+a_mais «umas dez da manhã por aí minha mãe chegou e deu banho nele» · 
+errada «estava a dar o telejornal da uma da tarde e ela mamou da direita» · inventado breast.min=1
+errada «eram para aí onze da manhã a vizinha tocou à porta e eu estava a dar-lhe de mamar da esquerda» · inventado breast.min=11
+a_mais «por volta do meio-dia estava eu a fazer o almoço e a miúda bebeu noventa» · sobra por perceber: por volta do estava eu a fazer o almoço
+errada «quando bateram as sete da manhã no sino da igreja ele acordou» · perdido: woke
+a_mais «seriam umas oito da manhã o pai pegou nele e deu-lhe cento e dez no biberão» · sobra por perceber: seriam umas 8 da manhã o pai pegou nele
+errada «fomos passear às três da tarde e ele adormeceu no carrinho» · hora de sleep: 16:40
+errada «o relógio do forno dizia sete e meia da manhã e a pequena já tinha bebido noventa ml» · hora de bottle: 09:00
+errada «quando a mãe saiu às nove da manhã ele estava a mamar da direita» · perdido: breast
+errada «ainda não eram seis da manhã eram cinco e meia da manhã e já ele bebia o biberão de cem» · perdido: bottle

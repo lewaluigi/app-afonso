@@ -1,0 +1,31 @@
+eram nove e meia da manhã e eu ainda de pijama quando ele bebeu cento e vinte => bottle ml=120 at=09:30
+antes de deitar às nove da noite ontem ainda bebeu cento e cinquenta => bottle ml=150 at=21:00 yday
+estava a dar o telejornal da uma da tarde e ela mamou da direita => breast side=R at=13:00
+cheguei a casa às duas da tarde e dei-lhe logo oitenta ml => bottle ml=80 at=14:00
+às dez da manhã veio cá a enfermeira e nisto o menino fez cocó => nappy dirty at=10:00
+eram para aí onze da manhã a vizinha tocou à porta e eu estava a dar-lhe de mamar da esquerda => breast side=L at=11:00
+foi mais ou menos às três da tarde que o avô chegou e lhe mudou a fralda era só xixi => nappy wet at=15:00
+olhei para o relógio eram quatro e dez da tarde e ele tinha acabado de adormecer => sleep at=16:10
+por volta do meio-dia estava eu a fazer o almoço e a miúda bebeu noventa => bottle ml=90 at=12:00
+às oito da manhã saí para o trabalho mas antes dei-lhe a mama direita dez minutos => breast side=R min=10 at=08:00
+quando bateram as sete da manhã no sino da igreja ele acordou => woke at=07:00
+a minha sogra chegou às onze e meia da manhã e deu-lhe o biberão cem ml => bottle ml=100 at=11:30
+eram umas duas e um quarto da tarde estava a chover imenso e ele adormeceu-me ao colo => sleep at=14:15
+antes de sairmos às nove da manhã mudei-lhe a fralda tinha cocó => nappy dirty at=09:00
+isto foi à uma da tarde pronto deixa cá ver bebeu cento e trinta de fórmula => bottle ml=130 milk=formula at=13:00
+às seis da manhã com o galo a cantar lá estava eu a tirar leite saíram setenta ml => pump ml=70 at=06:00
+já eram dez e vinte da manhã quando lhe dei banho => bath at=10:20
+eram três horas da tarde mais coisa menos coisa e pesaram-no na farmácia cinco quilos e duzentos => weight kg=5.2 at=15:00
+seriam umas oito da manhã o pai pegou nele e deu-lhe cento e dez no biberão => bottle ml=110 at=08:00
+ao meio-dia em ponto toca o telefone e ele com a fralda cheia de cocó mole => nappy dirty cons=soft at=12:00
+eram duas da manhã e eu sem dormir nada ele mamou vinte minutos da esquerda => breast side=L min=20 at=02:00
+fomos passear às três da tarde e ele adormeceu no carrinho => sleep at=15:00
+às onze da manhã depois do passeio comeu papa de aveia => solid food="papa de aveia" at=11:00
+o relógio do forno dizia sete e meia da manhã e a pequena já tinha bebido noventa ml => bottle ml=90 at=07:30
+ontem eram dez da noite estávamos nós a ver o filme e ele acordou => woke at=22:00 yday
+quando a mãe saiu às nove da manhã ele estava a mamar da direita => breast side=R at=09:00
+ainda não eram seis da manhã eram cinco e meia da manhã e já ele bebia o biberão de cem => bottle ml=100 at=05:30
+à uma e meia da tarde sentei-me finalmente para comer e claro ele acordou => woke at=13:30
+estávamos no centro de saúde às dez e meia da manhã e deu cinquenta e nove centímetros => height cm=59 at=10:30
+depois do almoço eram duas da tarde pus-lo de barriga para baixo cinco minutos => tummy min=5 at=14:00
+a carrinha do pão passou às oito e meia da manhã e foi aí que mudei a fralda de xixi => nappy wet at=08:30

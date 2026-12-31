@@ -1,0 +1,31 @@
+acordou às quatro da tarde dormiu desde as duas => sleep from=14:00 to=16:00
+teve fome dei-lhe biberão bebeu noventa => bottle ml=90
+estava cheio de fome dei-lhe o biberão cento e vinte ml e ficou consolado => bottle ml=120
+acordou agora mesmo estava a dormir desde a uma e meia da tarde => sleep from=13:30 to=16:40
+chorou de fome pus à mama esquerda e mamou dez minutos => breast side=L min=10
+queria mamar dei-lhe a mama direita um quarto de hora => breast side=R min=15
+pediu leite fiz-lhe um biberão e bebeu cem ml do biberão todo => bottle ml=100
+fez cocó mudei-lhe a fralda estava toda suja de cocó => nappy dirty
+a fralda estava cheia mudei-a era xixi => nappy wet
+adormeceu à uma da tarde e dormiu até às três da tarde => sleep from=13:00 to=15:00
+esteve a dormir a sesta acordou às três e tinha adormecido à uma e um quarto da tarde => sleep from=13:15 to=15:00
+fomos dar banho e tomou banho às dez da manhã o banho correu bem => bath at=10:00
+tirei leite com a bomba deu setenta setenta mililitros de leite => pump ml=70
+estava com sono pus na cama e dormiu quarenta minutos => sleep min=40
+o biberão foi às onze da manhã bebeu o biberão todo eram cento e dez ml => bottle ml=110 at=11:00
+fez xixi quando lhe mudei a fralda a fralda já tinha xixi => nappy wet
+ele tinha fome mamou mamou bem da esquerda uns doze minutos => breast side=L min=12
+ela dormiu dormiu bem dormiu duas horas seguidas => sleep min=120
+acordou às dez da manhã depois de dormir desde as oito da manhã => sleep from=08:00 to=10:00
+levantou-se da sesta às três e um quarto da tarde tinha-se deitado às duas => sleep from=14:00 to=15:15
+comeu a sopa a sopa era de abóbora comeu tudo ao meio-dia => solid food="sopa de abóbora" at=12:00 || solid food=abóbora at=12:00
+fui pesá-lo à farmácia e pesou cinco quilos e meio está com cinco quilos e meio => weight kg=5.5
+a fome era tanta que mamou dos dois lados mamou vinte minutos => breast side=B min=20
+despertou às cinco da manhã e tinha dormido desde a meia-noite => sleep from=00:00 to=05:00
+pus-lhe a fralda limpa que a outra tinha cocó amarelo => nappy dirty color=yellow
+bebeu leite bebeu oitenta ml de leite materno no biberão => bottle ml=80 milk=breast
+refilou por causa do leite dei-lhe mais leite foram cinquenta ml => bottle ml=50
+estivemos na mama mama direita ele mamou nove minutos => breast side=R min=9
+deitei-o às nove da noite ontem e dormiu até às quatro da manhã => sleep from=21:00 to=04:00 yday || sleep from=21:00 to=04:00
+o banhinho da noite de ontem foi às oito da noite tomou banho com o pai => bath at=20:00 yday
+acordou com fome às seis da manhã e bebeu cento e quarenta => woke at=06:00; bottle ml=140 at=06:00 || woke at=06:00; bottle ml=140

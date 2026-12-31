@@ -1,0 +1,3 @@
+# mede.sh <zona> <v1|v1s|v2> [mais prefixos]: mede as frases de trabalho; falhas em $O/w-<prefixo>.txt
+export SP=/tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad K=/tmp/claude-0/-home-user/6c5a7ae0-65a5-5514-8396-8f5edf4a4c4e/scratchpad/111/kit NODE_PATH=/opt/node-tools/node_modules TZ=Europe/Lisbon; export G=$SP/prova/c-$1 O=$SP/111/o-$1; mkdir -p $O; cd $G; shift
+for n in "$@"; do timeout 580 node tests/voz/111/medir.js $(ls tests/voz/111/frases/$n-*.jsonl) --falhas --saida $O/w-$n.json > $O/w-$n.txt 2>&1; echo "== $n"; grep "^| Tudo\|^| pt \|^| pt-BR\|^| en\|^| es\|^| fr\|^graves" $O/w-$n.txt; done

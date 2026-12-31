@@ -1,0 +1,31 @@
+{"f":"eram nove e meia da manhã e eu ainda de pijama quando ele bebeu cento e vinte","q":"registo","r":[{"t":"bottle","ml":120,"at":"09:30"}]}
+{"f":"antes de deitar às nove da noite ontem ainda bebeu cento e cinquenta","q":"registo","r":[{"t":"bottle","ml":150,"at":"21:00","yday":true}]}
+{"f":"estava a dar o telejornal da uma da tarde e ela mamou da direita","q":"registo","r":[{"t":"breast","side":"R","at":"13:00"}]}
+{"f":"cheguei a casa às duas da tarde e dei-lhe logo oitenta ml","q":"registo","r":[{"t":"bottle","ml":80,"at":"14:00"}]}
+{"f":"às dez da manhã veio cá a enfermeira e nisto o menino fez cocó","q":"registo","r":[{"t":"nappy","dirty":true,"at":"10:00"}]}
+{"f":"eram para aí onze da manhã a vizinha tocou à porta e eu estava a dar-lhe de mamar da esquerda","q":"registo","r":[{"t":"breast","side":"L","at":"11:00"}]}
+{"f":"foi mais ou menos às três da tarde que o avô chegou e lhe mudou a fralda era só xixi","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:00"}]}
+{"f":"olhei para o relógio eram quatro e dez da tarde e ele tinha acabado de adormecer","q":"registo","r":[{"t":"sleep","at":"16:10"}]}
+{"f":"por volta do meio-dia estava eu a fazer o almoço e a miúda bebeu noventa","q":"registo","r":[{"t":"bottle","ml":90,"at":"12:00"}]}
+{"f":"às oito da manhã saí para o trabalho mas antes dei-lhe a mama direita dez minutos","q":"registo","r":[{"t":"breast","side":"R","min":10,"at":"08:00"}]}
+{"f":"quando bateram as sete da manhã no sino da igreja ele acordou","q":"registo","r":[{"t":"woke","at":"07:00"}]}
+{"f":"a minha sogra chegou às onze e meia da manhã e deu-lhe o biberão cem ml","q":"registo","r":[{"t":"bottle","ml":100,"at":"11:30"}]}
+{"f":"eram umas duas e um quarto da tarde estava a chover imenso e ele adormeceu-me ao colo","q":"registo","r":[{"t":"sleep","at":"14:15"}]}
+{"f":"antes de sairmos às nove da manhã mudei-lhe a fralda tinha cocó","q":"registo","r":[{"t":"nappy","dirty":true,"at":"09:00"}]}
+{"f":"isto foi à uma da tarde pronto deixa cá ver bebeu cento e trinta de fórmula","q":"registo","r":[{"t":"bottle","ml":130,"milk":"formula","at":"13:00"}]}
+{"f":"às seis da manhã com o galo a cantar lá estava eu a tirar leite saíram setenta ml","q":"registo","r":[{"t":"pump","ml":70,"at":"06:00"}]}
+{"f":"já eram dez e vinte da manhã quando lhe dei banho","q":"registo","r":[{"t":"bath","at":"10:20"}]}
+{"f":"eram três horas da tarde mais coisa menos coisa e pesaram-no na farmácia cinco quilos e duzentos","q":"registo","r":[{"t":"weight","kg":5.2,"at":"15:00"}]}
+{"f":"seriam umas oito da manhã o pai pegou nele e deu-lhe cento e dez no biberão","q":"registo","r":[{"t":"bottle","ml":110,"at":"08:00"}]}
+{"f":"ao meio-dia em ponto toca o telefone e ele com a fralda cheia de cocó mole","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"soft","at":"12:00"}]}
+{"f":"eram duas da manhã e eu sem dormir nada ele mamou vinte minutos da esquerda","q":"registo","r":[{"t":"breast","side":"L","min":20,"at":"02:00"}]}
+{"f":"fomos passear às três da tarde e ele adormeceu no carrinho","q":"registo","r":[{"t":"sleep","at":"15:00"}]}
+{"f":"às onze da manhã depois do passeio comeu papa de aveia","q":"registo","r":[{"t":"solid","food":"papa de aveia","at":"11:00"}]}
+{"f":"o relógio do forno dizia sete e meia da manhã e a pequena já tinha bebido noventa ml","q":"registo","r":[{"t":"bottle","ml":90,"at":"07:30"}]}
+{"f":"ontem eram dez da noite estávamos nós a ver o filme e ele acordou","q":"registo","r":[{"t":"woke","at":"22:00","yday":true}]}
+{"f":"quando a mãe saiu às nove da manhã ele estava a mamar da direita","q":"registo","r":[{"t":"breast","side":"R","at":"09:00"}]}
+{"f":"ainda não eram seis da manhã eram cinco e meia da manhã e já ele bebia o biberão de cem","q":"registo","r":[{"t":"bottle","ml":100,"at":"05:30"}]}
+{"f":"à uma e meia da tarde sentei-me finalmente para comer e claro ele acordou","q":"registo","r":[{"t":"woke","at":"13:30"}]}
+{"f":"estávamos no centro de saúde às dez e meia da manhã e deu cinquenta e nove centímetros","q":"registo","r":[{"t":"height","cm":59,"at":"10:30"}]}
+{"f":"depois do almoço eram duas da tarde pus-lo de barriga para baixo cinco minutos","q":"registo","r":[{"t":"tummy","min":5,"at":"14:00"}]}
+{"f":"a carrinha do pão passou às oito e meia da manhã e foi aí que mudei a fralda de xixi","q":"registo","r":[{"t":"nappy","wet":true,"at":"08:30"}]}

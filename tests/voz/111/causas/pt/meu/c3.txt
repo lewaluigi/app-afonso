@@ -1,0 +1,34 @@
+olha dei-lhe agora o biberão bebeu noventa não cento e dez pronto cento e dez que eu vi mal a marca => bottle ml=110
+mamou na direita não na esquerda pronto esquerda foi um quarto de hora => breast side=L min=15
+ele adormeceu às duas não às duas e meia da tarde pronto duas e meia => sleep at=14:30
+a balança deu cinco e quatrocentos não espera cinco e seiscentos cinco e seiscentos com o body => weight kg=5.6
+tirei leite foram setenta não oitenta pronto oitenta ml da mama esquerda => pump ml=80 side=L
+esteve ali na mama uns dez minutos dez não que eu ainda fui atender o telefone uns vinte vá vinte => breast min=20
+bebeu o biberão às nove da manhã não às dez da manhã isso dez e foram cento e vinte => bottle ml=120 at=10:00
+estava a falar com a minha irmã ao telefone e ele bebeu setenta aliás oitenta sim oitenta => bottle ml=80
+acordou às seis da manhã ai não seis e um quarto da manhã seis e um quarto é isso => woke at=06:15
+o cocó era verde verde não era mais para o amarelo pronto amarelo => nappy dirty color=yellow
+mudei a fralda ao meio-dia não minto era uma da tarde uma da tarde e tinha xixi => nappy wet at=13:00
+dormiu uma hora não hora e meia hora e meia que eu vi a novela toda => sleep min=90
+medi-o na parede cinquenta e oito centímetros não sessenta sessenta centímetros certinhos => height cm=60
+guardei cem mililitros no frigorífico cem não cento e vinte ficaram cento e vinte => stash ml=120 where=fridge
+isto hoje foi uma confusão mamou da esquerda não da direita não da esquerda pronto esquerda doze minutos => breast side=L min=12
+foi às três da tarde quatro não três e meia da tarde que ele bebeu os cem ml => bottle ml=100 at=15:30
+eu tinha posto cento e cinquenta no biberão mas ele só bebeu cem cem não noventa => bottle ml=90
+pesou seis quilos e cem não seis e duzentos na farmácia da esquina => weight kg=6.2
+mamou quinze minutos ou vinte não foram quinze pronto quinze da direita => breast side=R min=15
+às onze da manhã tomou banho não às onze e meia da manhã é que foi o banho => bath at=11:30
+fralda com xixi xixi não cocó cocó pronto era cocó castanho => nappy dirty color=brown
+esteve de barriga para baixo três minutos três não cinco cinco minutos => tummy min=5
+ela mamou dos dois lados não foi só do esquerdo só do esquerdo oito minutos => breast side=L min=8
+dormiu das duas às três não das duas às quatro da tarde pronto quatro => sleep from=14:00 to=16:00
+o pai é que lhe deu o biberão e diz que foram oitenta e cinco oitenta e cinco não noventa e cinco => bottle ml=95
+comeu puré de batata não de cenoura puré de cenoura ao meio-dia => solid food="puré de cenoura" at=12:00
+bebeu cento e trinta de fórmula não do meu do meu leite cento e trinta => bottle ml=130 milk=breast
+a bomba deu sessenta sessenta e cinco pronto sessenta e cinco do lado direito => pump ml=65 side=R
+mamou às quatro da tarde não eram quatro eram três da tarde e foi na direita => breast side=R at=15:00
+foram vinte minutos à esquerda quer dizer à direita desculpa que eu troco sempre os lados => breast side=R min=20
+o perímetro da cabeça deu trinta e nove não trinta e nove e meio trinta e nove e meio => head hc=39.5
+mamou cinco minutos na esquerda e dez na direita dez não doze na direita => breast side=B min=17 lm=5 rm=12
+ontem dormiu desde as nove da noite até às cinco não até às seis da manhã => sleep from=21:00 to=06:00 yday || sleep from=21:00 to=06:00
+bebeu cem vá cem não ficaram dez no fundo bebeu noventa => bottle ml=90

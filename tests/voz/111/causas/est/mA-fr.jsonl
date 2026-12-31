@@ -1,0 +1,68 @@
+{"f":"trente-huit cinq","q":"registo","r":[{"t":"temp","c":38.5}]}
+{"f":"elle a trente-huit deux depuis ce midi","q":"registo","r":[{"t":"temp","c":38.2}],"ou":[[{"t":"temp","c":38.2,"at":"12:00"}]]}
+{"f":"37 8 il y a une demi-heure","q":"registo","r":[{"t":"temp","c":37.8,"ago":30}]}
+{"f":"il a trente-neuf","q":"registo","r":[{"t":"temp","c":39}]}
+{"f":"elle était à trente-sept six à dix heures","q":"registo","r":[{"t":"temp","c":37.6,"at":"10:00"}]}
+{"f":"le thermomètre dit trente-six sept","q":"registo","r":[{"t":"temp","c":36.7}]}
+{"f":"38 1 sous le bras à quinze heures","q":"registo","r":[{"t":"temp","c":38.1,"at":"15:00"}]}
+{"f":"trente-sept neuf non pardon trente-sept six","q":"registo","r":[{"t":"temp","c":37.6}]}
+{"f":"je viens de prendre sa température 36 8","q":"registo","r":[{"t":"temp","c":36.8}]}
+{"f":"la fièvre est montée à trente-neuf quatre","q":"registo","r":[{"t":"temp","c":39.4}]}
+{"f":"il fait trente-huit et demi","q":"registo","r":[{"t":"temp","c":38.5}]}
+{"f":"ce matin il avait trente-sept trois à huit heures","q":"registo","r":[{"t":"temp","c":37.3,"at":"08:00"}]}
+{"f":"trente-huit de fièvre","q":"registo","r":[{"t":"temp","c":38}]}
+{"f":"un bib de nonante","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"nonante-cinq millilitres de lait en poudre à midi","q":"registo","r":[{"t":"bottle","ml":95,"milk":"formula","at":"12:00"}]}
+{"f":"il a bu septante il y a vingt minutes au biberon","q":"registo","r":[{"t":"bottle","ml":70,"ago":20}]}
+{"f":"huitante ml au bib","q":"registo","r":[{"t":"bottle","ml":80}]}
+{"f":"biberon de septante-cinq","q":"registo","r":[{"t":"bottle","ml":75}]}
+{"f":"cent nonante millilitres il a tout fini","q":"registo","r":[{"t":"bottle","ml":190}]}
+{"f":"elle a pris huitante-cinq de lait maternel au biberon","q":"registo","r":[{"t":"bottle","ml":85,"milk":"breast"}]}
+{"f":"cent vingt ml de poudre à treize heures","q":"registo","r":[{"t":"bottle","ml":120,"milk":"formula","at":"13:00"}]}
+{"f":"deux onces de lait il y a une heure","q":"registo","r":[{"t":"bottle","ml":60,"ago":60}],"ou":[[{"t":"bottle","ml":57,"ago":60}],[{"t":"bottle","ml":59,"ago":60}]]}
+{"f":"ça fait une heure qu'il a bu cent dix","q":"registo","r":[{"t":"bottle","ml":110,"ago":60}]}
+{"f":"nonante ml avalés en dix minutes chrono","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"cent ml de lait maternel bus en un quart d'heure","q":"registo","r":[{"t":"bottle","ml":100,"milk":"breast"}]}
+{"f":"j'ai tiré septante-cinq du sein droit","q":"registo","r":[{"t":"pump","ml":75,"side":"R"}]}
+{"f":"maman a tiré cent ml et on les a mis au congélateur","q":"registo","r":[{"t":"pump","ml":100},{"t":"stash","ml":100,"where":"freezer"}]}
+{"f":"elle a tiré son lait soixante à gauche","q":"registo","r":[{"t":"pump","ml":60,"side":"L"}]}
+{"f":"lait tiré nonante ml mis au frigo","q":"registo","r":[{"t":"pump","ml":90},{"t":"stash","ml":90,"where":"fridge"}],"ou":[[{"t":"stash","ml":90,"where":"fridge"}],[{"t":"pump","ml":90,"milk":"breast"},{"t":"stash","ml":90,"where":"fridge"}]]}
+{"f":"tire-lait huitante millilitres des deux côtés","q":"registo","r":[{"t":"pump","ml":80,"side":"B"}]}
+{"f":"j'ai mis soixante ml au frigo","q":"registo","r":[{"t":"stash","ml":60,"where":"fridge"}]}
+{"f":"il s'est endormi","q":"registo","r":[{"t":"sleep"}]}
+{"f":"ça y est elle dort","q":"registo","r":[{"t":"sleep"}]}
+{"f":"il est parti pour la sieste","q":"registo","r":[{"t":"sleep"}]}
+{"f":"endormie dans la poussette il y a dix minutes","q":"registo","r":[{"t":"sleep","ago":10}]}
+{"f":"sieste de quarante minutes non mets cinquante","q":"registo","r":[{"t":"sleep","min":50}]}
+{"f":"il a dormi d'une heure à deux heures et demie","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"petite sieste vingt minutes disons vingt-cinq","q":"registo","r":[{"t":"sleep","min":25}]}
+{"f":"dodo de dix heures à onze heures et quart ce matin","q":"registo","r":[{"t":"sleep","from":"10:00","to":"11:15"}]}
+{"f":"sein gauche six minutes puis le droit neuf","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":6,"rm":9}]}
+{"f":"il a commencé à droite cinq minutes et après il est passé à gauche dix de plus","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":10,"rm":5}]}
+{"f":"tété à gauche non à droite onze minutes","q":"registo","r":[{"t":"breast","side":"R","min":11}]}
+{"f":"tétée à trois heures du matin côté droit je dormais à moitié","q":"registo","r":[{"t":"breast","side":"R","at":"03:00"}]}
+{"f":"dix minutes au sein gauche et trente ml de complément","q":"registo","r":[{"t":"breast","side":"L","min":10},{"t":"bottle","ml":30}]}
+{"f":"sein droit huit minutes ça suffisait pas donc complément de quarante ml de lait en poudre","q":"registo","r":[{"t":"breast","side":"R","min":8},{"t":"bottle","ml":40,"milk":"formula"}]}
+{"f":"une bien verte et liquide","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"runny"}]}
+{"f":"encore une jaune avec des grains","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow","cons":"seedy"}]}
+{"f":"couche trempée au réveil à sept heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"07:00"}],"ou":[[{"t":"woke","at":"07:00"},{"t":"nappy","wet":true,"at":"07:00"}],[{"t":"woke","at":"07:00"},{"t":"nappy","wet":true}]]}
+{"f":"quand je l'ai levée à huit heures la couche était pleine de pipi","q":"registo","r":[{"t":"nappy","wet":true,"at":"08:00"}]}
+{"f":"pipi et caca à quatorze heures dix","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true,"at":"14:10"}]}
+{"f":"juste un pipi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"le nez qui coule mais il mange bien","q":"registo","r":[{"t":"symptom"}]}
+{"f":"elle tousse un peu mais elle tète bien","q":"registo","r":[{"t":"symptom"}]}
+{"f":"bu cent ml et un peu recraché","q":"registo","r":[{"t":"bottle","ml":100},{"t":"symptom"}]}
+{"f":"compote de pomme que j'ai faite ce matin","q":"registo","r":[{"t":"solid","food":"compote de pomme"}]}
+{"f":"purée de carottes à midi","q":"registo","r":[{"t":"solid","food":"purée de carottes","at":"12:00"}]}
+{"f":"il a goûté une banane écrasée et un biscuit","q":"registo","r":[{"t":"solid","food":"banane écrasée et un biscuit"}],"ou":[[{"t":"solid","food":"banane et biscuit"}],[{"t":"solid","food":"banane écrasée et biscuit"}]]}
+{"f":"bain donné il y a un quart d'heure","q":"registo","r":[{"t":"bath","ago":15}]}
+{"f":"bain fait","q":"registo","r":[{"t":"bath"}]}
+{"f":"pesé hier six kilos deux","q":"registo","r":[{"t":"weight","kg":6.2,"yday":true}]}
+{"f":"cinq kilos cinq sur la balance","q":"registo","r":[{"t":"weight","kg":5.5}]}
+{"f":"elle pèse cinq kilos nonante","q":"registo","r":[{"t":"weight","kg":5.9}],"ou":[[{"t":"weight","kg":5.09}]]}
+{"f":"il mesure soixante-deux centimètres","q":"registo","r":[{"t":"height","cm":62}]}
+{"f":"tour de tête quarante et un centimètres","q":"registo","r":[{"t":"head","hc":41}]}
+{"f":"quatre kilos huit cents et cinquante-sept centimètres","q":"registo","r":[{"t":"weight","kg":4.8},{"t":"height","cm":57}]}
+{"f":"sur le ventre six minutes","q":"registo","r":[{"t":"tummy","min":6}]}
+{"f":"réveillé à quatorze heures quinze","q":"registo","r":[{"t":"woke","at":"14:15"}]}
+{"f":"elle s'est réveillée il y a dix minutes","q":"registo","r":[{"t":"woke","ago":10}]}

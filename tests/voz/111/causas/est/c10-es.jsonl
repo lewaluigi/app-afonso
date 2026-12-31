@@ -1,0 +1,10 @@
+{"f":"eran las dos y media y se tomó cien mililitros de fórmula","q":"registo","r":[{"t":"bottle","ml":100,"milk":"formula","at":"14:30"}]}
+{"f":"serían las nueve de la mañana cuando hizo una caca enorme","q":"registo","r":[{"t":"nappy","dirty":true,"at":"09:00"}]}
+{"f":"eran las tres y diez y le di el pecho izquierdo doce minutos","q":"registo","r":[{"t":"breast","side":"L","min":12,"at":"15:10"}]}
+{"f":"sobre la una estábamos en casa de mi madre y se bebió noventa mililitros","q":"registo","r":[{"t":"bottle","ml":90,"at":"13:00"}]}
+{"f":"era la una estaba puesta la tele y se comió un yogur","q":"registo","r":[{"t":"solid","food":"yogur","at":"13:00"}]}
+{"f":"serían las dos y cuarto tenía el pañal mojado","q":"registo","r":[{"t":"nappy","wet":true,"at":"14:15"}]}
+{"f":"antes de salir a las tres le cambié un pañal con pis","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:00"}]}
+{"f":"anoche antes de acostarla a las ocho se tomó ciento veinte mililitros","q":"registo","r":[{"t":"bottle","ml":120,"at":"20:00","yday":true}]}
+{"f":"llegamos a casa a las dos y se tomó ochenta mililitros","q":"registo","r":[{"t":"bottle","ml":80,"at":"14:00"}]}
+{"f":"acababan de dar las tres e hizo pis","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:00"}]}

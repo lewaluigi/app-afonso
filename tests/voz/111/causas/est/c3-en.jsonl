@@ -1,0 +1,14 @@
+{"f":"she drank eighty no ninety yeah ninety","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"he had a hundred and ten no wait a hundred and twenty right a hundred and twenty mil","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"bottle at three no half past three yeah half three of a hundred mil","q":"registo","r":[{"t":"bottle","ml":100,"at":"15:30"}]}
+{"f":"i gave her the bottle at two no sorry at one ninety mil","q":"registo","r":[{"t":"bottle","ml":90,"at":"13:00"}]}
+{"f":"fed on the left no the right yes the right for fifteen minutes","q":"registo","r":[{"t":"breast","side":"R","min":15}]}
+{"f":"fifteen minutes on the right no sorry twenty minutes on the right","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"he weighs five point two no five point four yeah five point four kilos","q":"registo","r":[{"t":"weight","kg":5.4}]}
+{"f":"she's four kilos eight no four kilos nine","q":"registo","r":[{"t":"weight","kg":4.9}]}
+{"f":"nap was forty minutes no fifty yeah fifty minutes","q":"registo","r":[{"t":"sleep","min":50}]}
+{"f":"changed her at two no at half two it was a poo","q":"registo","r":[{"t":"nappy","dirty":true,"at":"14:30"}]}
+{"f":"it was sixty mil well no seventy seventy mil of formula","q":"registo","r":[{"t":"bottle","ml":70,"milk":"formula"}]}
+{"f":"pumped eighty no wait sixty mil from the left","q":"registo","r":[{"t":"pump","ml":60,"side":"L"}]}
+{"f":"he woke up at three no quarter past three","q":"registo","r":[{"t":"woke","at":"15:15"}]}
+{"f":"she's sixty no sixty one centimetres sixty one yeah","q":"registo","r":[{"t":"height","cm":61}]}

@@ -1,0 +1,147 @@
+{"f":"mamou na esquerda dez minutos ai não foram quinze","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"foi um biberão de oitenta quer dizer noventa que eu voltei a encher","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"esteve à mama um quarto de hora na direita não minto foi na esquerda","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"mamou para aí dez minutos ou melhor doze olhei agora para o telemóvel na maminha direita","q":"registo","r":[{"t":"breast","side":"R","min":12}]}
+{"f":"dormiu quarenta minutos não espera cinquenta que eu fui à varanda e ainda dormia","q":"registo","r":[{"t":"sleep","min":50}]}
+{"f":"bebeu cento e vinte aliás cento e dez que sobrou um restinho","q":"registo","r":[{"t":"bottle","ml":110}]}
+{"f":"às duas da tarde não às duas e meia da tarde mamou da esquerda","q":"registo","r":[{"t":"breast","side":"L","at":"14:30"}]}
+{"f":"foi cocó não desculpa foi só xixi na fralda","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"era xixi afinal era cocó amarelo","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow"}]}
+{"f":"mudei a fralda e era xixi ai não era cocó e bem mole","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"soft"}]}
+{"f":"tirei com a bomba oitenta não minto noventa e cinco do lado esquerdo","q":"registo","r":[{"t":"pump","ml":95,"side":"L"}]}
+{"f":"esteve de barriga para baixo cinco minutos que digo eu foram oito","q":"registo","r":[{"t":"tummy","min":8}]}
+{"f":"pesa cinco e quinhentos não perdão cinco e seiscentos","q":"registo","r":[{"t":"weight","kg":5.6}]}
+{"f":"mamou no lado esquerdo ou melhor no direito foram dezassete minutos","q":"registo","r":[{"t":"breast","side":"R","min":17}]}
+{"f":"tomou o biberão às três da tarde enganei-me foi às três e um quarto da tarde cem mililitros","q":"registo","r":[{"t":"bottle","ml":100,"at":"15:15"}]}
+{"f":"guardei sessenta no congelador não foram setenta","q":"registo","r":[{"t":"stash","ml":70,"where":"freezer"}]}
+{"f":"ela mamou vinte e cinco minutos que exagero uns dezoito e foi da direita","q":"registo","r":[{"t":"breast","side":"R","min":18}]}
+{"f":"quatro minutos na esquerda e ferrou logo no sono","q":"registo","r":[{"t":"breast","side":"L","min":4}],"ou":[[{"t":"breast","side":"L","min":4},{"t":"sleep"}]]}
+{"f":"mamou oito minutos à direita e ficou a dormir","q":"registo","r":[{"t":"breast","side":"R","min":8}],"ou":[[{"t":"breast","side":"R","min":8},{"t":"sleep"}]]}
+{"f":"onze minutos na direita e tombou para o lado cheio de sono","q":"registo","r":[{"t":"breast","side":"R","min":11}],"ou":[[{"t":"breast","side":"R","min":11},{"t":"sleep"}]]}
+{"f":"dez minutos só da esquerda que o sono era muito","q":"registo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"bebeu setenta e adormeceu na tetina","q":"registo","r":[{"t":"bottle","ml":70}],"ou":[[{"t":"bottle","ml":70},{"t":"sleep"}]]}
+{"f":"mamou da esquerda seis minutos e desistiu estava cheia de sono","q":"registo","r":[{"t":"breast","side":"L","min":6}]}
+{"f":"foram sete minutinhos no peito direito e apagou-se ao colo","q":"registo","r":[{"t":"breast","side":"R","min":7}],"ou":[[{"t":"breast","side":"R","min":7},{"t":"sleep"}]]}
+{"f":"ficou na maminha esquerda uns quinze minutos já a dormitar","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"biberão de cem e caiu redondo","q":"registo","r":[{"t":"bottle","ml":100}],"ou":[[{"t":"bottle","ml":100},{"t":"sleep"}]]}
+{"f":"pegou na direita quando já estava com sono e só fez três minutos","q":"registo","r":[{"t":"breast","side":"R","min":3}]}
+{"f":"largou a mama esquerda ao fim de nove minutos a dormir","q":"registo","r":[{"t":"breast","side":"L","min":9}],"ou":[[{"t":"breast","side":"L","min":9},{"t":"sleep"}]]}
+{"f":"mamou bem doze minutos da direita sem adormecer","q":"registo","r":[{"t":"breast","side":"R","min":12}]}
+{"f":"mudei a fralda tinha xixi depois ainda estivemos ali na conversa com a vizinha e ele bebeu noventa","q":"registo","r":[{"t":"nappy","wet":true},{"t":"bottle","ml":90}]}
+{"f":"mamou da direita dez minutos entretanto tocaram à porta era o carteiro e a fralda estava com cocó","q":"registo","r":[{"t":"breast","side":"R","min":10},{"t":"nappy","dirty":true}]}
+{"f":"bebeu cento e vinte arrotou como um homem e lá fui eu trocar a fralda que era só xixi","q":"registo","r":[{"t":"bottle","ml":120},{"t":"nappy","wet":true}],"ou":[[{"t":"bottle","ml":120},{"t":"note"},{"t":"nappy","wet":true}]]}
+{"f":"tomou banho às sete da tarde ontem e depois mamou vinte minutos da esquerda","q":"registo","r":[{"t":"bath","at":"19:00","yday":true},{"t":"breast","side":"L","min":20,"yday":true}]}
+{"f":"dormiu das duas às três da tarde e quando acordou tinha cocó até às orelhas","q":"registo","r":[{"t":"sleep","from":"14:00","to":"15:00"},{"t":"nappy","dirty":true}],"ou":[[{"t":"sleep","from":"14:00","to":"15:00"},{"t":"woke","at":"15:00"},{"t":"nappy","dirty":true}]]}
+{"f":"comeu sopa de legumes ao meio-dia e a fralda da uma da tarde tinha cocó duro","q":"registo","r":[{"t":"solid","food":"sopa de legumes","at":"12:00"},{"t":"nappy","dirty":true,"cons":"hard","at":"13:00"}]}
+{"f":"bebeu oitenta de fórmula há uma hora e há vinte minutos fez xixi","q":"registo","r":[{"t":"bottle","ml":80,"milk":"formula","ago":60},{"t":"nappy","wet":true,"ago":20}]}
+{"f":"no centro de saúde pesaram-na deu seis quilos e duzentos e mediram-na sessenta e um","q":"registo","r":[{"t":"weight","kg":6.2},{"t":"height","cm":61}]}
+{"f":"pesa quatro e novecentos e de comprimento está com cinquenta e seis","q":"registo","r":[{"t":"weight","kg":4.9},{"t":"height","cm":56}]}
+{"f":"a enfermeira pesou cinco quilos e trezentos comprido cinquenta e nove e a cabecinha trinta e nove","q":"registo","r":[{"t":"weight","kg":5.3},{"t":"height","cm":59},{"t":"head","hc":39}]}
+{"f":"foi à consulta tem de comprimento sessenta e dois centímetros e pesa seis quilos","q":"registo","r":[{"t":"height","cm":62},{"t":"weight","kg":6}]}
+{"f":"a avó disse-me que ele mamou às três da tarde na esquerda","q":"registo","r":[{"t":"breast","side":"L","at":"15:00"}]}
+{"f":"eram duas da tarde quando a mãe lhe deu a esquerda um quarto de hora","q":"registo","r":[{"t":"breast","side":"L","min":15,"at":"14:00"}]}
+{"f":"diz o pai que era meio-dia e tal quando lhe deu cento e vinte","q":"registo","r":[{"t":"bottle","ml":120,"at":"12:00"}]}
+{"f":"já passava das onze da manhã eram onze e dez e ela deu-lhe a mama direita","q":"registo","r":[{"t":"breast","side":"R","at":"11:10"}]}
+{"f":"ele estava ao meu colo eram nove da manhã e bebeu setenta de biberão","q":"registo","r":[{"t":"bottle","ml":70,"at":"09:00"}]}
+{"f":"eram quatro da tarde certinhas quando fez um cocó daqueles","q":"registo","r":[{"t":"nappy","dirty":true,"at":"16:00"}]}
+{"f":"a mãe contou-me que às seis da manhã ele bebeu cento e quarenta","q":"registo","r":[{"t":"bottle","ml":140,"at":"06:00"}]}
+{"f":"o relógio da sala marcava uma e meia da tarde e ele adormeceu","q":"registo","r":[{"t":"sleep","at":"13:30"}]}
+{"f":"segundo a minha sogra dormiu do meio-dia à uma e meia","q":"registo","r":[{"t":"sleep","from":"12:00","to":"13:30"}]}
+{"f":"julguei que tinha cocó mas era só chichi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"cheirava a cocó mas não era nada só xixi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"fui ver a fralda a pensar que era cocó e afinal só estava molhada","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"parecia que tinha feito cocó mas foi só um pum a fralda tinha xixi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"não era xixi era mesmo cocó verde","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green"}]}
+{"f":"não fez cocó só xixi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"afinal não eram gases era cocó e do mole","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"soft"}]}
+{"f":"ela não quis a direita só mamou da esquerda nove minutos","q":"registo","r":[{"t":"breast","side":"L","min":9}]}
+{"f":"não quis sopa comeu só a pera","q":"registo","r":[{"t":"solid","food":"pera"}]}
+{"f":"pensava que estava com fome mas não só bebeu vinte ml","q":"registo","r":[{"t":"bottle","ml":20}]}
+{"f":"achávamos que era sono mas era fralda suja de cocó","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"não dormiu nada só vinte minutos","q":"registo","r":[{"t":"sleep","min":20}]}
+{"f":"não foi leite materno foi fórmula cem ml","q":"registo","r":[{"t":"bottle","ml":100,"milk":"formula"}]}
+{"f":"o cocó parecia mostarda com umas sementinhas","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow","cons":"seedy"}]}
+{"f":"fez cocó muito líquido quase só água","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"runny"}]}
+{"f":"cocó ralinho e verde","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"runny"}]}
+{"f":"uma fralda de cocó aguado castanho","q":"registo","r":[{"t":"nappy","dirty":true,"color":"brown","cons":"runny"}]}
+{"f":"cocó em bolinhas duras coitadinho","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"hard"}]}
+{"f":"o cocó vinha com uns fios de ranho","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"mucousy"}]}
+{"f":"cocó pegajoso assim tipo pasta amarelo","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow","cons":"soft"}]}
+{"f":"fez um cocó que parecia plasticina castanha","q":"registo","r":[{"t":"nappy","dirty":true,"color":"brown"}],"ou":[[{"t":"nappy","dirty":true,"color":"brown","cons":"soft"}],[{"t":"nappy","dirty":true,"color":"brown","cons":"formed"}]]}
+{"f":"saiu um cocó que era só água","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"runny"}]}
+{"f":"o cocó hoje está mais para o esverdeado e desfeito","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green"}],"ou":[[{"t":"nappy","dirty":true,"color":"green","cons":"runny"}]]}
+{"f":"esteve dos dois lados meia hora ao todo","q":"registo","r":[{"t":"breast","side":"B","min":30}]}
+{"f":"mamou das duas mamas uns vinte minutos","q":"registo","r":[{"t":"breast","side":"B","min":20}]}
+{"f":"às sete da manhã mamou vinte minutos dos dois","q":"registo","r":[{"t":"breast","side":"B","min":20,"at":"07:00"}]}
+{"f":"primeiro a esquerda dez minutos e a seguir a direita cinco","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":10,"rm":5}]}
+{"f":"seis de um lado e nove do outro","q":"registo","r":[{"t":"breast","side":"B","min":15}]}
+{"f":"mamou três quartos de hora nas duas","q":"registo","r":[{"t":"breast","side":"B","min":45}]}
+{"f":"mamou meia hora da esquerda","q":"registo","r":[{"t":"breast","side":"L","min":30}]}
+{"f":"a mama direita um quarto de hora certinho","q":"registo","r":[{"t":"breast","side":"R","min":15}]}
+{"f":"hoje às dez e um quarto da manhã deu-lhe meia horinha de maminha esquerda","q":"registo","r":[{"t":"breast","side":"L","min":30,"at":"10:15"}]}
+{"f":"esteve agarrado à esquerda desde as três e meia até às quatro da tarde","q":"registo","r":[{"t":"breast","side":"L","from":"15:30","to":"16:00"}]}
+{"f":"mamou das duas e dez às duas e meia da tarde do lado direito","q":"registo","r":[{"t":"breast","side":"R","from":"14:10","to":"14:30"}]}
+{"f":"direita vinte e dois minutos","q":"registo","r":[{"t":"breast","side":"R","min":22}]}
+{"f":"só cinco minutos no esquerdo hoje está preguiçoso","q":"registo","r":[{"t":"breast","side":"L","min":5}]}
+{"f":"passou-se para a direita e aí ficou treze minutos","q":"registo","r":[{"t":"breast","side":"R","min":13}]}
+{"f":"no meu tempo era tudo a horas certas mas pronto ela mamou há meia hora da direita","q":"registo","r":[{"t":"breast","side":"R","ago":30}]}
+{"f":"antigamente punha-se farinha no biberão agora não ele bebeu cento e dez há vinte minutos","q":"registo","r":[{"t":"bottle","ml":110,"ago":20}]}
+{"f":"nós dávamos banho todos os dias enfim hoje levou banho às dez da manhã","q":"registo","r":[{"t":"bath","at":"10:00"}]}
+{"f":"eu cá nunca vi uma coisa assim mas olha fez cocó verde","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green"}]}
+{"f":"costuma mamar de três em três horas mas hoje mamou há uma hora da esquerda","q":"registo","r":[{"t":"breast","side":"L","ago":60}]}
+{"f":"normalmente dorme pouco mas hoje dormiu duas horas","q":"registo","r":[{"t":"sleep","min":120}]}
+{"f":"os meus dormiam a noite toda este não acordou às quatro da manhã","q":"registo","r":[{"t":"woke","at":"04:00"}]}
+{"f":"quem me dera dormir também ela dormiu uma hora e meia","q":"registo","r":[{"t":"sleep","min":90}]}
+{"f":"vou guardar oitenta no frigorífico aponta","q":"registo","r":[{"t":"stash","ml":80,"where":"fridge"}]}
+{"f":"pus agora cem mililitros de leite meu no congelador","q":"registo","r":[{"t":"stash","ml":100,"where":"freezer"}]}
+{"f":"tenho aqui noventa para meter no frigorífico toma nota","q":"registo","r":[{"t":"stash","ml":90,"where":"fridge"}]}
+{"f":"meti dois saquinhos de sessenta no congelador","q":"registo","r":[{"t":"stash","ml":60,"where":"freezer"}],"ou":[[{"t":"stash","ml":120,"where":"freezer"}],[{"t":"stash","ml":60,"where":"freezer"},{"t":"stash","ml":60,"where":"freezer"}]]}
+{"f":"tirei setenta de cada lado","q":"registo","r":[{"t":"pump","ml":140,"side":"B"}],"ou":[[{"t":"pump","ml":70,"side":"B"}]]}
+{"f":"a bomba hoje só deu quarenta e cinco em um quarto de hora","q":"registo","r":[{"t":"pump","ml":45,"min":15}]}
+{"f":"estive na bomba dez minutos e saíram cinquenta e cinco da direita","q":"registo","r":[{"t":"pump","ml":55,"min":10,"side":"R"}]}
+{"f":"extraí noventa ml às oito da manhã","q":"registo","r":[{"t":"pump","ml":90,"at":"08:00"}]}
+{"f":"da mama esquerda saíram sessenta com a bomba","q":"registo","r":[{"t":"pump","ml":60,"side":"L"}]}
+{"f":"aponta aí que hoje se virou sozinho pela primeira vez","q":"registo","r":[{"t":"note"}]}
+{"f":"toma nota que a avó veio cá passar a tarde","q":"registo","r":[{"t":"note"}]}
+{"f":"escreve que ele hoje sorriu para o avô","q":"registo","r":[{"t":"note"}]}
+{"f":"regista que esta manhã disse aguu","q":"registo","r":[{"t":"note"}]}
+{"f":"nota para a mãe o creme do rabinho está a acabar","q":"registo","r":[{"t":"note"}]}
+{"f":"quero deixar escrito que hoje agarrou o chocalho com a mão","q":"registo","r":[{"t":"note"}]}
+{"f":"põe aí que ele hoje segurou a cabeça sozinho durante um bocado","q":"registo","r":[{"t":"note"}]}
+{"f":"ao lanche comeu meia banana e um bocadinho de pão","q":"registo","r":[{"t":"solid","food":"banana e pão"}],"ou":[[{"t":"solid","food":"meia banana e pão"}],[{"t":"solid","food":"banana"},{"t":"solid","food":"pão"}]]}
+{"f":"almoçou creme de cenoura ao meio-dia e um quarto","q":"registo","r":[{"t":"solid","food":"creme de cenoura","at":"12:15"}]}
+{"f":"hoje experimentou manga e fez uma careta mas comeu três colheres","q":"registo","r":[{"t":"solid","food":"manga"}]}
+{"f":"provou abóbora engoliu duas colheradas e cuspiu o resto","q":"registo","r":[{"t":"solid","food":"abóbora"}]}
+{"f":"ontem ao jantar comeu puré de batata com pescada às oito da noite","q":"registo","r":[{"t":"solid","food":"puré de batata com pescada","at":"20:00","yday":true}]}
+{"f":"comeu papa molhada em leite às cinco da tarde de ontem","q":"registo","r":[{"t":"solid","food":"papa","at":"17:00","yday":true}],"ou":[[{"t":"solid","food":"papa molhada em leite","at":"17:00","yday":true}]]}
+{"f":"comeu arroz bem molinho com cenoura","q":"registo","r":[{"t":"solid","food":"arroz bem molinho com cenoura"}],"ou":[[{"t":"solid","food":"arroz com cenoura"}],[{"t":"solid","food":"arroz e cenoura"}],[{"t":"solid","food":"arroz molinho com cenoura"}]]}
+{"f":"a papa de aveia comeu-a toda às nove da manhã","q":"registo","r":[{"t":"solid","food":"papa de aveia","at":"09:00"}]}
+{"f":"xixi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"cocó às dez da manhã","q":"registo","r":[{"t":"nappy","dirty":true,"at":"10:00"}]}
+{"f":"cento e trinta de biberão","q":"registo","r":[{"t":"bottle","ml":130}]}
+{"f":"esquerda dez minutos","q":"registo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"mamou","q":"registo","r":[{"t":"breast"}]}
+{"f":"dorme desde as três e meia","q":"registo","r":[{"t":"sleep","at":"15:30"}]}
+{"f":"adormeceu há dez minutos","q":"registo","r":[{"t":"sleep","ago":10}]}
+{"f":"acordou agora mesmo","q":"registo","r":[{"t":"woke"}]}
+{"f":"acordou às duas e vinte da tarde","q":"registo","r":[{"t":"woke","at":"14:20"}]}
+{"f":"fralda com as duas coisas","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true}]}
+{"f":"xixi e cocó há uma hora","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true,"ago":60}]}
+{"f":"banho dado","q":"registo","r":[{"t":"bath"}]}
+{"f":"levou banho com a avó","q":"registo","r":[{"t":"bath"}]}
+{"f":"biberão às quatro cento e dez","q":"registo","r":[{"t":"bottle","ml":110,"at":"4:00","h12":true}]}
+{"f":"mama direita às quatro e vinte","q":"registo","r":[{"t":"breast","side":"R","at":"4:20","h12":true}]}
+{"f":"pesou seis quilos certos","q":"registo","r":[{"t":"weight","kg":6}]}
+{"f":"trinta e nove de perímetro da cabeça","q":"registo","r":[{"t":"head","hc":39}]}
+{"f":"mede sessenta centímetros","q":"registo","r":[{"t":"height","cm":60}]}
+{"f":"perímetro cefálico quarenta e meio","q":"registo","r":[{"t":"head","hc":40.5}]}
+{"f":"o perímetro da cabecinha deu trinta e oito","q":"registo","r":[{"t":"head","hc":38}]}
+{"f":"mamou quinze","q":"registo","r":[{"t":"breast","min":15}],"ou":[[{"t":"bottle","ml":15}]],"duvida":"min ou ml"}
+{"f":"bebeu vinte e cinco","q":"registo","r":[{"t":"bottle","ml":25}],"ou":[[{"t":"breast","min":25}]],"duvida":"min ou ml"}
+{"f":"despachou noventa","q":"registo","r":[{"t":"bottle","ml":90}],"duvida":"ml de quê"}
+{"f":"tomou quarenta da direita","q":"registo","r":[{"t":"breast","side":"R","min":40}],"ou":[[{"t":"bottle","ml":40,"milk":"breast"}],[{"t":"pump","ml":40,"side":"R"}]],"duvida":"min ou ml"}
+{"f":"mamou trinta do peito esquerdo","q":"registo","r":[{"t":"breast","side":"L","min":30}]}
+{"f":"o leite está caríssimo já viste","q":"nada"}
+{"f":"amanhã tenho de lavar os biberões todos","q":"nada"}
+{"f":"ainda não fez cocó hoje","q":"nada"}
+{"f":"ele dorme melhor quando está de lado","q":"nada"}

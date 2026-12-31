@@ -1,0 +1,487 @@
+acao {faz:abre_diario} «abre o diário para eu mostrar ao pai»
+acao {faz:abre_diario} «mostre-me o diário se faz favor»
+acao {faz:abre_diario} «abre o diário»
+acao {faz:abre_diario} «abre-me o diário»
+acao {faz:abre_diario} «quiero ver el diario de hoy»
+acao {faz:abre_diario} «mostra-me aquele diário com as coisas todas do dia»
+acao {faz:abre_diario} «abre lá o diário»
+acao {faz:abre_graficos} «abre os gráficos que eu quero mostrar pro pai»
+acao {faz:abre_graficos} «open the charts I want to show his grandad»
+acao {faz:abre_graficos} «ouvre les courbes»
+acao {faz:abre_graficos} «mostra aí os gráficos»
+acao {faz:abre_graficos} «queria ver aqueles risquinhos do peso os gráficos»
+acao {faz:abre_graficos} «mostra lá os gráficos que eu quero ver isso em grande»
+acao {faz:abre_graficos} «abre os gráficos que eu quero mostrar à avó»
+acao {faz:abre_graficos} «ábreme las gráficas»
+acao {faz:abre_graficos} «mostra-me os gráficos do bebé»
+acao {faz:abre_graficos} «abre os gráficos pra eu ver o peso»
+acao {faz:abre_graficos} «montre-moi les courbes s'te plaît»
+acao {faz:abre_graficos} «abre os gráficos»
+acao {faz:abre_graficos} «quero ver os riscos do peso aqueles bonecos dos gráficos»
+acao {faz:abre_graficos} «mostra-me os gráficos»
+acao {faz:abre_graficos} «abre os gráficos que a mãe quer ver»
+acao {faz:ajuda} «não percebo nada disto como é que isto funciona ajude-me»
+acao {faz:ajuda} «esto cómo se usa hija explícamelo que yo con los aparatos regular»
+acao {faz:anula,ouq:[{q:acao,faz:apaga_ultimo}]} «ay no eso no era deshaz deshaz»
+acao {faz:apaga_ultimo} «ai enganei-me apague lá isso que eu disse por último»
+acao {faz:apaga_ultimo} «apaga esse último que eu falei errado»
+acao {faz:apaga_ultimo} «delete that last one»
+acao {faz:apaga_ultimo} «efface le dernier truc»
+acao {faz:apaga_ultimo} «apaga essa última que tá mal»
+acao {faz:apaga_ultimo} «apaga este último que me enganei»
+acao {faz:apaga_ultimo} «apaga isso que escreveste agora que está mal»
+acao {faz:apaga_ultimo} «apaga o último que isso está errado»
+acao {faz:apaga_ultimo} «borra lo último que he puesto»
+acao {faz:apaga_ultimo} «apaga isso o último foi engano»
+acao {faz:apaga_ultimo} «ai carregou-me o dedo onde não devia apaga isso o último»
+acao {faz:apaga_ultimo} «apaga isso que eu falei errado apaga o último»
+acao {faz:apaga_ultimo} «efface le dernier truc je me suis trompée»
+acao {faz:apaga_ultimo} «no that's wrong get rid of that last one»
+acao {faz:apaga_ultimo} «borra lo último que he puesto que me he equivocado»
+acao {faz:apaga_ultimo} «apaga isso apaga o último que eu disse asneira»
+acao {faz:corrige_ultimo} «corrige o último registo foram 90 e não 100»
+acao {faz:corrige_ultimo} «corrige a última que eu disse asneira»
+acao {faz:corrige_ultimo} «ai não era isso não corrige o último pra mim»
+acao {faz:corrige_ultimo} «o último biberão está mal não foram cem foram oitenta corrige isso»
+acao {faz:corrige_ultimo} «no that's wrong I need to change the last thing I put in»
+acao {faz:corrige_ultimo} «no eso está mal corrígeme lo de antes»
+acao {faz:corrige_ultimo} «non c'est pas bon corrige ce que je viens de mettre»
+acao {faz:corrige_ultimo} «corrige lá o último não eram 90 eram 100»
+acao {faz:corrige_ultimo} «enganei-me há bocado no que apontei quero corrigir o último registo»
+acao {faz:corrige_ultimo} «enganei-me no biberão que pus agora eram oitenta e não cem emenda lá»
+acao {faz:corrige_ultimo} «that last bottle was ninety not seventy»
+acao {faz:corrige_ultimo} «non corrige c'était cent trente pas cent vingt le biberon»
+acao {faz:corrige_ultimo} «enganei-me não eram 90 eram 70 corrige lá o que meti agora»
+acao {faz:corrige_ultimo} «non non corrige c'était cent quarante pas cent vingt»
+acao {faz:muda_quem} «muda para o pai que agora sou eu que estou com ele e a mãe vai tomar banho»
+acao {faz:pergunta_para_consulta} «guarde aí uma pergunta para fazer à médica se é normal ele fazer tanta força para obrar»
+acao {faz:pergunta_para_consulta} «save a question for the doctor should her belly button still be sticking out»
+acao {faz:pergunta_para_consulta} «guarda aí uma pergunta para a pediatra se posso comer chocolate enquanto dou de mamar»
+acao {faz:pergunta_para_consulta} «coloca aí pra eu perguntar pra pediatra na consulta se já pode usar repelente»
+acao {faz:pergunta_para_consulta} «guarda aí uma pergunta prá pediatra se ele já pode ir à praia»
+acao {faz:pergunta_para_consulta,texto:se já pode usar repelente nele} «guarda essa pergunta pra consulta se já pode usar repelente nele»
+acao {faz:pergunta_para_consulta} «faudra demander au pédiatre pourquoi il se tortille tellement la nuit garde la question pour la visite»
+acao {faz:pergunta_para_consulta} «quando formos à médica quero perguntar porque é que ele bolsa tanto guarda essa pergunta»
+acao {faz:relatorio} «prepárame el informe para llevárselo a la pediatra»
+acao {faz:relatorio} «faz-me o relatório do dia para mandar aos pais»
+acao {faz:relatorio} «faz aí o relatório para levarmos ao médico»
+acao {faz:relatorio} «tu peux me sortir un rapport pour le docteur»
+acao {faz:relatorio} «faz um relatório pra eu levar pra médica»
+acao {faz:relatorio} «do us a report i can show the health visitor»
+acao {faz:relatorio} «faz-me aí um relatório para eu levar à médica»
+acao {faz:relatorio} «prépare le rapport pour le docteur»
+acao {faz:relatorio} «faz-me o relatório para levar ao médico»
+acao {faz:repete_biberao} «outro biberão igual ao anterior»
+acao {faz:repete_biberao} «bota outro biberão igual ao de há bocado»
+acao {faz:repete_biberao} «a mesma mamadeira de antes»
+acao {faz:repete_biberao} «same bottle again as before»
+acao {faz:repete_biberao} «repete o biberão de há bocado igualzinho»
+acao {faz:repete_biberao} «põe outro biberão igual ao de há bocado igualzinho igualzinho»
+acao {faz:repete_biberao} «ponme otro biberón igual que el de antes»
+acao {faz:repete_biberao} «remets le même biberon que tout à l'heure»
+acao {faz:repete_biberao} «foi outro biberão igualzinho ao de há bocado põe o mesmo»
+acao {faz:repete_biberao} «repete a mesma mamadeira de antes»
+acao {faz:repete_biberao} «ponme otro biberón igual que el de antes»
+acao {faz:repete_biberao} «remets le même bibi que tout à l'heure»
+acao {faz:repete_biberao} «foi outro biberão igual ao de há bocado aponta o mesmo»
+acao {faz:repete_biberao} «bota outra mamadeira igualzinha à de antes»
+acao {faz:repete_biberao} «repete o biberão de há bocado foi igualzinho»
+acao {faz:tema} «turn on dark mode this screen is blinding me»
+acao {faz:tema} «mete isto escuro que a luz está a acordá-lo»
+acao {faz:tema} «quero mudar isto para as letras ficarem em fundo escuro que me faz mal à vista»
+acao {faz:tema} «põe isto escuro que me fere a vista»
+acao {faz:tema} «bota no modo escuro que essa tela tá me cegando»
+acao {faz:tema} «passe en mode sombre ça m'éclate les yeux là»
+acao {faz:tema} «mete isto em modo escuro que tou a ficar cego»
+acao {faz:tema} «isto está muito claro faz-me mal à vista põe o ecrã escuro»
+acao {faz:tema} «put it on dark mode it's blinding me in here»
+acao {faz:tema} «isto está muito claro faz-me doer a vista põe lá o ecrã escuro»
+consulta {at:09:00,dia:amanha,texto:vacinas} «amanhã às 9 da manhã a mãe leva-o às vacinas marca aí»
+consulta {at:15:00,dia:amanha,texto:vacina} «vai levar a vacina amanhã às três da tarde coitadinho nem quero ver»
+consulta {at:10:00,dia:seg,texto:vacina no postinho} «segunda às dez da manhã tem vacina no postinho marca aí pra mim»
+consulta {at:10:30,dia:sex,texto:consulta no pediatra} «marca consulta no pediatra sexta às dez e meia da manhã»
+consulta {at:15:00,dia:seg,texto:vacinas} «as vacinas são na segunda às três da tarde eu não posso tenho trabalho então vou eu com ela aponta aí»
+consulta {texto:second jabs,dia:sex,at:10:20} «she's got her second jabs on friday at twenty past ten in the morning»
+consulta {dia:sex,at:11:30,texto:pediatra} «tenemos pediatra el viernes a las once y media de la mañana»
+consulta {at:10:30,dia:seg,texto:pédiatre} «rendez-vous chez le pédiatre lundi à 10h30»
+consulta {at:15:00,dia:amanha,texto:vaccins à la PMI} «demain à quinze heures c'est les vaccins à la PMI note-le s'il te plaît»
+consulta {texto:pediatra,dia:sex,at:15:00} «marca consulta do pediatra sexta às três da tarde»
+consulta {texto:vacinas dos dois meses,dia:seg,at:09:30} «ele tem as vacinas dos dois meses na segunda às nove e meia da manhã»
+consulta {texto:consulta no pediatra,dia:sex,at:10:30} «consulta sexta às dez e meia da manhã no pediatra»
+consulta {at:10:30,dia:seg,texto:consulta no pediatra} «consulta no pediatra na segunda às 10 e meia da manhã»
+consulta {at:10:30,dia:sex,texto:consulta com a doutora} «o menino tem consulta na sexta às dez e meia da manhã com a doutora»
+consulta {texto:vacinas no centro de saúde,dia:amanha,at:15:00} «vacinas do menino é amanhã às três da tarde no centro de saúde bota isso aí»
+consulta {texto:consulta no pediatra,dia:sex,at:10:15} «marca consulta no pediatra sexta-feira às dez e um quarto da manhã»
+consulta {at:14:30,dia:sex,texto:consulta com a pediatra} «consulta com a pediatra sexta às duas e meia da tarde»
+consulta {texto:doctor's appointment eight week check,dia:amanha,at:15:00} «doctor's appointment for bub tomorrow at three pm it's the eight week check»
+consulta {dia:amanha,at:09:15,texto:vacunas de los dos meses} «mañana le ponen las vacunas de los dos meses a las nueve y cuarto de la mañana apúntamelo ahí que no lo dejo»
+consulta {texto:vacinas,dia:seg,at:15:00} «marca aí vacinas segunda às três da tarde»
+consulta {at:15:00,dia:seg,texto:consulta do pediatra} «ligaram do consultório estava eu com as mãos na massa e disseram que a consulta do pediatra é segunda às três da tarde»
+consulta {at:10:10,dia:sex,texto:eight week jabs} «eight week jabs are friday at ten past ten in the morning»
+consulta {at:12:20,dia:depois,texto:vacunas de los dos meses} «las vacunas de los dos meses son pasado mañana a las 12:20 en el centro de salud ponlo por ahí»
+consulta {texto:vacinas dos dois meses,dia:seg,at:09:15} «vacinas dos dois meses segunda às nove e um quarto da manhã ai que já estou a sofrer por ela»
+consulta {texto:enfermeira para o pesar,at:15:00,dia:sex} «sexta às 15 temos a enfermeira para o pesar»
+consulta {texto:vacinas no centro de saúde,at:09:15,dia:depois} «marca aí vacinas depois de amanhã 9 e um quarto da manhã no centro de saúde»
+consulta {dia:sex,at:15:00,texto:pediatra} «sexta-feira às três da tarde vai ao pediatra a mãe pediu para eu deixar apontado»
+consulta {dia:amanha,at:09:30,texto:vacinas no centro de saúde} «amanhã às nove e meia da manhã tem as vacinas no centro de saúde marca aí»
+consulta {texto:pediatra,dia:seg,at:14:00} «a gente tem pediatra segunda duas da tarde anota»
+consulta {texto:jabs,dia:amanha,at:09:20} «he's got his jabs tomorrow at twenty past nine in the morning at the doctor's»
+consulta {at:15:00,dia:amanha,texto:vacinas no centro de saúde} «temos vacinas amanhã às três da tarde no centro de saúde escreve antes que me fuja»
+consulta {at:16:00,dia:seg,texto:vacinas dos dois meses} «marca as vacinas dos dois meses para segunda às três não às quatro da tarde»
+consulta {at:10:30,dia:sex,texto:pediatra} «consulta no pediatra sexta às dez e meia da manhã»
+cronometro {faz:comeca,t:tummy} «inicia o cronómetro da barriga para baixo se faz favor»
+cronometro {faz:comeca,t:breast,side:L} «comece lá a contar que ele agora pegou na maminha esquerda»
+cronometro {faz:comeca,t:sleep} «vou deitá-la para dormir conte o tempo se faz favor»
+cronometro {faz:comeca,t:sleep} «liga o cronómetro do sono»
+cronometro {faz:comeca,t:breast,side:L} «começa a contar a mamada no esquerdo»
+cronometro {faz:comeca,t:breast,side:L} «começa a contar a mama esquerda já pegou espera agora sim agora»
+cronometro {faz:comeca,t:tummy} «time the tummy time from now please»
+cronometro {faz:comeca,t:breast,side:L} «empieza a contar la teta izquierda»
+cronometro {faz:comeca,t:pump} «voy a ponerme el sacaleches pon el cronómetro»
+cronometro {faz:comeca,t:sleep} «démarre la sieste maintenant»
+cronometro {faz:comeca,t:breast,side:L} «começa a contar mama esquerda»
+cronometro {faz:comeca,t:breast,side:R} «vai começar a mamar agora na direita liga o tempo»
+cronometro {faz:comeca,t:pump} «ela vai começar a tirar leite conta o tempo»
+cronometro {faz:comeca,t:breast,side:L} «põe a contar mama esquerda»
+cronometro {faz:comeca,t:tummy} «vou pô-lo de barriga pra baixo começa lá o cronómetro»
+cronometro {faz:comeca,t:sleep} «conta o sono a partir de agora»
+cronometro {faz:comeca,t:breast,side:L} «vai começar a mamar agora na esquerda põe a contar»
+cronometro {faz:comeca,t:breast,side:L} «começa a contar que ele pegou agora na esquerda»
+cronometro {faz:comeca,t:tummy} «liga o cronômetro que eu botei ela de bruços»
+cronometro {faz:comeca,t:sleep} «vai dormir agora começa a contar o sono chiu apaga a luz»
+cronometro {faz:comeca,t:pump} «liga o cronómetro da bomba vou tirar leite e tu ficas com o bebé fico»
+cronometro {faz:comeca,t:breast,side:L} «start a feed on the left»
+cronometro {faz:comeca,t:breast,side:L} «lance le chrono sein gauche»
+cronometro {faz:comeca,t:sleep} «põe a contar o sono»
+cronometro {faz:comeca,t:sleep} «vou pô-lo no berço começa lá a marcar o sono»
+cronometro {faz:comeca,t:tummy} «can you start timing tummy time i've just popped him on the mat»
+cronometro {faz:comeca,t:breast,side:L} «start the timer he's going on the left»
+cronometro {faz:comeca,t:breast,side:L} «lance le chrono je le mets au sein gauche»
+cronometro {faz:comeca,t:pump} «je commence à tirer mon lait là démarre le minuteur»
+cronometro {faz:comeca,t:sleep} «liga o cronómetro do sono»
+cronometro {faz:comeca,t:breast,side:L} «vai começar a mamar na esquerda conta aí»
+cronometro {faz:comeca,t:breast,side:L} «começa a contar aí que ela pegou o peito esquerdo»
+cronometro {faz:comeca,t:sleep} «liga o cronômetro do sono tô botando ela na rede agora»
+cronometro {faz:comeca,t:breast,side:L} «start the timer she's going on the left»
+cronometro {faz:comeca,t:tummy} «putting her on her tummy now so set the clock going»
+cronometro {faz:comeca,t:sleep} «pon el reloj de dormir que lo acabo de soltar en la cuna»
+cronometro {faz:comeca,t:breast,side:L} «venga dale que empieza ahora con el pecho izquierdo»
+cronometro {faz:comeca,t:breast,side:L} «lance le chrono sein gauche»
+cronometro {faz:comeca,t:breast,side:L} «começa a contar mama esquerda»
+cronometro {faz:comeca,t:sleep} «arranca o tempo do sono vou pousá-la agora no berço»
+cronometro {faz:continua,aContar:breast,t:breast} «pronto já arrotou continue a contar a mamada»
+cronometro {faz:continua,t:breast,aContar:breast} «venga sigue contando que se ha vuelto a enganchar»
+cronometro {faz:continua,t:breast,aContar:breast} «continua a contar já pegou outra vez na maminha»
+cronometro {faz:continua,t:breast,aContar:breast} «pronto arrotou continua contando»
+cronometro {faz:continua,aContar:breast,t:breast} «right we're back on carry on with the timer»
+cronometro {faz:continua,t:breast,aContar:breast} «c'est bon il a repris le sein tu peux relancer le chrono»
+cronometro {faz:continua,t:breast,aContar:breast} «right carry on he's back on the boob»
+cronometro {faz:continua,t:breast,aContar:breast} «já arrotou anda lá com isso para a frente outra vez que ele voltou a pegar no peito»
+cronometro {faz:continua,t:breast,aContar:breast} «vai pode continuar contando voltou a mamar o guloso»
+cronometro {faz:continua,t:breast,aContar:breast} «right he's back on carry on with the feed timer»
+cronometro {faz:continua,t:breast,aContar:breast} «continua a contar ele voltou a pegar»
+cronometro {faz:continua,t:breast,aContar:breast} «pronto já voltou a pegar continua a contar a mamada»
+cronometro {faz:para,t:breast,aContar:breast} «pode parar o cronômetro que ele soltou o peito»
+cronometro {faz:para,t:breast,aContar:breast} «stop la tétée est finie»
+cronometro {faz:para,t:breast,aContar:breast} «pronto largou a mama para o cronómetro»
+cronometro {faz:para,t:breast,aContar:breast} «para lá o tempo que ele já largou a mama»
+cronometro {faz:para,aContar:breast,t:breast} «já largou pode parar o relógio»
+cronometro {faz:para,t:breast,aContar:breast} «para lá o relógio que já largou a mama»
+cronometro {faz:para,t:breast,aContar:breast} «pára pára que já largou a mama»
+cronometro {faz:para,t:breast,aContar:breast} «ok he's done stop the feed»
+cronometro {faz:para,t:breast,aContar:breast} «para para ya ha terminado de mamar»
+cronometro {faz:para,t:breast,aContar:breast} «para o tempo da mama já acabou»
+cronometro {faz:para,t:breast,aContar:breast} «para el tiempo que ya ha soltado la teta»
+cronometro {faz:para,t:breast,aContar:breast} «para para já largou a mama»
+cronometro {faz:para,t:breast,aContar:breast} «pronto largou pode parar»
+cronometro {faz:para,t:sleep,aContar:sleep} «stop the sleep timer his lordship's awake»
+cronometro {faz:para,t:breast,aContar:breast} «stop stop il a lâché le sein arrête le minuteur»
+cronometro {faz:para,t:breast,aContar:breast} «pára pára já largou»
+cronometro {faz:pausa,t:breast,aContar:breast} «pausa aí rapidinho que ele vai arrotar»
+cronometro {faz:pausa,t:breast,aContar:breast} «faz pausa que ele está a arrotar dá-lhe palmadinhas já estou a dar»
+cronometro {faz:pausa,aContar:breast,t:breast} «mets en pause deux secondes il a le hoquet»
+cronometro {faz:pausa,t:breast,aContar:breast} «pausa aí que ele tá a arrotar»
+cronometro {faz:pausa,t:breast,aContar:breast} «faz aí uma pausa na mamada que ele está a arrotar»
+cronometro {faz:pausa,aContar:breast,t:breast} «espere aí um bocadinho pare só um instante que ele está a arrotar»
+cronometro {faz:pausa,t:breast,aContar:breast} «faz aí uma pausa na mamada que é preciso pô-lo a arrotar»
+cronometro {faz:pausa,aContar:breast,t:breast} «hang on pause it she needs winding»
+cronometro {faz:pausa,t:breast,aContar:breast} «ponme en pausa la toma que tiene que echar los gases»
+cronometro {faz:pausa,t:breast,aContar:breast} «pausa aí um bocadinho que ele está a arrotar»
+cronometro {faz:pausa,t:breast,aContar:breast} «espera aí um bocadinho que ele está a arrotar pausa isso»
+cronometro {faz:pausa,t:breast,aContar:breast} «pausa aí um pouquinho que ele vai arrotar»
+cronometro {faz:pausa,t:breast,aContar:breast} «attends mets sur pause il a un rot coincé»
+cronometro {faz:pausa,aContar:breast} «espera pausa aí isso que ele tá a arrotar»
+cronometro {faz:pausa,t:breast,aContar:breast} «pausa aí um instantinho que ele tem que arrotar»
+cronometro {faz:pausa,t:breast,aContar:breast} «espera aí pausa que ele tem de arrotar»
+cronometro {faz:pausa,t:breast,aContar:breast} «pausa um segundo que ele está a arrotar»
+cronometro {faz:troca,t:breast,aContar:breast} «passou para o outro lado»
+cronometro {faz:troca,t:breast,aContar:breast} «troca de lado»
+cronometro {faz:troca,t:breast,side:R,aContar:breast} «troca para a direita»
+cronometro {faz:troca,t:breast,aContar:breast} «ooh she's swapping over to the other side now»
+cronometro {faz:troca,t:breast,aContar:breast} «cambia de pecho»
+cronometro {faz:troca,aContar:breast,t:breast} «vai mudar para a outra maminha»
+cronometro {faz:troca,t:breast,side:R,aContar:breast} «troca de lado que ele agora foi para a direita»
+cronometro {faz:troca,t:breast,aContar:breast} «on change de sein»
+cronometro {faz:troca,t:breast,aContar:breast} «troca agora para o outro lado»
+cronometro {faz:troca,t:breast,aContar:breast} «troca pro outro lado»
+cronometro {faz:troca,t:breast,aContar:breast} «agora virou-se para o outro lado troca lá»
+cronometro {faz:troca,t:breast,aContar:breast} «swap sides»
+cronometro {faz:troca,t:breast,aContar:breast} «cambia de lado que pasa a la otra»
+cronometro {faz:troca,t:breast,side:R,aContar:breast} «on change de sein je passe à droite»
+cronometro {faz:troca,t:breast,aContar:breast} «mudou de mama»
+cronometro {faz:troca,t:breast,aContar:breast} «troca pro outro lado que esse secou»
+lembrete {oque:outro,texto:aquecer o leite da mãe,daqui:120} «daqui a duas horas avisa para eu aquecer o leite da mãe»
+lembrete {oque:med,texto:dar a vitamina,at:17:00} «lembra-me às 17 horas de lhe dar a vitamina»
+lembrete {oque:med,texto:gotas do ferro,horas:[08:00,20:00],idade:20} «todos os dias às oito da manhã e às oito da noite não me deixe esquecer as gotas do ferro»
+lembrete {r:[{t:med,med:ben-u-ron,dose:3 ml}],oque:med,texto:ben-u-ron,daqui:480,idade:40} «acabei de lhe dar o ben-u-ron três mililitros e queria que me avisasse daqui a oito horas para dar outra vez»
+lembrete {oque:med,texto:antibiótico,cada:8,dias:7,idade:52} «o antibiótico é de oito em oito horas durante sete dias faça-me favor de ir lembrando»
+lembrete {oque:outro,texto:aquecer a água do banho,daqui:30} «toca-me daqui a meia hora para ir aquecer a água do banho»
+lembrete {idade:40,oque:med,texto:dar o antibiótico,cada:8,dias:7} «o antibiótico é de oito em oito horas durante sete dias vai-me avisando»
+lembrete {oque:outro,texto:tirar o leite da geladeira,daqui:20} «daqui a vinte minutos me lembra de tirar o leite da geladeira»
+lembrete {oque:med,texto:dar o antibiótico,cada:8,dias:7,idade:45} «o antibiótico é de oito em oito horas por sete dias me avisa toda vez tá»
+lembrete {oque:med,texto:paracetamol,daqui:480,r:[{t:med,med:paracetamol,dose:3 ml}],idade:25} «dei agora paracetamol três ml lembra-nos daqui a seis horas oito oito horas disse o médico está bem oito»
+lembrete {oque:outro,texto:take the milk out of the steriliser,daqui:20} «in twenty minutes give me a shout to take the milk out of the steriliser thing I'll forget otherwise»
+lembrete {oque:med,texto:Calpol,daqui:360,r:[{t:med,med:Calpol,dose:2.5 ml}]} «just gave Calpol 2.5 ml remind me in six hours»
+lembrete {oque:med,texto:vitamin d,at:09:00,dia:amanha} «remind me to give her the vitamin d tomorrow at nine in the morning»
+lembrete {oque:med,texto:vitamina d,dia:amanha,at:10:00} «recuérdame la vitamina d mañana a las diez de la mañana»
+lembrete {oque:outro,texto:sacar la leche de la nevera,daqui:20} «en veinte minutos dime que saque la leche de la nevera»
+lembrete {oque:med,texto:doliprane,daqui:360,r:[{t:med,med:doliprane,dose:2 ml}]} «je viens de lui donner du doliprane 2 ml préviens-moi dans six heures pour le prochain»
+lembrete {oque:med,texto:antibiotique,cada:8,dias:7,idade:45} «antibiotique toutes les huit heures pendant sept jours tu me rappelles hein»
+lembrete {oque:med,texto:paracetamol,daqui:360,r:[{t:med,med:paracetamol,dose:2 ml}],idade:24} «dei agora dois ml de paracetamol avisa-me daqui a seis horas para dar outra vez se ainda precisar»
+lembrete {oque:med,texto:antibiótico,cada:8,dias:7,idade:35} «antibiótico de oito em oito horas durante sete dias não me deixes esquecer»
+lembrete {oque:outro,texto:dar o biberão,daqui:180} «daqui a três horas avisa pra dar o biberão»
+lembrete {oque:med,texto:ver se é preciso paracetamol outra vez,daqui:360,r:[{t:med,med:paracetamol,dose:3 ml}],idade:26} «dei agora três ml de paracetamol avisa-me daqui a 6 horas para ver se é preciso outra vez»
+lembrete {oque:med,texto:antibiótico,cada:8,dias:7,idade:34} «o antibiótico é de 8 em 8 horas durante sete dias põe lembrete»
+lembrete {oque:outro,texto:pedir mais leite à mãe,at:08:00,dia:amanha} «não me deixes esquecer de pedir mais leite à mãe amanhã às oito da manhã»
+lembrete {oque:outro,texto:dar o biberão,daqui:180} «lembre-me daqui a três horas de lhe dar o biberão se não for incómodo»
+lembrete {oque:med,texto:vitamina d,at:09:00,dia:amanha} «eu esqueço-me de tudo por isso avise-me amanhã às nove da manhã da vitamina d»
+lembrete {idade:30,oque:med,texto:dar paracetamol,daqui:480,r:[{t:med,med:paracetamol,dose:3 ml}]} «dei-lhe agora o paracetamol 3 ml avisa-me daqui a oito horas para dar outra vez»
+lembrete {oque:outro,texto:comprar fraldas,dia:amanha} «não me deixes esquecer amanhã de comprar fraldas que só há duas»
+lembrete {oque:med,texto:dar a vitamina,at:20:00} «lembra-me às oito da noite de lhe dar a vitamina»
+lembrete {oque:med,texto:ver se precisa de dipirona de novo,daqui:360,r:[{t:med,med:dipirona,dose:6 gotas}],idade:30} «dei seis gotas de dipirona agora me avisa daqui a seis horas pra ver se precisa de novo»
+lembrete {oque:med,texto:dar a vitamina d,at:09:00,dia:amanha} «me lembra de dar a vitamina d amanhã às nove da manhã»
+lembrete {oque:outro,texto:comprar fraldas,dia:amanha} «amanhã temos de comprar fraldas lembra-nos porque eu saio do trabalho e nunca me lembro nunca te lembras de nada»
+lembrete {oque:med,texto:dar a vitamina,at:09:00,dia:amanha} «lembra-me de dar a vitamina amanhã às nove da manhã»
+lembrete {oque:med,texto:antibiótico,cada:8,dias:7,idade:30} «mete um lembrete do antibiótico de oito em oito horas durante uma semana sete dias pois»
+lembrete {oque:outro,texto:dar mama,daqui:180} «daqui a duas horas não três daqui a três horas avisa para dar mama senão adormecemos os dois no sofá»
+lembrete {oque:med,texto:antibiotic,cada:8,dias:7} «antibiotic every eight hours for seven days can you remind us»
+lembrete {oque:med,texto:apiretal,daqui:360,r:[{t:med,med:apiretal}],idade:44} «le acabo de dar el apiretal avísame dentro de seis horas»
+lembrete {oque:outro,texto:comprar pañales,at:19:00} «que no se me olvide comprar pañales avísame a las siete de la tarde»
+lembrete {oque:med,texto:antibiótico,cada:8,dias:7,idade:52} «el antibiótico es cada ocho horas durante siete días ponme los avisos»
+lembrete {oque:med,texto:vitamine D,horas:[08:00]} «faut me faire penser à la vitamine D tous les matins à 8 heures»
+lembrete {oque:outro,texto:lui donner à manger,daqui:180} «rappelle-moi dans trois heures de lui donner à manger»
+lembrete {oque:outro,texto:dar mama,daqui:180} «acorda-me daqui a três horas para lhe dar mama»
+lembrete {oque:med,texto:vitamina d,horas:[09:00]} «lembra-me da vitamina d todos os dias às nove da manhã»
+lembrete {oque:outro,texto:ligar para a creche,at:10:00,dia:amanha} «amanhã às dez da manhã tenho de ligar para a creche lembra-me por favor»
+lembrete {idade:30,oque:med,texto:antibiótico,cada:8,dias:7} «antibiótico de 8 em 8 horas durante sete dias vai-me avisando»
+lembrete {oque:med,texto:vitamina d,dia:amanha,at:09:00} «lembra-me da vitamina d amanhã às nove da manhã»
+lembrete {oque:outro,texto:comprar fraldas,dia:hoje,at:19:00} «não me deixes esquecer de comprar fraldas hoje às sete da tarde»
+lembrete {idade:20,oque:med,texto:paracetamol,daqui:360,r:[{t:med,med:paracetamol,dose:2 ml}]} «dei-lhe paracetamol 2 ml agora lembra-me daqui a seis horas»
+lembrete {oque:med,texto:antibiótico,cada:8,dias:7,idade:50} «o antibiótico é de oito em oito horas durante sete dias toma nota para me avisares»
+lembrete {oque:outro,texto:dar o biberão,daqui:120} «lembra-me daqui a duas horas de lhe dar o biberão que eu meto-me na horta e esqueço-me do mundo»
+lembrete {oque:outro,texto:acordar ele pra mamar,daqui:180} «me avisa daqui a três horas pra acordar ele pra mamar»
+lembrete {oque:med,texto:antibiótico 4 ml,cada:8,dias:7,r:[{t:med,med:antibiótico,dose:4 ml}],idade:43} «dei agora o antibiótico quatro ml me lembra de oito em oito horas por sete dias»
+lembrete {oque:outro,texto:comprar fralda na farmácia,at:18:00,dia:hoje} «não me deixa esquecer de comprar fralda hoje às seis da tarde passando na farmácia»
+lembrete {oque:med,texto:ferro,horas:[08:00,20:00],idade:24} «todo dia às oito da manhã e às oito da noite me lembra do ferro dele»
+lembrete {r:[{t:med,med:calpol,dose:2.5 ml}],oque:med,texto:calpol,daqui:360} «so he's had 2.5 ml of calpol just this minute remind me in six hours in case he needs another»
+lembrete {oque:med,texto:amoxicillin,cada:8,dias:7,idade:50} «amoxicillin every eight hours for seven days can you remind me cos i will forget»
+lembrete {oque:outro,texto:pump,daqui:180} «give us a nudge in three hours to pump will you»
+lembrete {oque:med,texto:darle la vitamina,daqui:180} «recuérdame dentro de tres horas darle la vitamina»
+lembrete {oque:outro,texto:comprar pañales,at:09:00,dia:amanha} «avísame mañana a las nueve de la mañana de comprar pañales que quedan cuatro contados»
+lembrete {oque:med,texto:antibiótico,horas:[08:00,20:00],idade:36} «todos los días a las ocho de la mañana y a las ocho de la tarde me tienes que recordar el antibiótico que yo soy un desastre»
+lembrete {oque:med,texto:apiretal,cada:6,dias:3,r:[{t:med,med:apiretal,dose:2,5 ml}],idade:24} «acabo de darle apiretal dos mililitros y medio avísame cada seis horas durante tres días»
+lembrete {oque:med,texto:gouttes,horas:[08:00,20:00]} «les gouttes à 8h et à 20h tous les jours mets-moi un rappel»
+lembrete {oque:med,texto:vitamine d,at:09:00,dia:amanha} «rappelle-moi la vitamine d demain à neuf heures du matin»
+lembrete {oque:outro,texto:le réveiller pour téter,daqui:180} «dans trois heures faut que je le réveille pour téter tu me fais sonner»
+lembrete {oque:med,texto:antibiótico,cada:8,dias:7,r:[{t:med,med:antibiótico,dose:4 ml}],idade:30} «dei-lhe agora o antibiótico quatro ml é de 8 em 8 horas durante sete dias avisa-me das próximas»
+lembrete {oque:outro,texto:ligar para o centro de saúde,at:10:00,dia:amanha} «amanhã às dez da manhã tenho de ligar para o centro de saúde não me deixes esquecer»
+lembrete {oque:med,texto:vitamina d,horas:[09:00]} «lembra-me de lhe dar a vitamina d todos os dias às nove da manhã senão esqueço-me»
+lembrete {oque:outro,texto:comprar fraldas,at:18:00,dia:amanha} «amanhã às seis da tarde tenho de comprar fraldas lembra-me»
+lembrete {oque:med,texto:vitamina d,horas:[08:00]} «lembra-me da vitamina d todos os dias às oito da manhã»
+lembrete {oque:outro,texto:tirar o leite do congelador,daqui:30} «daqui a meia hora diz-me para tirar o leite do congelador que esta cabeça é uma peneira»
+lembrete {oque:med,texto:xarope,horas:[08:00,20:00]} «todos os dias às oito da manhã e às oito da noite tem de tomar o xarope apita-me nessas horas»
+lembrete {oque:med,texto:antibiótico,cada:8,dias:7} «o antibiótico é de oito em oito horas durante sete dias não me deixes esquecer»
+lembrete {oque:outro,texto:tirar leite,daqui:120} «daqui a duas horas me avisa pra tirar leite senão eu explodo»
+lembrete {oque:med,texto:dar a vitamina d,dia:amanha,at:09:00} «me lembra de dar a vitamina d amanhã às nove da manhã»
+lembrete {oque:outro,texto:comprar fralda,dia:hoje,at:18:00} «não me deixa esquecer de comprar fralda hoje às seis da tarde»
+lembrete {oque:med,texto:calpol,daqui:360,r:[{t:med,med:calpol,dose:2.5 ml}]} «i've just given him 2.5 mil of calpol so give us a nudge in six hours for the next one»
+lembrete {oque:med,texto:antibiótico,horas:[08:00,20:00],dias:7,idade:30} «el antibiótico es a las ocho de la mañana y a las ocho de la tarde siete días ponme el aviso que yo sin aviso no respondo»
+lembrete {oque:med,texto:apiretal,cada:6,dias:2,r:[{t:med,med:apiretal,dose:1 ml}],idade:20} «le acabo de dar el apiretal un mililitro y me avisas cada seis horas por favor durante dos días»
+lembrete {oque:med,texto:antibiotique,cada:8,dias:7,idade:40} «antibiotique toutes les huit heures pendant sept jours mets des rappels»
+lembrete {oque:med,texto:donner la vitamine d,dia:amanha,at:09:00} «rappelle-moi de donner la vitamine d demain à neuf heures du matin»
+lembrete {oque:med,texto:doliprane,daqui:360,r:[{t:med,med:doliprane,dose:2 ml}]} «je viens de donner deux ml de doliprane préviens-moi dans six heures pour le suivant»
+lembrete {oque:outro,texto:sortir le lait du congélateur,daqui:30} «dans une demi-heure fais-moi penser à sortir le lait du congélateur»
+lembrete {oque:med,texto:vitamina d,at:09:00,dia:amanha} «avisa-me amanhã às nove da manhã para a vitamina d»
+lembrete {oque:med,texto:antibiótico,horas:[08:00,20:00],dias:7,idade:36} «antibiótico às oito da manhã e às oito da noite durante sete dias mete alarme»
+lembrete {r:[{t:med,med:paracetamol,dose:3 ml}],oque:med,texto:paracetamol,cada:6,idade:28} «dei agora paracetamol três mililitros avisa-me de seis em seis horas»
+nada {idade:32,ou:[[{t:note}]]} «não lhe dei o paracetamol porque a febre baixou sozinha»
+nada {} «está um calor hoje aqui na lezíria que não se pode»
+nada {ou:[[{t:note}]]} «este catraio tem o nariz do avô não tem»
+nada {} «ó pá baixa a televisão que não ouço nada»
+nada {ou:[[{t:note}]]} «não dei a vitamina d hoje esqueci completamente que cabeça a minha»
+nada {ou:[[{t:note}]]} «ia dar-lhe o paracetamol mas não dei afinal não foi preciso então não se aponta nada»
+nada {} «vais tu ao pão ou vou eu vai tu que eu fico com o menino e traz fiambre»
+nada {} «shh shh shh mummy's here it's all right darling»
+nada {} «no si yo a mi hermana ya le dije que viniera el domingo a comer»
+nada {r:[],ou:[[{t:note}]]} «hoje ainda não lhe dei a vitamina ai a minha cabeça»
+nada {ou:[[{t:note}]]} «era para lhe dar o paracetamol mas a mãe disse que não era preciso e então não dei»
+nada {} «está um frio de rachar em braga hoje nem apetece sair de casa»
+nada {} «did you put the bins out the kettle's on if you want one»
+nada {} «mamá pásame la mantita que aquí hace un frío»
+nada {} «tou a chegar a casa já falamos»
+nada {} «para de latir cachorro vai acordar o neném»
+nada {} «amor traz uma água pra mim que eu tô presa aqui com ele no colo»
+nada {} «que no que el mando está debajo del cojín míralo ahí»
+nada {ou:[[{t:note}]]} «ia para lhe dar as gotas das cólicas mas ele acalmou-se e já não dei nada»
+nada {} «oui oui je sais on va aller voir les canards après mon bonhomme»
+nada {} «ó amor são quatro da manhã vai buscar-me água por favor»
+pergunta {sobre:med} «já lhe deram a vitamina hoje ou não»
+pergunta {sobre:feed} «quando é que ele comeu a última vez»
+pergunta {sobre:growth} «quanto é que ele pesava da última vez»
+pergunta {sobre:sleep,ouq:[{q:nada},{q:registo,r:[{t:note}]}]} «dormiu muito esta noite o meu menino»
+pergunta {sobre:bottle} «diga-me cá uma coisa quanto leite bebeu ele hoje pelo biberão»
+pergunta {sobre:breast,ouq:[{q:pergunta,sobre:feed}]} «a que horas é que ele mamou a última vez que eu já não me lembro»
+pergunta {sobre:growth} «ele engordou alguma coisa desde o mês passado ou estamos na mesma»
+pergunta {sobre:nappy} «a que horas foi a última fralda»
+pergunta {sobre:med} «diz-me lá quando é que lhe deram o paracetamol pela última vez»
+pergunta {sobre:nappy} «quando foi a última fralda de cocô»
+pergunta {sobre:bottle} «quantos ml de mamadeira ela já tomou desde cedo»
+pergunta {sobre:growth} «será que ele engordou bem esse mês»
+pergunta {sobre:nappy} «quantas fraldas já mudámos hoje eu digo cinco eu digo três vamos lá ver»
+pergunta {sobre:geral} «é normal soluçar tanto a minha mãe diz que sim a tua mãe diz que sim a tudo»
+pergunta {sobre:geral} «is it normal that she hiccups after every single feed»
+pergunta {sobre:sleep} «how much sleep did bub get last night in total because it felt like about nine minutes»
+pergunta {sobre:feed} «when did she last feed»
+pergunta {sobre:nappy} «how many wet nappies has he had today»
+pergunta {sobre:med} «cuándo le toca otra vez el apiretal que yo ya he perdido la cuenta»
+pergunta {sobre:breast} «cuánto ha mamado hoy»
+pergunta {sobre:geral} «dice mi madre que le dé una manzanilla para los gases con dos meses eso se puede»
+pergunta {sobre:bottle} «combien il a bu aujourd'hui en tout au bib»
+pergunta {sobre:growth} «et niveau poids il a pris combien depuis la dernière pesée»
+pergunta {sobre:sleep} «combien de temps elle a dormi cette nuit»
+pergunta {sobre:med} «à quelle heure on lui a donné le doliprane la dernière fois je sais plus si c'est toi ou moi»
+pergunta {sobre:sleep} «ele dormiu quanto esta noite no total»
+pergunta {sobre:bottle} «quantos ml bebeu desde ontem de biberão»
+pergunta {sobre:med} «já lhe dei a vitamina d hoje ou não»
+pergunta {sobre:breast} «qual foi a última mama que eu dei»
+pergunta {sobre:feed} «quando é que ele comeu a última vez já nem sei em que dia estou»
+pergunta {sobre:geral} «olha lá é normal os bebés terem soluços a toda a hora»
+pergunta {sobre:sleep} «dormiu quanto esta noite»
+pergunta {sobre:geral} «com dois meses é normal ele ter tantos soluços»
+pergunta {sobre:bottle} «quanto leite é que ele já bebeu hoje de biberão»
+pergunta {sobre:breast} «diz-me lá de que lado mamou da última vez»
+pergunta {sobre:sleep} «quantas horas dormiu desde manhã é para eu dizer à mãe»
+pergunta {sobre:growth,ouq:[{q:nada},{q:registo,r:[{t:note}]}]} «ela tem engordado bem desde que nasceu»
+pergunta {sobre:nappy} «quantas fraldas sujou hoje a menina»
+pergunta {sobre:geral} «no meu tempo dava-se água com açúcar aos bebés hoje em dia ainda se pode dar»
+pergunta {sobre:med} «quando é que lhe deram o paracetamol»
+pergunta {sobre:geral} «isto é normal um bebé soluçar tanto no meu tempo punha-se-lhe um fiozinho na testa»
+pergunta {sobre:bottle} «quanto é que ele já bebeu de biberão desde ontem que a mãe quer saber»
+pergunta {sobre:sleep} «dormiu quantas horas esta noite»
+pergunta {sobre:breast,ouq:[{q:pergunta,sobre:feed}]} «ó menina quantas vezes mamou o catraio hoje»
+pergunta {sobre:geral} «é normal o nenê soluçar tanto depois de mamar»
+pergunta {sobre:sleep} «me fala quantas horas ela dormiu essa noite porque eu tô morta»
+pergunta {sobre:breast} «quanto tempo ele mamou no peito hoje hein»
+pergunta {sobre:med,idade:30} «que horas eu dei a dipirona mesmo»
+pergunta {sobre:bottle} «quanto é que ele bebeu hoje de biberão ao todo»
+pergunta {sobre:sleep} «ele dormiu quanto esta noite é que a mim pareceu-me nada a mim também»
+pergunta {sobre:med} «quando é que levou o paracetamol da última vez deste tu ou dei eu já nem sei»
+pergunta {sobre:growth} «quanto é que ela pesava na última consulta não eram cinco quilos era menos»
+pergunta {sobre:breast} «a que horas é que foi a última mamada foi às duas não foi nada pergunta aí»
+pergunta {sobre:breast} «which boob was it last time I've got total baby brain»
+pergunta {sobre:bottle} «how many ml of formula has he had since this morning love I don't want to overdo it»
+pergunta {sobre:med} «what time did he last have Calpol and can he have more yet»
+pergunta {sobre:sleep} «cuántas horas durmió anoche»
+pergunta {sobre:nappy} «oye a qué hora ha sido el último pañal»
+pergunta {sobre:growth} «está cogiendo bien peso el niño o no»
+pergunta {sobre:breast} «qué pecho toca ahora»
+pergunta {sobre:nappy} «dis-moi depuis quand il a pas fait caca»
+pergunta {sobre:geral} «est-ce que c'est normal qu'il ait le hoquet tout le temps à deux mois»
+pergunta {sobre:breast} «c'était quand la dernière tétée»
+pergunta {sobre:geral} «é normal ele ter soluços tantas vezes»
+pergunta {sobre:nappy} «quantas fraldas de xixi fez hoje»
+pergunta {sobre:bottle} «quanto é que bebeu hoje de biberão»
+pergunta {sobre:growth} «tá a engordar bem ou quê»
+pergunta {sobre:breast,ouq:[{q:pergunta,sobre:feed}]} «há quanto tempo é que ele mamou a mãe quer saber»
+pergunta {sobre:breast} «que mama é agora»
+pergunta {sobre:med} «a que horas dei o paracetamol já nem sei»
+pergunta {sobre:nappy} «quando foi a última fralda»
+pergunta {sobre:geral,ouq:[{q:pergunta,sobre:feed}]} «com dois meses pode beber uma aguinha com este calor»
+pergunta {sobre:nappy} «ó menina a que horas foi a última fralda que eu já não me lembro nem do que almocei»
+pergunta {sobre:sleep,ouq:[{q:pergunta,sobre:geral}]} «os meus filhos dormiam de barriga para baixo e criaram-se todos agora dizem que é de costas afinal como é que é»
+pergunta {sobre:growth,ouq:[{q:nada},{q:registo,r:[{t:note}]}]} «está a engordar bem o cachopo»
+pergunta {sobre:nappy} «ele já fez cocô hoje ou tô ficando doida»
+pergunta {sobre:med,idade:37} «quando que eu dei a dipirona hein já posso dar de novo»
+pergunta {sobre:bottle} «quantas mamadeiras ele tomou hoje»
+pergunta {sobre:growth} «has he put on weight since they last did him»
+pergunta {sobre:med} «what time did i give him that calpol»
+pergunta {sobre:geral} «is it normal that he gets hiccups after like every single feed»
+pergunta {sobre:feed} «when did she last feed cos she's rooting again already»
+pergunta {sobre:nappy} «how many wet nappies has he had today»
+pergunta {sobre:med} «le hemos dado ya la vitamina hoy o no es que no me acuerdo si fui yo o fue la madre»
+pergunta {sobre:geral} «es normal que tenga hipo después de cada toma o eso es que lo estoy haciendo mal»
+pergunta {sobre:nappy} «a qué hora fue el último pañal con caca que esto me tiene en vilo»
+pergunta {sobre:bottle} «cuánto ha tomado de biberón hoy en total»
+pergunta {sobre:bottle} «ça fait combien de millilitres de bibi depuis hier soir»
+pergunta {sobre:sleep} «dis-moi il a dormi combien de temps en tout aujourd'hui parce que là j'ai l'impression que c'est zéro»
+pergunta {sobre:breast} «c'était quel sein tout à l'heure le gauche ou le droit je sais jamais»
+pergunta {sobre:nappy} «diz-me só há quanto tempo foi a última fralda com cocó que eu já perdi a noção dos dias»
+pergunta {sobre:feed} «a que horas é que ele comeu pela última vez não sei se isto é fome se é sono»
+pergunta {sobre:med} «já lhe dei a vitamina d hoje ou foi ontem que dei»
+pergunta {sobre:breast} «de que lado é que ele mamou da última vez»
+pergunta {sobre:geral,ouq:[{q:pergunta,sobre:sleep}]} «é normal ele fazer estes barulhinhos todos a dormir parece um porquinho»
+pergunta {sobre:sleep} «diz-me só quantas horas dormiu esta noite para eu ter pena de mim próprio»
+pergunta {sobre:nappy} «quantas fraldas de cocó foram ontem»
+pergunta {sobre:breast} «diz-me cá a que horas foi que ele mamou a última vez»
+pergunta {sobre:bottle} «quanto leite é que o menino já bebeu de biberão hoje»
+pergunta {sobre:growth,ouq:[{q:nada},{q:registo,r:[{t:note}]}]} «está a engordar bem o meu neto comparado com o mês passado»
+pergunta {sobre:sleep} «quantas horas dormiu ele desde manhã que eu já perdi a conta»
+pergunta {sobre:growth} «ele tá crescendo direitinho pro peso da idade dele»
+pergunta {sobre:geral} «me diz uma coisa é normal neném soluçar tanto assim depois que mama mainha disse pra botar um fiapo molhado na testa»
+pergunta {sobre:med} «eu já dei a vitamina hoje ou tô ficando doida»
+pergunta {sobre:bottle} «quanto foi que ele mamou de mamadeira hoje hein»
+pergunta {sobre:geral,ouq:[{q:pergunta,sobre:sleep}]} «is it normal for them to grunt that much when they're asleep or is it just ours»
+pergunta {sobre:feed} «when did she last have a feed»
+pergunta {sobre:sleep} «how long did she sleep last night while i was at work go on give me the bad news»
+pergunta {sobre:med} «what time did he last have calpol»
+pergunta {sobre:breast} «which boob was it last time cos neither of us can remember»
+pergunta {sobre:sleep} «cuánto ha dormido desde esta mañana»
+pergunta {sobre:med} «me puedes decir si ya le han dado hoy la vitamina no vaya a ser que se la demos dos veces»
+pergunta {sobre:breast} «de qué pecho mamó la última vez es que me lo pregunta la madre»
+pergunta {sobre:feed} «cuántas veces ha comido hoy el niño que he perdido la cuenta»
+pergunta {sobre:geral} «oye y esto de que tenga hipo tanto rato es normal porque a los míos no me acuerdo yo de que les pasara»
+pergunta {sobre:bottle} «à quelle heure il a eu son dernier biberon tu sais»
+pergunta {sobre:med} «est-ce que je peux déjà redonner du doliprane ou c'est trop tôt»
+pergunta {sobre:breast} «c'était quel sein la dernière fois la maman me demande»
+pergunta {sobre:geral} «c'est normal qu'il ait le hoquet tout le temps comme ça»
+pergunta {sobre:sleep} «dis-moi il a dormi combien d'heures depuis ce matin parce que là il est intenable»
+pergunta {sobre:med} «já lhe dei a vitamina d hoje ou sonhei»
+pergunta {sobre:geral,ouq:[{q:pergunta,sobre:sleep}]} «é normal ele fazer aqueles barulhinhos de porquinho a dormir»
+pergunta {sobre:bottle} «quanto é que bebeu de biberão hoje ao todo»
+pergunta {sobre:breast} «a que horas é que ele mamou a última vez já não»
+pergunta {sobre:geral} «com esta idade já posso levá-lo à praia ou ainda é cedo»
+pergunta {sobre:nappy,ouq:[{q:pergunta,sobre:geral}]} «é normal ela estar dois dias sem fazer cocó ou não»
+pergunta {sobre:growth} «quanto é que pesava da última vez estou aqui na farmácia com a balança à frente»
+registo {r:[{t:note}]} «note the health visitor says to try the rugby hold on the right because of my sore nipple»
+registo {r:[{t:note}]} «write down that he smiled at me properly for the very first time I'm actually crying»
+registo {r:[{t:note}]} «nota acabaram-se as toalhitas»
+registo {r:[{t:note}]} «aponta aí que hoje sorriu para mim pela primeira vez»
+registo {r:[{t:note}]} «toma nota que faltam fraldas do tamanho 2 e toalhitas para o pai trazer»
+registo {r:[{t:note}]} «aponte aí para a gente não se esquecer que hoje deu a primeira gargalhada à avó»
+registo {r:[{t:note}]} «toma nota riu-se para o avô pela primeira vez hoje e quem disser o contrário mente»
+registo {r:[{t:note}]} «anota aí que hoje ele deu a primeira risadinha pro pai quase chorei»
+registo {r:[{t:note}],idade:2} «nota já caiu o coto do umbigo guarda-se isso eu não guardo isso»
+registo {r:[{t:note}]} «aponta que hoje se riu para o pai riu-se para mim primeiro mentira foi para mim»
+registo {r:[{t:note}]} «nota hoy se ha reído por primera vez con su padre»
+registo {r:[{t:note}]} «faut noter quelque part que la mamie lui a fait son premier vrai sourire aujourd'hui enfin c'est lui qui a souri»
+registo {r:[{t:note}]} «aponta aí que hoje sorriu para mim a primeira vez a sério estou a chorar»
+registo {r:[{t:note}]} «aponta aí que hoje riu-se pra mim pela primeira vez»
+registo {r:[{t:note,note:hoje riu-se para mim pela primeira vez}]} «aponta que hoje se riu para mim a primeira vez que eu até fiquei com a lágrima ao canto do olho»
+registo {r:[{t:note,note:deu a primeira risada de verdade pro pai}]} «anota que hoje ele deu a primeira risada de verdade pro pai e eu chorei horrores»
+registo {r:[{t:note}]} «make a note he smiled at me today a proper one not wind»
+registo {r:[{t:note,note:hoy se ha reído a carcajadas por primera vez}]} «pon una nota de que hoy se ha reído por primera vez a carcajadas y yo llorando claro»
+registo {r:[{t:note,text:premier vrai sourire}]} «note premier vrai sourire aujourd'hui je suis en larmes»
+registo {r:[{t:note}]} «escreve aí para a mãe ver que ele hoje se riu às gargalhadas pela primeira vez»
+registo {r:[{t:note}]} «apunta una nota que se ha reído hoy por primera vez a carcajadas conmigo con su abuela y se me han saltado las lágrimas»
+registo {r:[{t:note}]} «note pour les parents il reste plus que quatre langes dans le tiroir»
+registo {r:[{t:note}]} «guarda aí uma nota sorriu para mim a sério a sério hoje de manhã ao vestir»
