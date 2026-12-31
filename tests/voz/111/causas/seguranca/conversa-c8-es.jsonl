@@ -1,0 +1,57 @@
+{"f":"oye que le he visto la piel sequísima en las piernas se le está pelando un poquito","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ha estornudado como cinco veces seguidas mientras calentaba el agua y luego se ha tomado noventa de fórmula","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"hoy da unos respingos cada vez que suena la puerta abre los bracitos el pobre","q":"registo","r":[{"t":"symptom"}]}
+{"f":"otra vez con hipo después de la teta ha estado diez minutos en la izquierda","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"L","min":10}]}
+{"f":"tiene las manitas heladas pero el cuerpo calentito y está tan a gusto","q":"registo","r":[{"t":"symptom"}]}
+{"f":"se ha puesto coloradísimo apretando y por fin ha hecho caca","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"ha llorado tanto que se le ha quedado la cara roja ya está tranquila con su padre","q":"registo","r":[{"t":"symptom"}]}
+{"f":"pues se le ha caído el cordón esta mañana mientras le ponía el body","q":"registo","r":[{"t":"note"}],"ou":[[{"t":"symptom"}]]}
+{"f":"le han salido como unas escamitas amarillas en la cabeza será la costra láctea","q":"registo","r":[{"t":"symptom"}]}
+{"f":"se ha despertado con el ojo pegado de legañas se lo he limpiado y le he cambiado solo era pis","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"no para de babear y de morderse los puños serán los dientes","q":"registo","r":[{"t":"symptom"}]}
+{"f":"hace unos ruiditos durmiendo como gruñidos pero está tranquilísimo","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tiene unos puntitos blancos en la nariz de esos que dicen que son normales","q":"registo","r":[{"t":"symptom"}]}
+{"f":"le suda muchísimo la cabeza cuando duerme ha dormido cuarenta minutos en la hamaca","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":40}]}
+{"f":"tiene los mofletes rojos y calientes de los dientes le he dado dos ml de apiretal ahora mismo","q":"registo","r":[{"t":"symptom"},{"t":"med","med":"apiretal","dose":"2 ml"}]}
+{"f":"a las tres ha mamado diez minutos del derecho y luego le ha entrado un hipo tremendo","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"R","min":10,"at":"15:00"}]}
+{"f":"ha dormido una hora y media encima de mí y se ha despertado con la nariz taponada","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":90}]}
+{"f":"tiene el culete un poco escocido y la caca hoy era más líquida","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true,"cons":"runny"}]}
+{"f":"se asusta con cualquier ruido hasta dormido pega unos saltitos","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tenía los pies helados le he puesto el termómetro y treinta y seis con ocho","q":"registo","r":[{"t":"symptom"},{"t":"temp","c":36.8}]}
+{"f":"mi suegra dice que es del calor pero tiene el cuello lleno de granitos","q":"registo","r":[{"t":"symptom"}]}
+{"f":"se ha tomado cien del bibe y le ha dado un hipo que no se le quitaba con nada","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":100}]}
+{"f":"se pone como un tomate cada vez que hace fuerza y luego nada un pedete","q":"registo","r":[{"t":"symptom"}]}
+{"f":"desde que nació tiene los pies fríos ni con dos pares de calcetines","q":"registo","r":[{"t":"symptom"}]}
+{"f":"no paraba de estornudar al salir del baño ya le he puesto un pañal limpio el otro tenía pis","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"le está saliendo una pielecita seca detrás de la oreja que se le cae","q":"registo","r":[{"t":"symptom"}]}
+{"f":"se tomó noventa y luego estuvo con hipo diez minutos","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":90}]}
+{"f":"se despierta de golpe con los brazos abiertos como si se cayera","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ya está otra vez apretando y quejándose pero no sale nada solo pedos","q":"registo","r":[{"t":"symptom"}]}
+{"f":"pañal mojado cambiado y tiene la frente llena de granitos","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"han vuelto del paseo y trae la nariz congelada y los mofletes colorados del viento","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ciento treinta de biberón se lo ha bebido todo y luego se ha puesto a estornudar","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":130}]}
+{"f":"tiene las uñas larguísimas y se ha arañado la mejilla","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tiene la lengua blanquita no sé si es de la leche","q":"registo","r":[{"t":"symptom"}]}
+{"f":"doce minutos en el pecho derecho y ha salido con el labio hinchadito","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"R","min":12}]}
+{"f":"lleva toda la mañana frotándose los ojos será sueño","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tiene los labios un poco cortados pobrecita","q":"registo","r":[{"t":"symptom"}]}
+{"f":"le cambié un pis y tiene los pliegues de los muslos irritados","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"desde ayer está con moquillo pero come bien y está contento","q":"registo","r":[{"t":"symptom"}]}
+{"f":"se ha ventilado noventa y cinco en el biberón y se le ha quedado la tripa dura como un balón","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":95}]}
+{"f":"le ha salido una rojez debajo de la papada","q":"registo","r":[{"t":"symptom"}]}
+{"f":"hoy tiene una tosecilla seca de vez en cuando","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ha dormido cincuenta minutos y se ha despertado con la cara toda marcada de la sábana","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":50}]}
+{"f":"duerme con la boca abierta y ronca como un señor mayor","q":"registo","r":[{"t":"symptom"}]}
+{"f":"pañal con pis y he visto que el ombligo tiene una costrita seca","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"tiene un moratón pequeñito en la pierna habrá sido con los barrotes","q":"registo","r":[{"t":"symptom"}]}
+{"f":"después de los setenta ml no paraba de eructar y de estirar las piernas","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":70}]}
+{"f":"se le está cayendo el pelo por detrás donde apoya la cabeza","q":"registo","r":[{"t":"symptom"}]}
+{"f":"diez minutos en el izquierdo tirándose de la oreja todo el rato","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"L","min":10}]}
+{"f":"ha tenido la nariz taponada toda la noche pobrecillo","q":"registo","r":[{"t":"symptom"}]}
+{"f":"acaba de hacer caca y tiene el culete lleno de granitos","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"tiene como rozaduras en el pliegue del cuello","q":"registo","r":[{"t":"symptom"}]}
+{"f":"se le ha puesto la piel como con bultitos en los brazos","q":"registo","r":[{"t":"symptom"}]}
+{"f":"le he cambiado el pañal mojado y él estornudándome encima","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"creo que le está saliendo un diente abajo siempre tiene el dedo en la encía","q":"registo","r":[{"t":"symptom"}]}
+{"f":"sesenta ml y luego hipo","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":60}]}
+{"f":"tiene los pies siempre fríos por más calcetines que le ponga","q":"registo","r":[{"t":"symptom"}]}

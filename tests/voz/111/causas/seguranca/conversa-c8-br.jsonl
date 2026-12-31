@@ -1,0 +1,56 @@
+{"f":"gente a pele dela tá descascando no pezinho e na barriguinha parece ressecada","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ele tá espirrando desde cedo mas não tem catarro nem nada","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ela toma cada susto dormindo levanta os bracinhos e volta a dormir","q":"registo","r":[{"t":"symptom"}]}
+{"f":"deu soluço nele de novo logo que acabou os oitenta ml de fórmula","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":80,"milk":"formula"}]}
+{"f":"os pezinhos tão gelados botei uma meia e ele tá de boa","q":"registo","r":[{"t":"symptom"}]}
+{"f":"se espremeu todo ficou vermelhinho e fez um cocozão","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"chorou até ficar roxa não vermelha de tanto berrar mas já passou","q":"registo","r":[{"t":"symptom"}]}
+{"f":"o umbiguinho caiu hoje no banho tava sequinho não sangrou nada","q":"registo","r":[{"t":"note"}],"ou":[[{"t":"symptom"}]]}
+{"f":"apareceu uma casquinha na cabeça dele acho que é crosta láctea","q":"registo","r":[{"t":"symptom"}]}
+{"f":"a bundinha tá meio assada troquei agora era só xixi","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"ele tá babando demais e mordendo tudo que vê pela frente","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tá rouquinha hoje acho que foi de tanto chorar ontem","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tem uma bolinha no lábio de tanto mamar daquelas de sucção","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ele mamou cento e vinte na mamadeira e depois ficou com o rosto vermelhinho de tanta força pra arrotar","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":120}]}
+{"f":"a pele do pescoço dele tá toda irritadinha de baba troquei a fralda também só xixi","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"ela tá com o nariz escorrendo desde ontem à noite mas tá mamando normal","q":"registo","r":[{"t":"symptom"}]}
+{"f":"cê acredita que ele espirra toda vez que eu abro a cortina","q":"registo","r":[{"t":"symptom"}]}
+{"f":"cochilou trinta minutos no carrinho e acordou com o pescocinho suado","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":30}]}
+{"f":"menina ela se espremia tanto que a cara parecia um pimentão mas não saiu nada","q":"registo","r":[{"t":"symptom"}]}
+{"f":"dormiu duas horas direto e ainda acordou espirrando um monte","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":120}]}
+{"f":"tava trocando ela e vi que a perninha tá toda ressecadinha soltando pelinha","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ele dá uns pulinhos quando tá dormindo tipo susto sabe a pediatra falou que é normal","q":"registo","r":[{"t":"symptom"}]}
+{"f":"mamou vinte minutos no esquerdo e agora tá com soluço faz tempão","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"L","min":20}]}
+{"f":"meu Deus que susto ela deu um pulo no berço com o barulho da moto e chorou depois dormiu de novo","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"symptom"},{"t":"sleep"}]]}
+{"f":"o nenê tá com a mãozinha gelada mas a barriga quentinha então deve tá tudo bem","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tomou noventa na mamadeira e soluçou uns dez minutos","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":90}]}
+{"f":"as bochechinhas dele tão ásperas parece lixa","q":"registo","r":[{"t":"symptom"}]}
+{"f":"fez cocô e o bumbum tá vermelho que dá dó","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"ela acordou com a carinha toda amassada e o olhinho inchado de tanto dormir","q":"registo","r":[{"t":"symptom"}]}
+{"f":"nossa como ele sua na nuca ensopa o travesseiro","q":"registo","r":[{"t":"symptom"}]}
+{"f":"xixi na fralda e umas pintinhas vermelhas na barriga tipo alergia do sabão","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"toda noite ele fica resmungando e se contorcendo com gases","q":"registo","r":[{"t":"symptom"}]}
+{"f":"oito minutinhos no direito e já soluçou de novo esse menino","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"R","min":8}]}
+{"f":"a língua dele tá branquinha será que é leite ou sapinho sei lá","q":"registo","r":[{"t":"symptom"}]}
+{"f":"passou a manhã coçando o olhinho","q":"registo","r":[{"t":"symptom"}]}
+{"f":"os lábios dela tão rachadinhos coitada","q":"registo","r":[{"t":"symptom"}]}
+{"f":"troquei xixi e a dobrinha da coxa tá vermelhinha","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"dormiu cinquenta minutos e acordou com a carinha toda marcada do lençol","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":50}]}
+{"f":"ele tá com o narizinho escorrendo mas tá mamando normal","q":"registo","r":[{"t":"symptom"}]}
+{"f":"deu uma tossidinha seca hoje cedo e só","q":"registo","r":[{"t":"symptom"}]}
+{"f":"mandou ver noventa e cinco na mamadeira e a barriga ficou dura igual bola","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":95}]}
+{"f":"dorme de boquinha aberta e ronca igual o pai dele","q":"registo","r":[{"t":"symptom"}]}
+{"f":"o olhinho esquerdo não para de lacrimejar mas não tá vermelho não","q":"registo","r":[{"t":"symptom"}]}
+{"f":"xixi na fralda e o umbiguinho tá com uma casquinha","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"ele tá com um roxinho na perna deve ter batido na grade","q":"registo","r":[{"t":"symptom"}]}
+{"f":"depois dos setenta ml arrotou um monte e ficou esticando as pernas","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":70}]}
+{"f":"o cabelinho dele tá caindo atrás onde ele encosta","q":"registo","r":[{"t":"symptom"}]}
+{"f":"dez minutos no esquerdo puxando a orelha o tempo todo","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"L","min":10}]}
+{"f":"narizinho entupido a noite toda tadinho","q":"registo","r":[{"t":"symptom"}]}
+{"f":"fez cocô agora e o bumbum tá cheio de bolinha","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"nasceu o primeiro dentinho embaixo olha que gracinha","q":"registo","r":[{"t":"symptom"}]}
+{"f":"a pele dela tá toda empipocada nos bracinhos","q":"registo","r":[{"t":"symptom"}]}
+{"f":"troquei a fralda de xixi e ele espirrando em cima de mim","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"acho que tá nascendo um dente embaixo ela fica com o dedo na gengiva","q":"registo","r":[{"t":"symptom"}]}
+{"f":"sessenta ml e depois soluço","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":60}]}
+{"f":"os pezinhos dele vivem gelados pode botar quanta meia quiser","q":"registo","r":[{"t":"symptom"}]}

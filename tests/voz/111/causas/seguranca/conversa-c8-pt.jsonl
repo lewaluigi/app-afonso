@@ -1,0 +1,60 @@
+{"f":"olha hoje reparei que ele tem a pele muito sequinha nos braços e nas pernas até escama um bocado","q":"registo","r":[{"t":"symptom"}]}
+{"f":"espirrou umas cinco vezes seguidas enquanto eu preparava o leite depois bebeu cento e dez de fórmula sem problema","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":110,"milk":"formula"}]}
+{"f":"está cheio de sobressaltos hoje cada vez que a porta bate abre logo os bracinhos coitado","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ficou com soluços outra vez a seguir à mama mamou doze minutos do lado esquerdo","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"L","min":12}]}
+{"f":"as mãozinhas dele estão geladas mas o resto do corpo está quentinho e ele está bem","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ficou todo vermelho na cara de fazer força mas lá saiu o cocó","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"chorou tanto que ficou com a carinha encarnada agora já está calmo ao colo do pai","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tem uma crostinha amarela no couro cabeludo daquelas que os bebés têm acho eu","q":"registo","r":[{"t":"symptom"}]}
+{"f":"o olho direito acordou colado com remela limpei com soro e mudei-lhe a fralda só tinha xixi","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"anda a babar-se imenso e com a mão sempre na boca devem ser os dentes","q":"registo","r":[{"t":"symptom"}]}
+{"f":"faz uns barulhinhos a dormir como se estivesse a gemer mas depois vejo e está tranquilo","q":"registo","r":[{"t":"symptom"}]}
+{"f":"notei agora umas bolinhas brancas no nariz tipo pontinhos nada de mais","q":"registo","r":[{"t":"symptom"}]}
+{"f":"sua muito da cabeça quando dorme esteve quarenta minutos na espreguiçadeira e acordou com o cabelo molhado","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":40}]}
+{"f":"tá com muitos gases torce-se todo e só alivia quando lhe dobro as perninhas","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tem as bochechas vermelhas e quentes dos dentes dei-lhe três ml de paracetamol agora mesmo","q":"registo","r":[{"t":"symptom"},{"t":"med","med":"paracetamol","dose":"3 ml"}]}
+{"f":"às três mamou dez minutos na direita e a seguir ficou aflito com os soluços durante um bom bocado","q":"registo","r":[{"t":"breast","side":"R","min":10,"at":"15:00"},{"t":"symptom"}],"ou":[[{"t":"breast","side":"R","min":10,"at":"15:00"},{"t":"symptom","at":"15:00"}]]}
+{"f":"assusta-se com qualquer barulho até a dormir dá aqueles saltinhos","q":"registo","r":[{"t":"symptom"}]}
+{"f":"dormiu uma hora e meia ao colo da avó e acordou com o nariz tapado","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":90}]}
+{"f":"o rabinho está um bocado assado e o cocó veio mais líquido hoje","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true,"cons":"runny"}]}
+{"f":"os pés estavam gelados medi a temperatura e deu trinta e seis e oito","q":"registo","r":[{"t":"symptom"},{"t":"temp","c":36.8}]}
+{"f":"estou aqui a olhar para ele e tem as orelhas cheias de peles secas atrás","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ó mãe tu vê lá isto ele tem o queixo todo encarnado e molhado de tanta baba será que lhe ponho uma fraldinha ao pescoço não sei","q":"registo","r":[{"t":"symptom"}]}
+{"f":"estávamos a sair do banho e ela não parava de espirrar já lhe pus uma fralda limpa que a outra tinha xixi","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"desde que nasceu que tem os pés frios mas hoje então nem com duas meias aquecem","q":"registo","r":[{"t":"symptom"}]}
+{"f":"bebeu cem ml de leite materno e ficou com um soluço que nunca mais passava","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":100,"milk":"breast"}]}
+{"f":"a minha sogra diz que é do calor mas ele está com o pescoço cheio de borbulhinhas","q":"registo","r":[{"t":"symptom"}]}
+{"f":"hoje notei-lhe uma unha encravada no dedo do pé está um bocadinho vermelho à volta","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ele anda muito rabugento e com as gengivas inchadas deve vir aí dente","q":"registo","r":[{"t":"symptom"}]}
+{"f":"sabes aquela pele do coiro cabeludo que cai às lascas pois a dele está a cair toda","q":"registo","r":[{"t":"symptom"}]}
+{"f":"mudei a fralda agora só chichi e vi que ele tem as virilhas assadinhas","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"aí tens ele outra vez a fazer força e a gemer mas não sai nada só puns","q":"registo","r":[{"t":"symptom"}]}
+{"f":"fralda molhada mudada e já agora está com a testa cheia de grãozinhos","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"as unhas dele estão enormes e ele arranhou-se todo na bochecha","q":"registo","r":[{"t":"symptom"}]}
+{"f":"cento e trinta de biberão bebeu tudo e depois ficou para ali a espirrar feito tonto","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":130}]}
+{"f":"o pai veio com ele da rua e trazia o nariz gelado e as bochechas encarnadas do vento","q":"registo","r":[{"t":"symptom"}]}
+{"f":"a orelha dele está toda amachucada de dormir para aquele lado","q":"registo","r":[{"t":"symptom"}]}
+{"f":"doze minutos na mama direita e veio de lá com o lábio inchadinho","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"R","min":12}]}
+{"f":"passou a manhã a coçar os olhos deve ser sono ou então alergia","q":"registo","r":[{"t":"symptom"}]}
+{"f":"cocó mole e já está com o rabinho todo em ferida","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true,"cons":"soft"}]}
+{"f":"tem a língua branquinha não sei se é do leite","q":"registo","r":[{"t":"symptom"}]}
+{"f":"desde ontem que anda com o nariz a pingar mas come bem e está bem disposto","q":"registo","r":[{"t":"symptom"}]}
+{"f":"despachou noventa e cinco no biberão e ficou com a barriga dura que nem uma bola","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":95}]}
+{"f":"tem a pele do rabo muito irritada pus-lhe creme","q":"registo","r":[{"t":"symptom"}]}
+{"f":"hoje está com uma tosse seca de vez em quando","q":"registo","r":[{"t":"symptom"}]}
+{"f":"dormiu cinquenta minutos e acordou com a cara toda marcada da almofada","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":50}]}
+{"f":"dorme sempre com a boca aberta e ressona como um velhote","q":"registo","r":[{"t":"symptom"}]}
+{"f":"fralda com xixi e reparei que o umbigo está sequinho e com uma crosta","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"está com uma nódoa negra pequenina na perna deve ter sido a grade do berço","q":"registo","r":[{"t":"symptom"}]}
+{"f":"depois dos setenta ml ficou a arrotar imenso e a esticar as pernas","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":70}]}
+{"f":"o olho esquerdo não pára de chorar mas não está vermelho","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ele anda com o cabelo a cair atrás onde encosta a cabeça","q":"registo","r":[{"t":"symptom"}]}
+{"f":"dez minutos na esquerda sempre a puxar pela orelha","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"L","min":10}]}
+{"f":"teve o nariz entupido a noite toda coitadinho","q":"registo","r":[{"t":"symptom"}]}
+{"f":"fez cocó agora e tem o rabo cheio de borbulhas","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"está muito quentinho nas costas acho que o agasalhei demais","q":"registo","r":[{"t":"symptom"}]}
+{"f":"não sei que tem a pele dela mas está toda aos altos nos braços","q":"registo","r":[{"t":"symptom"}]}
+{"f":"mudei-lhe a fralda molhada e ele a espirrar para cima de mim","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"acho que lhe está a nascer um dente em baixo anda sempre com o dedo na gengiva","q":"registo","r":[{"t":"symptom"}]}
+{"f":"sessenta ml e depois soluços","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":60}]}
+{"f":"os pés dele estão sempre frios por mais meias que lhe ponha","q":"registo","r":[{"t":"symptom"}]}

@@ -1,0 +1,60 @@
+{"f":"tiens j'ai vu qu'elle a la peau toute sèche sur les jambes ça pèle un peu","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il a éternué au moins cinq fois de suite pendant que je chauffais l'eau et après il a bu quatre-vingt-dix de lait en poudre","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"elle sursaute tout le temps aujourd'hui dès que la porte claque elle ouvre les bras","q":"registo","r":[{"t":"symptom"}]}
+{"f":"encore le hoquet juste après la tétée dix minutes à gauche","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"L","min":10}]}
+{"f":"il a les mains gelées mais le corps bien chaud et il va très bien","q":"registo","r":[{"t":"symptom"}]}
+{"f":"elle est devenue toute rouge à force de pousser et enfin elle a fait caca","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"il a tellement pleuré qu'il a le visage tout rouge là il est calme avec son père","q":"registo","r":[{"t":"symptom"}]}
+{"f":"bon ben le cordon est tombé ce matin pendant que je lui mettais son body","q":"registo","r":[{"t":"note"}],"ou":[[{"t":"symptom"}]]}
+{"f":"elle a comme des petites croûtes jaunes sur la tête ça doit être les croûtes de lait","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il s'est réveillé avec l'œil collé je l'ai nettoyé et je l'ai changé juste un pipi","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"elle bave énormément et elle se mord les poings c'est sûrement les dents","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il fait des petits bruits en dormant comme des grognements mais il a l'air paisible","q":"registo","r":[{"t":"symptom"}]}
+{"f":"elle a des petits points blancs sur le nez rien de méchant","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il transpire beaucoup de la tête quand il dort il a dormi quarante minutes dans le transat","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":40}]}
+{"f":"il a les joues rouges et chaudes à cause des dents je viens de lui donner deux ml de doliprane","q":"registo","r":[{"t":"symptom"},{"t":"med","med":"doliprane","dose":"2 ml"}]}
+{"f":"à quinze heures elle a tété dix minutes à droite et après elle a eu un gros hoquet","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"R","min":10,"at":"15:00"}]}
+{"f":"il a dormi une heure et demie sur moi et il s'est réveillé avec le nez bouché","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":90}]}
+{"f":"il a les fesses un peu irritées et son caca était plus liquide aujourd'hui","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true,"cons":"runny"}]}
+{"f":"elle sursaute au moindre bruit même en dormant elle fait des petits bonds","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il avait les pieds gelés alors j'ai pris sa température trente-six huit","q":"registo","r":[{"t":"symptom"},{"t":"temp","c":36.8}]}
+{"f":"ma belle-mère dit que c'est la chaleur mais il a le cou plein de petits boutons","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il a pris cent au biberon et après il avait un hoquet qui ne passait plus","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":100}]}
+{"f":"elle devient rouge comme une tomate chaque fois qu'elle pousse et puis rien juste un prout","q":"registo","r":[{"t":"symptom"}]}
+{"f":"depuis la naissance elle a les pieds froids même avec deux paires de chaussettes","q":"registo","r":[{"t":"symptom"}]}
+{"f":"elle arrêtait pas d'éternuer en sortant du bain je lui ai déjà remis une couche propre l'autre avait du pipi","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"elle a une petite plaque de peau sèche derrière l'oreille qui pèle","q":"registo","r":[{"t":"symptom"}]}
+{"f":"quand il pleure il devient tout rouge et puis ça passe tout de suite","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il a bu quatre-vingt-dix et après il a eu le hoquet pendant dix minutes","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":90}]}
+{"f":"elle se réveille en sursaut les bras écartés comme si elle tombait","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il a fait caca et il a les fesses toutes rouges","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"le voilà encore à pousser et à gémir mais rien ne sort que des prouts","q":"registo","r":[{"t":"symptom"}]}
+{"f":"couche mouillée changée et il a plein de petits boutons sur le front","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"ils sont rentrés de promenade et elle a le nez gelé et les joues toutes rouges à cause du vent","q":"registo","r":[{"t":"symptom"}]}
+{"f":"cent trente au biberon il a tout bu et après il s'est mis à éternuer","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":130}]}
+{"f":"il a les ongles trop longs il s'est griffé la joue","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il a la langue toute blanche je sais pas si c'est juste le lait","q":"registo","r":[{"t":"symptom"}]}
+{"f":"douze minutes au sein droit et elle en est sortie avec la lèvre un peu gonflée","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"R","min":12}]}
+{"f":"elle s'est frotté les yeux toute la matinée elle doit être fatiguée","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il a les lèvres un peu gercées le pauvre","q":"registo","r":[{"t":"symptom"}]}
+{"f":"je l'ai changé juste un pipi et les plis des cuisses sont irrités","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"depuis hier il a le nez qui coule mais il mange bien et il est de bonne humeur","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il a descendu quatre-vingt-quinze au biberon et maintenant il a le ventre dur comme un ballon","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":95}]}
+{"f":"elle a une petite rougeur sous le menton dans les plis","q":"registo","r":[{"t":"symptom"}]}
+{"f":"aujourd'hui il a une petite toux sèche de temps en temps","q":"registo","r":[{"t":"symptom"}]}
+{"f":"elle a dormi cinquante minutes et elle s'est réveillée avec la joue toute marquée par le drap","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":50}]}
+{"f":"elle dort la bouche grande ouverte et elle ronfle comme un papi","q":"registo","r":[{"t":"symptom"}]}
+{"f":"son œil gauche n'arrête pas de couler mais il n'est pas rouge","q":"registo","r":[{"t":"symptom"}]}
+{"f":"couche avec du pipi et j'ai vu que le nombril a une petite croûte sèche","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"il a un petit bleu sur la jambe ça doit être les barreaux du lit","q":"registo","r":[{"t":"symptom"}]}
+{"f":"après les soixante-dix ml il rotait sans arrêt et il tendait les jambes","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":70}]}
+{"f":"il perd ses cheveux derrière là où il appuie la tête","q":"registo","r":[{"t":"symptom"}]}
+{"f":"dix minutes à gauche en se tirant l'oreille tout le long","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"L","min":10}]}
+{"f":"elle a eu le nez bouché toute la nuit la pauvre","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il vient de faire caca et il a les fesses pleines de boutons","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"il a des plaques rouges dans le pli du coude","q":"registo","r":[{"t":"symptom"}]}
+{"f":"sa peau est toute granuleuse sur les bras","q":"registo","r":[{"t":"symptom"}]}
+{"f":"j'ai changé sa couche mouillée et lui qui éternuait sur moi","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"je crois qu'une dent pousse en bas elle a toujours le doigt sur la gencive","q":"registo","r":[{"t":"symptom"}]}
+{"f":"soixante ml et puis le hoquet","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":60}]}
+{"f":"ses pieds sont toujours froids j'ai beau lui mettre des chaussettes","q":"registo","r":[{"t":"symptom"}]}
