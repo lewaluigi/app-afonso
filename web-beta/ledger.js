@@ -1968,6 +1968,7 @@ function lgPlan(text, now, ctx) {
   // only names of symptoms, and some of them not known here: one symptom, and not a question about each word (108)
   if (recs.some(r => r._unk) && recs.every(r => r._unk || r.k === 'sym' || r.k === 'note') && typeof vaSyOnly === 'function' && vaSyOnly(said, vaLc()).length) recs.splice(0, recs.length, { k: 'sym', ts: now, text: said.trim(), _t: false, _cs: [0] });
   let pi = 0; if (typeof piTake === 'function' && !(ctx && ctx._noPi) && piTake(said, now, ctx, recs)) { whom.length = 0; pi = 1; } // (the same sentence read by its clues: pistas.js)
+  if (typeof piTrim === 'function' && !(ctx && ctx.talk)) piTrim(said, recs, now, whom);
   lgBetween(recs, now, whom);
   if (ctx && ctx.talk && !ctx._alt) lgDoubt(text, now, ctx, recs);
   if (ctx && ctx.talk) lgSentNet(text, now, ctx, recs);
@@ -2230,11 +2231,12 @@ function lgTold(text) {
 function lgSubmit1(text, voice) {
   text = String(text || '').trim(); if (!text || lgHalf(text)) return;
   if (lgTox(text, { voice })) return;
-  lgAlso = null; const sn = !lgToxPass && typeof snFirst === 'function' ? snFirst(text, { voice }) : null; if (sn === true) return; if (sn) text = sn; // what the sentence is for (sentido.js)
+  const mine = t => typeof cpPre === 'function' && LANG.slice(0, 2) === 'pt' ? cpPre(t) : t; let own = mine(text); /* a value put right in the same breath is not one of the diary to correct, and "quanto foi, não vi" asks nothing (falado.js) */
+  lgAlso = null; const sn = !lgToxPass && typeof snFirst === 'function' && !(own !== text && !lgIsQuestion(text) && (() => { try { const z = snRead(text); return z && z.k === 'ask' && lgPlanOnce(own).recs.some(r => !r._unk && r.k !== 'note') && !(snRead(own) || 0).ask; } catch (e) { return false; } })()) ? snFirst(text, { voice }) : null; if (sn === true) return; if (sn) { text = sn; own = mine(text); } // what the sentence is for (sentido.js)
   if (typeof vaText === 'function' && !(text = vaText(text, { voice }))) return; // "põe um timer para o peito": done at once; what else is said goes on (vozacoes.js)
   if (typeof vaOrders === 'function' && vaOrders(text, { voice })) return; // "abre o diário", "muda a cor para verde": what a tap would do, and then the rest
-  if (typeof scOpen === 'function' && !(typeof snTells === 'function' && snTells(text)) && scOpen(text, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
-  let to = lgToxPass ? 'log' : lgRoute(text); if (to !== 'log' && (lgTold(text) || typeof snTells === 'function' && snTells(text))) to = 'log';
+  if (typeof scOpen === 'function' && !(typeof snTells === 'function' && snTells(text)) && scOpen(own, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
+  let to = lgToxPass ? 'log' : lgRoute(own); if (to !== 'log' && (lgTold(text) || typeof snTells === 'function' && snTells(text))) to = 'log';
   if (to === 'ask') return askOpen(text); // (the assistant reads 300 letters; the notice about medicines reads them all)
   if (to === 'askold') { askQ = text.slice(0, 200); enter = true; tab = 'chart'; asub = 'ask'; render(true); scrollTo({ top: 0 }); if (/mdmiss/.test(mdCard(text))) { lgBegin(text, voice); lgDraft = []; lgW = null; mdGate(); } return; }
   if (!me || VIEWER()) return;
@@ -2583,7 +2585,7 @@ function lgAlsoSave() { const d = lgAlso; lgAlso = null; if (!d || d.off || VIEW
 document.addEventListener('change', e => { if (e.target.id === 'lgalso' && lgAlso) lgAlso.off = !e.target.checked; });
 function lgSheet() {
   if (!lgDraft.length && lgCtx && mdMissing().length) { mdGate(); return; } // no record at all, but a medicine was named
-  if (!lgDraft.length) { document.body.classList.remove('open'); if (lgCtx && lgCtx.text && typeof wyPick === 'function' && !lgCtx.edited && !lgHands()) { lgDraft = [{ k: 'note', ts: Date.now(), text: lgCtx.text, _unk: 1, _cs: [] }]; return lgSheet(); } if (lgCtx && lgCtx.text) toast('Não percebi nenhum registo'); return; } // (never a dead end: the kinds to tap, 111)
+  if (!lgDraft.length) { document.body.classList.remove('open'); if (lgCtx && lgCtx.text && typeof wyPick === 'function' && !lgCtx.edited && !lgHands() && !(lgCtx.voice && !/\d/.test(lgNorm(vozFix(lgCtx.text, LANG))) && piAside(lgCtx.text) /* only talk, and known as such: nothing to tap */)) { lgDraft = [{ k: 'note', ts: Date.now(), text: lgCtx.text, _unk: 1, _cs: [] }]; return lgSheet(); } if (lgCtx && lgCtx.text) toast('Não percebi nenhum registo'); return; } // (never a dead end: the kinds to tap, 111)
   // "Não percebi: …": a part of what was said that is not a record for sure; never saved unless turned into one
   const t = lgCtx && lgCtx.text || '', n = lgDraft.filter(r => !r._unk).length, talk = !!(lgCtx && lgCtx.talk), tq = talk || lgCtx && lgCtx.tq ? lgTalkAsks() : [];
   const row = (r, i) => { if (r._unk) return `<div class="lgrow lgunk${lgHue(r)}" style="--c:var(--note)"><span class="d">${ic('note')}</span><div class="b"><b data-notr>${esc(tx('Não percebi: «{a}»', { a: r.text }))}</b><span>${lgDayLabel(r.ts)}</span></div><button class="btn sm" data-a="lgunk" data-v="${i}">Registar</button><button class="x" data-a="lgdel" data-v="${i}" aria-label="Remover">×</button></div>`;

@@ -218,7 +218,7 @@ function nbCutHour(W, L, lc) {
   const cue = NB_CUE[lc] || NB_CUE.pt, kn = nbKnown(L), F = W.map(w => lgNorm(w).replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, ''));
   return F.some((w, i) => {
     if (!cue.test(w) || lc === 'es' && F[i - 1] !== 'a') return false;
-    const x = F[i + 1], y = F[i + 2]; if (!x) return i === F.length - 1 && F.length > 1;
+    const x = F[i + 1], y = F[i + 2]; if (lc === 'pt' && x && /^[a-z]{3,}s$/.test(x) && !/^(?:duas|tres|seis|meias)$/.test(x) && (W[i].toLowerCase() === 'as' || w === 'pelas' || /^(?:ir|ido|foi|fui|fomos|vou|vai|dar|deu|dei)$/.test(F[i - 1] || ''))) return false; /* "as pernas", "pelas costas", "ido às galinhas": of things, and not of hours */ if (!x) return i === F.length - 1 && F.length > 1;
     if (/^\d+$/.test(x)) return +x > 24 && !y || /^(mil|thousand|mille)$/.test(y || '') || /[a-z]s$/.test(y || '') && +x <= 24 && !kn(y) && !LG_TW.test(y); // a number of things, not of hours
     return (lc === 'pt' || lc === 'es') && F[i - 1] !== 'ate' && (!kn(x) || /mente$/.test(x)) && !LG_TW.test(x);
   });

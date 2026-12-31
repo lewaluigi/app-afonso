@@ -51,12 +51,124 @@ function falaWarm() {
   const step = () => { const t = performance.now(); while (L.length && performance.now() - t < 12) { const [re, fl] = L.shift(); for (let i = 0; i < 2; i++) falaRe(re, fl).test(' não respira '); } /* twice: the browser only makes the fast form at the second reading */ if (L.length) later(step); else falaWarm.done = true; };
   later(step);
 }
+// ---- 111 · what a home says around a record, before anything is read: a value put right in the same breath leaves only the last one; other ways of
+// saying it slept, milk was expressed or a bottle was drunk become the plain ones; what the grown-ups did, or say of themselves, goes. Rules of the language, never a phrase.
+const CP_N = '(?:(?:cento|duzentos)(?: e (?:sessenta|setenta|oitenta|noventa|vinte|trinta|quarenta|cinquenta|dez|vinte)(?: e (?:um|dois|cinco))?)?|cem|(?:vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa)(?: e (?:uma?|dois|duas|tres|quatro|cinco|seis|sete|oito|nove))?|dez|onze|doze|treze|catorze|quatorze|quinze|dezasseis|dezesseis|dezassete|dezessete|dezoito|dezanove|dezenove|uma?|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|\\d{1,3}(?![\\d:h]))';
+const CP_ML = `(?:(?:cento|duzentos)(?: e (?:[a-z]+enta|vinte|trinta|dez)(?: e cinco)?)?|cem|(?:vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa)(?: e cinco)?|[1-3]\\d\\d|[2-9]\\d)(?! ?(?:e (?:meia|uma?|dois|duas|tres|quatro|seis|sete|oito|nove)\\b|ml|mililitros|min|horas?|gotas|graus|cent|gram|quil|seman|dias|mes|anos|vezes|\\d))`;
+const CP_MM = CP_ML.replace('|ml|mililitros|min', '|min');
+const CP_S = '(?:esquerd(?:a|o|inha|inho)|direit(?:a|o|inha|inho))', CP_L = '(?:(?:foi |era |e |so )*(?:(?:d|n|pel)?[oa] )?(?:(?:lado|peito|mama|maminha|teta) )?(?:d?[oa] )?)', CP_C = '(?:coco|cocozinho|xixis?|xixizinho|chichis?|mijo|caca)', CP_FR = '(?:frigorifico|frigo|congelador|geladeira|freezer|arca)';
+const CP_K = '(?:(?:ai|ah|oh|hum|olha|pois|mas|e|sim|mulher|o homem|desculpa|la|pera) )*(?:nao|espera|minto|mentira|enganei-me|me enganei|afinal|alias|digo|ou melhor|quer dizer|perai|pera ai|que digo eu|corrijo|errei)(?: (?:nao|espera|afinal|ai|ah|pera|perai|la|minto|enganei-me|me enganei|que digo eu|digo|desculpa|sim|isso|pronto|mesmo|alias))*';
+const CP_PU = '(?:tirou leite|tirei leite|tir(?:ou|ei) .{0,12}leite|extrai|bomba|bombinha|ordenh|maquineta)', CP_DR = '(?:beb(?:eu|er|ido)|tomou|tomar|(?:dei|deu|demos)(?:-lh\\p{L}+)|mam(?:ou|ar)|papou|marchou|biberao|biberon|mamadeira|levou|emborcou|aqueci|aqueceu)';
+const cpOut = (a, b) => falaFlat(a).slice(0, 4) !== falaFlat(b).slice(0, 4), cpHas = (re, s) => falaMay(re, falaFold(s)) && falaRe(re).test(s);
+const CP_NAOFEZ = /^\S+ nao (?:fez|teve) \S+$/; /* "fez xixi não fez cocó": only the first */
+const CP_ACT = '\\b(?:mam(?:ou|ar|ada)|beb(?:eu|er)|com(?:eu|er)|dorm(?:iu|ir)|fralda|xixi|coco|tirei|mudei|troquei|dei|adormeceu|acordou|biberao|tomou)\\b';
+const CP_R = [
+  // the milk of the mother that was in the fridge and was drunk: which milk it was, and not one more bag in the fridge
+  [`(leit(?:e|inho))((?: (?:meu|materno|da mae|dela|da mama|de peito|da minha mulher))*) (?:do )?que (?:(?:eu|a mae|ela|a mama|a minha mulher|a mulher) )?(?:es)?(?:tava|tinha|havia|ficou|deixou|deixei|tirou|tirei|guardou|guardei|tinha deixado|tinha tirado|tinha guardado)(?: (?:ontem|guardado|de manha|hoje|la|ca|tirado))* (?:n[oa]|do) ${CP_FR}`, (m, a, b, i, all) => cpHas(CP_DR, all) ? 'leite materno' : m],
+  [`(?:que (?:es)?tava|do) n?[oa]? ?${CP_FR}\\b`, (m, i, all) => cpHas('\\b(?:beb(?:eu|er)|tomou|dei-lh|deu-lh)', all) && !cpHas('\\b(?:tirei|tirou|guard|sobrou|pus|meti)', all) ? ' ' : m],
+  ['\\b(?:(?:e|que) )?(?:eu |a mae |depois )?aque(?:ci|ceu|cemos)(?:-o)? (?:o leit(?:e|inho) )?(?:e )?(?:(?:em|no) banho[- ]maria|(?:em|n)?(?:um|a|uma)? ?(?:agua|panela|tacho)[^,.;]{0,12}?quente)', ' '], ['\\b(?:em|no) banho[- ]maria\\b', ' '],
+  ['\\bbiberom\\b', 'biberão'], ['\\bbiber(?:ao|on) (?:do|de|em) po\\b', 'biberão de leite em pó'],
+  // words that only keep the talk going
+  ['\\b(?:pois (?:foi|e|claro)(?: e(?= (?:foi|foram)))?|(?:entao |ora )*(?:vamos la|vamos ver|bora la)|ou coisa assim|(?:coisa )?mais coisa menos coisa|ou la o que)\\b', ' '],
+  ['\\b(?:eu )?olh(?:ei|aste) (?:bem )?(?:para|pr)[ao]? ?o? relogio(?: d[ao] \\p{L}+)?', ' '], ['\\b(?:a|há) hora d[oe] (?:almoco|jantar|lanche),? (?=(?:ao|as|a) )', ' '],
+  ['\\b(?:d[oó]i-me|doem-me|ardem-me)[^,.;]{0,30}?(?= (?:por isso|mas|e|entao)\\b)', ' '], ['\\b(?:(?:estava|estou|tenho|esta) )?(?:tod[oa] |muito |os mamilos |a mama |o peito )*gretad[oa]s?\\b', ' '],
+  ['\\b(?:eu |a mae )?(?:queria|ia|tentou|tentei) (?:lhe )?dar(?:-lhe)? (?:de )?mam(?:a|ar),? mas\\b', ' '],
+  ['\\bja (?:es)?tava (?:de|com) olhos? (?:bem )?(?:arregalados?|abertos?|arregaladinhos?)\\b', 'acordou'],
+  [`\\bpesava[^,.;]{0,14} ${CP_N} (?:quilos?|toneladas?)`, (m, i, all) => cpHas('\\bfralda', all) ? ' ' : m],
+  [`\\b(?:ele |ela )?(?:hoje )?(?:so (?:quis|quer|pegou n?)|quis so) ?(?:n?[oa]) (?:lado |mama |maminha |peito )?(${CP_S})`, 'mamou só na $1'],
+  [`(?<=\\bminutos?\\b[^.;]{0,40}) (as|pelas) (${FALA_H}) (${CP_N}) (?=(?:d|n)[ao] (?:lado |mama |maminha |peito )?${CP_S})`, ' $1 $2 mamou $3 minutos '],
+  [`\\b(?:foram|foi|esteve|deu|foi so|foram so) (?:uns )?(${CP_N}) (n[oa]|d[oa]) (${CP_S}) e (?:uns )?(${CP_N}) (n[oa]|d[oa]) (?=${CP_S})(?![^.;]* (?:bomba|maquina|ml))`, 'mamou $1 minutos $2 $3 e $4 minutos $5 '],
+  [`\\b(${CP_N}) minutos,? (?:quais|qual|que) \\1(?: minutos)?,? (?:foi |foram )?(?=das |da )`, ' '],
+  [`\\bfoi ((?:as|a|pelas) ${FALA_HM}${FALA_PER}) que (?:el[ea] |o bebe |a bebe )?(mamou|bebeu|comeu|dormiu|adormeceu|acordou|fez|tomou)\\b`, '$2 $1'],
+  [`\\b(?:portanto|entao|por isso),? ((?:as|a|pelas) ${FALA_HM})(?: (?:sim|pois|mesmo|foi))*`, (m, h, i, all) => all.slice(0, i).toLowerCase().includes(h.toLowerCase()) ? ' ' : m],
+  ['\\b(?:eu )?(?:ainda )?nao tinha ido (?:as|ao|aos|a) \\p{L}+', ' '],
+  [`\\bfoi (n[oa] ${CP_S}) ou foi (?=n[oa] ${CP_S})`, '$1 ou '],
+  // which side
+  [`\\bnao (?:foi|era|e) ${CP_L}(${CP_S}) (?:nao )?(?:foi|era|e|mas|e sim|mas sim) ${CP_L}(${CP_S})`, (m, a, b) => cpOut(a, b) ? 'na ' + b : m],
+  [`(?<=${CP_S}[^,.;]{0,40} )nao (?:foi|era|e) ${CP_L}${CP_S} nao\\b`, ' '],
+  [`\\b${CP_L}(${CP_S}) ${CP_K} ${CP_L}(${CP_S})(?! (?:nao|foi de))`, (m, a, b) => cpOut(a, b) ? ' na ' + b : m],
+  [`\\bo (${CP_S}) foi (?:de manha|ontem|antes|ha bocado|ha pouco|na outra(?: vez)?|da outra vez|na ultima)(?! (?:as|pelas) )`, (m, a, i, all) => cpHas(CP_S, all.slice(0, i)) ? ' ' : m],
+  [`\\b(?:d|n)[oa] (?:lado )?(${CP_S}) (?:d|n)[oa] (?:lado )?(${CP_S})(?= (?:o homem|mulher|pois|sim|nao|digo|isso|foi)\\b| *$)`, (m, a, b) => cpOut(a, b) ? 'do lado ' + b : m],
+  ['\\bpegou (?=(?:n[oa] )(?:mama|maminha|peito|teta|lado|esquerd|direit))', 'mamou '], [`\\b(?:quase|mal) (?:nao )?(?:pegou|mamou),? (?=(?:so |foi so |foram so |uns )*${CP_N} minut)`, 'mamou '],
+  [`\\bentre (?:uma (?:mama|maminha|teta) e (?:a )?outra|um (?:peito|lado) e (?:o )?outro|as duas(?: mam(?:as|inhas))?|os dois(?: peitos| lados)?)`, 'nos dois lados'],
+  [`(?<=\\b(?:mamou|mamada|mamar|leite|peito)\\b[^,.;]{0,45}) (?:d|n)as duas(?= (?:foram|foi|deu|deram|mas|durante|por|uns|e que|e foi|e foram|e deu|e tirou)\\b| *(?:$|[,.;]))`, ' dos dois lados'],
+  [`\\b(${CP_N}) (?:minutos |minutinhos )?(?:num(?:a)?|de um|dum)(?: lado| peito| mama)? e (${CP_N}) (?:minutos |minutinhos )?(?:n|d)?[oa] outr[oa]([^,.;]{0,20}?),? (?:e )?(?:os? )?(\\1|\\2)(?: minutos)? (?:foi |foram |era |eram )?(?:n|d)?[oa] (?:lado |mama |maminha |peito )?(${CP_S})`, (m, a, b, x, c, s) => { const o = /^e/i.test(s) ? 'direita' : 'esquerda', f = falaFlat(c) === falaFlat(a); return `${a} minutos na ${f ? s : o} e ${b} minutos na ${f ? o : s}`; }],
+  // the same amount said again by the other one: "três horas seguidas, três"
+  [`\\b(${CP_N}) (horas?|minutos|ml|mililitros|gotas)((?: (?:seguid[oa]s|sim|pois|foi|foram|ao todo))*),? \\1(?! ?(?:e|h|horas?|min|minutos|ml|mililitros|gotas|vezes)\\b)(?=[ ,.;]|$)`, '$1 $2$3'],
+  [`(?<=\\bminut(?:o|inh)os) que (?:ela |ele )?(?:logo )?(?:adormeceu|ferrou|apagou)(?: logo)?(?: (?:a mamar|na mama|no peito|no colo|ferrad[oa]))*\\b(?! (?:as|a|pelas|ha) )`, ' '],
+  [`\\b(?:foi |foram )?(?:mais de|quase|menos de) (?:meia hora|${CP_N} minutos)(?: (?:va|olha|pronto|sim))* (?:mete|poe|aponta|marca|bota|coloca|regista) (?:ai )?(${CP_N})(?: minutos)?(?= *$|[,.;])`, '$1 minutos'],
+  // how long, said and then worked out: "seis foram a dormir, então são catorze"
+  [`\\bmas ${CP_N} (?:minutos )?(?:foram|foi|eram|era|esteve) (?:so )?(?:a )?(?:dormir|brincar|chuchar|olhar|descansar|dormitar)(?= [^.;]*entao)`, ' '],
+  [`\\bentao (?:sao|foram|fica|ficam|da|mete|poe|aponta|ficamos em) (${CP_N})(?: minutos)?(?=(?: (?:aponta|poe|mete|sim|foram) \\1)? *(?:$|[,.;]|aponta|poe|mete))(?: (?:aponta|poe|mete|sim|foram) \\1)?`, (m, n, i, all) => cpHas(`\\bdas ${FALA_HM}${FALA_PER} as `, all.slice(0, i)) ? ' ' : cpHas('\\bminut|\\bmeia hora|\\bquarto de hora', all.slice(0, i)) && !cpHas('\\bml\\b|mililitros', all) ? `nao ${n} minutos` : m],
+  // at what time
+  [`\\b(das? ${FALA_HM}${FALA_PER} (?:a|as|ate as|ate a) )${FALA_HM}(${FALA_PER})([^,.;]{0,30}?) (?:ou melhor|nao|digo|alias|minto|afinal)(?: (?:foi|nao|ate|digo))* (?:as|a) (${FALA_HM})`, '$1$4$2$3'],
+  [`\\b(das ${FALA_HM}${FALA_PER}) ate (?:as|a) (?=${FALA_HM})`, '$1 às '], [`\\b(?:que|quando) eu (?:cheguei|sai|vim|liguei|entrei|fui|acordei|levantei-me)(?: (?:la|ca|a casa|de casa|do trabalho|para a cama))*(?: (?:as|a|pelas) ${FALA_HM}${FALA_PER})?`, ' '],
+  [`\\b(as|pelas) (?:${FALA_H}) e tal (?:nao )?(?=${FALA_HM})`, '$1 '], [`\\bas ${FALA_HM}(${FALA_PER}) (?:nao )?(?:as|a) (${FALA_HM})([^,.;]{0,30}?) (?:pronto|sim|isso)(?: (?:as|a|foi))* \\2`, ' às $2$1$3'],
+  [`\\bpegou (as ${FALA_HM}${FALA_PER})(?=.{1,20}\\blargou\\b)`, 'começou a mamar $1'],
+  // the nappy
+  ['\\b(?:ia|queria|era para) (?:fazer )?(?:so )?(?:xixi|coco),? (?:mas )?nao(?: fez)?,? (?:foi|fez|era)(?: foi)? (?:so )?(xixi|coco)', 'fez só $1'],
+  ['(?<=\\b(?:fralda|mamou|bebeu|comeu|dormiu|xixi|coco)\\b[^.;]{3,60}),? (?:enganei-me|foi engano meu|engano meu)(?= *$)', ' '],
+  ['\\btroquei (?:ele|ela)\\b(?! (?:de|para|pra|pelo|pela|por|com|do|da)\\b)', 'troquei a fralda'],
+  ['\\b(?:tod[oa] |muito |ficou |ficar )*vermelh[oa] (?:d|n)[ao] (?:cara|carinha|esforco|rosto|testa)\\b', ' '],
+  ['\\b(?:sabes? |assim |tipo )*(?:daquel[ea]s?|aquel[ea]s?) (?:tipic[oa]s? )?d[eo] (?:quem (?:so )?mama|leite materno)\\b', (m, i, all) => cpHas('\\bcoc[oô]', all.slice(0, i)) ? ' ' : m],
+  ['\\b(?:era|tinha|foi) so (?:xixi|coco),? (?:ai |ah |espera |afinal )*nao,? (?:espera )?(?:tambem tinha|tinha tambem|tinha mais|havia tambem|tambem havia) (?:xixi|coco)', 'tinha xixi e cocó'],
+  ['\\b(?:umas? )?caganit(?:as?|inhas?)(?: (?:duras?|rijas?|secas?))?', 'cocó duro'], ['\\bfez (?:umas |so |so umas )?bolinhas(?: (?:duras|rijas|secas))?', 'fez cocó duro'],
+  ['\\bde barrig(?:a|uinha)(?= (?:n[oa]|em cima d[oa]) (?:tapet|chao|cama|manta|colchao|ginasio|sofa))', 'de barriga para baixo'],
+  ['\\b(?:tinha |vinha |estava )?obrad[oa]s?\\b', 'tinha cocó '], ['\\bas duas coisas,? (?=(?:foi |era |fez )?(?:xixi|coco|chichi))', ' '], ['\\bensopad([oa]) (?:de|em|com) (?=xixi|chichi|mijo|urina)', 'chei$1 de '],
+  [`\\b(${CP_C}) (?:${CP_K} )(?:(?:foi|era|e|tinha|fez|so|mesmo|apenas) )*(${CP_C})((?: (?:afinal|sim|pois|e|era|foi))* so \\2)?`, (m, a, b) => CP_NAOFEZ.test(falaFlat(m)) ? a : cpOut(a, b) ? 'só ' + b : m],
+  [`\\bnao (?:tinha|havia|fez|trazia|era|foi|vinha com) (?:nada de |nenhum |qualquer )?(${CP_C})(?: nenhum)?,? (?:afinal |mas |foi |era |tinha |fez |so |e |estava |com |foram |gases? )+(?=[^.;]*(?:${CP_C}|molhad|encharcad))`, (m, a, i, all) => { const r = all.slice(i + m.length); return cpHas(/^[xm]|^ch/i.test(falaFlat(a)) ? '\\bcoco|\\bcaca' : '\\bxixi|\\bchichi|\\bmijo|\\bmolhad|\\bencharcad', r) ? 'tinha só ' : m; }],
+  [`(?:\\b(?:mas|e) )?(${CP_C}) (?:ainda )?(?:nao|nada|nem ve-lo|nem sinal|nem cheiro)(?: (?:fez|teve|tinha|havia|houve|veio|vi))?(?= *(?:$|[,.;]| (?:e|mas|hoje|desta)\\b))`, (m, a, i, all) => { const o = all.slice(0, i) + ' ' + all.slice(i + m.length); return cpHas(/^[xcm]/i.test(a) && !/^co|^ca/i.test(falaFlat(a)) ? '\\bcoco|\\bcaca' : '\\bxixi|\\bchichi|\\bmijo|\\bmolhad', o) ? ' ' : m; }],
+  ['\\b(?:arrebitou|espertou|abriu (?:a|o|os) (?:pestana|olho|olhinhos)|arregalou os olh(?:os|inhos))(?= (?:as|a|pelas|ha|agora|ja)\\b| *(?:$|[,.;]))', 'acordou'],
+  [`\\bacordou((?: (?:as|a|pelas) ${FALA_HM}${FALA_PER})?) para mamar,? (?:e )?(?=(?:foram|foi|mamou|esteve)? ?[^.;]{0,20}minut)`, 'acordou$1 e mamou '],
+  ['\\b(?:porque |que |e )?(?:eu )?adormec(?:i|emos)\\b(?! (?:o|a|o bebe|a bebe)\\b)(?: (?:n[oa]|em|com|de) \\p{L}+)?', ' '], ['\\be?u? ?de olhos fechados\\b', ' '],
+  // fell asleep, as it is said at home
+  [`\\b(?:ferrou|apagou|aterrou|capotou|embarcou)(?:-se)?(?= (?:(?:logo|agora|ja|hoje|finalmente|la|entao) )*(?:as|a|ao|pelas|ha|agora|depois|no (?:ovo|ovinho|carrinho|carro|colo|sofa|berco)|na (?:cama|cadeir|mama|maminha))\\b(?! (?:luz|televis|tv|vela|lume))| *(?:$|[,.;])| (?:logo|agora|finalmente|de vez)\\b| e so acordou)`, 'adormeceu'],
+  ['\\bn(?:o|um) ov(?:o|inho)\\b', 'no carrinho'], ['\\bdeitou-se (?=(?:as|a|pelas|ha) )(?=.*\\bacordou\\b)', 'adormeceu '],
+  // milk expressed
+  ['\\b(?:esteve|estive|andou|andei|ficou|fiquei|foi|fui)(?: (?:ali|la|agora|com|a|na|no|usar|aquela|aquel[ae]|essa|esta|uma|ligada|agarrada))* (?:maquineta|maquininha|maquina|bomba|bombinha)(?: (?:de|do|para)(?: (?:tirar|ordenhar|extrair|sacar))?(?: o| meu)? ?(?:leit(?:e|inho))?)?(?: ordenhar)?(?: salvo seja)?(?= )(?! (?:de lavar|da roupa|de gasolina))', (m, i, all) => cpHas('\\btir(?:ou|ei)|\\bdeu\\b|\\bdeitou\\b|\\bleite|\\bsa[ií](?:u|ram)|\\brendeu|\\bfoi|\\bfo?ram', all) ? 'tirou leite com a bomba' : m],
+  [`(?<=\\b(?:bomba|leite|tirou|tirei|extraiu|extrai)\\b[^.;]{0,60}) (?:e )?(?:deu|deram|rendeu|renderam|sairam|saiu|encheu|conseguiu|tirou|tirei|foram)(?: (?:so|uns|umas|para ai|quase))* (${CP_MM})(?: ?(?:ml|mililitros))?`, (m, n, i, all) => cpHas(CP_PU, all.slice(0, i)) && !cpHas('\\bbeb|\\bmamou|\\bbiberao|\\bmamadeira', all.slice(0, i)) ? ` ${n} ml ` : m],
+  [`\\b(?:arruma|guarda|mete|poe|bota|coloca|regista|aponta) (?:ai |la )?(${CP_MM})(?: ml)?(?: de| do)?( meu)?(?: leit(?:e|inho))?(?: materno| da mae)? (?:n[oa]|para [oa]|pro) (${CP_FR})`, 'guardei $1 ml de leite no $3'],
+  [`\\b(?:a )?(?:maquina|maquineta|bomba|bombinha)(?: de (?:tirar )?(?:o )?leite)? (?:deu|rendeu|tirou|encheu|marcou) (?:so |uns )?(${CP_MM})(?: ?(?:ml|mililitros))?`, 'tirei leite com a bomba $1 ml'],
+  [`\\b(?:deu|deram|foram|sairam) (${CP_MM})(?: ml)? (?:d|n)[ao] ${CP_S} e (${CP_MM})(?: ml)? (?:d|n)[ao] ${CP_S}(?= (?:na|com a|pela) (?:bomba|maquina|maquineta|bombinha))`, m => 'tirei leite ' + m.replace(/^\S+\s+/, '')],
+  ['\\bmamou (?=(?:n[oa]|um[a]?|o|a) (?:mamadeira|biberao|biberon|bibe)\\b)', 'bebeu '],
+  ['\\bparec(?:e|ia) que (?:ja )?nao (?:comia|bebia|mamava|via comida|via leite)[^,.;]*', ' '],
+  [`(?<=\\b(?:guard|congel|arrum|fic|pus|meti|coloquei|frigorific|geladeira|freezer)[^.;]{0,60}) (?:para|pra) (?:amanha(?: (?:de manha|a noite|a tarde))?|logo(?: a noite)?|a noite|depois de amanha)\\b`, ' '],
+  [`\\b(guardei|guardou|guardamos|congelei|congelou|arrumei|pus|meti|coloquei) (${CP_MM})(?: ?(?:ml|mililitros))?(?= n[oa] (?:frigorifico|frigo|geladeira|congelador|freezer|arca))`, '$1 $2 ml de leite'],
+  ['\\b(?:no|n) meu tempo,? (?:nao |era |nem |ninguem )[^.;]*?\\b(?:mas|pronto)\\b(?: pronto)?(?: olhe)?', ' '],
+  // the bottle, by the words of every day
+  [`\\b(${CP_N}),? (?:so|foram|sao|mesmo|pois),? \\1(?:,? (?:sim|pois|mesmo|so))*(?= *(?:$|[,.;]))`, (m, a, i, all) => cpHas(`\\b${a}\\b`, all.slice(0, i)) ? ' ' : m],
+  [`\\b(?:complemento|suplemento) (?:de )?(?=${CP_MM})`, 'leite '],
+  [`\\b(?:despachou|aviou|marcharam|marchou|virou|limpou|mandou(?:-se)? (?:ver|abaixo|para dentro|pra dentro|a baixo)|so quis|quis so|quis|chupou|sorveu) (?:logo |uns |quase |so )*(${CP_MM})(?: ?(?:ml|mililitros))?`, 'bebeu $1 ml'],
+  [`\\b(?:marchou|foi|bebeu|mamou|papou|despachou|tomou) tud(?:o|inho),? (?:que )?(?:eram|foram|sao) (${CP_MM})(?: ?(?:ml|mililitros))?`, 'bebeu $1 ml'],
+  [`\\b(${CP_MM})(?: ?(?:ml|mililitros))? (?:de|do) (?:complemento|suplemento)`, '$1 ml de leite'],
+  [`\\b(${CP_MM})(?: ml)? do que (?:es)?(?:tava|havia|tinha|ficou|sobrou)(?: \\p{L}+)? n[oa] ${CP_FR}`, '$1 ml de leite'],
+  [`\\b(?:mandou|enfiou|virou|despachou|aviou|limpou|marchou|meteu)(?: (?:abaixo|para dentro|p[r]?a dentro|para o bucho|pro bucho|goela abaixo|num instante))* (?=(?:tod[oa] )?(?:um |uma |o |a |uns )?(?:biberao|biberon|bibe|mamadeira|${CP_ML} (?:ml|de)))`, 'bebeu '],
+  [`\\b(beb(?:eu)|tomou|levou)( [^.;]{0,30}?(?:ha (?:uma hora|meia hora|${CP_N} (?:minutos|horas))|as ${FALA_HM}${FALA_PER})),? (?:e |depois |mas )+(agora(?: ha (?:bocado|bocadinho|pouco))?|ha (?:bocado|bocadinho|pouco)|as ${FALA_HM}${FALA_PER}) (?:bebeu |tomou )?mais (${CP_MM})(?: ml)?`, '$1$2. $3 bebeu $4 ml'],
+  [`\\b(?:mamou|papou) (${CP_ML})(?: ml)? (?=(?:n[oa]|de|do) (?:biber|bibe|mamadeira))`, 'bebeu $1 ml '], [`(?<!\\b(?:as|pelas|a|ao) (?:${FALA_H})(?: horas)? e )\\b(${CP_ML}) (?=d[eoa] (?:biber|mamadeira|leit|lata|formula|adaptado|po\\b))`, '$1 ml '],
+  [`\\b(${CP_MM})(?: ml)?( (?:ml )?(?:de |do )?(?:leit(?:e|inho) )?(?:materno|da mae|meu)[^,.;]{0,30}?),? (?:e |depois |mais |a seguir |tambem )+(${CP_MM})(?: ml)? (?:de|da|do) (?:leit(?:e|inho) )?(?:de |da |em |do )?(?:lata|formula|po|adaptado|artificial)(?: n[oa] mesm[oa] \\p{L}+)?`, (m, a, b, c, i, all) => (/\b(?:bebeu|tomou|mamou|dei|deu|levou)\b[^.;]*$/i.test(all.slice(0, i)) ? '' : 'bebeu ') + `${a} ml${b}. bebeu ${c} ml de leite adaptado`],
+  [`\\b(?:teve|tomou|levou|bebeu|fez|dei|dei-lhe|deu|deu-lhe|demos) (?:(?:de|o|um) )?(?:complemento|suplemento)(?: (?:tambem|agora))?`, 'bebeu leite'],
+  // what is of the grown-ups, or said to one another
+  ['\\bnao sei(?: bem)? quanto (?:e que )?[^,.;]{0,14}?(?:leva|levava|cabe|tem|tinha|era|foi|deu)\\b', ' '],
+  ['\\b(?:passa|da|traz|chega|alcanca|vai-me|busca)-(?:me|nos|ma|mas) (?:la |ai )?(?:(?:a|o|as|os|uma|um|mais|essa|esse|outra) )?(?:fraldas?|toalhitas|biberao|babete|chucha|fraldinha|pano|toalha|agua|\\p{L}+)(?: (?:se faz favor|por favor|faz favor))?', (m, i, all) => cpHas(CP_ACT, all.slice(0, i) + ' ' + all.slice(i + m.length)) ? ' ' : m],
+  ['\\b(?:o )?(?:(?:mae|pai|mulher|homem|filh[oa]|avo) )?(?:tira|desliga|apaga|baixa|mexe|abre|fecha|liga|acende|poe) (?:la |ai )?(?:a|o|as|os) (?:panela|lume|televisao|tv|mesa|porta|janela|luz|radio|fogao|forno|arroz|sopa|maquina|telefone|telemovel|som|torneira|tacho)(?: (?:d|n|a)[oa]s? \\p{L}+| ao lume)?(?: que nao se ouve nada)?', (m, i, all) => cpHas(CP_ACT, all.slice(0, i) + ' ' + all.slice(i + m.length)) ? ' ' : m],
+  ['\\b(?:estava eu|eu estava|estavamos nos|estavamos)(?: \\p{L}+)? a (?:dormir|comer|jantar|almocar|descansar|cozinhar)(?: \\p{L}+)? (?:e|quando)\\b', ' '],
+  ['\\b(?:e )?(?:eu )?(?:ate )?(?:consegui|aproveitei(?: e fui| para)?|deu(?:-me)? para|deu-me tempo de) (?:tomar (?:um )?banho|comer|jantar|dormir|descansar|almocar)\\b', ' '],
+  ['\\bmam(?:ao|oes)\\b(?! (?:esquerd|direit))', 'papaia'],
+  ['\\b(?:e )?eu em vez de [^,.;]*$', ' '], ['\\b(?:e |fui |fomos |foi |ainda |tive de |andei a |estive a |vou |tenho de )*(?:lav(?:ar|ei|ou)|esteriliz(?:ar|ei|ou)|ferv(?:er|i|eu)|arrum(?:ar|ei|ou)|compr(?:ar|ei|ou)) (?:os |uns |as |umas |mais )?(?:biberoes|biberons|mamadeiras|fraldas|toalhitas|tetinas)\\b', (m, i, all) => cpHas(CP_ACT, all.slice(0, i) + ' ' + all.slice(i + m.length)) ? ' ' : m],
+  ['\\b(?:mas )?(?:nao (?:apontei|registei|anotei|marquei|escrevi)|esqueci-me de (?:apontar|registar|anotar|marcar|escrever)|esqueci de (?:anotar|marcar|registrar))(?: (?:com o sono(?: que (?:eu )?tinha)?|na altura|nada|logo))*\\b', ' '],
+  ['\\b(?:ai )?(?:que sono(?: (?:que )?(?:tenho|eu tenho))?|com o sono que (?:eu )?(?:tinha|tenho|estava)|(?:es)?tou (?:morta|morto|cheia|cheio|perdida|perdido|a cair) (?:de|com) sono)\\b', ' '],
+  ['\\b(?:tive (?:de|que) ser eu a )?acord(?:ar|ei|ou|aste|amos) (?:a mae|o pai|a avo|o avo)(?: para (?:ela|ele))?(?: (?:lhe )?dar (?:de )?mam(?:a|ar))?', (m, i, all) => cpHas('dar (?:de )?mam', m) ? 'mamou' : ' '],
+  ['\\b(?:eu )?acho (?:eu )?que foi (?=as |pelas )', ' '], ['\\bquanto(?: tempo)?(?: (?:foi|bebeu|mamou))?(?=(?: olha)? (?:nao (?:vi|sei|reparei|olhei)|sei la))', ' '], ['\\b(?:olha |mas |eu )*nao (?:vi|reparei|olhei)(?: (?:as horas|para o relogio|quanto (?:foi|era|tempo)|bem))*\\b', ' ']
+];
+// the sentence as said, with only this done; the same text when there is nothing to do
+function cpPre(text) { let s = ' ' + String(text || '') + ' ', low = falaFold(s); const s0 = s; for (const [re, to] of CP_R) { if (!falaMay(re, low)) continue; const x = s.replace(falaRe(re), to); if (x !== s) { s = x; low = falaFold(s); } } return s === s0 ? String(text || '') : s.replace(/\s+/g, ' ').trim(); }
 function ptFala(text) {
   let s = ' ' + String(text || '').split('').join('') + ' ', low0 = null, low = ''; // (split and joined: the plain form, see falaWarm)
   let FIM0 = '', ate = false; // ate: the rule being applied is one that silences up to the end of a part (FIM)
   const R = (re, to, fl) => { if (falaWarm.list) return void falaWarm.list.push([re, fl]); if (s !== low0) low = falaFold(low0 = s); if (!falaMay(re, low)) return; ate = !!FIM0 && re.includes(FIM0); s = s.replace(falaRe(re, fl), to); };
   // what is said around a place of a long text: its own sentence, and no further than a dozen words
   const near = (all, at, len) => (all.slice(Math.max(0, at - 70), at).split(/[.;!?](?!\d)/).pop()) + ' ' + all.slice(at, at + len + 45).split(/[.;!?](?!\d)/)[0] + ' ';
+  for (const [re, to] of CP_R) R(re, to);
   // ---- contractions of speech, and the small forms of units and of the words of records
   R('\\b(?:ta|tas)\\b(?= )', m => /s$/i.test(m) ? 'estás' : 'está'); R('\\btava\\b', 'estava'); R('\\bma(?=mando\\b)', 'mar'); R('\\bmarmando\\b', 'a mamar'); s = s.replace(/açord(?=a|inha)/gi, 'assord'); R('\\b(de|uma|a|com) acorda\\b', '$1 assorda'); R('\\btavam\\b', 'estavam'); R('\\b(?:to|tou)\\b(?= a )', 'estou'); R('\\btive(?=ram\\b)', 'estive');
   s = s.replace(/(^|[\s,])h[ãa]n?(?=\s*[,.])/gi, '$1hum'); // "hã," is a hesitation, never "há"
@@ -134,7 +246,7 @@ function ptFala(text) {
   const FIM_T = `(?:as|ao|a|ha|pelas|agora|hoje|ontem) ?(?:${FALA_HM}|\\d)?`;
   const BEBE_FEZ = ` (?:(?:e|mas|depois|entao|entretanto|(?:o|a) (?:bebe|menin[oa]|miud[oa]|pequen[oa])|ele|ela|ja|hoje) )*(?:(?:nao |ainda nao )?(?:lhe |o |a )?${PAST}\\b(?! (?:de|que) )|${FIM_B.replace('(?:e|mas|depois|entao) ', '')}|esteve (?:[^,.;?!]{1,20} )?(?:na |no |ao |a )(?:mama|maminha|peito|mamar|dormir)\\b|(?:mede|mediu|pesa|pesou) (?!\\p{L}+ mil\\b)(?:\\d|\\p{L}+ e \\p{L}+)[^,.;?!]{0,24}?(?:cm|centimetros|kg|quilos|gramas)\\b|(?:a )?(?:papa|sopa) foi (?=${FIM_T})|(?<!(?:^| )(?:com|de|da|do|tem|teve|tinha|fez|para|por|sem|o|a|os|as|um|uma|mais|outro|outra|dou|damos|dava|daria|comprei|comprou|quer|queria|quero|dar|beber|tomar|comer|fazer|comprar|por|mudar|medir|preparar|trazer|buscar|limpar|aquecer) )(?:supositorio (?=${FIM_T})|biberao de (?:\\d+|\\p{L}+(?: e \\p{L}+)?)(?: ml| mililitros)? (?=${FIM_T})|febre de (?=3\\d|trinta|quarenta)|(?:coco|xixi)(?: (?!as\\b|ha\\b)\\p{L}+)? (?=${FIM_T})))`;
   const PROPRIO = '\\b(?:\\p{L}{2,}(?:ou|eu|iu|ei|ava|avam|aram|eram|iram|emos|amos)(?:-se|-me|-lhe)?|esta|estao|estava|estou|tem|tenho|teve|foi|fui|foram|era|disse|dizem|fez|fiz|pus|pos|veio|vou|vai|vao|ha|havia|costuma|quer|quis|dou|dormi|bebi|comi|perdi|anda|caiu|liga|telefona|traz|compra|sinto|doi|preciso|precisa|pode|deve|vamos|temos|damos|chorar|acordar|cheira|sabe)\\b', COISA = '\\b(?:berco|armario|mesa|cama|carrinho|sofa|carro|mala|saco|caixa|porta|janela|tapete|colchao|cadeira|quarto|casa|parede|movel)\\b';
-  const FIM = `(?=[,.;?!]| (?:(?:${FIM_C} )+(?:(?:as|ao|a|ha|pelas) (?:${FALA_HM}|[^,.;]{1,14}? (?:minutos|horas?)) )?)?(?:(?:e|ele|ela|ja|nao|nem|nunca|ainda) )*(?:lhe |o |a )?${PAST}\\b(?! (?:de|que) )| (?:(?:e|mas|depois) )*zz\\p{L}+| ${FIM_B}| (?:e|mas) (?:(?:as|ao|a|pelas) ${FALA_HM} )?(?:(?:uma |um )?(?:fralda|xixi|coco|biberao|mamada|banho|sesta|febre)|(?:mudei|mudou|dei|demos)(?:-lhe)?)\\b| (?:e|mas) (?:o|a) (?:bebe|menin[oa]|miud[oa]|pequen[oa])\\b| (?:e |mas )?(?:ele|ela|(?:o|a) (?:bebe|menin[oa]|miud[oa]|pequen[oa])) (?:ja |nao |hoje |tambem )*(?!(?:telefon|lig|cheg|pergunt|respond|and|compr|trabalh|pass)(?:ou|eu)\\b)\\p{L}+(?:ou|eu|iu|ez)(?:-se)?\\b| *$)`;
+  const FIM = `(?=[,.;?!]| (?:(?:${FIM_C} )+(?:(?:as|ao|a|ha|pelas) (?:${FALA_HM}${FALA_PER}|[^,.;]{1,14}? (?:minutos|horas?)) )?)?(?:(?:e|ele|ela|ja|nao|nem|nunca|ainda) )*(?:lhe |o |a )?${PAST}\\b(?! (?:de|que) )| (?:(?:e|mas|depois) )*zz\\p{L}+| ${FIM_B}| (?:e|mas) (?:(?:as|ao|a|pelas) ${FALA_HM} )?(?:(?:uma |um )?(?:fralda|xixi|coco|biberao|mamada|banho|sesta|febre)|(?:mudei|mudou|dei|demos)(?:-lhe)?)\\b| (?:e|mas) (?:o|a) (?:bebe|menin[oa]|miud[oa]|pequen[oa])\\b| (?:e |mas )?(?:ele|ela|(?:o|a) (?:bebe|menin[oa]|miud[oa]|pequen[oa])) (?:ja |nao |hoje |tambem )*(?!(?:telefon|lig|cheg|pergunt|respond|and|compr|trabalh|pass)(?:ou|eu)\\b)\\p{L}+(?:ou|eu|iu|ez)(?:-se)?\\b| *$)`;
   FIM0 = FIM;
   R(`(?<=^ *|[,.;?!] *|\\b(?:e|mas|que|bem|olha|entao|depois|ele|ela|hoje|ja|agora|bocado|logo|noite|avo|mae|pai) |^[^,.;]{0,24} )(?:${PLAN})(?!\\p{L})[^,.;?!]*?${FIM}`, plano);
   R('\\bnao mamou (?:d|n)?[ao] (?:lado |mama |peito )?(?:esquerd|direit)[oa],? (?:mas |e )?(?:so |foi so |mamou so |so mamou )(?=(?:d|n)?[ao] )', 'mamou só ');
