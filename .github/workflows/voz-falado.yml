@@ -70,6 +70,7 @@ jobs:
           unzip -q m.zip
           awk 'NR % 4 == ${{ matrix.parte }}' tests/voz/111/som-frases.jsonl > parte.jsonl
           python3 tools/som-111.py vosk-model-small-pt-0.3 parte.jsonl ouvido.jsonl --piper voz.onnx
+          sed 's/^/PARTE /' parte.jsonl; sed 's/^/OUVIDO /' ouvido.jsonl
       - uses: actions/upload-artifact@v7
         with:
           name: som111-${{ matrix.parte }}
