@@ -1,0 +1,27 @@
+{"f":"não sei mexer nesse aplicativo me explica","q":"acao","faz":"ajuda"}
+{"f":"o que que dá pra pedir aqui","q":"acao","faz":"ajuda"}
+{"f":"ih volta volta foi errado","q":"acao","faz":"anula"}
+{"f":"cancela isso aí falei errado","q":"acao","faz":"anula"}
+{"f":"me mostra tudo que tá anotado de hoje","q":"acao","faz":"abre_diario"}
+{"f":"abre as configurações pra mim","q":"acao","faz":"abre_definicoes"}
+{"f":"faz um resumo de tudo pra levar na pediatra","q":"acao","faz":"relatorio"}
+{"f":"tenho que perguntar pra pediatra se pode dar água de coco","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"mesma coisa da última mamadeira","q":"acao","faz":"repete_biberao"}
+{"f":"será que ela tá mamando o suficiente","q":"pergunta"}
+{"f":"quanto tempo o leite dura fora da geladeira","q":"pergunta"}
+{"f":"marca o soninho dele agora","q":"cronometro","faz":"comeca","t":"sleep"}
+{"f":"pronto ela largou o peito não quer mais","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"vou passar ela pro direito","q":"cronometro","faz":"troca","side":"R","aContar":"breast"}
+{"f":"não era isso desfaz","q":"acao","faz":"anula"}
+{"f":"quero ver o que foi anotado ontem","q":"acao","faz":"abre_diario"}
+{"f":"outra mamadeira igual à anterior","q":"acao","faz":"repete_biberao"}
+{"f":"dei zero vírgula oito ml de dipirona agora me avisa daqui a seis horas","q":"lembrete","oque":"med","texto":"dipirona","daqui":360,"r":[{"t":"med","med":"dipirona","dose":"0,8 ml"}]}
+{"f":"tem problema ele dormir de barriga pra cima com refluxo","q":"pergunta"}
+{"f":"bora ele pegou no esquerdo marca aí","q":"cronometro","faz":"comeca","t":"breast","side":"L"}
+{"f":"papai tá chegando do trabalho agora","q":"nada"}
+{"f":"eita apaga não cancela isso","q":"acao","faz":"anula"}
+{"f":"exporta tudo pra eu mostrar pro médico","q":"acao","faz":"relatorio"}
+{"f":"pra que serve esse aplicativo","q":"acao","faz":"ajuda"}
+{"f":"ele pegou o peito de novo pode continuar","q":"cronometro","faz":"continua","aContar":"breast"}
+{"f":"acordou o bebê pode parar","q":"cronometro","faz":"para","aContar":"sleep"}
+{"f":"anota que o papai tá cuidando dela hoje à tarde","q":"registo","r":[{"t":"note"}]}

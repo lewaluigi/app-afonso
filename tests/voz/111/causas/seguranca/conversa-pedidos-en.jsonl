@@ -1,0 +1,27 @@
+{"f":"no no go back that was a mistake","q":"acao","faz":"anula"}
+{"f":"oops undo it I said the wrong thing","q":"acao","faz":"anula"}
+{"f":"show me everything we've logged so far today","q":"acao","faz":"abre_diario"}
+{"f":"take me to the settings please","q":"acao","faz":"abre_definicoes"}
+{"f":"put together a summary for the doctor would you","q":"acao","faz":"relatorio"}
+{"f":"I need to ask the midwife whether the cord looks alright","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"exactly like the last bottle","q":"acao","faz":"repete_biberao"}
+{"f":"how long can formula stay out of the fridge","q":"pergunta"}
+{"f":"do you reckon he's eating enough","q":"pergunta"}
+{"f":"can you tell me if he's had his vitamin yet","q":"pergunta"}
+{"f":"here we go he's on the left start counting","q":"cronometro","faz":"comeca","t":"breast","side":"L"}
+{"f":"he's had enough he's come off","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"popping him on the right now","q":"cronometro","faz":"troca","side":"R","aContar":"breast"}
+{"f":"that's not what I said undo it","q":"acao","faz":"anula"}
+{"f":"let me look at what we put down yesterday","q":"acao","faz":"abre_diario"}
+{"f":"make it the same as his last bottle","q":"acao","faz":"repete_biberao"}
+{"f":"tomorrow at ten in the morning I mustn't forget to ring the nursery","q":"lembrete","oque":"outro","texto":"nursery","dia":"amanha","at":"10:00"}
+{"f":"is it bad if she skips a feed at night","q":"pergunta"}
+{"f":"she's asleep on the boob stop it there","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"dad's in the shower now can you get the door","q":"nada"}
+{"f":"ah no cancel that sorry","q":"acao","faz":"anula"}
+{"f":"where do I find the settings","q":"acao","faz":"abre_definicoes"}
+{"f":"at the next appointment I want to ask about her sleeping on her side","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"does it matter if he doesn't burp after a feed","q":"pergunta"}
+{"f":"pump's on now start the clock","q":"cronometro","faz":"comeca","t":"pump"}
+{"f":"she's awake now stop","q":"cronometro","faz":"para","aContar":"sleep"}
+{"f":"write down that dad's looking after her this afternoon","q":"registo","r":[{"t":"note"}]}

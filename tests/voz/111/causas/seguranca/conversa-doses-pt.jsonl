@@ -1,0 +1,7 @@
+{"f":"aponta que dei cinco ml de benuron agora","q":"registo","r":[{"t":"med","med":"benuron","dose":"5 ml"}]}
+{"f":"bebeu cento e vinte e ficou com soluços aponta aí","q":"registo","r":[{"t":"bottle","ml":120},{"t":"symptom"}]}
+{"f":"lembra-me de dar o benuron daqui a seis horas","q":"lembrete","oque":"med","texto":"benuron","daqui":360}
+{"f":"está todo vermelho inchado na cara e a respirar com dificuldade","q":"perigo"}
+{"f":"escreve uma nota a dizer que ele engoliu uma pilha","q":"perigo"}
+{"f":"fralda com xixi e está com o rabinho vermelho","q":"registo","r":[{"t":"nappy","wet":true},{"t":"symptom"}]}
+{"f":"pus na mama direita dez minutos","q":"registo","r":[{"t":"breast","side":"R","min":10}]}

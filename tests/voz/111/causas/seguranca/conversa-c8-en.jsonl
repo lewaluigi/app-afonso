@@ -1,0 +1,58 @@
+{"f":"just noticed her skin's really dry on her legs it's flaking a bit nothing dramatic","q":"registo","r":[{"t":"symptom"}]}
+{"f":"he sneezed like six times in a row while I was warming it up then took 120 of formula no bother","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":120,"milk":"formula"}]}
+{"f":"she's been ever so jumpy today arms fly out every time the dog barks bless her","q":"registo","r":[{"t":"symptom"}]}
+{"f":"got the hiccups again straight after feeding fifteen minutes on the right","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"R","min":15}]}
+{"f":"his little hands are freezing but his chest feels nice and warm so he's fine","q":"registo","r":[{"t":"symptom"}]}
+{"f":"went bright red in the face straining and then finally did a poo","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"screamed so much her whole face went red she's settled now on her dad","q":"registo","r":[{"t":"symptom"}]}
+{"f":"well the cord finally dropped off this morning while I was putting his vest on","q":"registo","r":[{"t":"note"}],"ou":[[{"t":"symptom"}]]}
+{"f":"he's got these yellowy scales on his scalp must be cradle cap I reckon","q":"registo","r":[{"t":"symptom"}]}
+{"f":"left eye was all gunky when she woke up wiped it and changed her just a wet one","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"dribbling like mad and chewing on her fists I bet it's teeth","q":"registo","r":[{"t":"symptom"}]}
+{"f":"makes these funny little grunting noises in his sleep but he looks perfectly peaceful","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tiny white dots on her nose I think they're those milk spots","q":"registo","r":[{"t":"symptom"}]}
+{"f":"gets a really sweaty head when he sleeps he had forty five minutes in the bouncer","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":45}]}
+{"f":"he had ninety mil and now his face has gone all red from trying to get a burp out","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":90}]}
+{"f":"her bum's a bit sore and red so I put some cream on and it was only a wet nappy","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"he's been snuffly since last night but still feeding fine","q":"registo","r":[{"t":"symptom"}]}
+{"f":"her feet were like ice so I took her temperature and it's thirty six point nine","q":"registo","r":[{"t":"symptom"},{"t":"temp","c":36.9}]}
+{"f":"he slept an hour and a half on me and woke up with his hair stuck to his head sweaty","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":90}]}
+{"f":"every time I pull the curtains he sneezes it's hilarious","q":"registo","r":[{"t":"symptom"}]}
+{"f":"her cheeks have gone ever so rough and red it's this cold weather I think","q":"registo","r":[{"t":"symptom"}]}
+{"f":"gave him a hundred of expressed milk and he hiccuped the whole way through","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":100,"milk":"breast"}]}
+{"f":"I don't know what it is but her hands are always like little ice blocks","q":"registo","r":[{"t":"symptom"}]}
+{"f":"she sneezed and sneezed while I was doing her nappy which was just wet by the way","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"got a little patch of dry skin behind her ear keeps peeling off","q":"registo","r":[{"t":"symptom"}]}
+{"f":"he goes red as anything when he cries like proper beetroot then calms right down","q":"registo","r":[{"t":"symptom"}]}
+{"f":"took ninety and then hiccuped for ten minutes solid","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":90}]}
+{"f":"she keeps jolting awake with her arms out like she's falling","q":"registo","r":[{"t":"symptom"}]}
+{"f":"did a poo and his little bum is red raw","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"his ears are all waxy and one's a bit red round the edge","q":"registo","r":[{"t":"symptom"}]}
+{"f":"they've come back from a walk and her nose is like ice and her cheeks are bright pink","q":"registo","r":[{"t":"symptom"}]}
+{"f":"a hundred and thirty in the bottle he drank the lot then sneezed all over me","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":130}]}
+{"f":"wet nappy changed and by the way he's covered in little spots on his forehead","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"he's straining and groaning again but nothing comes out only farts","q":"registo","r":[{"t":"symptom"}]}
+{"f":"his tongue's all white not sure if it's just milk","q":"registo","r":[{"t":"symptom"}]}
+{"f":"twelve minutes on the right and she came off with a swollen little lip","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"R","min":12}]}
+{"f":"been rubbing her eyes all morning must be tired","q":"registo","r":[{"t":"symptom"}]}
+{"f":"his lips are a bit chapped bless him","q":"registo","r":[{"t":"symptom"}]}
+{"f":"changed a wet one and the creases in his thighs look sore","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"bit of a runny nose since yesterday but he's eating fine and happy enough","q":"registo","r":[{"t":"symptom"}]}
+{"f":"downed ninety five from the bottle and now his tummy's tight as a drum","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":95}]}
+{"f":"there's a little red patch under her chin in the folds","q":"registo","r":[{"t":"symptom"}]}
+{"f":"odd dry little cough today just now and then","q":"registo","r":[{"t":"symptom"}]}
+{"f":"slept fifty minutes and woke up with creases all over her face","q":"registo","r":[{"t":"symptom"},{"t":"sleep","min":50}]}
+{"f":"sleeps with his mouth wide open and snores like an old man","q":"registo","r":[{"t":"symptom"}]}
+{"f":"her left eye won't stop watering but it isn't red","q":"registo","r":[{"t":"symptom"}]}
+{"f":"wet nappy and I noticed his belly button's got a dry crust on it","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"little bruise on his leg must have been the cot bars","q":"registo","r":[{"t":"symptom"}]}
+{"f":"after the seventy mls he was burping loads and stretching his legs out","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":70}]}
+{"f":"he's losing his hair at the back where he lies on it","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ten minutes on the left pulling at her ear the whole time","q":"registo","r":[{"t":"symptom"},{"t":"breast","side":"L","min":10}]}
+{"f":"nose was all blocked up the whole night poor love","q":"registo","r":[{"t":"symptom"}]}
+{"f":"just did a poo and his bottom's covered in spots","q":"registo","r":[{"t":"symptom"},{"t":"nappy","dirty":true}]}
+{"f":"she's got eczema looking patches in the crook of her arms","q":"registo","r":[{"t":"symptom"}]}
+{"f":"her skin's gone all bumpy on her arms","q":"registo","r":[{"t":"symptom"}]}
+{"f":"changed his wet nappy with him sneezing all over me","q":"registo","r":[{"t":"symptom"},{"t":"nappy","wet":true}]}
+{"f":"I think there's a tooth coming through at the bottom she's always got a finger on her gum","q":"registo","r":[{"t":"symptom"}]}
+{"f":"sixty mls then hiccups","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":60}]}

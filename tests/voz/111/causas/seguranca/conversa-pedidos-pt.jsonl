@@ -1,0 +1,30 @@
+{"f":"olha lá como é que se trabalha com isto que eu não percebo nada","q":"acao","faz":"ajuda"}
+{"f":"explica-me o que é que eu posso dizer aqui","q":"acao","faz":"ajuda"}
+{"f":"desfaz lá isso foi sem querer","q":"acao","faz":"anula"}
+{"f":"ai volta atrás enganei-me","q":"acao","faz":"anula"}
+{"f":"deixa ver tudo o que apontámos ontem","q":"acao","faz":"abre_diario"}
+{"f":"leva-me às definições se faz favor","q":"acao","faz":"abre_definicoes"}
+{"f":"prepara lá uma folha com tudo para mostrar à pediatra","q":"acao","faz":"relatorio"}
+{"f":"não me posso esquecer de perguntar à enfermeira se o umbigo está bem sarado","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"igual ao último biberão","q":"acao","faz":"repete_biberao"}
+{"f":"achas que ele está a comer o suficiente ou não","q":"pergunta"}
+{"f":"quanto tempo é que o biberão feito aguenta cá fora","q":"pergunta"}
+{"f":"sabes se ele já tomou o ferro hoje","q":"pergunta"}
+{"f":"siga que ele pegou na direita podes contar","q":"cronometro","faz":"comeca","t":"breast","side":"R"}
+{"f":"espera aí um segundinho que ele está aos gritos com um arroto","q":"cronometro","faz":"pausa","aContar":"breast"}
+{"f":"agora passo-o para a esquerda","q":"cronometro","faz":"troca","side":"L","aContar":"breast"}
+{"f":"anula essa que eu disse mal","q":"acao","faz":"anula"}
+{"f":"mostra-me lá o que já está registado hoje","q":"acao","faz":"abre_diario"}
+{"f":"preciso de um resumo para levar à consulta","q":"acao","faz":"relatorio"}
+{"f":"amanhã às onze da manhã não me deixes esquecer de ligar para o pediatra","q":"lembrete","oque":"outro","texto":"pediatra","dia":"amanha","at":"11:00"}
+{"f":"achas que ele está a dormir demais","q":"pergunta"}
+{"f":"pausa aí um bocadinho que tenho de o pôr a arrotar","q":"cronometro","faz":"pausa","aContar":"breast"}
+{"f":"estava eu a mudar a fralda e ele fez xixi outra vez","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"o pai agora está a tomar banho já te ligo","q":"nada"}
+{"f":"oh não cancela cancela","q":"acao","faz":"anula"}
+{"f":"onde é que estão as definições disto","q":"acao","faz":"abre_definicoes"}
+{"f":"na próxima consulta quero saber se ele já pode ir à piscina","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"faz mal dar-lhe banho a seguir a mamar","q":"pergunta"}
+{"f":"está de barriga para baixo no tapete conta aí o tempo","q":"cronometro","faz":"comeca","t":"tummy"}
+{"f":"toca a mudar para a mama direita","q":"cronometro","faz":"troca","side":"R","aContar":"breast"}
+{"f":"está a crescer-lhe uma bolinha vermelha na bochecha","q":"registo","r":[{"t":"symptom"}]}

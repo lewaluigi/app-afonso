@@ -1,0 +1,27 @@
+{"f":"ay no deshaz eso que me he equivocado","q":"acao","faz":"anula"}
+{"f":"para atrás para atrás que era un error","q":"acao","faz":"anula"}
+{"f":"enséñame todo lo que hemos apuntado hoy","q":"acao","faz":"abre_diario"}
+{"f":"abre los ajustes por favor","q":"acao","faz":"abre_definicoes"}
+{"f":"hazme un resumen de todo para la pediatra","q":"acao","faz":"relatorio"}
+{"f":"tengo que preguntarle a la pediatra si puede ir a la piscina","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"lo mismo que el último biberón","q":"acao","faz":"repete_biberao"}
+{"f":"estará tomando lo suficiente","q":"pergunta"}
+{"f":"cuánto aguanta la leche fuera de la nevera","q":"pergunta"}
+{"f":"sabes si le hemos dado ya la vitamina","q":"pergunta"}
+{"f":"venga que coge el izquierdo cuenta","q":"cronometro","faz":"comeca","t":"breast","side":"L"}
+{"f":"ya no quiere más ha soltado el pecho","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"la paso al derecho","q":"cronometro","faz":"troca","side":"R","aContar":"breast"}
+{"f":"no era eso anúlalo","q":"acao","faz":"anula"}
+{"f":"déjame ver lo que apuntamos ayer","q":"acao","faz":"abre_diario"}
+{"f":"otro biberón igual que el anterior","q":"acao","faz":"repete_biberao"}
+{"f":"le he dado tres ml de dalsy recuérdamelo dentro de ocho horas","q":"lembrete","oque":"med","texto":"dalsy","daqui":480,"r":[{"t":"med","med":"dalsy","dose":"3 ml"}]}
+{"f":"pasa algo si se salta una toma por la noche","q":"pergunta"}
+{"f":"para un momentito que tiene que echar el aire","q":"cronometro","faz":"pausa","aContar":"breast"}
+{"f":"papá está en la ducha ahora abre tú la puerta","q":"nada"}
+{"f":"uy no cancela eso","q":"acao","faz":"anula"}
+{"f":"sácame un informe con todo para llevarlo a la revisión","q":"acao","faz":"relatorio"}
+{"f":"en la próxima revisión quiero preguntar si puede dormir de lado","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"crees que ya tiene edad para la papilla","q":"pergunta"}
+{"f":"lo he puesto boca abajo cuenta el tiempo","q":"cronometro","faz":"comeca","t":"tummy"}
+{"f":"ya está despierta para","q":"cronometro","faz":"para","aContar":"sleep"}
+{"f":"apunta que esta tarde la cuida su padre","q":"registo","r":[{"t":"note"}]}

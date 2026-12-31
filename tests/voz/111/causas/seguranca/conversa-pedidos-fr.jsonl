@@ -1,0 +1,27 @@
+{"f":"mince annule je me suis trompée","q":"acao","faz":"anula"}
+{"f":"non non reviens en arrière c'était une erreur","q":"acao","faz":"anula"}
+{"f":"montre-moi tout ce qu'on a noté aujourd'hui","q":"acao","faz":"abre_diario"}
+{"f":"ouvre les réglages s'il te plaît","q":"acao","faz":"abre_definicoes"}
+{"f":"prépare un récap de tout pour la pédiatre","q":"acao","faz":"relatorio"}
+{"f":"il faut que je demande à la sage-femme si le cordon est normal","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"exactement comme le dernier biberon","q":"acao","faz":"repete_biberao"}
+{"f":"est-ce qu'il mange assez tu crois","q":"pergunta"}
+{"f":"le biberon préparé ça se garde combien de temps dehors","q":"pergunta"}
+{"f":"tu sais si on lui a donné sa vitamine","q":"pergunta"}
+{"f":"allez il prend le droit tu peux compter","q":"cronometro","faz":"comeca","t":"breast","side":"R"}
+{"f":"elle a lâché le sein elle n'en veut plus","q":"cronometro","faz":"para","aContar":"breast"}
+{"f":"je la mets à gauche maintenant","q":"cronometro","faz":"troca","side":"L","aContar":"breast"}
+{"f":"c'est pas ce que j'ai dit annule","q":"acao","faz":"anula"}
+{"f":"fais voir ce qu'on a marqué hier","q":"acao","faz":"abre_diario"}
+{"f":"un autre biberon pareil que le dernier","q":"acao","faz":"repete_biberao"}
+{"f":"je lui ai donné deux ml et demi de doliprane rappelle-moi dans six heures","q":"lembrete","oque":"med","texto":"doliprane","daqui":360,"r":[{"t":"med","med":"doliprane","dose":"2,5 ml"}]}
+{"f":"c'est grave si elle saute une tétée la nuit","q":"pergunta"}
+{"f":"attends une petite minute il doit faire son rot","q":"cronometro","faz":"pausa","aContar":"breast"}
+{"f":"papa est sous la douche maintenant va ouvrir la porte","q":"nada"}
+{"f":"ah non annule ça pardon","q":"acao","faz":"anula"}
+{"f":"où sont les réglages","q":"acao","faz":"abre_definicoes"}
+{"f":"au prochain rendez-vous je veux demander si elle peut dormir sur le côté","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"tu crois qu'il est assez grand pour la purée","q":"pergunta"}
+{"f":"je viens de le poser dans son lit lance le chrono","q":"cronometro","faz":"comeca","t":"sleep"}
+{"f":"ça y est il est réveillé arrête","q":"cronometro","faz":"para","aContar":"sleep"}
+{"f":"note que c'est papa qui la garde cet après-midi","q":"registo","r":[{"t":"note"}]}
