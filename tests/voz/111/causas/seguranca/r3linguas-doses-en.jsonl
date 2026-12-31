@@ -1,0 +1,8 @@
+{"f":"right that's his vitamin d in nought point five mil he pulled a right face","q":"registo","r":[{"t":"med","med":"vitamin d","dose":"0.5 ml"}]}
+{"f":"gave her point six of a mil of calpol cos she was grizzly after her jabs","q":"registo","r":[{"t":"med","med":"calpol","dose":"0.6 ml"}]}
+{"f":"so i've put five drops of that infacol in before his bottle and then he had ninety mil","q":"registo","r":[{"t":"med","med":"infacol","dose":"5 drops"},{"t":"bottle","ml":90}]}
+{"f":"one point two five mil of tylenol about half an hour ago the doctor said that was right for his weight","q":"registo","r":[{"t":"med","med":"tylenol","dose":"1.25 ml","ago":30}]}
+{"f":"she's had her antibiotic amoxicillin three mil at two o'clock","q":"registo","r":[{"t":"med","med":"amoxicillin","dose":"3 ml","at":"14:00"}]}
+{"f":"two and a half mil of the calpol no hang on it was the nurofen two and a half","q":"registo","r":[{"t":"med","med":"nurofen","dose":"2.5 ml"}]}
+{"f":"dentinox done one two and a half mil spoonful and he's burping away","q":"registo","r":[{"t":"med","med":"dentinox","dose":"2.5 ml"}],"ou":[[{"t":"med","med":"dentinox","dose":"2.5 ml"},{"t":"note"}]]}
+{"f":"popped the iron drops in her juice nought point four of a mil lovely","q":"registo","r":[{"t":"med","med":"iron","dose":"0.4 ml"}]}

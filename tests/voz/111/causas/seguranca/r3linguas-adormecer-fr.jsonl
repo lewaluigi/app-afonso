@@ -1,0 +1,8 @@
+{"f":"ça y est il est parti au pays des rêves enfin","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"elle s'est écroulée il y a dix minutes dans la poussette","q":"registo","r":[{"t":"sleep","ago":10}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"couche pipi et hop il s'est endormi comme une masse","q":"registo","r":[{"t":"nappy","wet":true},{"t":"sleep"}]}
+{"f":"elle a piqué du nez à seize heures quinze","q":"registo","r":[{"t":"sleep","at":"16:15"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"nonante ml et après il est parti au pays des rêves d'un coup","q":"registo","r":[{"t":"bottle","ml":90},{"t":"sleep"}]}
+{"f":"petit roupillon de quarante minutes pendant que je faisais à manger","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"il pionce depuis une heure on n'ose plus bouger","q":"registo","r":[{"t":"sleep","ago":60}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"dodo de une à deux heures dans son lit miracle","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:00"}]}

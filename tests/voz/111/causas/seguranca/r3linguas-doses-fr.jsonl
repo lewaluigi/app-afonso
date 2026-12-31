@@ -1,0 +1,8 @@
+{"f":"zéro virgule quatre ml de fer ce matin à neuf heures il a tout recraché ou presque","q":"registo","r":[{"t":"med","med":"fer","dose":"0.4 ml","at":"09:00"}]}
+{"f":"un suppo de doliprane il y a une demi-heure et maintenant il gazouille","q":"registo","r":[{"t":"med","med":"doliprane","dose":"1 suppo","ago":30}]}
+{"f":"cinq petites gouttes de vitamine d dans la cuillère comme tous les matins","q":"registo","r":[{"t":"med","med":"vitamine d","dose":"5 gouttes"}]}
+{"f":"antibio à midi augmentin deux ml et demi elle a fait la grimace","q":"registo","r":[{"t":"med","med":"augmentin","dose":"2.5 ml","at":"12:00"}]}
+{"f":"alors le sirop de dafalgan trois ml non attends deux ml deux c'est pour son poids","q":"registo","r":[{"t":"med","med":"dafalgan","dose":"2 ml"}]}
+{"f":"dix gouttes de biogaia le truc pour les coliques puis un bib de cent","q":"registo","r":[{"t":"med","med":"biogaia","dose":"10 gouttes"},{"t":"bottle","ml":100}]}
+{"f":"je lui ai donné un virgule cinq ml d'advil elle était chaude","q":"registo","r":[{"t":"med","med":"advil","dose":"1.5 ml"}]}
+{"f":"un demi suppo de perdolan pour les dents à treize heures","q":"registo","r":[{"t":"med","med":"perdolan","dose":"0.5 suppo","at":"13:00"}],"ou":[[{"t":"med","med":"perdolan","dose":"1/2 suppo","at":"13:00"}]]}

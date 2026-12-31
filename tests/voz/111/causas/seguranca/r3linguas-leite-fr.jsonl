@@ -1,0 +1,8 @@
+{"f":"nonante de mon lait que j'avais tiré hier soir","q":"registo","r":[{"t":"bottle","ml":90,"milk":"breast"}]}
+{"f":"quatre-vingts de lait en poudre il y a une demi-heure avec mamie","q":"registo","r":[{"t":"bottle","ml":80,"milk":"formula","ago":30}]}
+{"f":"un bib de lait maternel décongelé cent ml à quatorze heures","q":"registo","r":[{"t":"bottle","ml":100,"milk":"breast","at":"14:00"}]}
+{"f":"dix minutes au sein droit et quarante de préparation en complément","q":"registo","r":[{"t":"breast","side":"R","min":10},{"t":"bottle","ml":40,"milk":"formula"}]}
+{"f":"papa a donné septante-cinq ml de lait tiré","q":"registo","r":[{"t":"bottle","ml":75,"milk":"breast"}]}
+{"f":"cent vingt de lait un premier âge là il a tout pris","q":"registo","r":[{"t":"bottle","ml":120,"milk":"formula"}],"ou":[[{"t":"bottle","ml":120}]]}
+{"f":"soixante de lait à moi au biberon puis couche mouillée","q":"registo","r":[{"t":"bottle","ml":60,"milk":"breast"},{"t":"nappy","wet":true}]}
+{"f":"complément de trente en poudre après la tétée de gauche huit minutes","q":"registo","r":[{"t":"breast","side":"L","min":8},{"t":"bottle","ml":30,"milk":"formula"}]}

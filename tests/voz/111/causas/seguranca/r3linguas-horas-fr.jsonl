@@ -1,0 +1,8 @@
+{"f":"hier soir à vingt heures elle a bu cent ml","q":"registo","r":[{"t":"bottle","ml":100,"at":"20:00","yday":true}]}
+{"f":"un biberon de nonante à treize heures quinze","q":"registo","r":[{"t":"bottle","ml":90,"at":"13:15"}]}
+{"f":"hier après-midi à cinq heures une couche avec caca","q":"registo","r":[{"t":"nappy","dirty":true,"at":"17:00","yday":true}]}
+{"f":"elle a dormi de onze heures à midi et quart dans la poussette","q":"registo","r":[{"t":"sleep","from":"11:00","to":"12:15"}]}
+{"f":"cette nuit à trois heures septante ml j'ai oublié de le mettre","q":"registo","r":[{"t":"bottle","ml":70,"at":"03:00"}]}
+{"f":"à quatre heures moins vingt je l'ai changé juste pipi","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:40"}]}
+{"f":"réveillé à sept heures moins le quart et bib de cent vingt","q":"registo","r":[{"t":"woke","at":"06:45"},{"t":"bottle","ml":120}],"ou":[[{"t":"woke","at":"06:45"},{"t":"bottle","ml":120,"at":"06:45"}]]}
+{"f":"sieste de midi et quart à une heure et demie","q":"registo","r":[{"t":"sleep","from":"12:15","to":"13:30"}]}

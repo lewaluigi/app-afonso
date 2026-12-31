@@ -1,0 +1,8 @@
+{"f":"elle a bu nonante non attends cent c'était cent","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"sieste de treize heures à quatorze heures enfin non quatorze heures trente","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"sein droit quinze minutes euh non le gauche pardon le gauche","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"trente-sept deux non quatre trente-sept quatre sous le bras","q":"registo","r":[{"t":"temp","c":37.4}]}
+{"f":"couche avec juste un pipi ah ben non y a caca aussi","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true}]}
+{"f":"un bib de cent vingt disons cent trente vu ce qui reste","q":"registo","r":[{"t":"bottle","ml":130}]}
+{"f":"changé à quinze heures non quinze heures trente c'était un caca","q":"registo","r":[{"t":"nappy","dirty":true,"at":"15:30"}]}
+{"f":"tiré quatre-vingts à droite non mets quatre-vingt-dix","q":"registo","r":[{"t":"pump","ml":90,"side":"R"}]}

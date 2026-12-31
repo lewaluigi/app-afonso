@@ -1,0 +1,8 @@
+{"f":"le he dado noventa de la mía de la que me saqué anoche","q":"registo","r":[{"t":"bottle","ml":90,"milk":"breast"}]}
+{"f":"ochenta de polvo hace media hora con la yaya","q":"registo","r":[{"t":"bottle","ml":80,"milk":"formula","ago":30}]}
+{"f":"cien de leche de bote que estábamos en la calle","q":"registo","r":[{"t":"bottle","ml":100,"milk":"formula"}]}
+{"f":"su papá le dio setenta y cinco de leche materna descongelada","q":"registo","r":[{"t":"bottle","ml":75,"milk":"breast"}]}
+{"f":"diez minutos en el derecho y cuarenta de fórmula de refuerzo","q":"registo","r":[{"t":"breast","side":"R","min":10},{"t":"bottle","ml":40,"milk":"formula"}]}
+{"f":"cien de la que me saqué ayer y luego un pañal mojado","q":"registo","r":[{"t":"bottle","ml":100,"milk":"breast"},{"t":"nappy","wet":true}]}
+{"f":"un bibi con leche mía sesenta nada más","q":"registo","r":[{"t":"bottle","ml":60,"milk":"breast"}]}
+{"f":"ciento veinte de la de farmacia a las dos y cuarto","q":"registo","r":[{"t":"bottle","ml":120,"milk":"formula","at":"14:15"}],"ou":[[{"t":"bottle","ml":120,"at":"14:15"}]]}
