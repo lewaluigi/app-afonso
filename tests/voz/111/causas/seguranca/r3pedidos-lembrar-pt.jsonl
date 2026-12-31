@@ -3,4 +3,4 @@
 {"f":"não me posso esquecer do antibiótico às sete e às dezanove dá-me um toque","q":"lembrete","oque":"med","horas":["07:00","19:00"]}
 {"f":"amanhã às quatro da tarde tenho de ligar para o centro de saúde não me deixes falhar","q":"lembrete","oque":"outro","at":"16:00","dia":"amanha"}
 {"f":"daqui a quatro horas toca-me para lhe dar outra vez o ben-u-ron","q":"lembrete","oque":"med","daqui":240}
-{"f":"dei-lhe as gotas às oito da manhã e às oito da noite a mãe ralhou comigo por me esquecer da vitamina","q":"registo","r":[{"t":"med","at":"08:00"},{"t":"med","at":"20:00"}]}
+{"f":"dei-lhe o brufen às oito da manhã a mãe ralhou comigo porque eu ia falhando a hora","q":"registo","r":[{"t":"med","med":"brufen","at":"08:00"}]}
