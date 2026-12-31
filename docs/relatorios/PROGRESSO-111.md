@@ -82,6 +82,7 @@ A linha que vale é a da v3. Seladas por abrir: v2 (504) e v3 (523).
 - Junção de guarda-111-emendas (causas 3, 9 e 10): antes v1 98,1, v1s 96,4, v2 97,6, v3 90,3; depois 98,0, 96,5, 98,2 e 91,4. Graves nas quatro: 1.
 - Seladas da v2 (504) e da v3 (523) abertas uma vez, no 02d9c19: 86,3% (6 frases com grave) e 85,3% (3). Falharam as metas e passaram a trabalho (`v2s`, `v3s`). As frases de trabalho davam 98,0, 96,5, 98,2 e 91,6, sem graves: a prova é a das nunca vistas.
 - Terceira ronda de correções a partir das 157 falhas: ramos guarda-111-r3-pedidos, guarda-111-r3-pt e guarda-111-r3-linguas.
+- Ordem do dono: não lançar escritores para as duas seladas do passo 4. As frases e a medição são feitas por fora. Aqui só causas, juntar os ramos (medida antes e depois de cada um) e pôr o «Verificar tudo» verde.
 - Próximo passo: ensaios antigos na versão junta, "Verificar tudo" em guarda-111-seguranca e, com verde, avançar a guarda-111.
 - Ensaio mudado: `percebe-frases` T-20, "Dei as gotas ontem às 9 da noite", fica sem nome. O dono pediu que "gotas" não seja nome.
 - Ensaio mudado: `varios` (B1) aceita também o banho dito com o verbo quando fica registado como nota. O título já dizia "ou regista tudo"; antes o banho só era avisado.
