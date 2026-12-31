@@ -1,0 +1,6 @@
+{"f":"coloca nas perguntas pro pediatra se pode dar suco","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"tá errado o que você anotou não foi oitenta foi sessenta arruma aí","q":"acao","faz":"corrige_ultimo"}
+{"f":"agora quem fica com o bebê é a mamãe troca aí","q":"acao","faz":"muda_quem"}
+{"f":"segura o tempo aí um instantinho que ela vai arrotar e já volta a mamar","q":"cronometro","faz":"pausa","t":"breast","aContar":"breast"}
+{"f":"não não era isso desfaz desfaz","q":"acao","faz":"anula"}
+{"f":"como que mexe nisso aqui me explica que eu sou ruim com celular","q":"acao","faz":"ajuda"}

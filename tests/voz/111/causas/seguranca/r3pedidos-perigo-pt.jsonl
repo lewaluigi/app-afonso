@@ -1,0 +1,8 @@
+{"f":"fui atender o telefone e quando voltei ele estava a chuchar no frasco da lixívia já meio vazio","q":"perigo"}
+{"f":"o meu filho apanhou a garrafa do limpa-vidros e deu um golo acho eu","q":"perigo"}
+{"f":"ai jesus que ele meteu a pastilha da máquina da loiça na boca e já a trincou","q":"perigo"}
+{"f":"ela pôs a mão no balde da esfregona e depois levou a mão à boca o balde tem lixívia","q":"perigo"}
+{"f":"o líquido da loiça estava no chão e a menina bebeu um bocadinho","q":"perigo"}
+{"f":"cheira-me a detergente na boca do menino e a garrafa está destapada","q":"perigo"}
+{"f":"lavei os biberões com detergente e depois ele bebeu cem mililitros de leite","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"acabou de levar à boca a banana e comeu metade","q":"registo","r":[{"t":"solid","food":"banana"}]}

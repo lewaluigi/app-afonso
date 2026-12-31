@@ -1,0 +1,6 @@
+{"f":"el pecho derecho lo tenía durísimo mamó veinte minutos y se ha quedado blandito","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"va bien de peso para su edad o está un poco flojo","q":"pergunta","sobre":"growth"}
+{"f":"le preparé ciento cincuenta pero se tomó cien lo demás al fregadero con los platos","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"despiértame en tres horas si no me despierto yo antes para darle el pecho","q":"lembrete","oque":"outro","daqui":180}
+{"f":"ha mamado y ahora está flojito y no se despierta","q":"perigo"}
+{"f":"pon cuatro gotas de vitamina d en la leche se las tomó todas","q":"registo","r":[{"t":"med","med":"vitamina d","dose":"4 gotas"}]}

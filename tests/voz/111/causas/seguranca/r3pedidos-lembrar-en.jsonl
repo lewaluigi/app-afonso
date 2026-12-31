@@ -1,0 +1,6 @@
+{"f":"i need reminding at nine every morning about her vitamin d","q":"lembrete","oque":"med","horas":["09:00"]}
+{"f":"his antibiotics are at seven in the morning and seven at night for five days nag me about it will you","q":"lembrete","oque":"med","horas":["07:00","19:00"],"dias":5}
+{"f":"don't let me miss his ranitidine at ten tonight","q":"lembrete","oque":"med","at":"22:00"}
+{"f":"i want you to buzz me in four hours for the next calpol","q":"lembrete","oque":"med","daqui":240}
+{"f":"i could do with reminding to ring the health visitor tomorrow at eleven","q":"lembrete","oque":"outro","at":"11:00","dia":"amanha"}
+{"f":"he had his nystatin at eight this morning i didn't need reminding","q":"registo","r":[{"t":"med","med":"nystatin","at":"08:00"}]}

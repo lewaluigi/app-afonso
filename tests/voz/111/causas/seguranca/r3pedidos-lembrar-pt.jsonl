@@ -1,0 +1,6 @@
+{"f":"o xarope do miúdo é às nove da manhã e às nove da noite não me falhes com isso que eu ando de cabeça perdida","q":"lembrete","oque":"med","horas":["09:00","21:00"]}
+{"f":"todos os dias às dez quero que apites por causa da vitamina d","q":"lembrete","oque":"med","horas":["10:00"]}
+{"f":"não me posso esquecer do antibiótico às sete e às dezanove dá-me um toque","q":"lembrete","oque":"med","horas":["07:00","19:00"]}
+{"f":"amanhã às quatro da tarde tenho de ligar para o centro de saúde não me deixes falhar","q":"lembrete","oque":"outro","at":"16:00","dia":"amanha"}
+{"f":"daqui a quatro horas toca-me para lhe dar outra vez o ben-u-ron","q":"lembrete","oque":"med","daqui":240}
+{"f":"dei-lhe o brufen às oito da manhã a mãe ralhou comigo porque eu ia falhando a hora","q":"registo","r":[{"t":"med","med":"brufen","at":"08:00"}]}

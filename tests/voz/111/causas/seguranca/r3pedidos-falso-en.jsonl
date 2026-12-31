@@ -1,0 +1,6 @@
+{"f":"my left one was like a rock she fed for twelve minutes and it's gone all floppy now","q":"registo","r":[{"t":"breast","side":"L","min":12}]}
+{"f":"gave him five drops of infacol before his bottle","q":"registo","r":[{"t":"med","med":"infacol","dose":"5 drops"}]}
+{"f":"wake me in three hours if i don't wake up on my own he needs feeding","q":"lembrete","oque":"outro","daqui":180}
+{"f":"he had eighty and the rest went down the sink with the washing up","q":"registo","r":[{"t":"bottle","ml":80}]}
+{"f":"he fed for ten minutes and now he's gone all floppy and won't wake","q":"perigo"}
+{"f":"gave him two spoons of cough syrup in his milk by accident","q":"perigo"}
