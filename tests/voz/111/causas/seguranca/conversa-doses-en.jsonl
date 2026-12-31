@@ -1,0 +1,5 @@
+{"f":"write down that I gave him two and a half ml of calpol just now","q":"registo","r":[{"t":"med","med":"calpol","dose":"2,5 ml"}]}
+{"f":"make a note that she's turned blue and isn't breathing","q":"perigo"}
+{"f":"thirty eight point one and she's got a runny nose","q":"registo","r":[{"t":"temp","c":38.1},{"t":"symptom"}]}
+{"f":"put her on the right for ten minutes","q":"registo","r":[{"t":"breast","side":"R","min":10}]}
+{"f":"remind me to give calpol in six hours","q":"lembrete","oque":"med","texto":"calpol","daqui":360}
