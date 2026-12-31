@@ -1,0 +1,6 @@
+// porque.js : para cada falha da amostra, que regra afastou o leitor antigo
+const { abre, T } = require(process.env.G+'/tests/voz/111/ler.js'),fs=require('fs');
+(async()=>{const s=await T.site(T.APP),b=await T.chromium.launch();const L=JSON.parse(fs.readFileSync(process.env.SP+'/111/am.json')).filter(x=>x.lost||x.extra||x.timeBad);const C={};
+for(const l of ['pt','pt-BR','en','es','fr']){const p=await abre(b,s.url,l);const r=await p.evaluate(L=>{let src=piOldFull.toString(),n=0;src=src.replace(/return false;/g,()=>`return (window.WHY=${++n},false);`).replace(/return !pair/,'window.WHY=99; return !pair').replace(/r => r\._unk/,'r => (window.WHU=r)&&r._unk');piOldFull=eval('('+src+')');
+ return L.map(x=>{window.WHY=0;let q=[];try{const pl=lgPlan(x.text,Date.now());q=pl.recs.map(r=>r.k+(r.m||'')).join('+')}catch(e){q='erro '+e.message}return [window.WHY,x.text,q]})},L.filter(x=>x.lang===l));for(const [w,t,q] of r)(C[w]=C[w]||[]).push(l+' '+t+'  => '+q);await p.context().close()}
+for(const [k,v] of Object.entries(C).sort((a,b)=>b[1].length-a[1].length)){console.log(v.length,'regra',k);[...new Set(v)].slice(0,+process.argv[2]||5).forEach(x=>console.log('     ',x.slice(0,260)))}process.exit()})()
