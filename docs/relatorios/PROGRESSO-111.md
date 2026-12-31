@@ -58,6 +58,21 @@ Segunda volta: 1050 frases novas de 7 pessoas novas; 543 de trabalho (`frases/v2
 Só com a escuta livre do Vosk: 20,9% das palavras certas, 12,9% dos registos certos ou com a pergunta certa. De 1045 falhas, 953 são mal ouvidas e 92 mal percebidas. O modelo sem internet que a app usa é brasileiro e de notícias: «bebeu leite da mama direita 10 minutos» sai «minutos».
 A partir daqui a app ouve duas vezes o mesmo som, a segunda com as frases dos registos (`vozgram.js`), e escolhe. Primeira amostra (14 frases em 8 gravações): de 10,7% para 25,9%. O reconhecimento da Google, que é o normal com internet, não foi testado.
 
+## Antes e depois, com a mesma régua (a dura), testado localmente
+Certas ou com a pergunta certa; entre parênteses, erros graves. A 111 é o `65c8e5a`.
+
+| Frases de trabalho | 110 | 111 |
+|---|---|---|
+| v1 (748, já lidas pelos corretores) | 56,4% (30) | 97,3% (0) |
+| v1s (745, primeira selada, já aberta) | 54,8% (19) | 93,4% (6) |
+| v2 (543, já lidas) | 49,0% (17) | 92,8% (6) |
+| v3 (524, nunca lidas quando se mediu) | 51,7% (22) | 84,0% (8) |
+
+A linha que vale é a da v3. Seladas por abrir: v2 (504) e v3 (523).
+
+## Ronda 3 dos corretores (a partir do `65c8e5a`)
+Zonas: `pt`, `est` (inglês, espanhol, francês), `geral` (perguntas, ordens, cronómetros, lembretes, notas, rapidez). Da ronda 1 falta juntar `seguro`.
+
 ## O que falta
 1. Acabar de correr os ensaios antigos na versão nova (voz-essencial com 20 000 frases incluído).
 2. Abrir a metade selada; escritores novos para as duas seladas seguidas.
