@@ -10,3 +10,6 @@
 {"f":"eram onze menos um quarto da manhã, mediu sessenta e cinco centímetros, está um matulão","q":"registo","r":[{"t":"height","cm":65,"at":"10:45"}]}
 {"f":"mede sessenta e trêscm. pesa seis quilos","q":"registo","r":[{"t":"height","cm":63},{"t":"weight","kg":6}]}
 {"f":"deitámo-lo na cama e mede 68 centímetros já","q":"registo","r":[{"t":"sleep"},{"t":"height","cm":68}]}
+{"f":"pusemos zero quatro ml de vitamina D na boca dele, ele nem protestou","q":"registo","r":[{"t":"med","med":"vitamina D","dose":"0.4 ml"}]}
+{"f":"dei dois ml de brufen às duas, ai não, foi há um quarto de hora","q":"registo","r":[{"t":"med","med":"brufen","dose":"2 ml","ago":15}]}
+{"f":"mudei a fralda de xixi há uma hora, não, minto, foi às três e dez da tarde","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:10"}]}

@@ -643,10 +643,12 @@ function vdTen(W, F, n, NW, L, big) {
   if (how === 'point' && m.v < 10) { const q = vdNum(W, F, m.j, NW, L); if (q && q.v < 10 && !/[,.;:!?]$/.test(W[m.j - 1]) && VD_KG.test(F[q.j] || '')) return { d: '' + m.v + q.v, v: m.v * 10 + q.v, j: q.j, how, k }; } /* "four point seven five kilos" */
   return { d: String(m.v), v: m.v, j: m.j, how, one: VD_ONE.test(F[k]), k };
 }
+const VF_ZERO = /(?<![\p{L}\d.,:])(?:zero|cero|z[ée]ro|nought|naught)(?: con| point| ponto| punto)? (\d|\p{L}{2,8})( ?(?:de )?(?:ml|mg|mil[ií]?l\p{L}*|milig\p{L}*|millig\p{L}*))(?!\p{L})/giu;
 const VF_GLUE = /(?<!\p{L})(\p{L}{2,}?)(ml|cm|kg|mg|min)(?!\p{L})/iu;
 function vfDeci(s, L) {
   if (L === 'fr') for (const [re, to] of VD_BELG) s = s.replace(re, to);
   const NW = typeof NLU_NUM === 'object' ? (NLU_NUM[L] || NLU_NUM.pt).w : {}; if (!/\d|\p{L}/u.test(s)) return s;
+  s = s.replace(VF_ZERO, (m, w, u) => { const n = /^\d$/.test(w) ? +w : NW[VF_FLAT(w)]; return n >= 1 && n <= 9 ? '0,' + n + u : m; }); /* "zero três ml" is 0,3 ml and never 3: a zero said before a dose is there for a reason */
   if (VF_GLUE.test(s)) s = s.replace(new RegExp(VF_GLUE.source, 'giu'), (m, w, u) => NW[VF_FLAT(w)] != null ? w + ' ' + u : m); /* "setenta e doiscm": the number first, and only then its unit */
   const W = s.split(/\s+/).filter(Boolean), F = W.map(w => /^é[,.]?$/i.test(w) ? 'é' : VS_FLAT(w).replace(/[’`´]/g, "'")), sep = L === 'en' ? '.' : ',', U = { pt: ['graus', 'quilos', 'cm'], en: ['degrees', 'kilos', 'cm'], es: ['grados', 'kilos', 'cm'], fr: ['degrés', 'kilos', 'cm'] }[L]; if (!U) return s;
   const N = []; for (let i = 0; i < W.length;) { const n = /^(?:um|uma|un|una|uno|une|a|one)$/.test(F[i]) ? null : vdNum(W, F, i, NW, L); if (n) { N.push({ ...n, i }); i = n.j; } else i++; } if (!N.length) return s;

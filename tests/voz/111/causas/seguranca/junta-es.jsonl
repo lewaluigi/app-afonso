@@ -8,3 +8,5 @@
 {"f":"se tomó un biberón de ochenta, mejor dicho cien eh ml, y tan contento","q":"registo","r":[{"t":"bottle","ml":100}]}
 {"f":"a las nueve de la mañana la acosté y le cambié el pañal, tenía pis","q":"registo","r":[{"t":"sleep","at":"09:00"},{"t":"nappy","wet":true,"at":"09:00"}]}
 {"f":"le di apiretal a las cinco y cuarenta de la mañana, dos coma cinco ml, y se quedó tan tranquilo","q":"registo","r":[{"t":"med","med":"apiretal","dose":"2,5 ml","at":"05:40"}]}
+{"f":"le puse cero con cuatro ml de vitamina D después del baño","q":"registo","r":[{"t":"med","med":"vitamina D","dose":"0.4 ml"}]}
+{"f":"le di dos ml de dalsy a la una, no, perdona, fue hace diez minutos","q":"registo","r":[{"t":"med","med":"dalsy","dose":"2 ml","ago":10}]}

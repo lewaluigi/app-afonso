@@ -84,7 +84,12 @@ A linha que vale é a da v3. Seladas por abrir: v2 (504) e v3 (523).
 - Terceira ronda de correções a partir das 157 falhas: ramos guarda-111-r3-pedidos, guarda-111-r3-pt e guarda-111-r3-linguas.
 - Ordem do dono: não lançar escritores para as duas seladas do passo 4. As frases e a medição são feitas por fora. Aqui só causas, juntar os ramos (medida antes e depois de cada um) e pôr o «Verificar tudo» verde.
 - «Verificar tudo» 53046597836 (0b1dd00): 11 zonas verdes, 4 vermelhas. Corrigido em 650a807 e 71e4244: onças fora do leite, libras lidas como quilos, hesitação antes da unidade, registo do diário corrigido com «afinal», gráfico do peso, registo perdido na cena, «quer dizer» tomado por querer. Por ver: `conversas` (1 regra), `salvar` (ecrã vazio 5,1 s contra 5 s), `pares-2` em espanhol.
-- Próximo passo: ensaios antigos na versão junta, "Verificar tudo" em guarda-111-seguranca e, com verde, avançar a guarda-111.
+- Terceira ronda de corretores, junta um a um em `guarda-111-seguranca`. Medida antes e depois (v1, v1s, v2, v2s, v3, v3s):
+  - antes (3c71ff1): 98,0 / 96,5 / 98,0 / 86,3 / 91,6 / 85,3, com 9 graves;
+  - com pedidos e perigos (3dc2a50): 98,3 / 96,5 / 98,0 / 88,9 / 92,7 / 87,2, com 6 graves, nenhum sem 112;
+  - com o português (e1e7389): a medir.
+- Corrigido à parte: «zero três ml» era lido como 3 ml em pt, es e fr; «às sete, não, foi há vinte minutos» ficava às sete nas cinco línguas.
+- Próximo passo: juntar `guarda-111-r3-linguas` quando o corretor acabar, medir, e lançar o «Verificar tudo» no ponto junto.
 - Ensaio mudado: `percebe-frases` T-20, "Dei as gotas ontem às 9 da noite", fica sem nome. O dono pediu que "gotas" não seja nome.
 - Ensaio mudado: `varios` (B1) aceita também o banho dito com o verbo quando fica registado como nota. O título já dizia "ou regista tudo"; antes o banho só era avisado.
 
