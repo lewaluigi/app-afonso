@@ -3,3 +3,4 @@
 {"f": "je lui ai donné du doliprane à dix heures du matin et demain on a le pédiatre", "q": "registo", "r": [{"t": "med", "med": "doliprane", "at": "10:00"}, {"t": "note"}]}
 {"f": "voici, je lui ai donné sept gouttes", "q": "registo", "r": [{"t": "med", "dose": "7 gouttes"}]}
 {"f":"il a bu soixante, non pardon, quatre-vingt-dix euh ml et après il a roté","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"on l'a mis au lit, mesure 66 cm, et pèse 7 kilos","q":"registo","r":[{"t":"sleep"},{"t":"height","cm":66},{"t":"weight","kg":7}]}

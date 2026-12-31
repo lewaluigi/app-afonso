@@ -9,3 +9,4 @@
 {"f":"dei-lhe mama às sete da manhã, quer dizer, às oito da manhã, e agora bebeu sessenta ml de leite artificial","q":"registo","r":[{"t":"breast","at":"08:00"},{"t":"bottle","ml":60,"milk":"formula"}]}
 {"f":"eram onze menos um quarto da manhã, mediu sessenta e cinco centímetros, está um matulão","q":"registo","r":[{"t":"height","cm":65,"at":"10:45"}]}
 {"f":"mede sessenta e trêscm. pesa seis quilos","q":"registo","r":[{"t":"height","cm":63},{"t":"weight","kg":6}]}
+{"f":"deitámo-lo na cama e mede 68 centímetros já","q":"registo","r":[{"t":"sleep"},{"t":"height","cm":68}]}
