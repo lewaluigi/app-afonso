@@ -1,0 +1,52 @@
+| | Frases | Certas ou pergunta certa | À primeira | Pormenor | Pergunta | Pergunta a mais | Erradas | Graves |
+|---|---|---|---|---|---|---|---|---|
+| Tudo | 187 | 85.0% | 80.7% | 8 | 0 | 5 | 23 | 1 |
+| pt | 147 | 84.4% | 78.9% | 8 | 0 | 2 | 21 | 1 |
+| pt-BR | 40 | 87.5% | 87.5% | 0 | 0 | 3 | 2 | 0 |
+| a-pt.jsonl | 147 | 84.4% | 78.9% | 8 | 0 | 2 | 21 | 1 |
+| a-br.jsonl | 40 | 87.5% | 87.5% | 0 | 0 | 3 | 2 | 0 |
+| tipo breast | 50 | 86.0% | 84.0% | 1 | 0 | 2 | 5 | 0 |
+| tipo nappy | 35 | 82.9% | 82.9% | 0 | 0 | 0 | 6 | 0 |
+| tipo bottle | 20 | 75.0% | 50.0% | 5 | 0 | 3 | 2 | 0 |
+| tipo solid | 14 | 92.9% | 92.9% | 0 | 0 | 0 | 1 | 0 |
+| tipo sleep | 12 | 91.7% | 91.7% | 0 | 0 | 0 | 1 | 0 |
+| tipo várias | 12 | 75.0% | 58.3% | 2 | 0 | 0 | 3 | 0 |
+| tipo note | 8 | 62.5% | 62.5% | 0 | 0 | 0 | 3 | 1 |
+| tipo pump | 7 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo stash | 7 | 85.7% | 85.7% | 0 | 0 | 0 | 1 | 0 |
+| tipo bath | 6 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo woke | 4 | 75.0% | 75.0% | 0 | 0 | 0 | 1 | 0 |
+| tipo nada | 4 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo head | 3 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo weight | 2 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo tummy | 2 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo height | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+graves: {"alarme a mais":3,"certeza":1} · ms mediana 186 p99 4069 máx 4398 · erros da página 0 []
+errada «fralda com as duas coisas» · hora de nappy: 14:00, falta wet em nappy, falta dirty em nappy
+a_mais «mamou quinze» · 
+errada «tomou quarenta da direita» · afirmou sem perguntar: min ou ml
+errada «mamou trinta do peito esquerdo» · falta min em breast
+a_mais «diz o pai que era meio-dia e tal quando lhe deu cento e vinte» · 
+errada «afinal não eram gases era cocó e do mole» · perdido: nappy
+errada «não dormiu nada só vinte minutos» · perdido: sleep
+errada «não foi leite materno foi fórmula cem ml» · perdido: bottle
+errada «cocó ralinho e verde» · falta cons em nappy
+errada «cocó pegajoso assim tipo pasta amarelo» · falta cons em nappy
+errada «às sete da manhã mamou vinte minutos dos dois» · falta side em breast, min de breast: 2 em vez de 20, valor sem destaque: min de breast
+errada [alarme a mais] «mudei a fralda e era xixi ai não era cocó e bem mole» · perdido: nappy
+errada «quatro minutos na esquerda e ferrou logo no sono» · tipo sleep em vez de breast, falta side em breast
+errada [alarme a mais] «biberão de cem e caiu redondo» · perdido: bottle
+errada «tomou banho às sete da tarde ontem e depois mamou vinte minutos da esquerda» · hora de breast: 16:20
+errada «dormiu das duas às três da tarde e quando acordou tinha cocó até às orelhas» · hora de nappy: 15:00
+errada «foi à consulta tem de comprimento sessenta e dois centímetros e pesa seis quilos» · cm de height: 60 em vez de 62, valor sem destaque: cm de height, 1 registo(s) a mais
+errada «os meus dormiam a noite toda este não acordou às quatro da manhã» · perdido: woke
+errada «tenho aqui noventa para meter no frigorífico toma nota» · perdido: stash, 1 registo(s) a mais
+errada [certeza] «nota para a mãe o creme do rabinho está a acabar» · tipo med em vez de note
+errada «quero deixar escrito que hoje agarrou o chocalho com a mão» · perdido: note
+errada «põe aí que ele hoje segurou a cabeça sozinho durante um bocado» · não percebido: note
+errada [alarme a mais] «comeu arroz bem molinho com cenoura» · perdido: solid
+errada «sete minutos no direito e capotou» · tipo sleep em vez de breast, falta side em breast
+errada «o cocozinho veio com gosma» · falta cons em nappy
+a_mais «tomou quinze e já deitou no meu ombro» · 
+a_mais «mamou dez agora» · 
+a_mais «ela tomou trinta tomou direitinho» · 

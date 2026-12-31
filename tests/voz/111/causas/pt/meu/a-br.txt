@@ -1,0 +1,40 @@
+mamou no peito esquerdo uns dez minutos não peraí foram doze => breast side=L min=12
+tomou cem não mentira cento e vinte na mamadeira => bottle ml=120
+sete minutos no direito e capotou => breast side=R min=7 || breast side=R min=7; sleep
+mamou quinze minutos no peito e dormiu no meu colo => breast min=15 || breast min=15; sleep
+ele mamou no esquerdo tem uns quarenta minutos aí ficou brincando no tapete => breast side=L ago=40
+achei que era cocô mas era só pum a fralda tava de xixi => nappy wet
+troquei a fralda agora era cocô bem mole meio esverdeado => nappy dirty color=green cons=soft
+cocô ralinho parecendo água => nappy dirty cons=runny
+o cocozinho veio com gosma => nappy dirty cons=mucousy
+cocô ressecado em bolinha tadinho => nappy dirty cons=hard
+dei banho nela na banheirinha ficou toda molinha de sono => bath
+dei um banho bem gostoso e ele relaxou todinho => bath
+banho tomado cheirosinho => bath
+ela comeu papinha de mandioquinha ontem às seis da tarde na casa da minha mãe => solid food="papinha de mandioquinha" at=18:00 yday
+comeu mingau de aveia molhadinho às nove da manhã => solid food="mingau de aveia" at=09:00 || solid food=aveia at=09:00 || solid food="mingau de aveia molhadinho" at=09:00
+experimentou manga fez careta mas comeu tudo => solid food=manga
+primeira vez que ele come abacate fez cara feia mas engoliu umas três colheres => solid food=abacate
+almoçou arroz com feijão amassadinho => solid food="arroz com feijão amassadinho" || solid food="arroz com feijão" || solid food="arroz e feijão amassadinho" || solid food="arroz e feijão"
+tomou quinze e já deitou no meu ombro => bottle ml=15 || breast min=15 ## ml ou min
+mamou dez agora => breast min=10 || bottle ml=10 ## min ou ml
+ela tomou trinta tomou direitinho => bottle ml=30 || breast min=30 ## ml ou min
+minha mãe falou que ele tomou noventa ml às duas da tarde => bottle ml=90 at=14:00
+era umas três da tarde quando ele dormiu => sleep at=15:00
+eram dez da manhã e ela mamou no peito direito quinze minutos => breast side=R min=15 at=10:00
+fez xixi e cocô tudo junto => nappy wet dirty
+dormiu quarenta minutinhos na rede => sleep min=40
+acordou faz vinte minutos => woke ago=20
+tirei oitenta ml na bombinha do peito direito => pump ml=80 side=R
+coloquei cento e vinte no freezer agora => stash ml=120 where=freezer
+vou botar noventa ml de leite na geladeira anota => stash ml=90 where=fridge
+tirou uma soneca de meia hora => sleep min=30
+tá dormindo desde as três => sleep at=15:00
+ela pesa cinco e oitocentos e tá com cinquenta e nove de comprimento => weight kg=5.8; height cm=59
+anota aí que ele rolou pela primeira vez => note
+trocou a fralda e tava sequinha => nappy
+mamou nos dois peitos meia hora => breast side=B min=30
+deu mamá pra ela no esquerdo doze minutos => breast side=L min=12
+mamadeira de cento e cinquenta às seis da manhã => bottle ml=150 at=06:00
+ficou de bruço uns seis minutos => tummy min=6
+trocamos a fralda às onze da manhã só xixi => nappy wet at=11:00

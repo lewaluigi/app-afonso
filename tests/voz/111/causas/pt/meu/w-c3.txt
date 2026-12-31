@@ -1,0 +1,33 @@
+| | Frases | Certas ou pergunta certa | À primeira | Pormenor | Pergunta | Pergunta a mais | Erradas | Graves |
+|---|---|---|---|---|---|---|---|---|
+| Tudo | 44 | 72.7% | 68.2% | 1 | 1 | 1 | 11 | 1 |
+| pt | 34 | 67.6% | 64.7% | 1 | 0 | 1 | 10 | 1 |
+| pt-BR | 10 | 90.0% | 80.0% | 0 | 1 | 0 | 1 | 0 |
+| c3-pt.jsonl | 34 | 67.6% | 64.7% | 1 | 0 | 1 | 10 | 1 |
+| c3-br.jsonl | 10 | 90.0% | 80.0% | 0 | 1 | 0 | 1 | 0 |
+| tipo breast | 10 | 70.0% | 70.0% | 0 | 0 | 0 | 3 | 0 |
+| tipo bottle | 10 | 70.0% | 60.0% | 1 | 0 | 1 | 2 | 0 |
+| tipo sleep | 6 | 83.3% | 66.7% | 0 | 1 | 0 | 1 | 0 |
+| tipo nappy | 4 | 50.0% | 50.0% | 0 | 0 | 0 | 2 | 0 |
+| tipo weight | 3 | 66.7% | 66.7% | 0 | 0 | 0 | 1 | 0 |
+| tipo pump | 3 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo woke | 2 | 50.0% | 50.0% | 0 | 0 | 0 | 1 | 0 |
+| tipo height | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo stash | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo bath | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo tummy | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo solid | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo head | 1 | 0.0% | 0.0% | 0 | 0 | 0 | 1 | 1 |
+graves: {"certeza":1,"alarme a mais":1} · ms mediana 201 p99 3794 máx 3794 · erros da página 0 []
+errada «ela pesou quatro e novecentos não peraí cinco e cem é cinco e cem» · kg de weight: 4 em vez de 5.1, valor sem destaque: kg de weight, sobra por perceber: pera 5 e 105 e 100
+errada «esteve ali na mama uns dez minutos dez não que eu ainda fui atender o telefone uns vinte vá vinte» · min de breast: 10 em vez de 20, valor sem destaque: min de breast
+errada «acordou às seis da manhã ai não seis e um quarto da manhã seis e um quarto é isso» · hora de woke: 06:00
+errada «o cocó era verde verde não era mais para o amarelo pronto amarelo» · perdido: nappy
+errada «foi às três da tarde quatro não três e meia da tarde que ele bebeu os cem ml» · perdido: bottle
+errada «fralda com xixi xixi não cocó cocó pronto era cocó castanho» · inventado nappy.wet=true
+errada «dormiu das duas às três não das duas às quatro da tarde pronto quatro» · hora de sleep: 14:00
+a_mais «o pai é que lhe deu o biberão e diz que foram oitenta e cinco oitenta e cinco não noventa e cinco» · 
+errada «mamou às quatro da tarde não eram quatro eram três da tarde e foi na direita» · inventado breast.min=4
+errada [certeza,alarme a mais] «o perímetro da cabeça deu trinta e nove não trinta e nove e meio trinta e nove e meio» · 1 registo(s) a mais
+errada «mamou cinco minutos na esquerda e dez na direita dez não doze na direita» · min de breast: 15 em vez de 17, valor sem destaque: min de breast, rm de breast: 10 em vez de 12, valor sem destaque: rm de breast
+errada «bebeu cem vá cem não ficaram dez no fundo bebeu noventa» · ml de bottle: 100 em vez de 90, valor sem destaque: ml de bottle, 1 registo(s) a mais

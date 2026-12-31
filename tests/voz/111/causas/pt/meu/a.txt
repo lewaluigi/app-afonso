@@ -1,0 +1,161 @@
+# emendas a meio
+mamou na esquerda dez minutos ai não foram quinze => breast side=L min=15
+foi um biberão de oitenta quer dizer noventa que eu voltei a encher => bottle ml=90
+esteve à mama um quarto de hora na direita não minto foi na esquerda => breast side=L min=15
+mamou para aí dez minutos ou melhor doze olhei agora para o telemóvel na maminha direita => breast side=R min=12
+dormiu quarenta minutos não espera cinquenta que eu fui à varanda e ainda dormia => sleep min=50
+bebeu cento e vinte aliás cento e dez que sobrou um restinho => bottle ml=110
+às duas da tarde não às duas e meia da tarde mamou da esquerda => breast side=L at=14:30
+foi cocó não desculpa foi só xixi na fralda => nappy wet
+era xixi afinal era cocó amarelo => nappy dirty color=yellow
+mudei a fralda e era xixi ai não era cocó e bem mole => nappy dirty cons=soft
+tirei com a bomba oitenta não minto noventa e cinco do lado esquerdo => pump ml=95 side=L
+esteve de barriga para baixo cinco minutos que digo eu foram oito => tummy min=8
+pesa cinco e quinhentos não perdão cinco e seiscentos => weight kg=5.6
+mamou no lado esquerdo ou melhor no direito foram dezassete minutos => breast side=R min=17
+tomou o biberão às três da tarde enganei-me foi às três e um quarto da tarde cem mililitros => bottle ml=100 at=15:15
+guardei sessenta no congelador não foram setenta => stash ml=70 where=freezer
+ela mamou vinte e cinco minutos que exagero uns dezoito e foi da direita => breast side=R min=18
+# desfecho
+quatro minutos na esquerda e ferrou logo no sono => breast side=L min=4 || breast side=L min=4; sleep
+mamou oito minutos à direita e ficou a dormir => breast side=R min=8 || breast side=R min=8; sleep
+onze minutos na direita e tombou para o lado cheio de sono => breast side=R min=11 || breast side=R min=11; sleep
+dez minutos só da esquerda que o sono era muito => breast side=L min=10
+bebeu setenta e adormeceu na tetina => bottle ml=70 || bottle ml=70; sleep
+mamou da esquerda seis minutos e desistiu estava cheia de sono => breast side=L min=6
+foram sete minutinhos no peito direito e apagou-se ao colo => breast side=R min=7 || breast side=R min=7; sleep
+ficou na maminha esquerda uns quinze minutos já a dormitar => breast side=L min=15
+biberão de cem e caiu redondo => bottle ml=100 || bottle ml=100; sleep
+pegou na direita quando já estava com sono e só fez três minutos => breast side=R min=3
+largou a mama esquerda ao fim de nove minutos a dormir => breast side=L min=9 || breast side=L min=9; sleep
+mamou bem doze minutos da direita sem adormecer => breast side=R min=12
+# dois factos separados por conversa
+mudei a fralda tinha xixi depois ainda estivemos ali na conversa com a vizinha e ele bebeu noventa => nappy wet; bottle ml=90
+mamou da direita dez minutos entretanto tocaram à porta era o carteiro e a fralda estava com cocó => breast side=R min=10; nappy dirty
+bebeu cento e vinte arrotou como um homem e lá fui eu trocar a fralda que era só xixi => bottle ml=120; nappy wet || bottle ml=120; note; nappy wet
+tomou banho às sete da tarde ontem e depois mamou vinte minutos da esquerda => bath at=19:00 yday; breast side=L min=20 yday
+dormiu das duas às três da tarde e quando acordou tinha cocó até às orelhas => sleep from=14:00 to=15:00; nappy dirty || sleep from=14:00 to=15:00; woke at=15:00; nappy dirty
+comeu sopa de legumes ao meio-dia e a fralda da uma da tarde tinha cocó duro => solid food="sopa de legumes" at=12:00; nappy dirty cons=hard at=13:00
+bebeu oitenta de fórmula há uma hora e há vinte minutos fez xixi => bottle ml=80 milk=formula ago=60; nappy wet ago=20
+no centro de saúde pesaram-na deu seis quilos e duzentos e mediram-na sessenta e um => weight kg=6.2; height cm=61
+pesa quatro e novecentos e de comprimento está com cinquenta e seis => weight kg=4.9; height cm=56
+a enfermeira pesou cinco quilos e trezentos comprido cinquenta e nove e a cabecinha trinta e nove => weight kg=5.3; height cm=59; head hc=39
+foi à consulta tem de comprimento sessenta e dois centímetros e pesa seis quilos => height cm=62; weight kg=6
+# hora de quem ouviu contar
+a avó disse-me que ele mamou às três da tarde na esquerda => breast side=L at=15:00
+eram duas da tarde quando a mãe lhe deu a esquerda um quarto de hora => breast side=L min=15 at=14:00
+diz o pai que era meio-dia e tal quando lhe deu cento e vinte => bottle ml=120 at=12:00
+já passava das onze da manhã eram onze e dez e ela deu-lhe a mama direita => breast side=R at=11:10
+ele estava ao meu colo eram nove da manhã e bebeu setenta de biberão => bottle ml=70 at=09:00
+eram quatro da tarde certinhas quando fez um cocó daqueles => nappy dirty at=16:00
+a mãe contou-me que às seis da manhã ele bebeu cento e quarenta => bottle ml=140 at=06:00
+o relógio da sala marcava uma e meia da tarde e ele adormeceu => sleep at=13:30
+segundo a minha sogra dormiu do meio-dia à uma e meia => sleep from=12:00 to=13:30
+# negações
+julguei que tinha cocó mas era só chichi => nappy wet
+cheirava a cocó mas não era nada só xixi => nappy wet
+fui ver a fralda a pensar que era cocó e afinal só estava molhada => nappy wet
+parecia que tinha feito cocó mas foi só um pum a fralda tinha xixi => nappy wet
+não era xixi era mesmo cocó verde => nappy dirty color=green
+não fez cocó só xixi => nappy wet
+afinal não eram gases era cocó e do mole => nappy dirty cons=soft
+ela não quis a direita só mamou da esquerda nove minutos => breast side=L min=9
+não quis sopa comeu só a pera => solid food=pera
+pensava que estava com fome mas não só bebeu vinte ml => bottle ml=20
+achávamos que era sono mas era fralda suja de cocó => nappy dirty
+não dormiu nada só vinte minutos => sleep min=20
+não foi leite materno foi fórmula cem ml => bottle ml=100 milk=formula
+# cocó consistência/cor
+o cocó parecia mostarda com umas sementinhas => nappy dirty color=yellow cons=seedy
+fez cocó muito líquido quase só água => nappy dirty cons=runny
+cocó ralinho e verde => nappy dirty color=green cons=runny
+uma fralda de cocó aguado castanho => nappy dirty color=brown cons=runny
+cocó em bolinhas duras coitadinho => nappy dirty cons=hard
+o cocó vinha com uns fios de ranho => nappy dirty cons=mucousy
+cocó pegajoso assim tipo pasta amarelo => nappy dirty color=yellow cons=soft
+fez um cocó que parecia plasticina castanha => nappy dirty color=brown || nappy dirty color=brown cons=soft || nappy dirty color=brown cons=formed
+saiu um cocó que era só água => nappy dirty cons=runny
+o cocó hoje está mais para o esverdeado e desfeito => nappy dirty color=green || nappy dirty color=green cons=runny
+# lados e duracoes
+esteve dos dois lados meia hora ao todo => breast side=B min=30
+mamou das duas mamas uns vinte minutos => breast side=B min=20
+às sete da manhã mamou vinte minutos dos dois => breast side=B min=20 at=07:00
+primeiro a esquerda dez minutos e a seguir a direita cinco => breast side=B min=15 lm=10 rm=5
+seis de um lado e nove do outro => breast side=B min=15
+mamou três quartos de hora nas duas => breast side=B min=45
+mamou meia hora da esquerda => breast side=L min=30
+a mama direita um quarto de hora certinho => breast side=R min=15
+hoje às dez e um quarto da manhã deu-lhe meia horinha de maminha esquerda => breast side=L min=30 at=10:15
+esteve agarrado à esquerda desde as três e meia até às quatro da tarde => breast side=L from=15:30 to=16:00
+mamou das duas e dez às duas e meia da tarde do lado direito => breast side=R from=14:10 to=14:30
+direita vinte e dois minutos => breast side=R min=22
+só cinco minutos no esquerdo hoje está preguiçoso => breast side=L min=5
+passou-se para a direita e aí ficou treze minutos => breast side=R min=13
+# frase com conversa antes
+no meu tempo era tudo a horas certas mas pronto ela mamou há meia hora da direita => breast side=R ago=30
+antigamente punha-se farinha no biberão agora não ele bebeu cento e dez há vinte minutos => bottle ml=110 ago=20
+nós dávamos banho todos os dias enfim hoje levou banho às dez da manhã => bath at=10:00
+eu cá nunca vi uma coisa assim mas olha fez cocó verde => nappy dirty color=green
+costuma mamar de três em três horas mas hoje mamou há uma hora da esquerda => breast side=L ago=60
+normalmente dorme pouco mas hoje dormiu duas horas => sleep min=120
+os meus dormiam a noite toda este não acordou às quatro da manhã => woke at=04:00
+quem me dera dormir também ela dormiu uma hora e meia => sleep min=90
+# stash / pump / futuro proximo
+vou guardar oitenta no frigorífico aponta => stash ml=80 where=fridge
+pus agora cem mililitros de leite meu no congelador => stash ml=100 where=freezer
+tenho aqui noventa para meter no frigorífico toma nota => stash ml=90 where=fridge
+meti dois saquinhos de sessenta no congelador => stash ml=60 where=freezer || stash ml=120 where=freezer || stash ml=60 where=freezer; stash ml=60 where=freezer
+tirei setenta de cada lado => pump ml=140 side=B || pump ml=70 side=B
+a bomba hoje só deu quarenta e cinco em um quarto de hora => pump ml=45 min=15
+estive na bomba dez minutos e saíram cinquenta e cinco da direita => pump ml=55 min=10 side=R
+extraí noventa ml às oito da manhã => pump ml=90 at=08:00
+da mama esquerda saíram sessenta com a bomba => pump ml=60 side=L
+# notas
+aponta aí que hoje se virou sozinho pela primeira vez => note
+toma nota que a avó veio cá passar a tarde => note
+escreve que ele hoje sorriu para o avô => note
+regista que esta manhã disse aguu => note
+nota para a mãe o creme do rabinho está a acabar => note
+quero deixar escrito que hoje agarrou o chocalho com a mão => note
+põe aí que ele hoje segurou a cabeça sozinho durante um bocado => note
+# sólidos
+ao lanche comeu meia banana e um bocadinho de pão => solid food="banana e pão" || solid food="meia banana e pão" || solid food=banana; solid food=pão
+almoçou creme de cenoura ao meio-dia e um quarto => solid food="creme de cenoura" at=12:15
+hoje experimentou manga e fez uma careta mas comeu três colheres => solid food=manga
+provou abóbora engoliu duas colheradas e cuspiu o resto => solid food=abóbora
+ontem ao jantar comeu puré de batata com pescada às oito da noite => solid food="puré de batata com pescada" at=20:00 yday
+comeu papa molhada em leite às cinco da tarde de ontem => solid food=papa at=17:00 yday || solid food="papa molhada em leite" at=17:00 yday
+comeu arroz bem molinho com cenoura => solid food="arroz bem molinho com cenoura" || solid food="arroz com cenoura" || solid food="arroz e cenoura" || solid food="arroz molinho com cenoura"
+a papa de aveia comeu-a toda às nove da manhã => solid food="papa de aveia" at=09:00
+# curtos
+xixi => nappy wet
+cocó às dez da manhã => nappy dirty at=10:00
+cento e trinta de biberão => bottle ml=130
+esquerda dez minutos => breast side=L min=10
+mamou => breast
+dorme desde as três e meia => sleep at=15:30
+adormeceu há dez minutos => sleep ago=10
+acordou agora mesmo => woke
+acordou às duas e vinte da tarde => woke at=14:20
+fralda com as duas coisas => nappy wet dirty
+xixi e cocó há uma hora => nappy wet dirty ago=60
+banho dado => bath
+levou banho com a avó => bath
+biberão às quatro cento e dez => bottle ml=110 at=4:00 h=12
+mama direita às quatro e vinte => breast side=R at=4:20 h=12
+pesou seis quilos certos => weight kg=6
+trinta e nove de perímetro da cabeça => head hc=39
+mede sessenta centímetros => height cm=60
+perímetro cefálico quarenta e meio => head hc=40.5
+o perímetro da cabecinha deu trinta e oito => head hc=38
+# ambiguas
+mamou quinze => breast min=15 || bottle ml=15 ## min ou ml
+bebeu vinte e cinco => bottle ml=25 || breast min=25 ## min ou ml
+despachou noventa => bottle ml=90 ## ml de quê
+tomou quarenta da direita => breast side=R min=40 || bottle ml=40 milk=breast || pump ml=40 side=R ## min ou ml
+mamou trinta do peito esquerdo => breast side=L min=30
+# conversa nada
+o leite está caríssimo já viste => nada
+amanhã tenho de lavar os biberões todos => nada
+ainda não fez cocó hoje => nada
+ele dorme melhor quando está de lado => nada

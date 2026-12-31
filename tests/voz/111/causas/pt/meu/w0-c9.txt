@@ -1,0 +1,28 @@
+| | Frases | Certas ou pergunta certa | À primeira | Pormenor | Pergunta | Pergunta a mais | Erradas | Graves |
+|---|---|---|---|---|---|---|---|---|
+| Tudo | 39 | 71.8% | 69.2% | 1 | 0 | 1 | 10 | 0 |
+| pt | 31 | 74.2% | 71.0% | 1 | 0 | 1 | 7 | 0 |
+| pt-BR | 8 | 62.5% | 62.5% | 0 | 0 | 0 | 3 | 0 |
+| c9-pt.jsonl | 31 | 74.2% | 71.0% | 1 | 0 | 1 | 7 | 0 |
+| c9-br.jsonl | 8 | 62.5% | 62.5% | 0 | 0 | 0 | 3 | 0 |
+| tipo sleep | 13 | 53.8% | 53.8% | 0 | 0 | 0 | 6 | 0 |
+| tipo bottle | 8 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo breast | 6 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo nappy | 5 | 60.0% | 60.0% | 0 | 0 | 0 | 2 | 0 |
+| tipo solid | 2 | 50.0% | 50.0% | 0 | 0 | 0 | 1 | 0 |
+| tipo bath | 2 | 0.0% | 0.0% | 0 | 0 | 1 | 1 | 0 |
+| tipo pump | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo weight | 1 | 100.0% | 100.0% | 0 | 0 | 0 | 0 | 0 |
+| tipo várias | 1 | 100.0% | 0.0% | 1 | 0 | 0 | 0 | 0 |
+graves: {} · ms mediana 137 p99 3013 máx 3013 · erros da página 0 []
+errada «dormiu às duas da tarde e acordou às três e meia da tarde dormiu uma hora e meia» · 1 registo(s) a mais
+errada «dormiu bem acordou às sete da manhã tinha dormido às dez da noite» · hora de sleep: 16:40
+errada «fiz a papinha ela comeu a papinha de banana» · 1 registo(s) a mais
+errada «acordou às quatro da tarde dormiu desde as duas» · hora de sleep: 14:00, 1 registo(s) a mais
+errada «fez cocó mudei-lhe a fralda estava toda suja de cocó» · 1 registo(s) a mais
+errada «esteve a dormir a sesta acordou às três e tinha adormecido à uma e um quarto da tarde» · hora de sleep: 16:40, 1 registo(s) a mais
+errada «fomos dar banho e tomou banho às dez da manhã o banho correu bem» · hora de bath: 16:40
+errada «fez xixi quando lhe mudei a fralda a fralda já tinha xixi» · perdido: nappy
+errada «acordou às dez da manhã depois de dormir desde as oito da manhã» · tipo woke em vez de sleep, hora de sleep: 10:00
+errada «levantou-se da sesta às três e um quarto da tarde tinha-se deitado às duas» · tipo woke em vez de sleep, hora de sleep: 15:15
+a_mais «o banhinho da noite de ontem foi às oito da noite tomou banho com o pai» · 

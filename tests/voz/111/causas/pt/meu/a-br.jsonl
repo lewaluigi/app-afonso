@@ -1,0 +1,40 @@
+{"f":"mamou no peito esquerdo uns dez minutos não peraí foram doze","q":"registo","r":[{"t":"breast","side":"L","min":12}]}
+{"f":"tomou cem não mentira cento e vinte na mamadeira","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"sete minutos no direito e capotou","q":"registo","r":[{"t":"breast","side":"R","min":7}],"ou":[[{"t":"breast","side":"R","min":7},{"t":"sleep"}]]}
+{"f":"mamou quinze minutos no peito e dormiu no meu colo","q":"registo","r":[{"t":"breast","min":15}],"ou":[[{"t":"breast","min":15},{"t":"sleep"}]]}
+{"f":"ele mamou no esquerdo tem uns quarenta minutos aí ficou brincando no tapete","q":"registo","r":[{"t":"breast","side":"L","ago":40}]}
+{"f":"achei que era cocô mas era só pum a fralda tava de xixi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"troquei a fralda agora era cocô bem mole meio esverdeado","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"soft"}]}
+{"f":"cocô ralinho parecendo água","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"runny"}]}
+{"f":"o cocozinho veio com gosma","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"mucousy"}]}
+{"f":"cocô ressecado em bolinha tadinho","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"hard"}]}
+{"f":"dei banho nela na banheirinha ficou toda molinha de sono","q":"registo","r":[{"t":"bath"}]}
+{"f":"dei um banho bem gostoso e ele relaxou todinho","q":"registo","r":[{"t":"bath"}]}
+{"f":"banho tomado cheirosinho","q":"registo","r":[{"t":"bath"}]}
+{"f":"ela comeu papinha de mandioquinha ontem às seis da tarde na casa da minha mãe","q":"registo","r":[{"t":"solid","food":"papinha de mandioquinha","at":"18:00","yday":true}]}
+{"f":"comeu mingau de aveia molhadinho às nove da manhã","q":"registo","r":[{"t":"solid","food":"mingau de aveia","at":"09:00"}],"ou":[[{"t":"solid","food":"aveia","at":"09:00"}],[{"t":"solid","food":"mingau de aveia molhadinho","at":"09:00"}]]}
+{"f":"experimentou manga fez careta mas comeu tudo","q":"registo","r":[{"t":"solid","food":"manga"}]}
+{"f":"primeira vez que ele come abacate fez cara feia mas engoliu umas três colheres","q":"registo","r":[{"t":"solid","food":"abacate"}]}
+{"f":"almoçou arroz com feijão amassadinho","q":"registo","r":[{"t":"solid","food":"arroz com feijão amassadinho"}],"ou":[[{"t":"solid","food":"arroz com feijão"}],[{"t":"solid","food":"arroz e feijão amassadinho"}],[{"t":"solid","food":"arroz e feijão"}]]}
+{"f":"tomou quinze e já deitou no meu ombro","q":"registo","r":[{"t":"bottle","ml":15}],"ou":[[{"t":"breast","min":15}]],"duvida":"ml ou min"}
+{"f":"mamou dez agora","q":"registo","r":[{"t":"breast","min":10}],"ou":[[{"t":"bottle","ml":10}]],"duvida":"min ou ml"}
+{"f":"ela tomou trinta tomou direitinho","q":"registo","r":[{"t":"bottle","ml":30}],"ou":[[{"t":"breast","min":30}]],"duvida":"ml ou min"}
+{"f":"minha mãe falou que ele tomou noventa ml às duas da tarde","q":"registo","r":[{"t":"bottle","ml":90,"at":"14:00"}]}
+{"f":"era umas três da tarde quando ele dormiu","q":"registo","r":[{"t":"sleep","at":"15:00"}]}
+{"f":"eram dez da manhã e ela mamou no peito direito quinze minutos","q":"registo","r":[{"t":"breast","side":"R","min":15,"at":"10:00"}]}
+{"f":"fez xixi e cocô tudo junto","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true}]}
+{"f":"dormiu quarenta minutinhos na rede","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"acordou faz vinte minutos","q":"registo","r":[{"t":"woke","ago":20}]}
+{"f":"tirei oitenta ml na bombinha do peito direito","q":"registo","r":[{"t":"pump","ml":80,"side":"R"}]}
+{"f":"coloquei cento e vinte no freezer agora","q":"registo","r":[{"t":"stash","ml":120,"where":"freezer"}]}
+{"f":"vou botar noventa ml de leite na geladeira anota","q":"registo","r":[{"t":"stash","ml":90,"where":"fridge"}]}
+{"f":"tirou uma soneca de meia hora","q":"registo","r":[{"t":"sleep","min":30}]}
+{"f":"tá dormindo desde as três","q":"registo","r":[{"t":"sleep","at":"15:00"}]}
+{"f":"ela pesa cinco e oitocentos e tá com cinquenta e nove de comprimento","q":"registo","r":[{"t":"weight","kg":5.8},{"t":"height","cm":59}]}
+{"f":"anota aí que ele rolou pela primeira vez","q":"registo","r":[{"t":"note"}]}
+{"f":"trocou a fralda e tava sequinha","q":"registo","r":[{"t":"nappy"}]}
+{"f":"mamou nos dois peitos meia hora","q":"registo","r":[{"t":"breast","side":"B","min":30}]}
+{"f":"deu mamá pra ela no esquerdo doze minutos","q":"registo","r":[{"t":"breast","side":"L","min":12}]}
+{"f":"mamadeira de cento e cinquenta às seis da manhã","q":"registo","r":[{"t":"bottle","ml":150,"at":"06:00"}]}
+{"f":"ficou de bruço uns seis minutos","q":"registo","r":[{"t":"tummy","min":6}]}
+{"f":"trocamos a fralda às onze da manhã só xixi","q":"registo","r":[{"t":"nappy","wet":true,"at":"11:00"}]}

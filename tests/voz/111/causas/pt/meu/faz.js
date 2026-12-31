@@ -1,0 +1,4 @@
+// texto => tipo k=v flag; tipo ... || alternativa ## duvida
+const fs=require('fs'),[,,i,o]=process.argv;const NUM=/^(min|ml|ago|lm|rm|kg|cm|hc|c|idade)$/;
+const P=s=>s.trim()?s.split(';').map(x=>{const w=x.trim().match(/\S+="[^"]*"|\S+/g),r={t:w[0]};for(const y of w.slice(1)){const k=y.indexOf('=');if(k<0)r[y]=true;else{const a=y.slice(0,k),v=y.slice(k+1).replace(/"/g,'');r[a]=NUM.test(a)?+v:v}}if(r.h&&r.h==='12'){delete r.h;r.h12=true}return r}):[];
+const out=[];for(const l of fs.readFileSync(i,'utf8').split('\n')){if(!l.trim()||l[0]==='#')continue;let[f,e]=l.split(' => ');if(e===undefined)throw l;let d;[e,d]=e.split(' ## ');const A=e.split(' || ');const x={f:f.trim(),q:'registo',r:P(A[0])};if(/^nada/.test(A[0].trim())){x.q='nada';delete x.r}if(A.length>1)x.ou=A.slice(1).map(P);if(d)x.duvida=d.trim();out.push(JSON.stringify(x))}fs.writeFileSync(o,out.join('\n')+'\n');console.log(out.length);

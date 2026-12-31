@@ -1,0 +1,8 @@
+{"f":"acordou às três da tarde tava dormindo desde a uma","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}
+{"f":"tava com fome dei a mamadeira tomou cento e vinte","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"chorou querendo peito dei o peito direito mamou dez minutos","q":"registo","r":[{"t":"breast","side":"R","min":10}]}
+{"f":"a fralda tava cheia troquei a fralda era cocô","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"dormiu às duas da tarde e acordou às três e meia da tarde dormiu uma hora e meia","q":"registo","r":[{"t":"sleep","from":"14:00","to":"15:30"}]}
+{"f":"ele queria leite fiz a mamadeira tomou a mamadeira toda noventa ml","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"dormiu bem acordou às sete da manhã tinha dormido às dez da noite","q":"registo","r":[{"t":"sleep","from":"22:00","to":"07:00"}],"ou":[[{"t":"sleep","from":"22:00","to":"07:00","yday":true}]]}
+{"f":"fiz a papinha ela comeu a papinha de banana","q":"registo","r":[{"t":"solid","food":"papinha de banana"}],"ou":[[{"t":"solid","food":"banana"}]]}

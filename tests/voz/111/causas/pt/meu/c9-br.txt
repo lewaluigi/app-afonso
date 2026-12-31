@@ -1,0 +1,8 @@
+acordou às três da tarde tava dormindo desde a uma => sleep from=13:00 to=15:00
+tava com fome dei a mamadeira tomou cento e vinte => bottle ml=120
+chorou querendo peito dei o peito direito mamou dez minutos => breast side=R min=10
+a fralda tava cheia troquei a fralda era cocô => nappy dirty
+dormiu às duas da tarde e acordou às três e meia da tarde dormiu uma hora e meia => sleep from=14:00 to=15:30
+ele queria leite fiz a mamadeira tomou a mamadeira toda noventa ml => bottle ml=90
+dormiu bem acordou às sete da manhã tinha dormido às dez da noite => sleep from=22:00 to=07:00 || sleep from=22:00 to=07:00 yday
+fiz a papinha ela comeu a papinha de banana => solid food="papinha de banana" || solid food=banana
