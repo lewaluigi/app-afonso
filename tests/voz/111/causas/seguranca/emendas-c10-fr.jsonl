@@ -1,0 +1,19 @@
+{"f":"il était onze heures du matin le facteur a sonné et il a bu cent ml","q":"registo","r":[{"t":"bottle","ml":100,"at":"11:00"}]}
+{"f":"l'horloge de la cuisine indiquait quatorze heures vingt et elle a fait caca","q":"registo","r":[{"t":"nappy","dirty":true,"at":"14:20"}]}
+{"f":"il devait être treize heures trente j'étais en train de cuisiner et il s'est endormi","q":"registo","r":[{"t":"sleep","at":"13:30"}]}
+{"f":"avant de se coucher à vingt heures hier il a pris cent cinquante ml","q":"registo","r":[{"t":"bottle","ml":150,"at":"20:00","yday":true}]}
+{"f":"ma belle-mère est arrivée à midi et j'ai changé une couche mouillée","q":"registo","r":[{"t":"nappy","wet":true,"at":"12:00"}]}
+{"f":"il était déjà seize heures quand elle s'est enfin réveillée","q":"registo","r":[{"t":"woke","at":"16:00"}]}
+{"f":"seize heures sonnaient à l'église et il a mangé sa compote de pomme","q":"registo","r":[{"t":"solid","food":"compote","at":"16:00"}]}
+{"f":"je suis rentrée à dix heures ce matin j'ai pris sa température trente-huit deux","q":"registo","r":[{"t":"temp","c":38.2,"at":"10:00"}]}
+{"f":"le téléphone a sonné vers treize heures et je lui donnais du doliprane deux ml","q":"registo","r":[{"t":"med","med":"doliprane","dose":"2 ml","at":"13:00"}]}
+{"f":"il était sept heures du matin tout le monde dormait et j'ai tiré quatre-vingts ml","q":"registo","r":[{"t":"pump","ml":80,"at":"07:00"}]}
+{"f":"on sortait de chez le médecin il était quinze heures quinze et elle pesait six kilos","q":"registo","r":[{"t":"weight","kg":6,"at":"15:15"}]}
+{"f":"après le bain, il était onze heures et quart ce matin, il faisait 37,9","q":"registo","r":[{"t":"temp","c":37.9,"at":"11:15"}]}
+{"f":"avant de la coucher, il était neuf heures et demie du matin, elle avait trente-huit deux","q":"registo","r":[{"t":"temp","c":38.2,"at":"09:30"}]}
+{"f":"après la tétée, il devait être dix heures ce matin, j'ai pris sa température et elle avait 38,1","q":"registo","r":[{"t":"temp","c":38.1,"at":"10:00"}]}
+{"f":"avant la sieste, il était treize heures trente, je lui ai donné trois ml de doliprane","q":"registo","r":[{"t":"med","med":"doliprane","dose":"3 ml","at":"13:30"}]}
+{"f":"avant le biberon, il était midi, elle avait trente-huit cinq de fièvre","q":"registo","r":[{"t":"temp","c":38.5,"at":"12:00"}]}
+{"f":"après le repas, il devait être treize heures, je lui ai donné quatre ml de doliprane","q":"registo","r":[{"t":"med","med":"doliprane","dose":"4 ml","at":"13:00"}]}
+{"f":"avant de partir chez la nounou, il était sept heures et demie ce matin, elle avait 37,8","q":"registo","r":[{"t":"temp","c":37.8,"at":"07:30"}]}
+{"f":"en sortant du bain, il était dix heures moins le quart ce matin, le thermomètre affichait 38,1","q":"registo","r":[{"t":"temp","c":38.1,"at":"09:45"}]}

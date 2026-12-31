@@ -1,0 +1,21 @@
+{"f":"deviam ser umas onze da manhã quando a vizinha apareceu e ele estava a acabar um biberão de cem","q":"registo","r":[{"t":"bottle","ml":100,"at":"11:00"}]}
+{"f":"o meu telemóvel dizia três e vinte da tarde e a menina fez um cocó enorme","q":"registo","r":[{"t":"nappy","dirty":true,"at":"15:20"}]}
+{"f":"antes do jantar às oito da noite ontem dei-lhe banho","q":"registo","r":[{"t":"bath","at":"20:00","yday":true}]}
+{"f":"estava eu a pôr a mesa era uma da tarde e ela mamou sete minutos da direita","q":"registo","r":[{"t":"breast","side":"R","min":7,"at":"13:00"}]}
+{"f":"era quase meio-dia já tinha as batatas ao lume e ele bebeu cento e quarenta","q":"registo","r":[{"t":"bottle","ml":140,"at":"12:00"}]}
+{"f":"fui buscar os mais velhos à escola às quatro da tarde e no caminho ele adormeceu","q":"registo","r":[{"t":"sleep","at":"16:00"}]}
+{"f":"o carteiro tocou às dez e um quarto da manhã acordou-o logo","q":"registo","r":[{"t":"woke","at":"10:15"}]}
+{"f":"já tinham batido as três da tarde e só aí é que lhe mudei a fralda era xixi","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:00"}]}
+{"f":"às duas da tarde estava eu a ver a novela pesei-o e tinha cinco quilos e oitocentos","q":"registo","r":[{"t":"weight","kg":5.8,"at":"14:00"}]}
+{"f":"entrei no trabalho às nove da manhã mas antes de sair de casa tirei oitenta ml com a bomba","q":"registo","r":[{"t":"pump","ml":80,"at":"09:00"}]}
+{"f":"antes de se deitar às nove da noite ontem tomou o brufen cinco ml","q":"registo","r":[{"t":"med","med":"brufen","dose":"5 ml","at":"21:00","yday":true}]}
+{"f":"olha marcava o relógio meio-dia e meia e eu dei-lhe três ml de paracetamol","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"3 ml","at":"12:30"}]}
+{"f":"depois da mamada, seriam umas dez e um quarto da manhã, medi e tinha 38","q":"registo","r":[{"t":"temp","c":38,"at":"10:15"}]}
+{"f":"antes de a deitar, eram nove e meia da manhã, tinha trinta e oito e dois","q":"registo","r":[{"t":"temp","c":38.2,"at":"09:30"}]}
+{"f":"depois do banho, eram três da tarde, medi a febre e deu trinta e sete e nove","q":"registo","r":[{"t":"temp","c":37.9,"at":"15:00"}]}
+{"f":"antes de o deitar para a sesta seriam umas duas da tarde pus o termómetro e marcou 38,1","q":"registo","r":[{"t":"temp","c":38.1,"at":"14:00"}]}
+{"f":"a seguir ao almoço, era uma e meia da tarde, dei-lhe cinco ml de brufen","q":"registo","r":[{"t":"med","med":"brufen","dose":"5 ml","at":"13:30"}]}
+{"f":"já de banho tomado, seriam quase onze da manhã, o termómetro deu trinta e oito e um","q":"registo","r":[{"t":"temp","c":38.1,"at":"11:00"}]}
+{"f":"antes de lhe dar a sopa, era meio-dia e meia, medi-lhe a febre, 38,4","q":"registo","r":[{"t":"temp","c":38.4,"at":"12:30"}]}
+{"f":"estávamos a sair do banho, eram nove e um quarto da manhã, e ela tinha 37,6","q":"registo","r":[{"t":"temp","c":37.6,"at":"09:15"}]}
+{"f":"depois de mudar a fralda, eram duas e vinte da tarde, vi a temperatura e estava com trinta e sete e sete","q":"registo","r":[{"t":"temp","c":37.7,"at":"14:20"}]}

@@ -3,7 +3,8 @@
    As frases estão em tests/voz/111/causas/<zona>/<causa>-<língua>.jsonl.   Uso: node tests/assistente/t111-causas.test.js [zona/causa] */
 const fs = require('fs'), path = require('path'), { mede } = require('../voz/111/medir.js'), D = path.join(__dirname, '../voz/111/causas'), so = process.argv.slice(2).find(x => /\//.test(x) && !/^http/.test(x));
 /* [causa, o mínimo de frases: a lista só cresce] */
-const CAUSAS = [['seguranca/c1', 90], ['seguranca/c4', 15], ['seguranca/p1', 26], ['seguranca/c3', 9], ['seguranca/c5', 25], ['seguranca/c10', 8]];
+const CAUSAS = [['seguranca/c1', 90], ['seguranca/c4', 15], ['seguranca/p1', 26], ['seguranca/c3', 9], ['seguranca/c5', 25], ['seguranca/c10', 8],
+  ['seguranca/emendas-c10', 98]];
 (async () => {
   let ok = 0, bad = 0; const t = (v, n) => { v ? ok++ : bad++; if (!v) console.log('  ✗ ' + n); };
   for (const [c, min] of CAUSAS.filter(x => !so || x[0] === so)) { const [z, k] = c.split('/'), F = fs.readdirSync(path.join(D, z)).filter(f => f.startsWith(k + '-') && f.endsWith('.jsonl')).map(f => path.join(D, z, f)), { out, errs } = await mede(F);
