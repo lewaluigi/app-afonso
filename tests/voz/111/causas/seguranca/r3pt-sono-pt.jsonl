@@ -1,0 +1,10 @@
+{"f":"bateu uma sesta de quarenta minutos","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"fez uma sestinha de hora e meia agora no sofá","q":"registo","r":[{"t":"sleep","min":90}]}
+{"f":"ferrou uma soneca de duas horas no carrinho","q":"registo","r":[{"t":"sleep","min":120}]}
+{"f":"dormiu uma hora e um quarto e acordou agora todo suado","q":"registo","r":[{"t":"sleep","min":75}],"ou":[[{"t":"sleep","min":75},{"t":"woke"}]]}
+{"f":"hoje de manhã às nove dormiu uma hora","q":"registo","r":[{"t":"sleep","min":60,"at":"9:00"}]}
+{"f":"fomos à praia e às quatro da tarde caiu a dormir na toalha","q":"registo","r":[{"t":"sleep","at":"16:00"}]}
+{"f":"o puto apagou às duas da tarde e só acordou às quatro","q":"registo","r":[{"t":"sleep","from":"14:00","to":"16:00"}],"ou":[[{"t":"sleep","from":"14:00","to":"16:00"},{"t":"woke","at":"16:00"}]]}
+{"f":"adormeceu à uma e um quarto da tarde e acordou às duas e meia","q":"registo","r":[{"t":"sleep","from":"13:15","to":"14:30"}],"ou":[[{"t":"sleep","from":"13:15","to":"14:30"},{"t":"woke","at":"14:30"}]]}
+{"f":"passou pelas brasas dez minutos ao meu colo","q":"registo","r":[{"t":"sleep","min":10}]}
+{"f":"eu também dormi um bocado mas ele dormiu cinquenta minutos","q":"registo","r":[{"t":"sleep","min":50}]}

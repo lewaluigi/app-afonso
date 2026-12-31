@@ -1,0 +1,10 @@
+{"f":"comeu uma papinha de abóbora que eu fiz","q":"registo","r":[{"t":"solid","food":"papa de abóbora"}],"idade":27,"ou":[[{"t":"solid","food":"papinha de abóbora"}]]}
+{"f":"tomou uma sopinha de legumes ontem às seis e meia da tarde","q":"registo","r":[{"t":"solid","food":"sopa de legumes","at":"18:30","yday":true}],"idade":34,"ou":[[{"t":"solid","food":"sopinha de legumes","at":"18:30","yday":true}]]}
+{"f":"comeu um caldinho de feijão com arroz","q":"registo","r":[{"t":"solid","food":"caldo de feijão com arroz"}],"idade":40,"ou":[[{"t":"solid","food":"caldinho de feijão com arroz"}]]}
+{"f":"primeira vez que ele come manga fez cara feia mas comeu umas três colheradas","q":"registo","r":[{"t":"solid","food":"manga"}],"idade":27}
+{"f":"comeu tapioca molhadinha às oito da manhã","q":"registo","r":[{"t":"solid","food":"tapioca molhadinha","at":"8:00"}],"idade":42}
+{"f":"o bebê comeu mingau de aveia hoje às sete da manhã na casa da avó","q":"registo","r":[{"t":"solid","food":"mingau de aveia","at":"7:00"}],"idade":36}
+{"f":"ela comeu purezinho de batata com carninha","q":"registo","r":[{"t":"solid","food":"puré de batata com carne"}],"idade":40,"ou":[[{"t":"solid","food":"purê de batata com carne"}]]}
+{"f":"comeu cuscuz com leite às sete da manhã","q":"registo","r":[{"t":"solid","food":"cuscuz com leite","at":"7:00"}],"idade":44}
+{"f":"comeu meia bananinha amassada e cuspiu o resto","q":"registo","r":[{"t":"solid","food":"meia banana amassada"}],"idade":27,"ou":[[{"t":"solid","food":"banana amassada"}],[{"t":"solid","food":"bananinha amassada"}],[{"t":"solid","food":"meia bananinha amassada"}]]}
+{"f":"jantou sopinha de mandioquinha seis da tarde ontem","q":"registo","r":[{"t":"solid","food":"sopa de mandioquinha","at":"18:00","yday":true}],"idade":32,"ou":[[{"t":"solid","food":"sopinha de mandioquinha","at":"18:00","yday":true}]]}

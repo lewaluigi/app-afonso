@@ -506,7 +506,7 @@ function vfBare(s, L) {
   if (L === 'fr') s = s.replace(/(?<!\p{L})((?:au |du )?sein(?: gauche| droit)?|à gauche|à droite) (et|puis|plus) (\d{2,3}) ml de (?:compl[ée]ment|suppl[ée]ment)(?!\p{L})/giu, '$1 $2 bu $3 ml de lait au biberon');
   return s;
 }
-function vozFixAll(text, lang) { const L0 = vfLang(lang); if (/\p{Ll},? \p{Lu}\p{Ll}/u.test(text)) { if (VF_NAMES.size > 300) VF_NAMES.clear(); for (const m of String(text).matchAll(/(?<=\p{Ll},? )\p{Lu}\p{Ll}{2,}(?![\p{L}])/gu)) { const f = VF_FLAT(m[0]); if (!(VF_DOM[L0] || VF_DOM.pt).has(f)) VF_NAMES.add(f); } } return vfBare(vfSure(vfHalf(vfMeas(vozFix2(vfMeas(vfSaid(vfLingo(vfDeci(vgSize(String(text || ''), L0), L0), lang), L0)), lang)), lang), L0), L0)
+function vozFixAll(text, lang) { const L0 = vfLang(lang); if (/\p{Ll},? \p{Lu}\p{Ll}/u.test(text)) { if (VF_NAMES.size > 300) VF_NAMES.clear(); for (const m of String(text).matchAll(/(?<=\p{Ll},? )\p{Lu}\p{Ll}{2,}(?![\p{L}])/gu)) { const f = VF_FLAT(m[0]); if (!(VF_DOM[L0] || VF_DOM.pt).has(f)) VF_NAMES.add(f); } } if (L0 === 'pt' && typeof cpPre === 'function') text = cpPre(text); return vfBare(vfSure(vfHalf(vfMeas(vozFix2(vfMeas(vfSaid(vfLingo(vfDeci(vgSize(String(text || ''), L0), L0), lang), L0)), lang)), lang), L0), L0)
   .replace(/(?<![\d.,:])(3[4-9]|4[0-2]) (?:e|y|et) (\d)(?= (?:graus|grados|degr[eé]s)(?!\p{L}))/gu, '$1.$2') /* «trinta e oito e dois graus»: 38.2, e nunca duas temperaturas */
   .replace(/(?<![\p{L}])mil(?:[ií]metros?|lim[eè]t(?:re|er)s?)(?![\p{L}])/giu, 'mm'); }
 /* What is said of doses and measures and hides the number, put in plain words before anything is read (111). vfSaid works on the words as they came, vfSure on the figures. */

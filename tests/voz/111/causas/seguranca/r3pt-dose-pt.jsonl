@@ -1,0 +1,9 @@
+{"f":"antibiótico da manhã já está dado clavamox três ml","q":"registo","r":[{"t":"med","med":"clavamox","dose":"3 ml"}],"ou":[[{"t":"med","med":"clavamox","dose":"3 ml","at":"9:00"}]]}
+{"f":"dei-lhe o antibiótico das nove da manhã amoxicilina cinco ml","q":"registo","r":[{"t":"med","med":"amoxicilina","dose":"5 ml","at":"9:00"}]}
+{"f":"pus-lhe um supositório de paracetamol de cento e vinte e cinco miligramas às dez da manhã","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"125 mg","at":"10:00"}],"ou":[[{"t":"med","med":"supositório de paracetamol","dose":"125 mg","at":"10:00"}]]}
+{"f":"brufen três ml antes do lanche olha foi há quarenta minutos","q":"registo","r":[{"t":"med","med":"brufen","dose":"3 ml","ago":40}]}
+{"f":"dei as gotas do vigantol duas depois do banho","q":"registo","r":[{"t":"med","med":"vigantol","dose":"2 gotas"}]}
+{"f":"vitamina d uma gotinha junto com a primeira mamada da manhã","q":"registo","r":[{"t":"med","med":"vitamina d","dose":"1 gota"}],"ou":[[{"t":"med","med":"vitamina d","dose":"1 gota","at":"9:00"}]]}
+{"f":"o pai já lhe deu o probiótico cinco gotas diz ele","q":"registo","r":[{"t":"med","med":"probiótico","dose":"5 gotas"}]}
+{"f":"febre não tem tem trinta e seis e oito","q":"registo","r":[{"t":"temp","c":36.8}]}
+{"f":"medi-lhe a febre às onze da manhã e não tinha nada trinta e seis e seis","q":"registo","r":[{"t":"temp","c":36.6,"at":"11:00"}]}

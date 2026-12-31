@@ -1,0 +1,15 @@
+{"f":"mamou vinte minutos nos dois mas mais no direito","q":"registo","r":[{"t":"breast","side":"B","min":20}]}
+{"f":"às nove e meia da manhã mamou meia hora dos dois","q":"registo","r":[{"t":"breast","side":"B","min":30,"at":"9:30"}]}
+{"f":"mamou dos dois às onze da manhã","q":"registo","r":[{"t":"breast","side":"B","at":"11:00"}]}
+{"f":"esteve quarenta minutos ao todo nas duas mamas não sei quanto em cada uma","q":"registo","r":[{"t":"breast","side":"B","min":40}]}
+{"f":"trinta minutos no total entre um lado e o outro","q":"registo","r":[{"t":"breast","side":"B","min":30}]}
+{"f":"oito minutos do lado esquerdo e cinco do outro","q":"registo","r":[{"t":"breast","side":"B","min":13,"lm":8,"rm":5}]}
+{"f":"dez na direita e sete no outro lado e ficou satisfeito","q":"registo","r":[{"t":"breast","side":"B","min":17,"rm":10,"lm":7}]}
+{"f":"mamou na esquerda nove minutos a outra nem lhe tocou","q":"registo","r":[{"t":"breast","side":"L","min":9}]}
+{"f":"às oito da manhã mamou na direita catorze minutos a esquerda não quis","q":"registo","r":[{"t":"breast","side":"R","min":14,"at":"8:00"}]}
+{"f":"mamou dos dois lados ao todo foram uns vinte e cinco minutos","q":"registo","r":[{"t":"breast","side":"B","min":25}]}
+{"f":"três minutos na esquerda e largou logo estava era com sono","q":"registo","r":[{"t":"breast","side":"L","min":3}]}
+{"f":"ela esteve na direita uns quinze minutos e depois adormeceu na mama","q":"registo","r":[{"t":"breast","side":"R","min":15}],"ou":[[{"t":"breast","side":"R","min":15},{"t":"sleep"}]]}
+{"f":"a mãe sentou-se eram onze da manhã e deu-lhe a esquerda doze minutos","q":"registo","r":[{"t":"breast","side":"L","min":12,"at":"11:00"}]}
+{"f":"biberão não digo mama foi mama na direita dez minutos","q":"registo","r":[{"t":"breast","side":"R","min":10}]}
+{"f":"só pegou quatro minutos na direita e adormeceu-me ao peito","q":"registo","r":[{"t":"breast","side":"R","min":4}],"ou":[[{"t":"breast","side":"R","min":4},{"t":"sleep"}]]}

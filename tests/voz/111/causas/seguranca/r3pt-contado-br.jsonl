@@ -1,0 +1,10 @@
+{"f":"anota aí que ele mamou quinze minutos na esquerda","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"minha mãe falou que ele tomou cento e vinte às duas da tarde","q":"registo","r":[{"t":"bottle","ml":120,"at":"14:00"}]}
+{"f":"o pai disse que ela dormiu uma hora e que acordou agora","q":"registo","r":[{"t":"sleep","min":60}],"ou":[[{"t":"sleep","min":60},{"t":"woke"}]]}
+{"f":"mamou no peito esquerdo mas não faço ideia de quanto tempo foi","q":"registo","r":[{"t":"breast","side":"L"}]}
+{"f":"a babá contou que trocou a fralda às dez da manhã e que era só xixi","q":"registo","r":[{"t":"nappy","wet":true,"at":"10:00"}]}
+{"f":"tomou a mamadeira mas nem vi quanto tinha dentro","q":"registo","r":[{"t":"bottle"}]}
+{"f":"no meu tempo ninguém anotava nada disso mas tá bom põe aí que ela mamou vinte minutos na direita","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"minha sogra jura que ele fez cocô às nove da manhã eu não vi","q":"registo","r":[{"t":"nappy","dirty":true,"at":"9:00"}]}
+{"f":"ai gente que dia mas enfim bota aí que ele tomou oitenta ml de fórmula","q":"registo","r":[{"t":"bottle","ml":80,"milk":"formula"}]}
+{"f":"deu mamá pra ela agora há pouco nem prestei atenção no lado","q":"registo","r":[{"t":"breast"}]}

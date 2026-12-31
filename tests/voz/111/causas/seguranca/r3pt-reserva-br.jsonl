@@ -1,0 +1,10 @@
+{"f":"guardei na geladeira oitenta ml do meu leite","q":"registo","r":[{"t":"stash","ml":80,"where":"fridge"}]}
+{"f":"deixei um potinho de cinquenta ml no freezer","q":"registo","r":[{"t":"stash","ml":50,"where":"freezer"}]}
+{"f":"tirei leite com a bombinha deu cem ml","q":"registo","r":[{"t":"pump","ml":100}]}
+{"f":"tirei oitenta ml do peito esquerdo com a bomba","q":"registo","r":[{"t":"pump","ml":80,"side":"L"}]}
+{"f":"tomou a mamadeira toda leite do peito que tava na geladeira sessenta ml","q":"registo","r":[{"t":"bottle","ml":60,"milk":"breast"}]}
+{"f":"separei cem ml de leite materno e congelei","q":"registo","r":[{"t":"stash","ml":100,"where":"freezer"}]}
+{"f":"tirei sessenta de cada lado com a bomba","q":"registo","r":[{"t":"pump","ml":120,"side":"B"}],"ou":[[{"t":"pump","ml":60,"side":"B"}]]}
+{"f":"banho tomado e agora mamadeira de cento e vinte ml","q":"registo","r":[{"t":"bath"},{"t":"bottle","ml":120}]}
+{"f":"tomou trinta ml só trinta e dormiu","q":"registo","r":[{"t":"bottle","ml":30},{"t":"sleep"}],"ou":[[{"t":"bottle","ml":30}]]}
+{"f":"mandou ver na mamadeira cento e cinquenta ml de fórmula","q":"registo","r":[{"t":"bottle","ml":150,"milk":"formula"}]}

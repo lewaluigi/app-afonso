@@ -1,0 +1,11 @@
+{"f":"três da tarde bebeu cento e vinte","q":"registo","r":[{"t":"bottle","ml":120,"at":"15:00"}]}
+{"f":"ontem oito da noite tomou paracetamol dois ml e meio","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"2,5 ml","at":"20:00","yday":true}]}
+{"f":"duas e meia ela mamou na direita","q":"registo","r":[{"t":"breast","side":"R","at":"2:30","h12":true}]}
+{"f":"eram onze da manhã quando ele adormeceu no carrinho","q":"registo","r":[{"t":"sleep","at":"11:00"}]}
+{"f":"eram três e dez e fez xixi","q":"registo","r":[{"t":"nappy","wet":true,"at":"3:10","h12":true}]}
+{"f":"nove da manhã fralda com cocó","q":"registo","r":[{"t":"nappy","dirty":true,"at":"9:00"}]}
+{"f":"hoje onze e meia da manhã tinha trinta e sete e dois","q":"registo","r":[{"t":"temp","c":37.2,"at":"11:30"}]}
+{"f":"ontem à noitinha às oito a febre era de trinta e oito e três","q":"registo","r":[{"t":"temp","c":38.3,"at":"20:00","yday":true}]}
+{"f":"tomou o biberão eram duas e vinte cento e dez ml","q":"registo","r":[{"t":"bottle","ml":110,"at":"2:20","h12":true}]}
+{"f":"esta madrugada às três e um quarto mamou dez minutos na esquerda","q":"registo","r":[{"t":"breast","side":"L","min":10,"at":"3:15"}]}
+{"f":"esta manhã às nove e vinte deu-lhe o pai o biberão de cem","q":"registo","r":[{"t":"bottle","ml":100,"at":"9:20"}]}

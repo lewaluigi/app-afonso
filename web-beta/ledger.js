@@ -1363,7 +1363,7 @@ function lgDad(text) {
   let t = String(text || '').normalize('NFC'); const back = []; if (!/[pm]a[pm][aáã]/i.test(t)) return null;
   for (const [w, to, before] of LG_DADS[lgLc(lgL())] || []) {
     if (new RegExp('(?<!\\p{L})' + to + '(?!\\p{L})', 'iu').test(t)) continue; let own = ''; const put = m => { own = own || m; return to; }, E = '(?!\\p{L})', B = '(?<!\\p{L})';
-    for (const re of [B + w.slice(0, -1) + '[áã]' + E, `(?<=${B}(?:${before}) )${w}${E}`, B + w + LG_GIVES]) t = t.replace(new RegExp(re, 'giu'), put);
+    for (const re of [(w === 'mama' ? '(?<!(?:\\b[Dd](?:eu|ei|ar|ando|ou|ava)(?:[- ]lhe)? ))' : '') + B + w.slice(0, -1) + '[áã]' + E, `(?<=${B}(?:${before}) )${w}${E}`, B + w + LG_GIVES]) t = t.replace(new RegExp(re, 'giu'), put);
     if (own) back.push([new RegExp(B + to + E, 'giu'), own]);
   }
   return back.length ? { text: t, back: x => typeof x === 'string' ? back.reduce((s, [re, o]) => s.replace(re, o), x) : x } : null;

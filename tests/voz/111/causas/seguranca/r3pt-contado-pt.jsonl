@@ -1,0 +1,13 @@
+{"f":"ó avó aponta aí que o menino mamou doze na esquerda","q":"registo","r":[{"t":"breast","side":"L","min":12}]}
+{"f":"eu cá no meu tempo não apontava nada disto mas pronto regista lá que ele mamou quinze minutos na direita","q":"registo","r":[{"t":"breast","side":"R","min":15}]}
+{"f":"a ama diz que lhe deu o biberão às onze e que bebeu cento e dez mas não me disse de que leite","q":"registo","r":[{"t":"bottle","ml":110,"at":"11:00"}]}
+{"f":"o pai contou-me que ela dormiu das duas às três da tarde e que acordou bem disposta","q":"registo","r":[{"t":"sleep","from":"14:00","to":"15:00"}],"ou":[[{"t":"sleep","from":"14:00","to":"15:00"},{"t":"woke","at":"15:00"}]]}
+{"f":"diz a minha sogra que lhe mudou a fralda ao meio-dia e que tinha cocó","q":"registo","r":[{"t":"nappy","dirty":true,"at":"12:00"}]}
+{"f":"já mamou da direita mas não me perguntem quanto tempo foi que eu adormeci","q":"registo","r":[{"t":"breast","side":"R"}]}
+{"f":"bebeu o biberão todo mas não reparei quanto é que levava","q":"registo","r":[{"t":"bottle"}]}
+{"f":"a minha mãe deu-lhe o peito quer dizer não foi ela fui eu às dez e um quarto da manhã","q":"registo","r":[{"t":"breast","at":"10:15"}]}
+{"f":"antigamente dava-se de mamar a horas certas agora não olha ele mamou há meia hora da esquerda","q":"registo","r":[{"t":"breast","side":"L","ago":30}]}
+{"f":"o meu marido mandou mensagem a dizer que ele bebeu noventa às três da tarde","q":"registo","r":[{"t":"bottle","ml":90,"at":"15:00"}]}
+{"f":"disse-me a senhora da creche que ele fez cocó duas da tarde e que era mole","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"soft","at":"14:00"}]}
+{"f":"estava eu a contar à vizinha que ele não dorme e nisto adormeceu às três da tarde","q":"registo","r":[{"t":"sleep","at":"15:00"}]}
+{"f":"mudei-lhe a fralda agora mesmo tinha xixi não sei se tinha mais alguma coisa","q":"registo","r":[{"t":"nappy","wet":true}]}

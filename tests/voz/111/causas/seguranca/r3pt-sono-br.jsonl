@@ -1,0 +1,10 @@
+{"f":"tirou um cochilo de meia hora","q":"registo","r":[{"t":"sleep","min":30}]}
+{"f":"tirou uma soneca de uma hora e pouquinho uma hora e dez","q":"registo","r":[{"t":"sleep","min":70}]}
+{"f":"essa noite ela foi de onze da noite até às cinco da manhã sem acordar","q":"registo","r":[{"t":"sleep","from":"23:00","to":"5:00"}]}
+{"f":"dormiu das onze da noite até seis da manhã direto graças a deus","q":"registo","r":[{"t":"sleep","from":"23:00","to":"6:00"}]}
+{"f":"capotou no carro às três e quinze da tarde","q":"registo","r":[{"t":"sleep","at":"15:15"}]}
+{"f":"pegou no sono meio-dia e acordou uma e vinte","q":"registo","r":[{"t":"sleep","from":"12:00","to":"13:20"}],"ou":[[{"t":"sleep","from":"12:00","to":"13:20"},{"t":"woke","at":"13:20"}]]}
+{"f":"botei ela no berço às duas da tarde e dormiu na hora","q":"registo","r":[{"t":"sleep","at":"14:00"}]}
+{"f":"cochilou uns quinze minutinhos no meu ombro","q":"registo","r":[{"t":"sleep","min":15}]}
+{"f":"dormiu nadinha só dez minutos","q":"registo","r":[{"t":"sleep","min":10}]}
+{"f":"acordou às três da tarde dormiu uma hora e meia","q":"registo","r":[{"t":"sleep","from":"13:30","to":"15:00"}],"ou":[[{"t":"woke","at":"15:00"},{"t":"sleep","min":90}],[{"t":"sleep","min":90}]]}
