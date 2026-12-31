@@ -58,3 +58,21 @@ O leitor novo passou nas frases novas e registou «ainda não fez cocó», que a
 
 ## 17. `\b` não funciona ao lado de uma letra com acento
 `/\bcocó\b/` nunca encontra «cocó às duas». Regra: `(?![a-zà-ÿ])`. Ensaio: `t111-escuta`.
+
+## 18. `git stash` é um só para todas as cópias
+Um corretor guardou com `stash` e recebeu o trabalho de outro. Regra: nunca `stash`; para comparar com a base, `git archive` para outra pasta; para guardar, um commit.
+
+## 19. O leitor novo dava como feito o que o antigo calava de propósito
+Só se comparava quem percebia mais. Regra: antes de o novo ganhar, tirar da frase o que foi negado, é costume ou é desejo, e ver se o registo ainda se segura. Ensaio: `t111-corpo`.
+
+## 20. Um número repetido nem sempre é sobra
+O filtro da conversa apagou «and then 5 drops» porque já havia «5 ml» noutro registo. Regra: só é sobra se não vier depois de «e depois», «mais» ou «outro», não tiver outra unidade e não houver uma dose ao lado.
+
+## 21. Preferir o leitor novo pode apagar o que o antigo tinha certo
+«O que saiu da bomba não é mamada» perdeu mamadas ditas na mesma frase. Regra: antes de deitar fora um registo do outro leitor, ver se a frase tem um verbo próprio para ele. Só o `am` 1000 o mostrou.
+
+## 22. Corrigir as frases que se veem não chega às que ninguém viu
+Depois da segunda ronda, as frases já lidas davam 93 a 97%, e as da terceira volta, nunca vistas, 84%. Regra: por cada causa, inventar frases ditas de outra maneira nas cinco línguas e corrigir a causa em todas; medir sempre em frases novas.
+
+## 23. Juntar ficheiros de som de várias partes: o índice recomeça
+A medida caiu para 3% porque cada parte conta do zero. Regra: ver o alinhamento antes de acreditar num número que cai a pique.
