@@ -100,3 +100,12 @@ Corrigir por esta ordem, em TODAS as línguas, com ensaios de frases novas:
 
 Os escritores estavam a fazer frases parecidas com as conhecidas. Pedir-lhes conversa à volta do assunto, emendas e várias coisas na mesma frase.
 Mantêm-se as metas, as duas seladas seguidas e nenhum push para o main. Quando cumprir, parar e dar os SHAs.
+
+# CONTINUA (31/12, 17:30), pedido do dono
+O Antigravity trabalhou em `ccr-ag-111` (`a38386e`) e parou; a `guarda-111` avançou para esse ponto e trabalha-se só nela. Medido por fora no `a38386e`: 76% (era 72%), perigos 50 em 50, 6 graves (eram 15). v3: 87,0%.
+- **PASSO 1.** Verde o que falha no «Verificar tudo» 52972767815: T-103v (mg lido como temperatura), T-108v60 en (biberão com emenda ao lado de um medicamento), T-103t (rede de 500), T-104z (chupeta azul, bonnet bleu; en «fed at 10. won't wake up»), T-103q en, T-104x es, T-108v es, voz-essencial.
+- **PASSO 2.** Segurança: causa 4 (corrigir a dose com emenda a meio cria duas tomas e uma nota); apagar o lembrete de um medicamento regista uma toma (francês; ver nas cinco); lembrete para limpar o nariz com soro cria nota e sono; causa 5 inteira (nome do bebé, «gotas», «gotas da tarde»: sem nome, pergunta); temperatura com a hora dita antes fica a hora atual sem perguntar.
+- **PASSO 3.** As outras causas por esta ordem: 3, 10, 8, 6, 9, 11, 7. O pior: sintomas em conversa, notas, medicamentos, temperatura e sono.
+- **PASSO 4.** Só depois: escritores novos, duas seladas novas seguidas nas metas, verificador, emulador e `ccr-live-111`.
+- **Gasto:** pode ser cortado a qualquer momento. Commit, push e duas linhas no progresso no fim de cada causa ou de 20 em 20 minutos. O que não está medido vai para `guarda-111-<zona>`. No máximo 3 corretores, um por ficheiro. Ensaios da zona a cada correção; bateria inteira só no GitHub, no fim de cada passo. Com aviso de pouco limite, guardar e parar.
+- Metas e regras iguais. Não abrir a prova às cegas. Nenhum push para o main. Escrever ao dono só com o passo 2 verde (SHA e números), a 111 pronta, ou o limite a acabar.
