@@ -1,0 +1,16 @@
+{"f":"oh là là je suis crevée il a bu cent non attends cent vingt ml de lait en poudre","q":"registo","r":[{"t":"bottle","ml":120,"milk":"formula"}]}
+{"f":"je lui ai donné le sein droit non le gauche pendant dix minutes","q":"registo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"je croyais que c'était un pipi mais c'était un caca bien liquide","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"runny"}]}
+{"f":"elle a dormi de treize heures à quatorze heures non quinze heures","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}
+{"f":"il a fait une sieste d'une demi-heure non trois quarts d'heure","q":"registo","r":[{"t":"sleep","min":45}]}
+{"f":"deux ml de doliprane non pardon trois ml trois","q":"registo","r":[{"t":"med","med":"doliprane","dose":"3 ml"}]}
+{"f":"trente-sept neuf non trente-huit neuf de fièvre c'est trente-huit neuf","q":"registo","r":[{"t":"temp","c":38.9}]}
+{"f":"cinq kilos cent non cinq kilos deux cents sur la balance","q":"registo","r":[{"t":"weight","kg":5.2}]}
+{"f":"dix minutes à gauche et cinq à droite non sept à droite","q":"registo","r":[{"t":"breast","side":"B","min":17,"lm":10,"rm":7}]}
+{"f":"j'ai tiré soixante non soixante-dix ml du sein gauche","q":"registo","r":[{"t":"pump","ml":70,"side":"L"}]}
+{"f":"il a pris cent cinquante mais il en a laissé trente donc cent vingt","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"il a bu cent dix ml, non pardon, cent trente","q":"registo","r":[{"t":"bottle","ml":130}]}
+{"f":"elle a tété à droite, euh non, à gauche, neuf minutes","q":"registo","r":[{"t":"breast","side":"L","min":9}]}
+{"f":"j'ai changé la couche à dix heures ce matin, enfin non, onze heures, c'était pipi","q":"registo","r":[{"t":"nappy","wet":true,"at":"11:00"}]}
+{"f":"il a dormi trente minutes, attends, quarante-cinq","q":"registo","r":[{"t":"sleep","min":45}]}
+{"f":"elle avait trente-sept huit, non, trente-huit deux","q":"registo","r":[{"t":"temp","c":38.2}]}

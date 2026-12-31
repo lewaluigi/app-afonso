@@ -1,0 +1,17 @@
+{"f":"elle s'est levée à quinze heures quinze elle dormait depuis quatorze heures","q":"registo","r":[{"t":"sleep","from":"14:00","to":"15:15"}]}
+{"f":"il vient de se réveiller il dormait depuis quinze heures","q":"registo","r":[{"t":"sleep","from":"15:00","to":"16:40"}]}
+{"f":"il avait faim je lui ai fait un biberon et il a bu cent dix ml","q":"registo","r":[{"t":"bottle","ml":110}]}
+{"f":"elle a fait caca j'ai changé la couche pleine de caca jaune","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow"}]}
+{"f":"elle voulait le sein je l'ai mise au sein droit quinze minutes","q":"registo","r":[{"t":"breast","side":"R","min":15}]}
+{"f":"il a dormi de treize heures à quinze heures ça fait deux heures","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}
+{"f":"je lui ai donné le bain il a adoré son bain","q":"registo","r":[{"t":"bath"}]}
+{"f":"j'ai fait une purée et il a mangé la purée de carottes","q":"registo","r":[{"t":"solid","food":"purée"}]}
+{"f":"couche mouillée j'ai changé la couche c'était du pipi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"il s'est endormi à treize heures et s'est réveillé à quatorze heures trente","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"elle réclamait du lait je lui ai donné quatre-vingts ml de lait maternel","q":"registo","r":[{"t":"bottle","ml":80,"milk":"breast"}]}
+{"f":"réveillée à midi après avoir dormi depuis dix heures","q":"registo","r":[{"t":"sleep","from":"10:00","to":"12:00"}]}
+{"f":"il s'est réveillé à quinze heures, il dormait depuis treize heures","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}
+{"f":"elle avait faim, j'ai préparé le biberon et elle a bu cent vingt ml","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"il a fait caca, je lui ai changé la couche, une couche pleine de caca","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"elle vient de se réveiller, elle dormait depuis quinze heures","q":"registo","r":[{"t":"sleep","from":"15:00","to":"16:40"}]}
+{"f":"il réclamait le sein, je lui ai donné le sein gauche, huit minutes","q":"registo","r":[{"t":"breast","side":"L","min":8}]}

@@ -17,3 +17,8 @@
 {"f":"après le repas, il devait être treize heures, je lui ai donné quatre ml de doliprane","q":"registo","r":[{"t":"med","med":"doliprane","dose":"4 ml","at":"13:00"}]}
 {"f":"avant de partir chez la nounou, il était sept heures et demie ce matin, elle avait 37,8","q":"registo","r":[{"t":"temp","c":37.8,"at":"07:30"}]}
 {"f":"en sortant du bain, il était dix heures moins le quart ce matin, le thermomètre affichait 38,1","q":"registo","r":[{"t":"temp","c":38.1,"at":"09:45"}]}
+{"f":"il était onze heures ce matin, le facteur est passé, et elle a bu quatre-vingts ml","q":"registo","r":[{"t":"bottle","ml":80,"at":"11:00"}]}
+{"f":"l'horloge indiquait quatorze heures et il a fait caca","q":"registo","r":[{"t":"nappy","dirty":true,"at":"14:00"}]}
+{"f":"il était midi, je mangeais, et elle s'est endormie","q":"registo","r":[{"t":"sleep","at":"12:00"}]}
+{"f":"c'était vers dix heures ce matin qu'il a tété à gauche","q":"registo","r":[{"t":"breast","side":"L","at":"10:00"}]}
+{"f":"il devait être quinze heures et il a bu cent ml","q":"registo","r":[{"t":"bottle","ml":100,"at":"15:00"}]}

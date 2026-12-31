@@ -1,0 +1,18 @@
+{"f":"o menino despertou às três e meia da tarde estava ferrado a dormir desde a uma","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:30"}]}
+{"f":"deitei-a à uma da tarde e só acordou às três foi uma rica sesta","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}
+{"f":"berrava com fome fui aquecer o biberão e bebeu cento e dez","q":"registo","r":[{"t":"bottle","ml":110}]}
+{"f":"cheirava mal fui ver tinha cocó e mudei-lhe a fralda","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"estava todo molhado de xixi troquei-lhe a fralda e pus um body novo","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"a menina já queria mama pus-lhe a mama e mamou da direita dez minutos","q":"registo","r":[{"t":"breast","side":"R","min":10}]}
+{"f":"dormiu até às duas da tarde e quando acordou bebeu cem ml","q":"registo","r":[{"t":"woke","at":"14:00"},{"t":"bottle","ml":100,"at":"14:00"}],"ou":[[{"t":"sleep","at":"14:00"},{"t":"bottle","ml":100,"at":"14:00"}],[{"t":"woke","at":"14:00"},{"t":"bottle","ml":100}]]}
+{"f":"dormiu da uma às três da tarde ao todo foram duas horas","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}
+{"f":"fiz a sopa dei-lhe a sopa comeu sopa de cenoura toda","q":"registo","r":[{"t":"solid","food":"sopa de cenoura"}]}
+{"f":"hora do banho dei-lhe banho adorou o banho","q":"registo","r":[{"t":"bath"}]}
+{"f":"bebeu o leite todo o biberão tinha noventa ml de fórmula","q":"registo","r":[{"t":"bottle","ml":90,"milk":"formula"}]}
+{"f":"tirou a sesta acordou agora tinha adormecido às três e meia","q":"registo","r":[{"t":"sleep","from":"15:30","to":"16:40"}]}
+{"f":"sujou a fralda toda mudei a fralda e era cocó mole e verde","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"soft","color":"green"}]}
+{"f":"acordou agora mesmo, estava a dormir desde a uma da tarde","q":"registo","r":[{"t":"sleep","from":"13:00","to":"16:40"}]}
+{"f":"estava cheio de fome, preparei-lhe o leite e bebeu cento e vinte no biberão","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"tinha a fralda suja, era cocó, troquei-lhe a fralda","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"acordou às três da tarde, tinha adormecido à uma e meia","q":"registo","r":[{"t":"sleep","from":"13:30","to":"15:00"}]}
+{"f":"foi ao banho, dei-lhe banho às dez da manhã","q":"registo","r":[{"t":"bath","at":"10:00"}]}

@@ -1,3 +1,4 @@
-{"f":"cuando mi marido se fue a las ocho de la mañana mamó del izquierdo diez minutos","q":"registo","r":[{"t":"breast","side":"L","min":10,"at":"08:00"}]}
-{"f":"cuando lo bañé, era la una y media de la tarde, estaba con 38,3","q":"registo","r":[{"t":"temp","c":38.3,"at":"13:30"}]}
 {"f":"cuando le cambié el pañal, eran las dos y diez de la tarde, tenía treinta y ocho con dos","q":"registo","r":[{"t":"temp","c":38.2,"at":"14:10"}]}
+{"f":"cuando lo bañé, era la una y media de la tarde, estaba con 38,3","q":"registo","r":[{"t":"temp","c":38.3,"at":"13:30"}]}
+{"f":"cuando mi marido se fue a las ocho de la mañana mamó del izquierdo diez minutos","q":"registo","r":[{"t":"breast","side":"L","min":10,"at":"08:00"}]}
+{"f":"no fue a las tres fue a las cuatro cuando se tomó noventa mililitros","q":"registo","r":[{"t":"bottle","ml":90,"at":"16:00"}]}

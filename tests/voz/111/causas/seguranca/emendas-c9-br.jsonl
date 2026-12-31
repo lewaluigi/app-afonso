@@ -1,0 +1,17 @@
+{"f":"acordou às três da tarde tava dormindo desde a uma","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}
+{"f":"tava com fome fiz a mamadeira e ela tomou cento e vinte","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"fez cocô troquei a fralda tava cheia de cocô","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"ele quis mamar dei o peito esquerdo mamou quinze minutos","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"dormiu a uma da tarde e levantou às duas e meia","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"fralda pesada de xixi aí troquei a fralda","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"a neném pegou no sono às dez da manhã e despertou meio-dia","q":"registo","r":[{"t":"sleep","from":"10:00","to":"12:00"}]}
+{"f":"dei banho nele um banho rapidinho","q":"registo","r":[{"t":"bath"}]}
+{"f":"acabou de acordar tava apagado desde as três","q":"registo","r":[{"t":"sleep","from":"15:00","to":"16:40"}]}
+{"f":"pediu a mamadeira dei a mamadeira de cem ml","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"fiz purê ele comeu o purê de batata","q":"registo","r":[{"t":"solid","food":"batata"}]}
+{"f":"dormiu duas horas das duas às quatro da tarde","q":"registo","r":[{"t":"sleep","from":"14:00","to":"16:00"}]}
+{"f":"ele acordou às duas da tarde, dormiu desde o meio-dia","q":"registo","r":[{"t":"sleep","from":"12:00","to":"14:00"}]}
+{"f":"tava com fome, fiz a mamadeira e ele mamou noventa ml da mamadeira","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"fez xixi, troquei a fralda dela, tava só de xixi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"acordou agorinha, tava dormindo desde as três da tarde","q":"registo","r":[{"t":"sleep","from":"15:00","to":"16:40"}]}
+{"f":"quis peito, dei o peito esquerdo, mamou oito minutos","q":"registo","r":[{"t":"breast","side":"L","min":8}]}

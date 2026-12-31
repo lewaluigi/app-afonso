@@ -19,3 +19,6 @@
 {"f":"antes de lhe dar a sopa, era meio-dia e meia, medi-lhe a febre, 38,4","q":"registo","r":[{"t":"temp","c":38.4,"at":"12:30"}]}
 {"f":"estávamos a sair do banho, eram nove e um quarto da manhã, e ela tinha 37,6","q":"registo","r":[{"t":"temp","c":37.6,"at":"09:15"}]}
 {"f":"depois de mudar a fralda, eram duas e vinte da tarde, vi a temperatura e estava com trinta e sete e sete","q":"registo","r":[{"t":"temp","c":37.7,"at":"14:20"}]}
+{"f":"eram dez da manhã, tocou o telefone, e ele bebeu oitenta ml","q":"registo","r":[{"t":"bottle","ml":80,"at":"10:00"}]}
+{"f":"o relógio da cozinha marcava uma e meia da tarde e ela fez cocó","q":"registo","r":[{"t":"nappy","dirty":true,"at":"13:30"}]}
+{"f":"foi por volta das nove da manhã que ela mamou da esquerda","q":"registo","r":[{"t":"breast","side":"L","at":"09:00"}]}

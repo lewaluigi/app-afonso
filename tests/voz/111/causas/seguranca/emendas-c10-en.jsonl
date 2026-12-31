@@ -18,3 +18,8 @@
 {"f":"after lunch, it was one in the afternoon, i gave him two and a half ml of nurofen","q":"registo","r":[{"t":"med","med":"nurofen","dose":"2.5 ml","at":"13:00"}]}
 {"f":"before the nursery run, it was half seven this morning, he was 37.8","q":"registo","r":[{"t":"temp","c":37.8,"at":"07:30"}]}
 {"f":"once she was out of the bath, it was twenty to ten this morning, the thermometer read thirty eight four","q":"registo","r":[{"t":"temp","c":38.4,"at":"09:40"}]}
+{"f":"it was eleven this morning, the postman came, and she drank eighty mil","q":"registo","r":[{"t":"bottle","ml":80,"at":"11:00"}]}
+{"f":"the clock said quarter past two and he did a poo","q":"registo","r":[{"t":"nappy","dirty":true,"at":"14:15"}]}
+{"f":"it was noon, i was having lunch, and he fell asleep","q":"registo","r":[{"t":"sleep","at":"12:00"}]}
+{"f":"the news had just started at one this afternoon and she fed on the left","q":"registo","r":[{"t":"breast","side":"L","at":"13:00"}]}
+{"f":"it was around ten this morning that he had ninety mil","q":"registo","r":[{"t":"bottle","ml":90,"at":"10:00"}]}

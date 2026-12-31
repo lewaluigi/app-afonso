@@ -1,0 +1,17 @@
+{"f":"she got up at quarter past three she'd gone down at two","q":"registo","r":[{"t":"sleep","from":"14:00","to":"15:15"}]}
+{"f":"he's awake now been napping since half two","q":"registo","r":[{"t":"sleep","from":"14:30","to":"16:40"}]}
+{"f":"screaming for milk so i warmed a bottle and she took a hundred and ten mil","q":"registo","r":[{"t":"bottle","ml":110}]}
+{"f":"he'd done a poo changed his nappy it was a yellow poo","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow"}]}
+{"f":"she wanted the boob so i fed her on the right fifteen minutes","q":"registo","r":[{"t":"breast","side":"R","min":15}]}
+{"f":"slept one till three this afternoon so two hours in total","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}
+{"f":"gave her a bath she loved her bath","q":"registo","r":[{"t":"bath"}]}
+{"f":"made him some porridge and he ate the porridge","q":"registo","r":[{"t":"solid","food":"porridge"}]}
+{"f":"nappy was soaked so changed the nappy just wee","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"fell asleep at one woke up at half two this afternoon","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"he was hungry gave him his milk he drank eighty mil of breast milk","q":"registo","r":[{"t":"bottle","ml":80,"milk":"breast"}]}
+{"f":"woke at noon after sleeping since ten","q":"registo","r":[{"t":"sleep","from":"10:00","to":"12:00"}]}
+{"f":"she woke at half two this afternoon, she'd been asleep since one","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"he was starving so i made a bottle and he drank a hundred mil","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"she did a poo so i changed her nappy, it was a big poo","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"he's just woken up, he went down at three this afternoon","q":"registo","r":[{"t":"sleep","from":"15:00","to":"16:40"}]}
+{"f":"time for a feed, she nursed on the right for ten minutes","q":"registo","r":[{"t":"breast","side":"R","min":10}]}

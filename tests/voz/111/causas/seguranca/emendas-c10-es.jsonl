@@ -17,3 +17,8 @@
 {"f":"después de comer, sería la una de la tarde, le di tres ml de dalsy","q":"registo","r":[{"t":"med","med":"dalsy","dose":"3 ml","at":"13:00"}]}
 {"f":"antes de llevarla a la guarde, eran las ocho menos cuarto de la mañana, marcaba 37,8","q":"registo","r":[{"t":"temp","c":37.8,"at":"07:45"}]}
 {"f":"al salir del baño, eran las diez y media de la mañana, el termómetro ponía 38,2","q":"registo","r":[{"t":"temp","c":38.2,"at":"10:30"}]}
+{"f":"eran las once de la mañana, llamaron a la puerta, y se tomó noventa ml","q":"registo","r":[{"t":"bottle","ml":90,"at":"11:00"}]}
+{"f":"el reloj marcaba las dos de la tarde y se hizo caca","q":"registo","r":[{"t":"nappy","dirty":true,"at":"14:00"}]}
+{"f":"era mediodía, yo estaba cocinando, y se durmió","q":"registo","r":[{"t":"sleep","at":"12:00"}]}
+{"f":"fue sobre las diez de la mañana cuando mamó del izquierdo","q":"registo","r":[{"t":"breast","side":"L","at":"10:00"}]}
+{"f":"serían las tres de la tarde y se bebió cien ml","q":"registo","r":[{"t":"bottle","ml":100,"at":"15:00"}]}

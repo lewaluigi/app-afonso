@@ -1,0 +1,18 @@
+{"f":"gente do céu ela tomou noventa não pera foi cento e dez isso cento e dez de fórmula","q":"registo","r":[{"t":"bottle","ml":110,"milk":"formula"}]}
+{"f":"troquei a fralda às duas quer dizer duas e meia e tava com xixi","q":"registo","r":[{"t":"nappy","wet":true,"at":"14:30"}]}
+{"f":"ele mamou no peito direito não no esquerdo uns quinze minutinhos","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"a pediatra falou cinco quilos e trezentos ops cinco e quatrocentos","q":"registo","r":[{"t":"weight","kg":5.4}]}
+{"f":"achei que tinha dormido uma hora mas foi só quarenta minutos","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"a soneca foi das nove às dez não das nove às dez e meia da manhã","q":"registo","r":[{"t":"sleep","from":"09:00","to":"10:30"}]}
+{"f":"dei três gotas de dipirona não foram cinco cinco gotas","q":"registo","r":[{"t":"med","med":"dipirona","dose":"5 gotas"}]}
+{"f":"tava com trinta e sete e meio não trinta e oito e meio de febre","q":"registo","r":[{"t":"temp","c":38.5}]}
+{"f":"mamou oito minutos no esquerdo e seis no direito aliás sete no direito","q":"registo","r":[{"t":"breast","side":"B","min":15,"lm":8,"rm":7}]}
+{"f":"era xixi não era cocô bem mole na fralda agora","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"soft"}]}
+{"f":"ele mamou às três da tarde não foi às três foi às quatro da tarde na esquerda","q":"registo","r":[{"t":"breast","side":"L","at":"16:00"}]}
+{"f":"tirei cem ml na bomba cem não oitenta que eu derrubei um pouco","q":"registo","r":[{"t":"pump","ml":80}]}
+{"f":"tomou a mamadeira de cento e cinquenta mas deixou trinta então foram cento e vinte","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"ele tomou oitenta ml, não, péra, foram cem","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"mamou no direito, ops, no esquerdo, por doze minutos","q":"registo","r":[{"t":"breast","side":"L","min":12}]}
+{"f":"troquei a fralda à uma da tarde, não, foi às duas, só xixi","q":"registo","r":[{"t":"nappy","wet":true,"at":"14:00"}]}
+{"f":"a soneca foi de quarenta minutos, aliás, de cinquenta","q":"registo","r":[{"t":"sleep","min":50}]}
+{"f":"a febre deu trinta e sete e oito, não, trinta e oito e um","q":"registo","r":[{"t":"temp","c":38.1}]}

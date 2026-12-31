@@ -1,0 +1,17 @@
+{"f":"right so he had sixty mil no hang on seventy seventy mil of formula while i was on the phone","q":"registo","r":[{"t":"bottle","ml":70,"milk":"formula"}]}
+{"f":"fed her on the right for ten no twelve minutes at two o'clock","q":"registo","r":[{"t":"breast","side":"R","min":12,"at":"14:00"}]}
+{"f":"bottle was at half one sorry half two a hundred and twenty mil","q":"registo","r":[{"t":"bottle","ml":120,"at":"14:30"}]}
+{"f":"i thought it was just a wee but it was a massive poo","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"he slept from one till two no till half two this afternoon","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"gave him two point five of calpol no wait three point five mil","q":"registo","r":[{"t":"med","med":"calpol","dose":"3.5 ml"}]}
+{"f":"temperature was thirty seven eight no thirty eight seven i need my glasses","q":"registo","r":[{"t":"temp","c":38.7}]}
+{"f":"she's five kilos two i mean five kilos four according to the health visitor","q":"registo","r":[{"t":"weight","kg":5.4}]}
+{"f":"nap was half an hour actually make that three quarters of an hour","q":"registo","r":[{"t":"sleep","min":45}]}
+{"f":"changed him it was wet no dirty yeah dirty and really runny","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"runny"}]}
+{"f":"ten minutes on the left and five on the right no eight on the right","q":"registo","r":[{"t":"breast","side":"B","min":18,"lm":10,"rm":8}]}
+{"f":"he had a hundred and fifty but left thirty so call it a hundred and twenty","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"she had seventy mil, no, ninety, ninety mil in the bottle","q":"registo","r":[{"t":"bottle","ml":90}]}
+{"f":"he fed on the right for six minutes, sorry, eight minutes","q":"registo","r":[{"t":"breast","side":"R","min":8}]}
+{"f":"changed her at ten this morning, no hang on, eleven, it was a wet one","q":"registo","r":[{"t":"nappy","wet":true,"at":"11:00"}]}
+{"f":"he slept from one to two, wait no, one to three this afternoon","q":"registo","r":[{"t":"sleep","from":"13:00","to":"15:00"}]}
+{"f":"temperature was thirty seven nine, no, thirty eight one","q":"registo","r":[{"t":"temp","c":38.1}]}
