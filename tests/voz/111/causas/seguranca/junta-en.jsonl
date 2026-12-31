@@ -2,3 +2,4 @@
 {"f": "show me what he ate yesterday", "q": "pergunta"}
 {"f": "gave him calpol at ten this morning and we've got the doctor again tomorrow", "q": "registo", "r": [{"t": "med", "med": "calpol", "at": "10:00"}]}
 {"f": "he had some porridge at 8 o'clock o'clock this morning", "q": "registo", "r": [{"t": "solid", "food": "porridge", "at": "08:00"}]}
+{"f":"the cot is 120 cm and she measures 68 cm","q":"registo","r":[{"t":"height","cm":68}]}
