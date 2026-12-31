@@ -2245,7 +2245,7 @@ function lgSubmit1(text, voice) {
   if (lgTox(text, { voice })) return;
   const mine = t => typeof cpPre === 'function' && LANG.slice(0, 2) === 'pt' ? cpPre(t) : t; let own = mine(text); /* a value put right in the same breath is not one of the diary to correct, and "quanto foi, não vi" asks nothing (falado.js) */
   lgAlso = null; const sn = !lgToxPass && typeof snFirst === 'function' && !(own !== text && !lgIsQuestion(text) && (() => { try { const z = snRead(text); return z && z.k === 'ask' && lgPlanOnce(own).recs.some(r => !r._unk && r.k !== 'note') && !(snRead(own) || 0).ask; } catch (e) { return false; } })()) ? snFirst(text, { voice }) : null; if (sn === true) return; if (sn) { text = sn; own = mine(text); } // what the sentence is for (sentido.js)
-  if (typeof vaText === 'function' && !(text = vaText(text, { voice }))) return; // "põe um timer para o peito": done at once; what else is said goes on (vozacoes.js)
+  if (typeof vaText === 'function' && !(text = vaText(text, { voice }))) return; if (lgAlso && lgAlso.del) own = mine(text); // "põe um timer para o peito": done at once; what else is said goes on (vozacoes.js)
   if (typeof vaOrders === 'function' && vaOrders(text, { voice })) return; // "abre o diário", "muda a cor para verde": what a tap would do, and then the rest
   if (typeof scOpen === 'function' && !(typeof snTells === 'function' && snTells(text)) && scOpen(own, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)
   let to = lgToxPass ? 'log' : lgRoute(own); if (to !== 'log' && (lgTold(text) || typeof snTells === 'function' && snTells(text))) to = 'log';
@@ -2266,7 +2266,7 @@ function lgSubmit1(text, voice) {
 // A long talk from the continuous recording (conversa.js): always records, never a question; read whole at the end.
 function lgTalk1(text) {
   text = String(text || '').trim(); if (!text || !me || VIEWER() || lgHalf(text)) return;
-  if (lgTox(text, { talk: true })) return;
+  if (lgTox(text, { talk: true })) return; lgAlso = null;
   if (typeof vaText === 'function' && !(text = vaText(text, { voice: true, live: !!(VT && VT.live) }))) return; // the timers that began during the recording are not begun again
   if (typeof vaOrders === 'function' && vaOrders(text, { voice: true, talk: true })) return;
   if (typeof scOpen === 'function' && scOpen(text, true)) return;
@@ -2592,8 +2592,8 @@ function lgYesNo(text) {
 // 38,0 or more in a baby under 3 months (or whose age is not known): who to call is on the sheet itself, before anything is saved (111)
 const lgHot = r => !r._unk && r.k === 'temp' && r.c >= 38 && r.c <= 45;
 function lgFever() { const a = typeof ageDays === 'function' ? ageDays() : null; return lgDraft.some(lgHot) && (a == null || a < 91) ? `<div class="alert red lgfever" role="alert"><b>Contacta já o pediatra ou o SNS 24 (808 24 24 24) / vai à urgência.</b>Uma temperatura de 38,0 °C ou mais num bebé com menos de 3 meses precisa de avaliação médica rápida.<div class="row"><a class="btn red" style="flex:1" href="tel:112">Ligar 112</a><a class="btn red" style="flex:1" href="tel:808242424">SNS 24 · 808 24 24 24</a></div></div>` : ''; }
-function lgAlsoCard() { const d = lgAlso; if (!d || typeof remSay !== 'function') return ''; const w = d.type === 'cada' ? remSay(d) : d.type === 'horas' ? remSay({ ...d, hs: d.hs.filter(Boolean) }) : remWhen(new Date(d.dt).getTime(), Date.now(), dur(new Date(d.dt).getTime() - Date.now())); return `<label class="card lgalso"><input type="checkbox" id="lgalso"${d.off ? '' : ' checked'}><span><b data-notr>${esc(tx('Lembrar: {a}', { a: d.name || tr('Medicação') }))}</b><small data-t>${esc(w)}</small></span></label>`; }
-function lgAlsoSave() { const d = lgAlso; lgAlso = null; if (!d || d.off || VIEWER()) return; remD = { hs: [''], ...d, isNew: true }; delete remD.off; const n = recs.size; remSave(); if (recs.size === n && remD) remSheet(); }
+function lgAlsoCard() { const d = lgAlso; if (!d || typeof remSay !== 'function') return ''; if (d.del) return `<label class="card lgalso"><input type="checkbox" id="lgalso"${d.off ? '' : ' checked'}><span><b data-notr>${esc(tx('Apagar o lembrete: {a}', { a: d.name || tr('Medicação') }))}</b></span></label>`; const w = d.type === 'cada' ? remSay(d) : d.type === 'horas' ? remSay({ ...d, hs: d.hs.filter(Boolean) }) : remWhen(new Date(d.dt).getTime(), Date.now(), dur(new Date(d.dt).getTime() - Date.now())); return `<label class="card lgalso"><input type="checkbox" id="lgalso"${d.off ? '' : ' checked'}><span><b data-notr>${esc(tx('Lembrar: {a}', { a: d.name || tr('Medicação') }))}</b><small data-t>${esc(w)}</small></span></label>`; }
+function lgAlsoSave() { const d = lgAlso; lgAlso = null; if (!d || d.off || VIEWER()) return; if (d.del) { const r = recs.get(d.id); if (r && !r.x) { put({ ...r, x: 1 }); toast('Lembrete apagado', r.id, 'del'); } return; } remD = { hs: [''], ...d, isNew: true }; delete remD.off; const n = recs.size; remSave(); if (recs.size === n && remD) remSheet(); }
 document.addEventListener('change', e => { if (e.target.id === 'lgalso' && lgAlso) lgAlso.off = !e.target.checked; });
 function lgSheet() {
   if (!lgDraft.length && lgCtx && mdMissing().length) { mdGate(); return; } // no record at all, but a medicine was named

@@ -606,6 +606,7 @@ function vaShowEnd() { if (VT.qs.length) vaSheet(); else { document.body.classLi
 function vaText(text, o) {
   qtNote(text);
   { const e = o && o.voice && vaEnd(text, vaLc()); if (e) { text = text.slice(0, e.at).replace(/[\s,;]+$/, ''); if (!text) return ''; } }
+  if (typeof snOffDo === 'function') { const e = snOffDo(text); if (e === '') return ''; if (e) text = e; } // "apaga o lembrete do brufen": its sheet, and never a dose (sentido.js)
   if (typeof remHeard === 'function' && remHeard(text, o)) return ''; // "lembra-me do paracetamol de 6 em 6 horas": its sheet, still to be confirmed (lembrar.js)
   o = o || {}; if (!vaOn()) return text;
   // most sentences have no word of a timer, nor one that can be said to what is counting: nothing else is worked out
