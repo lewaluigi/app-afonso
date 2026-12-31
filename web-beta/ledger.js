@@ -1968,6 +1968,7 @@ function lgPlan(text, now, ctx) {
   // only names of symptoms, and some of them not known here: one symptom, and not a question about each word (108)
   if (recs.some(r => r._unk) && recs.every(r => r._unk || r.k === 'sym' || r.k === 'note') && typeof vaSyOnly === 'function' && vaSyOnly(said, vaLc()).length) recs.splice(0, recs.length, { k: 'sym', ts: now, text: said.trim(), _t: false, _cs: [0] });
   let pi = 0; if (typeof piTake === 'function' && !(ctx && ctx._noPi) && piTake(said, now, ctx, recs)) { whom.length = 0; pi = 1; } // (the same sentence read by its clues: pistas.js)
+  if (typeof piMedFix === 'function' && piMedFix(said, recs, now, ctx)) whom.length = 0; // one medicine is one record, with a name that is a name (111)
   lgBetween(recs, now, whom);
   if (ctx && ctx.talk && !ctx._alt) lgDoubt(text, now, ctx, recs);
   if (ctx && ctx.talk) lgSentNet(text, now, ctx, recs);
