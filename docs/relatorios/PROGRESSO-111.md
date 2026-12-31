@@ -5,8 +5,8 @@ Pedido inteiro em `docs/111-PEDIDO.md`. Quem retomar começa aqui.
 ## 110
 - `guarda-110`: `47f6ad410f4e51668247150ab05e7ba5303e543f`. O verificador aprovou o `57cf334`; o que veio depois são duas correções: uma linha na lista das ações e a mistura de ficheiros novos e antigos durante a atualização (`remLastBox is not defined` perdia a frase; agora não).
 - «Verificar tudo» 52842621680 no `47f6ad4`: verde. Na passagem anterior (52829789159), `t108-menos` falhou por tempo e passou sozinho; a falha da zona `atualizacao` era verdadeira e é a que está corrigida.
-- Emulador 52849565488 no mesmo SHA: a correr.
-- `ccr-live-110`: por fazer (juntar o `guarda-110` e correr `docs/live/publicar.sh`, só no ramo).
+- Emulador 52849565488 no mesmo SHA: verde.
+- `ccr-live-110`: `5027e84060a8e6215526dc853269e166bc665229`, «Verificar tudo» 52860128939 verde. A 110 está fechada; não vai para a versão final.
 
 ## Medidas da 111
 1500 frases novas de 10 pessoas inventadas; 748 de trabalho, o resto selado. «Certas» conta também as que fazem a pergunta certa.
@@ -47,6 +47,15 @@ Segunda volta: 1050 frases novas de 7 pessoas novas; 543 de trabalho (`frases/v2
 ## Ensaios antigos mudados, e porquê
 - `t107-voz-quantidade`, `t108-voz-notas`, `pixel-94`, `varios`: a pergunta «Que leite?» deixou de aparecer sozinha antes da folha e passou para dentro dela, com os mesmos botões, a última resposta em primeiro lugar e nenhuma escolhida. Os ensaios procuravam-na no sítio antigo. O que se exige do resultado não mudou.
 - `nano`: a frase que servia de exemplo de dúvida («ficou com a fralda cheia de coisa amarela e mole») já se percebe sem o modelo. Usa-se outra que continua em dúvida.
+
+- `t107-inventario`, `t108-inventario`, `t107-hoje`, `t109-hoje`: o aviso solto «Vitamina D: está na hora» deu lugar ao cartão dos medicamentos («Por dar: Vitamina D», com «Marcar como dado»), porque o dono pediu que apareça uma só vez. Continua a exigir-se o nome, o botão, estar em cima da refeição e ver-se sem deslizar. «Reparações aprendidas» chama-se agora «O que aprendi».
+- `registo`: «blá blá blá» era ignorado; agora mostra os botões dos registos, sem nada para guardar («nunca "Não percebi" sem saída»).
+- `app`: perguntava «hoje» de madrugada, antes de haver registos de hoje, e falhava também na 110. Tem agora uma hora fixa.
+- A medida `avaliar.js` ficou mais dura: «Não percebi» com os botões à vista passou a contar como falha.
+
+## Som (medido no GitHub, 150 frases em 8 gravações, vozes artificiais)
+Só com a escuta livre do Vosk: 20,9% das palavras certas, 12,9% dos registos certos ou com a pergunta certa. De 1045 falhas, 953 são mal ouvidas e 92 mal percebidas. O modelo sem internet que a app usa é brasileiro e de notícias: «bebeu leite da mama direita 10 minutos» sai «minutos».
+A partir daqui a app ouve duas vezes o mesmo som, a segunda com as frases dos registos (`vozgram.js`), e escolhe. Primeira amostra (14 frases em 8 gravações): de 10,7% para 25,9%. O reconhecimento da Google, que é o normal com internet, não foi testado.
 
 ## O que falta
 1. Acabar de correr os ensaios antigos na versão nova (voz-essencial com 20 000 frases incluído).

@@ -46,3 +46,15 @@ Cada linha: o que falhou, porquê, e a regra que o evita. Quem corrige lê isto 
 - **O que falhou.** Uma função nova com o nome de outra que já existia apagou a leitura de "38 e meio". E, com ficheiros novos e antigos misturados a meio de uma atualização, a página chamava uma função que ainda não existia e a frase perdia-se.
 - **Regra.** Procura o nome antes de o usar. Uma função nova chamada noutro ficheiro leva sempre a verificação de que existe.
 - **Ensaio.** `misturas-*`.
+
+## 14. Uma medida branda esconde falhas
+«Não percebi», com os botões à vista, contava como «pergunta certa». Regra: só é pergunta certa a que mostra o que foi dito e pede o que falta. Ensaio: `avaliar.js`.
+
+## 15. As frases novas não chegam: correr também as antigas da zona, antes e depois
+O leitor novo passou nas frases novas e registou «ainda não fez cocó», que a 110 calava. Os corretores só corriam os ensaios da lista. Regra: antes de mudar um leitor, correr na partida e no fim todos os ensaios que tocam nesse ficheiro.
+
+## 16. Um verbo de ordem no infinitivo pode estar a ser contado
+«Esqueci-me de pôr o cronómetro» começava a contar. Regra: antes de obedecer, ler o que vem antes (esqueci-me, devia ter, sem) e depois (de 10 minutos). Ensaio: `t111-sentido`.
+
+## 17. `\b` não funciona ao lado de uma letra com acento
+`/\bcocó\b/` nunca encontra «cocó às duas». Regra: `(?![a-zà-ÿ])`. Ensaio: `t111-escuta`.

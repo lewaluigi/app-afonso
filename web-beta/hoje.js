@@ -157,7 +157,7 @@ function hjTempCard(now) {
 // The cards, in the order and with the size of the model of 109. The totals are those of the diary (dayStats).
 function hjCards(now, o = {}) {
   const t = dayStats(day0(now)), two = [hjSee('temp') && hjTempCard(now), hjSleepOn(now) && hjSleepCard(now)].filter(Boolean);
-  const med = hjMedCard(now), up = o.warn && /hjdues/.test(med); // (a warning on top, as the fever, pushes everything down: what is due comes right after it, or it would only be seen by scrolling)
+  const med = hjMedCard(now), up = /hjdues/.test(med); // (what is due stays on top, as its notice did, and shows only once)
   return `<div class="hj-cards">${up ? med : ''}${hjSee('feed') ? hjFeedCard(now, t) : ''}${hjSee('nappy') ? hjNappyCard(now, t) : ''}${up ? '' : med}${two.length ? `<div class="hj2">${two.join('')}</div>` : ''}</div>`;
 }
 // The next feed, without the arc: under the buttons, so that it never moves one when it comes or goes.
