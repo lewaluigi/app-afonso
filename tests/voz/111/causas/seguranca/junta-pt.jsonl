@@ -1,0 +1,4 @@
+{"f": "consegues dizer-me se já lhe deram a vitamina hoje", "q": "pergunta"}
+{"f": "mostra o que mamou ontem", "q": "pergunta"}
+{"f": "hoje foi dia de vacina, portou-se lindamente, e dei-lhe ben-u-ron às onze da manhã", "q": "registo", "r": [{"t": "med", "med": "ben-u-ron", "at": "11:00"}]}
+{"f": "mudei a fralda ao pequeno às dez da manhã e bebeu noventa ml às onze da manhã", "q": "registo", "r": [{"t": "nappy", "at": "10:00"}, {"t": "bottle", "ml": 90, "at": "11:00"}]}

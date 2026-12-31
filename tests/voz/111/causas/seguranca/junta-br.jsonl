@@ -1,0 +1,4 @@
+{"f": "você consegue me dizer se já deram a vitamina dele hoje", "q": "pergunta"}
+{"f": "mostra o que mamou ontem", "q": "pergunta"}
+{"f": "a consulta foi amanhã remarcada mas dei dipirona às dez da manhã", "q": "registo", "r": [{"t": "med", "med": "dipirona", "at": "10:00"}]}
+{"f": "dei dipirona às nove da manhã e amanhã ligo pra pediatra", "q": "registo", "r": [{"t": "med", "med": "dipirona", "at": "09:00"}]}

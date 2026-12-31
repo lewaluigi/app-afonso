@@ -1,0 +1,4 @@
+{"f": "puedes mirar si ya le han dado la vitamina hoy", "q": "pergunta"}
+{"f": "muéstrame lo que comió ayer", "q": "pergunta"}
+{"f": "le di apiretal a las diez de la mañana y mañana tenemos pediatra", "q": "registo", "r": [{"t": "med", "med": "apiretal", "at": "10:00"}]}
+{"f": "pesa seis con doscientos no seis con trescientos", "q": "registo", "r": [{"t": "weight", "kg": 6.3}]}
