@@ -96,7 +96,7 @@ const COLLECT = () => {
       // the PDF for the paediatrician, the text summary, notifications and the lock-screen card
       const pdfTexts = []; const pdf0 = pdfDoc; pdfDoc = function () { const d = pdf0(); const t0 = d.text; d.text = (x, y, s, ...r) => { pdfTexts.push(emText(tr(s))); return t0(x, y, s, ...r); }; return d; };
       try { await sharePdf(); } catch (e) { } pdfDoc = pdf0;
-      window.__seen.push(...pdfTexts.map(s => ['PDF', s, /^[^\s\d]+(?: \d{1,2})?$/.test(s.trim())])); // 108: the report has the days on its axes and in its first column, alone or with the number: there they follow the rule of the charts, that also refuses the day of another language
+      window.__seen.push(...pdfTexts.flatMap(s => { const m = /^([^\s\d,]+ \d{1,2}), (.+)$/.exec(s.trim()); return m ? [m[1], m[2]] : [s]; } /* «qui 31, até às 01:26» (a linha de hoje): o dia segue a regra dos dias e o resto continua a ver-se como texto. «qui» é quinta-feira, e só à quinta se confundia com a palavra francesa */).map(s => ['PDF', s, /^[^\s\d]+(?: \d{1,2})?$/.test(s.trim())])); // 108: the report has the days on its axes and in its first column, alone or with the number: there they follow the rule of the charts, that also refuses the day of another language
       for (const m of ['day', 'week']) for (const l of summaryText(m).split('\n')) window.__seen.push(['Resumo em texto · ' + m, l]);
       for (const r of plannedReminders()) window.__seen.push(['Notificação', r.title], ['Notificação', r.body]);
       for (const a of alerts()) window.__seen.push(['Aviso (notificação)', tr(a.t)], ['Aviso (notificação)', emText(tr(a.x))]);

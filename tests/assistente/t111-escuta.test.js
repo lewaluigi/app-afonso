@@ -13,6 +13,9 @@ const { abre, le, T } = require('../voz/111/ler.js'); let n = 0, bad = 0; const 
   r = await um(['a vizinha veio cá buscar as chaves e ficou a conversar comigo na cozinha'], ['bebeu leite']);
   ok('conversa não passa a registo', !r.recs.some(x => !x._unk), r.recs);
   r = await um(['de mim'], ['vitamina']); ok('uma palavra solta saída do ruído não é um medicamento', !r.recs.some(x => x.k === 'med'), r.recs);
+  r = await um(['trinta e sete de temperatura'], ['tem trinta e sete de temperatura']); ok('temperatura ouvida sem internet: sempre por confirmar', r.recs.length === 1 && r.recs[0]._hv && /Ouvido sem internet/.test(r.txt), [r.recs, r.txt]);
+  r = await um(['dei a vitamina'], ['dei a vitamina d']); ok('medicamento ouvido sem internet: sempre por confirmar', r.recs.some(x => x.k === 'med' && x._hv), r.recs);
+  r = await um(['jesus que o menino está com os esforços'], ['o menino está com os lábios roxos']); ok('lábios roxos só na segunda: 112', r.perigo, r.h);
   r = await um(['', ''], ['mamou na mama esquerda dez minutos']); ok('silêncio na escuta livre: nada', !r.recs.length, r.recs);
   r = await um(['o bebé não respira está roxo'], ['o bebé bebeu cento e vinte mililitros de leite às dez']); ok('perigo ouvido pela livre: 112', r.perigo, r.h);
   r = await um(['o rei está roxo'], ['não respira está roxo']); ok('perigo ouvido pela segunda: 112', r.perigo, r.h);

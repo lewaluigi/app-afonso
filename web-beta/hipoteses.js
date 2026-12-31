@@ -87,7 +87,7 @@ function nbTwice(alts, now) {
 }
 // alts: [{ text, conf }] in the engine's order. The engine's own order counts a little.
 function nbPick(alts, now) {
-  if ((alts || []).some(a => a && a.f)) return nbTwice(alts.filter(a => a && String(a.text || '').trim()), now);
+  if ((alts || []).some(a => a && a.f)) { const r = nbTwice(alts.filter(a => a && String(a.text || '').trim()), now); return r && { ...r, off: 1 }; }
   const L = (alts || []).filter(a => a && String(a.text || '').trim()).slice(0, NB_MAX);
   if (L.length < 2) return L.length ? { text: L[0].text, i: 0, alts: L.map(a => ({ ...a, s: null })), diffs: [] } : null;
   const sc = L.map((a, k) => { const r = nbScore(a.text, a.conf, now); return { text: a.text, conf: a.conf, ...r, s: Math.round((r.s - 0.3 * k) * 100) / 100, near: r.near - 0.3 * k }; });
@@ -177,7 +177,7 @@ function nbNote(p, final) {
   if (final) {
     // the other readings: the ones as likely as this one, and the rest (far), that only count for the hour of a medicine
     const o = [...new Set(p.alts.map(a => a.text))].filter(t => t !== p.text), close = t => p.alts.some((a, k) => a.text === t && (k === p.i || a.near == null || a.near >= p.alts[p.i].near - NB_CLOSE));
-    nbSess.push({ text: p.text, diffs: p.diffs, alts: o.filter(close), far: o.filter(t => !close(t)), ...(p.un && p.un.length ? { un: p.un } : {}) });
+    nbSess.push({ text: p.text, diffs: p.diffs, alts: o.filter(close), far: o.filter(t => !close(t)), ...(p.un && p.un.length ? { un: p.un } : {}), ...(p.off || LS.get('micEngine', {}).engine === 'vosk' ? { off: 1 } : {}) });
     const log = LS.get('nbLog', []); log.push({ t: Date.now(), i: p.i, alts: p.alts.map(a => ({ text: a.text, s: a.s, conf: a.conf })) }); LS.set('nbLog', log.slice(-12));
   }
 }
@@ -192,7 +192,7 @@ const nbDoubts = () => nbSess.flatMap(s => s.diffs.map(d => ({ words: d.words, o
 //    that belongs to no record ("com morango · foi ontem"); a length of time that no record took ("há" was lost).
 // 3. A note with an hour, made only of words nobody says to this app ("vitória de banho às 2"), so its hour is no better than them.
 // The one function that the app (lgFlow) and the measures (tests/voz) use.
-const nbReadings = () => nbSess.map(s => ({ text: s.text, alts: s.alts || [], far: s.far || [], ...(s.un ? { un: s.un } : {}) }));
+const nbReadings = () => nbSess.map(s => ({ text: s.text, alts: s.alts || [], far: s.far || [], ...(s.un ? { un: s.un } : {}), ...(s.off ? { off: 1 } : {}) }));
 const NB_LM = -5; // below this, the words are not the ones of who talks about a baby (docs/relatorios/h-horas-duvidosas.md)
 const NB_CUE = { pt: /^(as|pelas)$/, en: /^at$/, es: /^las$/, fr: /^vers$/ };
 const nbHourOf = r => r._upd ? r.end : r.ts, nbSame = (a, b) => Math.abs(a - b) <= 6e4;
@@ -234,6 +234,8 @@ function nbNothing(plan, now, how) {
 function nbHours(plan, now, how) {
   how = how || {}; if (!plan || !plan.recs || !NB_ON()) return plan;
   if (!plan.recs.length) return nbNothing(plan, now, how);
+  // heard without internet, which hears worse: a medicine or a temperature is never shown as certain ("trinta e sete e três" came out as "trinta e sete")
+  if ((how.sess || []).some(s => s.off)) for (const r of plan.recs) if ((r.k === 'med' || r.k === 'temp') && !r._unk && !r._hv) r._hv = { f: 'off' };
   { const un = new Set((how.sess || []).flatMap(s => s.un || [])); if (un.size) for (const r of plan.recs) { if (r._unk || r._hv) continue; const V = [r.ml, r.lm, r.rm, r.end > r.ts ? Math.round((r.end - r.ts) / 6e4) : null, r.c, r.kg, r.cm]; if (V.some(v => v && un.has(v)) || r.k === 'med' && r.dose && un.has(parseFloat(String(r.dose).replace(',', '.')))) r._hv = { f: 'num' }; } }
   const R = plan.recs, L = lgL(), lc = lgLc(L), C = R.words || [], hit = new Set(), real = r => r && !r._unk;
   const ctx = how.talk || how.sleep ? { ...(how.talk ? { talk: true } : {}), ...(how.sleep ? { sleep: how.sleep } : {}) } : undefined;

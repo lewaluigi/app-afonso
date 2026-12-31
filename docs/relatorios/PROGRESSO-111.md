@@ -51,6 +51,7 @@ Segunda volta: 1050 frases novas de 7 pessoas novas; 543 de trabalho (`frases/v2
 - `t107-inventario`, `t108-inventario`, `t107-hoje`, `t109-hoje`: o aviso solto «Vitamina D: está na hora» deu lugar ao cartão dos medicamentos («Por dar: Vitamina D», com «Marcar como dado»), porque o dono pediu que apareça uma só vez. Continua a exigir-se o nome, o botão, estar em cima da refeição e ver-se sem deslizar. «Reparações aprendidas» chama-se agora «O que aprendi».
 - `registo`: «blá blá blá» era ignorado; agora mostra os botões dos registos, sem nada para guardar («nunca "Não percebi" sem saída»).
 - `app`: perguntava «hoje» de madrugada, antes de haver registos de hoje, e falhava também na 110. Tem agora uma hora fixa.
+- `linguas`: só à quinta-feira, «qui 31, até às 01:26» no PDF em português passava por palavra francesa. O dia e o resto da linha veem-se agora em separado, e nenhum dos dois deixou de ser visto.
 - A medida `avaliar.js` ficou mais dura: «Não percebi» com os botões à vista passou a contar como falha.
 
 ## Som (medido no GitHub, 150 frases em 8 gravações, vozes artificiais)

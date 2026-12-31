@@ -12,10 +12,10 @@ const VG_T = `{mamou|bebeu|esteve|ficou} {na|da|pela|à} {mama|maminha|teta} {es
 {mamou|bebeu} {na|da|pela} {esquerda|direita} ~ minutos
 {acabei de|acabou de} {dar leite|dar mama|mamar|dar de mamar} {pela|na|da} mama {esquerda|direita} {durante |}~ minutos
 {pus|pus o bebé|pus a bebé|meti} à mama {esquerda|direita} e ficou ~ minutos
-{dei|dei-lhe} {mama|de mamar|peito} {às|desde as} @
+{dei|dei lhe} {mama|de mamar|peito} {às|desde as} @
 mamou ~ minutos {na esquerda|na direita|de cada lado|nas duas|à esquerda e ~ à direita|na esquerda e ~ na direita}
 {mamou|bebeu} da mama ~ minutos
-{bebeu|tomou|mamou|dei|dei-lhe} {um biberão de |}# mililitros {de leite|de leite materno|de leite do peito|de fórmula|de suplemento|no biberão|às @|agora}
+{bebeu|tomou|mamou|dei|dei lhe} {um biberão de |}# mililitros {de leite|de leite materno|de leite do peito|de fórmula|de suplemento|no biberão|às @|agora}
 {dei|bebeu} # mililitros de leite {do peito|materno|em pó} no biberão
 {biberão|biberão de leite|suplemento} de # {às @|agora|mililitros}
 {só |}bebeu # {e deixou|deixou} #
@@ -23,17 +23,17 @@ há $ {minutos|horas} {dei|bebeu|tomou} {um |}biberão de #
 {tirei|tirei com a bomba} # mililitros {de leite|da mama esquerda|da mama direita|às @|e guardei no frigorífico|e pus no congelador}
 {mudei a fralda|fralda|fez|fez só|a fralda tinha} {xixi|chichi|cocó|xixi e cocó|chichi e cocó} {às @|agora|agora mesmo|há ~ minutos}
 {fralda|a fralda estava|cocó} {com cocó |}{amarelo|verde|castanho|mole|líquido|duro|cheia|seca}
-{adormeceu|dormiu|acordou|foi dormir|deitou-se} às @ {da manhã|da tarde|da noite|}
+{adormeceu|dormiu|acordou|foi dormir} às @ {da manhã|da tarde|da noite|}
 dormiu {uma hora|duas horas|três horas|uma hora e meia|meia hora|um quarto de hora|~ minutos}
 dormiu das @ às @
 {fez|dormiu} uma {sesta|soneca} {de ~ minutos|de uma hora|às @|no carrinho}
 {está a dormir|adormeceu agora|acordou agora|acabou de acordar|acabou de adormecer}
 {tem|está com|mediu|a febre está em} ° {de febre|graus|de temperatura|}
-{dei|dei-lhe|tomou} {vitamina d|a vitamina d|o antibiótico|o ferro|o xarope|ibuprofeno|as gotas} {às @|agora|agora mesmo}
+{dei|dei lhe|tomou} {vitamina d|a vitamina d|o antibiótico|o ferro|o xarope|ibuprofeno|as gotas} {às @|agora|agora mesmo}
 {dei|tomou} $ {gotas|mililitros} {de vitamina d|de ferro|de ibuprofeno|de antibiótico|do xarope|às @}
 {lembra me|avisa me} {daqui a $ horas|às @|amanhã às @|daqui a ~ minutos} {de dar o antibiótico|da vitamina d|de dar o remédio|para mudar a fralda|}
-{comeu|almoçou|jantou|lanchou} {sopa|papa|sopa de cenoura|sopa de legumes|puré de batata|banana|maçã|pêra|iogurte|fruta|peixe|frango} {às @|agora|e gostou|quase toda}
-{tomou banho|dei banho|dei-lhe banho|banho} {às @|agora|esta manhã}
+{comeu|almoçou|jantou} {sopa|papa|sopa de cenoura|sopa de legumes|puré de batata|banana|maçã|pêra|iogurte|fruta|peixe|frango} {às @|agora|e gostou|quase toda}
+{tomou banho|dei banho|dei lhe banho|banho} {às @|agora|esta manhã}
 {vomitou|está com tosse|está com o nariz entupido|tem o rabinho assado|está com cólicas|tem manchas na pele} {às @|agora|}
 {esteve de barriga para baixo|tempo de barriga para baixo} ~ minutos
 {pesa|está com|pesou} $ quilos {e #|e meio}
@@ -44,7 +44,15 @@ dormiu das @ às @
 {apaga|corrige} o último {registo|biberão|}
 {abre|mostra|mostra me} {o diário|os gráficos|o relatório|o peso|as consultas}
 não {quis mamar|quis o biberão|dormiu nada|fez cocó hoje|comeu nada}
-{não respira|está roxo|está roxa|está mole|não acorda|engoliu uma pilha|tem os lábios roxos|está a ter uma convulsão|caiu da cama}`;
+{deu|tem|marcou} ° {no rabo|debaixo do braço|no ouvido|no termómetro|de febre}
+{a cabeça|o perímetro da cabeça|a cabecinha} {mede|deu|tem} {trinta e cinco|trinta e seis|trinta e sete|trinta e oito|trinta e nove|quarenta} {e meio |}centímetros
+{não respira|não está a respirar|não consegue respirar|respira mal|custa lhe a respirar|deixou de respirar|está a sufocar|engasgou}
+{o menino|a menina|o bebé|} {está|ficou} {roxo|roxa|azul|azulado|azulada|mole|muito mole|sem reagir|com convulsões|a tremer todo}
+{está|ficou|tem} {com |}{a cara|os lábios|a boca|a pele|as mãos|os pés|os dedos} {roxa|roxos|roxas|azul|azuis|azulada|azulados}
+{não acorda|não reage|não abre os olhos|desmaiou|revirou os olhos|está a ter uma convulsão}
+{engoliu|acho que engoliu|bebeu} {uma pilha|uma moeda|detergente|lixívia|um comprimido|uma pastilha da máquina|um produto de limpeza|uma peça}
+caiu {da cama|do sofá|do colo|das escadas|da mesa} {e não acorda|e ficou mole|e bateu com a cabeça|e vomitou|}
+{tem|fez cocó com|vomitou} sangue`;
 function vgAll() {
   const V = { '#': [30, 40, 45, 50, 60, 65, 70, 75, 80, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 150, 160, 165, 170, 180, 190, 200, 210, 220, 240, 20, 25, 35, 55, 85], '~': [5, 10, 15, 20, 12, 8, 7, 25, 30, 6, 9, 11, 13, 14, 16, 17, 18, 19, 22, 35, 40, 45, 50], $: [2, 3, 4, 5, 1, 6, 8, 7, 9, 10, 12] };
   const at = Object.fromEntries('#~$@°'.split('').map(c => [c, 0])), H = Array.from({ length: 12 }, (_, i) => i + 1), Q = ['', ' e meia', '', ' e um quarto', '', ' e dez', ' e vinte', '', ' e cinco', ' menos um quarto'], next = (c, A) => A[at[c]++ % A.length];

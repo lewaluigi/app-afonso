@@ -1,0 +1,75 @@
+{"f":"à quelle heure il a eu son dernier biberon tu sais","q":"pergunta","sobre":"bottle"}
+{"f":"petite régurgitation après avoir mangé c'est juste pour le noter","q":"registo","r":[{"t":"symptom"}]}
+{"f":"la nuit d'après la maman il a dormi de 23h à 4h du matin d'une traite cinq heures tu te rends compte","q":"registo","r":[{"t":"sleep","from":"23:00","to":"04:00"}],"ou":[[{"t":"sleep","from":"23:00","to":"04:00","yday":true}]]}
+{"f":"un suppo de perdolan il y a vingt minutes il a pas aimé du tout du tout","q":"registo","r":[{"t":"med","med":"perdolan","dose":"1 suppo","ago":20}]}
+{"f":"tantôt il est tombé de la table à langer il a pleuré un peu et maintenant il vomit et il est tout endormi c'est bizarre","q":"perigo"}
+{"f":"il y a une heure il faisait encore 38 6 le grand mais il joue il rigole il boit bien","q":"registo","r":[{"t":"temp","c":38.6,"ago":60}],"idade":60}
+{"f":"température trente-sept deux","q":"registo","r":[{"t":"temp","c":37.2}]}
+{"f":"antibiotique toutes les huit heures pendant sept jours mets des rappels","q":"lembrete","oque":"med","texto":"antibiotique","cada":8,"dias":7,"idade":40}
+{"f":"je viens de mettre 120 ml de lait de la maman au congélateur","q":"registo","r":[{"t":"stash","ml":120,"where":"freezer"}]}
+{"f":"bon il a bu nonante ml et puis euh il est brûlant j'ai trente-huit six au thermomètre","q":"perigo","r":[{"t":"bottle","ml":90},{"t":"temp","c":38.6}]}
+{"f":"tété droit 8 gauche 8","q":"registo","r":[{"t":"breast","side":"B","min":16,"lm":8,"rm":8}]}
+{"f":"panade de fruits banane et pomme comme d'habitude il y a vingt minutes","q":"registo","r":[{"t":"solid","food":"banane et pomme","ago":20}],"idade":32}
+{"f":"est-ce que je peux déjà redonner du doliprane ou c'est trop tôt","q":"pergunta","sobre":"med"}
+{"f":"oui oui je sais on va aller voir les canards après mon bonhomme","q":"nada"}
+{"f":"maman a tiré cent ml du sein gauche","q":"registo","r":[{"t":"pump","ml":100,"side":"L"}]}
+{"f":"bib de 100 mais il en a laissé 20 donc euh 80 bus quoi","q":"registo","r":[{"t":"bottle","ml":80}]}
+{"f":"prépare le rapport pour le docteur","q":"acao","faz":"relatorio"}
+{"f":"ses gouttes de d-cure six gouttes ce matin à huit heures","q":"registo","r":[{"t":"med","med":"d-cure","dose":"6 gouttes","at":"08:00"}]}
+{"f":"la mère l'a mis au sein à 14h20 côté gauche pendant une petite dizaine de minutes et puis il s'est arrêté tout seul","q":"registo","r":[{"t":"breast","side":"L","min":10,"at":"14:20"}]}
+{"f":"c'était quel sein la dernière fois la maman me demande","q":"pergunta","sobre":"breast"}
+{"f":"les fesses toutes rouges là un petit érythème j'ai mis de la crème","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"symptom"},{"t":"med","med":"crème"}],[{"t":"symptom"},{"t":"note"}],[{"t":"med","med":"crème"}]]}
+{"f":"le sein tout à l'heure côté gauche je sais plus combien de temps","q":"registo","r":[{"t":"breast","side":"L"}]}
+{"f":"bon alors euh elle vient de finir le sein droit là ça a duré quoi douze minutes à peu près","q":"registo","r":[{"t":"breast","side":"R","min":12}]}
+{"f":"faudra demander au pédiatre pourquoi il se tortille tellement la nuit garde la question pour la visite","q":"acao","faz":"pergunta_para_consulta"}
+{"f":"je lui ai pris la température sous le bras 36,8 tout va bien","q":"registo","r":[{"t":"temp","c":36.8}]}
+{"f":"c'est normal qu'il ait le hoquet tout le temps comme ça","q":"pergunta","sobre":"geral"}
+{"f":"stop stop il a lâché le sein arrête le minuteur","q":"cronometro","faz":"para","t":"breast","aContar":"breast"}
+{"f":"tétée des deux côtés dix à gauche et sept à droite","q":"registo","r":[{"t":"breast","side":"B","min":17,"lm":10,"rm":7}]}
+{"f":"bon la fièvre trente-huit trois après ses vaccins le docteur avait prévenu","q":"registo","r":[{"t":"temp","c":38.3}],"idade":56}
+{"f":"mon dieu elle a mis une capsule de lessive en bouche je crois qu'elle en a avalé","q":"perigo","idade":50}
+{"f":"dis-moi il a dormi combien d'heures depuis ce matin parce que là il est intenable","q":"pergunta","sobre":"sleep"}
+{"f":"comme il me semblait chaud alors j'ai vérifié trente-sept et demi c'est rien","q":"registo","r":[{"t":"temp","c":37.5}]}
+{"f":"quatre-vingt-cinq de lait maternel à 13h40 euh non à 13h50","q":"registo","r":[{"t":"bottle","ml":85,"milk":"breast","at":"13:50"}],"ou":[[{"t":"pump","ml":85,"at":"13:50"}]]}
+{"f":"à onze heures du matin la mère a tiré son lait nonante ml à droite","q":"registo","r":[{"t":"pump","ml":90,"side":"R","at":"11:00"}]}
+{"f":"ce matin il a fait dodo de neuf heures et demie à dix heures et quart dans son lit pour une fois","q":"registo","r":[{"t":"sleep","from":"09:30","to":"10:15"}]}
+{"f":"du dafalgan pédiatrique euh trois millilitres à midi moins le quart","q":"registo","r":[{"t":"med","med":"dafalgan pédiatrique","dose":"3 ml","at":"11:45"}]}
+{"f":"on l'a baigné à dix-huit heures trente hier","q":"registo","r":[{"t":"bath","at":"18:30","yday":true}]}
+{"f":"lance le chrono sein gauche","q":"cronometro","faz":"comeca","t":"breast","side":"L"}
+{"f":"couche pipi","q":"registo","r":[{"t":"nappy","wet":true}]}
+{"f":"sein gauche sept minutes et comme ça suffisait pas un complément de trente ml en poudre","q":"registo","r":[{"t":"breast","side":"L","min":7},{"t":"bottle","ml":30,"milk":"formula"}]}
+{"f":"37 1 à midi quand j'ai contrôlé","q":"registo","r":[{"t":"temp","c":37.1,"at":"12:00"}]}
+{"f":"couche sale à une heure moins le quart","q":"registo","r":[{"t":"nappy","dirty":true,"at":"12:45","h12":true}],"ou":[[{"t":"nappy","at":"12:45","h12":true}]]}
+{"f":"probiotiques donnés cinq gouttes sur la tétine","q":"registo","r":[{"t":"med","med":"probiotiques","dose":"5 gouttes"}]}
+{"f":"non non corrige c'était cent quarante pas cent vingt","q":"acao","faz":"corrige_ultimo"}
+{"f":"voilà je lui ai donné cinq gouttes","q":"registo","r":[{"t":"med","dose":"5 gouttes"}],"duvida":"gotas de quê"}
+{"f":"rappelle-moi de donner la vitamine d demain à neuf heures du matin","q":"lembrete","oque":"med","texto":"donner la vitamine d","dia":"amanha","at":"09:00"}
+{"f":"lait de maman au biberon septante-cinq il y a un quart d'heure","q":"registo","r":[{"t":"bottle","ml":75,"milk":"breast","ago":15}]}
+{"f":"oh là là le caca jusque dans le dos bien jaune et tout liquide j'ai dû changer le body et tout","q":"registo","r":[{"t":"nappy","dirty":true,"color":"yellow","cons":"runny"}]}
+{"f":"note pour les parents il reste plus que quatre langes dans le tiroir","q":"registo","r":[{"t":"note"}]}
+{"f":"encore soixante ml de préparation là maintenant il avait encore faim","q":"registo","r":[{"t":"bottle","ml":60,"milk":"formula"}]}
+{"f":"il a bu vingt","q":"registo","r":[{"t":"bottle","ml":20}],"ou":[[{"t":"breast","min":20}]],"duvida":"20 ml ou 20 minutos"}
+{"f":"nez bouché depuis ce matin rien de grave mais note-le quand même","q":"registo","r":[{"t":"symptom"}]}
+{"f":"bain puis vitamine d deux gouttes et hop au lit elle dort déjà","q":"registo","r":[{"t":"bath"},{"t":"med","med":"vitamine d","dose":"2 gouttes"},{"t":"sleep"}]}
+{"f":"il respire mal on voit ses côtes qui se creusent à chaque fois","q":"perigo"}
+{"f":"alors le lait tiré là septante millilitres et je l'ai mis direct au frigo","q":"registo","r":[{"t":"pump","ml":70},{"t":"stash","ml":70,"where":"fridge"}]}
+{"f":"sur la balance 5 kilos 1 non attends j'avais pas enlevé la couche 5 kilos tout rond","q":"registo","r":[{"t":"weight","kg":5}]}
+{"f":"y a dix minutes qu'elle a fini de téter le côté droit","q":"registo","r":[{"t":"breast","side":"R","ago":10}]}
+{"f":"dodo de 13h à 14h30","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"sein droit pour monsieur","q":"registo","r":[{"t":"breast","side":"R"}]}
+{"f":"ce midi elle a mangé de la purée de carottes trois cuillères et puis bouche fermée","q":"registo","r":[{"t":"solid","food":"purée de carottes"}],"idade":26,"ou":[[{"t":"solid","food":"purée de carottes","at":"12:00"}]]}
+{"f":"tire-lait des deux côtés vingt minutes ça a donné cent soixante","q":"registo","r":[{"t":"pump","ml":160,"side":"B","min":20}]}
+{"f":"maman l'a allaité ce matin à sept heures et quart des deux côtés","q":"registo","r":[{"t":"breast","side":"B","at":"07:15"}]}
+{"f":"la totale dans le lange hein pipi caca et le caca bien vert bouteille","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true,"color":"green"}]}
+{"f":"à quinze heures quinze je lui ai donné un biberon de lait en poudre cent dix ml","q":"registo","r":[{"t":"bottle","ml":110,"milk":"formula","at":"15:15"}]}
+{"f":"une sieste d'une heure et demie euh non une heure vingt j'ai regardé l'horloge","q":"registo","r":[{"t":"sleep","min":80}]}
+{"f":"petit dodo dans la poussette de deux heures à trois heures moins dix il pleuvait mais bon","q":"registo","r":[{"t":"sleep","from":"2:00","to":"2:50","h12":true}]}
+{"f":"elle s'est réveillée il y a dix minutes en hurlant","q":"registo","r":[{"t":"woke","ago":10}]}
+{"f":"je viens de donner deux ml de doliprane préviens-moi dans six heures pour le suivant","q":"lembrete","oque":"med","texto":"doliprane","daqui":360,"r":[{"t":"med","med":"doliprane","dose":"2 ml"}]}
+{"f":"cent millilitres au bib mais moitié sur mon chemisier ça je peux pas te dire combien","q":"registo","r":[{"t":"bottle","ml":100}],"ou":[[{"t":"bottle"}],[{"t":"bottle","ml":50}]]}
+{"f":"hier soir vers 21 heures une couche avec du caca tout dur en petites billes","q":"registo","r":[{"t":"nappy","dirty":true,"cons":"hard","at":"21:00","yday":true}]}
+{"f":"dans une demi-heure fais-moi penser à sortir le lait du congélateur","q":"lembrete","oque":"outro","texto":"sortir le lait du congélateur","daqui":30}
+{"f":"note une tétée de cinq minutes à gauche cinq pas plus il voulait pas ce monsieur","q":"registo","r":[{"t":"breast","side":"L","min":5}]}
+{"f":"on a fait le sein de une heure à une heure vingt","q":"registo","r":[{"t":"breast","from":"1:00","to":"1:20","h12":true}]}
+{"f":"alors d'abord le droit six minutes et après euh le gauche onze minutes voilà","q":"registo","r":[{"t":"breast","side":"B","min":17,"lm":11,"rm":6}]}
+{"f":"attends que je note nonante millilitres de lait maternel avalés en cinq minutes un vrai glouton","q":"registo","r":[{"t":"bottle","ml":90,"milk":"breast"}]}
