@@ -138,3 +138,5 @@ Nenhum saiu.
 - Rever a repetição do verbo comer antes de outra ação. Aguardar o GitHub antes do envio conjunto.
 - Refeição. Omiti food nas expectativas originais, medição 0/15 e reserva 0/15 por considerar inventado o alimento dito. Mantive os ficheiros. Verificação adicional com alimento literal 15/15 e 15/15. Seis conjuntos iguais.
 - Voltar a medir a voz essencial e verificar o GitHub antes de enviar os commits locais.
+- Acordar seguido de fralda 3 → 15/15 em trabalho, 15/15 em reserva. R4 PT detetou perda de dois despertares numa enumeração, corrigida. Seis conjuntos iguais.
+- Verificar a voz essencial após as últimas correções e continuar os casos de sintomas.
