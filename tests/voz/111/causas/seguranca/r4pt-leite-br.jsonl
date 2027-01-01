@@ -1,0 +1,4 @@
+{"f":"fiz cento e vinte e sobraram vinte","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"ofereci noventa tomou sessenta","q":"registo","r":[{"t":"bottle","ml":60}]}
+{"f":"congelei três saquinhos de cem ml","q":"registo","r":[{"t":"stash","ml":100,"where":"freezer"},{"t":"stash","ml":100,"where":"freezer"},{"t":"stash","ml":100,"where":"freezer"}]}
+{"f":"tomou cento e dez de fórmula","q":"registo","r":[{"t":"bottle","ml":110,"milk":"formula"}]}

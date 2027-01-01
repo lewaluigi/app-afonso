@@ -1,0 +1,10 @@
+{"f":"dei paracetamol cinco gotas às três da manhã e às nove dei outra vez cinco","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"5 gotas","at":"3:00"},{"t":"med","med":"paracetamol","dose":"5 gotas","at":"9:00"}]}
+{"f":"dei brufen três ml às sete da manhã e às três da tarde mais três","q":"registo","r":[{"t":"med","med":"brufen","dose":"3 ml","at":"7:00"},{"t":"med","med":"brufen","dose":"3 ml","at":"15:00"}]}
+{"f":"guardei sessenta ml no frigorífico e mais noventa no congelador","q":"registo","r":[{"t":"stash","ml":60,"where":"fridge"},{"t":"stash","ml":90,"where":"freezer"}]}
+{"f":"comeu papa de arroz às nove da manhã e pera às onze","q":"registo","r":[{"t":"solid","food":"papa de arroz","at":"9:00"},{"t":"solid","food":"pera","at":"11:00"}],"idade":36}
+{"f":"comeu iogurte às dez da manhã e fez cocó às onze","q":"registo","r":[{"t":"solid","food":"iogurte","at":"10:00"},{"t":"nappy","dirty":true,"at":"11:00"}],"idade":36}
+{"f":"fralda limpa de cocó mas molhada às seis da manhã","q":"registo","r":[{"t":"nappy","wet":true,"at":"6:00"}]}
+{"f":"sujou a fralda às nove da manhã e às dez","q":"registo","r":[{"t":"nappy","dirty":true,"at":"9:00"},{"t":"nappy","dirty":true,"at":"10:00"}]}
+{"f":"sujou a fralda agora mesmo","q":"registo","r":[{"t":"nappy","dirty":true}]}
+{"f":"dei brufen três ml às sete da manhã e às oito mamou dez minutos na esquerda","q":"registo","r":[{"t":"med","med":"brufen","dose":"3 ml","at":"7:00"},{"t":"breast","side":"L","min":10,"at":"8:00"}]}
+{"f":"guardei sessenta ml no frigorífico e mamou cinco minutos na direita","q":"registo","r":[{"t":"stash","ml":60,"where":"fridge"},{"t":"breast","side":"R","min":5}]}

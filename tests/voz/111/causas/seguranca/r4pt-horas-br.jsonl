@@ -1,0 +1,4 @@
+{"f":"xixi às sete da manhã e cocô às nove","q":"registo","r":[{"t":"nappy","wet":true,"at":"7:00"},{"t":"nappy","dirty":true,"at":"9:00"}]}
+{"f":"a febre era trinta e nove às oito da manhã e às dez tava trinta e oito e dois","q":"registo","r":[{"t":"temp","c":39,"at":"8:00"},{"t":"temp","c":38.2,"at":"10:00"}]}
+{"f":"de manhã às oito tomou cento e vinte de fórmula","q":"registo","r":[{"t":"bottle","ml":120,"milk":"formula","at":"8:00"}]}
+{"f":"mamou no peito direito às nove da manhã","q":"registo","r":[{"t":"breast","side":"R","at":"9:00"}]}

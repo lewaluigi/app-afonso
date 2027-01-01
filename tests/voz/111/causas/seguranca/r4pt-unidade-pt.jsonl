@@ -1,0 +1,7 @@
+{"f":"não foram cinco ml de paracetamol foram dez gotas","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"10 gotas"}]}
+{"f":"eram quatro gotas de brufen mas dei três ml","q":"registo","r":[{"t":"med","med":"brufen","dose":"3 ml"}]}
+{"f":"dei três ml de paracetamol às três da manhã e às nove dei outra vez três","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"3 ml","at":"3:00"},{"t":"med","med":"paracetamol","dose":"3 ml","at":"9:00"}]}
+{"f":"dei paracetamol três ml às três da manhã e às nove dei outra vez sete gotas","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"3 ml","at":"3:00"},{"t":"med","med":"paracetamol","dose":"7 gotas","at":"9:00"}]}
+{"f":"não foram cinco ml de brufen foram quatro ml","q":"registo","r":[{"t":"med","med":"brufen","dose":"4 ml"}]}
+{"f":"dei três ml de paracetamol e mais trinta ml de leite","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"3 ml"},{"t":"bottle","ml":30}]}
+{"f":"dei dez gotas de paracetamol","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"10 gotas"}]}

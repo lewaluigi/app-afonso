@@ -342,7 +342,7 @@ const MD_DENY = new RegExp("(?:^|[^a-z'])(?:nao|nem|no|not|ni|pas|non|wasnt|didn
 const MD_GAVEN = /\b(?:tomou|tomei|dei|demos|deu|dei-lhe|di|dio|dimos|tomo|gave|given|took|taken|had|donne|donnee|pris|prise)\b/, MD_WHEN = '(?:hoje|ainda|ontem|agora|tambem|nada|mais|nenhum|nenhuma|outra|esta|de|manha|tarde|noite|vez|dose|doses|gota|gotas|ml|mg|xarope|today|yet|yesterday|tonight|more|this|morning|afternoon|evening|some|of|dose|drops|hoy|ayer|todavia|aun|esta|manana|noche|gotas|aujourdhui|hier|encore|plus|ce|matin|soir|gouttes|(?:as|at|a las) (?:[a-z]+|\\d+[h:]?\\d*)|\\d+(?:[.,]\\d+)?)', MD_DENY1 = new RegExp(MD_DENY.source.replace('(?:nao|nem|', '(?:nao|nem|nunca|ninguem|never|nobody|nadie|jamais|personne|').replace('(?: (?:foi|', '(?: (?:' + MD_WHEN + '|foi|').replace('gave|give|given|took|take', 'gave|give|given|took|take|taken|had|have|been|lui|ai|avons|prendre|prise|donnee|me|se|lo|toma|tomado|dado|tomado'));
 // The only thing said of a medicine is that it was not given ("fez xixi mas não lhe dei brufen"): a note, never a dose
 function mdDeny1() {
-  if (!lgCtx) return; const said = mdSaid(), f = mdFlat(said).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/aujourd'hui/g, 'aujourdhui').replace(/\s+/g, ' ');
+  if (!lgCtx) return; const said = mdSaid(), f = mdDenyEnd(mdFlat(said).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/aujourd'hui/g, 'aujourdhui').replace(/\s+/g, ' '));
   for (const r of lgDraft.filter(r => r.k === 'med')) {
     const w = mdFlat(mdClean(r) || r.name).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').split(/[^a-z0-9]+/).filter(x => x.length > 2 && !/^(?:nao|nem|not|pas|dei|the|les?|ben)$/.test(x))[0]; if (!w) continue;
     const at = [...f.matchAll(/[a-z0-9]+/g)].filter(x => x[0] === w || w.length > 4 && mdNear(x[0], w)); if (!at.length || !at.every(x => { const d = MD_DENY1.exec(f.slice(0, x.index)); return d && d[0].split(MD_GAVEN).length < 3; } /* (a second verb of giving is another matter: "não dei às oito dei brufen às nove") */)) continue;
@@ -352,8 +352,10 @@ function mdDeny1() {
   }
 }
 function mdDeny() { mdDeny2(); mdDeny1(); } // (first the one that was given instead: "not Tylenol, it was Motrin")
+/* "dei brufen não dei foi ben-u-ron": the denial is of the one before it, and ends where «foi» begins */
+const mdDenyEnd = f => f.replace(/(?<![a-z])(nao (?:lhe )?(?:dei|deu|demos|tomou|era|foi|e)(?: esse| esta| isso)?) (?=(?:foi|era|afinal) )/g, '$1, ');
 function mdDeny2() {
-  if (!lgCtx || !lgDraft.some(r => r.k === 'med')) return; const N = mdNames().list; if (N.length < 2) return; const f = mdFlat(mdSaid()).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/\s+/g, ' ');
+  if (!lgCtx || !lgDraft.some(r => r.k === 'med')) return; const N = mdNames().list; if (N.length < 2) return; const f = mdDenyEnd(mdFlat(mdSaid()).replace(/\bben[- ]?u[- ]?ron\b/g, 'benuron').replace(/\s+/g, ' '));
   const no = N.filter(m => { const w = m.key.replace(/^ben u ron$/, 'benuron').split(' ')[0], at = [...f.matchAll(/[a-z0-9]+/g)].filter(x => x[0] === w || w.length > 4 && mdNear(x[0], w)); return at.length > 0 && at.every(x => MD_DENY.test(f.slice(0, x.index)) || /^[a-z0-9 -]{0,12}? (?:nao|non|no|not)(?: (?:dei|deu|demos|foi|tomou|di|dio|fue|era|tomo))?(?=\s*(?:[,.;]|$))/.test(f.slice(x.index + x[0].length))); });
   const yes = N.filter(m => !no.includes(m)); if (!no.length || !yes.length) return;
   const is = (r, m) => mdIs({ name: mdClean(r) }, m); // (a record's name may still be the whole sentence)

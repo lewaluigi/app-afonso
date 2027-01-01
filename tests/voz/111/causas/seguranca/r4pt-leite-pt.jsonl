@@ -1,0 +1,11 @@
+{"f":"fiz cento e cinquenta e deixou trinta","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"ofereci cem e bebeu setenta","q":"registo","r":[{"t":"bottle","ml":70}]}
+{"f":"bebeu quase tudo ficaram vinte de cento e quarenta","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"descongelei um saco de noventa e bebeu tudo","q":"registo","r":[{"t":"bottle","ml":90,"milk":"breast"}],"ou":[[{"t":"bottle","ml":90}]]}
+{"f":"a minha sogra deu-lhe de beber ao meio-dia cento e dez","q":"registo","r":[{"t":"bottle","ml":110,"at":"12:00"}]}
+{"f":"congelei dois saquinhos de setenta ml","q":"registo","r":[{"t":"stash","ml":70,"where":"freezer"},{"t":"stash","ml":70,"where":"freezer"}]}
+{"f":"congelei cento e dez ml de leite","q":"registo","r":[{"t":"stash","ml":110,"where":"freezer"}]}
+{"f":"com a bomba tirei cinquenta da esquerda e quarenta da direita","q":"registo","r":[{"t":"pump","ml":50,"side":"L"},{"t":"pump","ml":40,"side":"R"}],"ou":[[{"t":"pump","ml":90,"side":"B"}]]}
+{"f":"bebeu cento e vinte ml de leite","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"tirei oitenta ml com a bomba","q":"registo","r":[{"t":"pump","ml":80}]}
+{"f":"guardei sessenta ml no frigorífico","q":"registo","r":[{"t":"stash","ml":60,"where":"fridge"}]}
