@@ -125,9 +125,11 @@ const COLLECT = () => {
       // texts noted by the translator as left untranslated
       for (const m of trMissing) window.__seen.push(['Sem tradução (registo do tradutor)', m]);
     });
-    const seen = await p.evaluate(() => window.__seen);
+    const count = await p.evaluate(() => window.__seen.length);
+    const seen = process.env.LING_DEBUG && await p.evaluate(() => window.__seen);
     if (process.env.LING_DEBUG) { const h = {}; for (const [w] of seen) { const k = w.split(' · ')[0]; h[k] = (h[k] || 0) + 1; } console.log(JSON.stringify(h)); }
-    const bad = await p.evaluate(([seen, user]) => {
+    const bad = await p.evaluate(user => {
+      let seen = window.__seen;
       // dictionaries: the words each language's own texts use
       const W = v => String(v || '').toLowerCase().normalize('NFC').match(/[a-zà-ÿœæ]{3,}/g) || [];
       const D = { pt: new Set(), en: new Set(), es: new Set(), fr: new Set() };
@@ -167,11 +169,11 @@ const COLLECT = () => {
       const ctl = out.filter(x => x.where === 'controlo' && x.words.length);
       if (!LANG.startsWith('pt') && ctl.length !== 2) out.push({ where: 'controlo', text: 'o teste deixou passar "Vermelho ⚠"', words: [] });
       return out.filter(x => x.where !== 'controlo dos dias' && (x.where !== 'controlo' || x.words.length === 0));
-    }, [seen, user]);
-    checked += seen.length;
+    }, user);
+    checked += count;
     for (const x of bad) fails.push({ lang, age, theme, ...x });
     if (errs.length) fails.push({ lang, age, theme, where: 'erros na página', text: errs.join(' | '), words: [] });
-    console.log(`${where} ${seen.length} textos · ${bad.length} com palavras de outra língua`);
+    console.log(`${where} ${count} textos · ${bad.length} com palavras de outra língua`);
     await ctx.close();
   }
   // grouped report

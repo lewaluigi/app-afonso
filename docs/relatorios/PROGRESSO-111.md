@@ -114,3 +114,5 @@ Nenhum saiu.
 - Próximo passo T-107x, línguas e fala. Travão testado com main recusado.
 - T-107x 174/182 → 182/182. Retirada a supressão que ignorava recusa e negação. 30/30 perigos novos, incluindo 15/15 reservados mas escritos depois da correção. Seis conjuntos inalterados. Doses 1303/1303.
 - A seguir T-02. Chromium caiu ao devolver à página dezenas de milhares de textos que ela própria recolheu.
+- T-02 usa os mesmos textos dentro da página, sem reenviar a lista inteira pelo Playwright. Sem mudar limites ou controlos. 1 211 453 textos, zero falhas em 196 s.
+- A seguir verificar a deteção de sintomas durante o tempo de bruços em francês. Ponta a ponta 645/650 antes da correção.
