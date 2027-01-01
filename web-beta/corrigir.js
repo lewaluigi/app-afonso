@@ -703,6 +703,13 @@ const SC_MEDFIX = {
   es: ['(?:registre|apunte|anote|marque|escribi|puse|meti|dije)', '(?:fue|fueron|era|eran|son|es)', '(?:en realidad|al final|la verdad es que|pensandolo bien)', '(?:mal|equivocad\\w+|incorrect\\w+)'],
   fr: ["j'ai (?:note|enregistre|mis|marque|ecrit|dit|inscrit)", "(?:c'etait|c'est|etait|etaient|est)", '(?:en fait|finalement|en realite)', '(?:faux|fausse|mauvais\\w*|incorrecte?|errone\\w*)']
 };
+/* "a mamada da uma e quarenta afinal foram vinte e cinco minutos, emenda isso": the order to put it right, said last, with only little words after it; before it, what it was */
+const SC_END = (() => { const E = (v, t) => new RegExp('(?<![a-z])(?:' + v + ')(?:[\\s,.!-]+(?:' + t + '))*[\\s,.!]*$'); return {
+  pt: [E('(?:corrig|corrij|emend|mud|alter|troc|arranj|arrum|consert|acert|retific|ajeit)(?:a|e|ar|ir|es|as)', '-?(?:me|mo|ma|o|a|lo|la|no|na)|isso|isto|la|ai|essa|esse|aquilo|tu|por favor|pra mim|para mim|se faz favor|se fazes favor|se fizeres favor|faz favor|sff|anda|va|vai|entao|agora|na app|no app|no diario|no registo|no registro|ta|ta bem|ok|pode ser|podes|obrigad[oa]|filh[oa]|amor|querid[oa]|please'), /(?<![a-z])(?:foi|foram|era|eram|tinha|tinham|devia|deviam|estava|afinal|nao|mal|errad[oa]|engano|enganei)(?![a-z])/],
+  en: [E('change|changing|fix|correct|amend|update|sort|edit|adjust|put', 'it|that|this|one|right|out|up|please|for me|will you|would you|can you|could you|ta|cheers|love|thanks|thank you|now|then|in the app|in the diary|in the log|straight'), /(?<![a-z])(?:was|were|should|wasn't|weren't|wrong|not|actually|had|meant)(?![a-z])/],
+  es: [E('(?:corrig|corrij|cambi|arregl|modific|rectific|ajust|enmiend|edit)(?:e|a|ir|ar|ame|eme|al[oa]|el[oa]|amel[oa]|emel[oa])s?', 'eso|esto|lo|la|ahi|anda|porfa|por favor|ya|vale|venga|quieres|puedes|para mi|en la app|en el diario|gracias|hij[oa]|cariño|carino|ok'), /(?<![a-z])(?:fue|fueron|era|eran|tenia|habia|no|mal|equivocad[oa]|al final|deberia)(?![a-z])/],
+  fr: [E('(?:corrig|chang|modifi|rectifi|arrang|ajust|remplac)(?:e|es|er|ez)', "le|la|les|l'|ca|cela|moi|s'il te plait|s'il vous plait|stp|svp|donc|vite|hein|merci|tu veux|tu peux|pour moi|dans l'appli|dans le journal|d'accord|ok|maintenant"), /(?<![a-z])(?:etait|etaient|c'etait|avait|a ete|pas|faux|fausse|trompee?|en fait|finalement|aurait)(?![a-z])/] }; })();
+function scEnd(f, lc) { const E = SC_END[lc], m = E && E[0].exec(f); if (!m || m.index < 8) return false; const p = f.slice(0, m.index); return E[1].test(p) && !/(?<![a-z])(?:nao|not|don't|no|ne|n'|para|pra|to|a|de|tive de|que|quero|il faut|i had to|had to|couldn't|eu|i|ja|ele|ela|he|she|il|elle)\s*$/.test(p) && (lc === 'es' && /(?<![a-z])tomas?(?![a-z])/.test(p) ? 1 : scKinds(lgL(), p).length + scMeds(p).length) > 0; }
 function scMedFix(text) {
   const lc = lgLc(lgL()), W = SC_MEDFIX[lc]; if (!W || /\?\s*$/.test(text) || typeof mdNamed !== 'function') return false;
   const f = lgFlatS(String(text)).replace(/[,.;:]+/g, ' ').replace(/\s+/g, ' '), B = '(?<![a-z])', E = '(?![a-z])', num = `(?: (?:so|apenas|mais|plutot|only|just|solo|de|como|mesmo))* ${SC_MEDN}`;
@@ -737,7 +744,7 @@ function scFix(text) {
   if (!f || /\?\s*$/.test(t)) return false; const long = f.split(/\s+/).length > 28;
   if (/^(?:(?:ele|ela|o bebe|a bebe) )?(?:esta|ficou) mal (?:d[aoe]s? |com |dispost)/.test(f)) return false;
   if (/^(?:enganei|enganamos|enganou|engane) (?:a |la )?(?:fome|hambre)\b/.test(f)) return false;
-  if (SC_REM_W.test(f)) return false; if (scTwice(t, f, lc)) return true; if (long) return false; if (scMedFix(t)) return true;
+  if (SC_REM_W.test(f)) return false; if (scTwice(t, f, lc)) return true; if (scEnd(f, lc)) return true; if (long) return false; if (scMedFix(t)) return true;
   if (/^(?:como|porque|por que|how|why|pourquoi|comment|onde|where|donde|quando|when|cuando|quand|quanto|quant[oa]s|cuant[oa]s|combien|what|which|qual|quais|quel|quelle|o que|posso|devo|sera|ja )\b/.test(f)) return false;
   const f0 = scFrFix(lc, t, f);
   if (lc === 'pt' && /\b(?:tive|tenho|vou ter|preciso|teve) de (?:lhe )?mudar\b/.test(f0)) return false;
@@ -796,7 +803,7 @@ const scTimed = text => { const f = lgFlatS(String(text)); return SC_DONE.test(f
 const SC_PLAN = /^(?:\S+ ){0,2}?(?:era para|eram para|estive para|ia|iamos|was going|were going|nearly|almost|iba|ibamos|j'allais|on allait) .*(?<![a-z])(?:nao|not|didn't|didnt|no|pas|non)(?![a-z])/;
 function scHarm(text, q) {
   // (the fever itself is a value that can be corrected: "afinal tem 37,8 de febre"; what else is said with it still counts)
-  if (typeof nluParse === 'function' && !(q && q.del)) { let P = null; const s = String(text).replace(/\d+/g, ' ').replace(/\b(febre|temperatura|fever|temperature|temp|fiebre|fi[eè]vre|temp[eé]rature|graus|degrees|grados|degr[eé]s)\b/gi, m => q && q.kinds && q.kinds.length === 1 && q.kinds[0] === 'temp' || /\b(?:febre|temperatura|fever|temperature|temp|fiebre|fi[eè]vre|temp[eé]rature)\b/i.test(text) && /\b\d\d[.,]\d\b/.test(text) ? ' ' : m); try { P = nluParse(s, null, { vocab: {} }); } catch (e) { } if (P && P.intent === 'alarm') return true; }
+  if (typeof nluParse === 'function' && !(q && q.del)) { let P = null; const s = (typeof vozFix === 'function' ? vozFix(String(text), LANG) : String(text)).replace(/\d+/g, ' ') /* ("quarenta" is a number too) */.replace(/\b(febre|temperatura|fever|temperature|temp|fiebre|fi[eè]vre|temp[eé]rature|graus|degrees|grados|degr[eé]s)\b/gi, m => q && q.kinds && q.kinds.length === 1 && q.kinds[0] === 'temp' || /\b(?:febre|temperatura|fever|temperature|temp|fiebre|fi[eè]vre|temp[eé]rature)\b/i.test(text) && /\b\d\d[.,]\d\b/.test(text) ? ' ' : m); try { P = nluParse(s, null, { vocab: {} }); } catch (e) { } if (P && P.intent === 'alarm') return true; }
   // too much of a medicine is never a value to put right in silence
   if (/\b(a mais|demais|demasiad[oa]s?|de mas|overdose|sobredos\w*|surdos\w*|too much|too many|extra dose|de trop|engoliu|swallowed|se trago|avale)\b/.test(lgNorm(text)) && /\b(ml|gotas?|dose|doses|dosis|comprimidos?|pastillas?|tablets?|pills?|comprimes?|drops|gouttes|medic\w*|remedio|xarope)\b/.test(lgNorm(text))) return true;
   return false;

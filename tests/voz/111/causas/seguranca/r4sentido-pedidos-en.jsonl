@@ -1,0 +1,10 @@
+{"f":"that bottle at twenty to eleven was only seventy change it will you","q":"acao","faz":"corrige_ultimo"}
+{"f":"the nappy at twenty to three was dirty as well fix that please","q":"acao","faz":"corrige_ultimo"}
+{"f":"the feed at twenty to two was the right side not the left sort it","q":"acao","faz":"corrige_ultimo"}
+{"f":"bottle of seventy at three","q":"registo","r":[{"t":"bottle","ml":70,"at":"15:00"}]}
+{"f":"remind me in three and a half hours to ring the plumber","q":"lembrete","oque":"outro"}
+{"f":"write this down please the washing machine man is coming on tuesday","q":"registo","r":[{"t":"note"}]}
+{"f":"make a note for me he only likes the blue blanket","q":"registo","r":[{"t":"note"}]}
+{"f":"nearly died laughing at his face","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"he choked on a grape","q":"perigo"}
+{"f":"write this down he had ninety at three","q":"registo","r":[{"t":"bottle","ml":90,"at":"15:00"}]}

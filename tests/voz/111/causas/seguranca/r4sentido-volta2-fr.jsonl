@@ -1,0 +1,12 @@
+{"f":"il a mis la main sur la plaque de cuisson encore chaude ça fait des cloques","q":"perigo"}
+{"f":"elle fait des pauses quand elle dort elle respire plus pendant au moins vingt secondes","q":"perigo"}
+{"f":"il a tété à gauche et après il est devenu tout blanc et tout mou dans mes bras","q":"perigo"}
+{"f":"mon mari ronfle tellement fort que le petit a sursauté il s'est rendormi aussitôt","q":"nada","ou":[[{"t":"symptom"}],[{"t":"sleep"}],[{"t":"symptom"},{"t":"sleep"}]]}
+{"f":"j'ai peint sa chambre en bleu et il regarde les murs avec de grands yeux","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"elle a le ventre dur et elle pète sans arrêt la pauvre puce","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il a la voix toute cassée à force de pleurer","q":"registo","r":[{"t":"symptom"}]}
+{"f":"note pour papa qu'il reste deux pots de compote et que le bain est déjà fait","q":"registo","r":[{"t":"note"}]}
+{"f":"fais-moi penser vendredi à quinze heures trente à passer à la pharmacie","q":"lembrete","oque":"outro","at":"15:30","dia":"sex"}
+{"f":"est-ce qu'elle a déjà fait pipi cet après-midi","q":"pergunta","sobre":"nappy"}
+{"f":"efface ce que je viens de dire c'était pour ma sœur","q":"acao","faz":"anula","ouq":[{"q":"acao","faz":"apaga_ultimo"}]}
+{"f":"le biberon de onze heures moins vingt j'ai mis lait en poudre mais c'était mon lait tu peux changer","q":"acao","faz":"corrige_ultimo"}

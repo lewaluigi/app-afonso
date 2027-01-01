@@ -1,0 +1,12 @@
+{"f":"gente ele enfiou uma bolinha de isopor no nariz e não sai de jeito nenhum","q":"perigo"}
+{"f":"dei de mamar às duas e depois ele vomitou um troço verde escuro umas três vezes","q":"perigo"}
+{"f":"tomou um tombo da cama de casal e ficou apagadinho uns segundos","q":"perigo"}
+{"f":"a cachorra tá com soluço e o nenê fica olhando pra ela","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"tô exausta hoje mas ele tá ótimo","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"tá com a bundinha em carne viva de tanta assadura coitado","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tá todo entupidinho e espirrou a manhã inteira","q":"registo","r":[{"t":"symptom"}]}
+{"f":"deixa anotado que a pediatra atende até as seis na sexta","q":"registo","r":[{"t":"note"}]}
+{"f":"daqui uns quarenta minutos me avisa pra tirar o leite do congelador","q":"lembrete","oque":"outro"}
+{"f":"qual foi a última vez que ele fez cocô","q":"pergunta","sobre":"nappy"}
+{"f":"ah não não era xixi a fralda das duas e quarenta era cocô ajeita isso","q":"acao","faz":"corrige_ultimo"}
+{"f":"para o cronômetro da mamada","q":"cronometro","faz":"para","t":"breast","aContar":"breast"}

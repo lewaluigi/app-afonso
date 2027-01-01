@@ -1,0 +1,8 @@
+{"f":"when it's nine tell me to put the bins out","q":"lembrete","oque":"outro"}
+{"f":"remind me in three quarters of an hour to check the oven","q":"lembrete","oque":"outro"}
+{"f":"his bum is red raw","q":"registo","r":[{"t":"symptom"}]}
+{"f":"her tongue is swelling","q":"perigo"}
+{"f":"he had a grape and he can't cough or cry","q":"perigo"}
+{"f":"she can't stop crying","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"note"}],[{"t":"symptom"}]]}
+{"f":"took a tumble off the sofa","q":"perigo"}
+{"f":"my son's lips are really swollen","q":"perigo"}

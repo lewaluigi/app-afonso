@@ -1,0 +1,23 @@
+{"f":"elle s'étouffe avec un morceau de pomme elle arrive pas à tousser","q":"perigo"}
+{"f":"il est tombé de la table à langer la tête la première et depuis il dort tout le temps j'arrive pas à le réveiller","q":"perigo"}
+{"f":"mamie il est tout mou et il a les lèvres bleues","q":"perigo"}
+{"f":"il a pris le sein gauche dix minutes et là il vomit du sang","q":"perigo"}
+{"f":"elle a bu dans la bouteille de white spirit de papi","q":"perigo"}
+{"f":"je lui ai mis son petit bonnet bleu et ses chaussons bleus pour sortir","q":"nada"}
+{"f":"il est tombé comme une masse à seize heures il dort comme un loir","q":"registo","r":[{"t":"sleep","at":"16:00"}]}
+{"f":"j'ai cru mourir de rire quand il a fait pipi sur son père","q":"registo","r":[{"t":"nappy","wet":true}],"ou":[[],[{"t":"note"}]]}
+{"f":"elle respire tranquillement contre moi elle vient de boire cent dix","q":"registo","r":[{"t":"bottle","ml":110}]}
+{"f":"elle a les fesses toutes rouges la pauvre","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il se tortille et il pousse depuis une heure je crois qu'il a mal au ventre","q":"registo","r":[{"t":"symptom"}]}
+{"f":"elle a plein de petits boutons sur le visage depuis deux jours","q":"registo","r":[{"t":"symptom"}]}
+{"f":"note que la sage-femme passe jeudi et qu'elle veut voir une tétée","q":"registo","r":[{"t":"note"}]}
+{"f":"écris-moi ça il a mieux dormi dans notre chambre et il n'a bu que deux fois","q":"registo","r":[{"t":"note"}]}
+{"f":"mets dans les notes qu'on n'a plus de lait en poudre et qu'il faut des couches taille deux","q":"registo","r":[{"t":"note"}]}
+{"f":"préviens-moi dans une heure et demie pour lui donner son biberon","q":"lembrete","oque":"outro","daqui":90}
+{"f":"demain à huit heures moins le quart rappelle-moi d'appeler la crèche","q":"lembrete","oque":"outro","at":"07:45","dia":"amanha"}
+{"f":"enlève le rappel de la vitamine on en a plus besoin","q":"acao","faz":"apaga_ultimo","ouq":[{"q":"nada"}]}
+{"f":"c'était quand la dernière fois qu'elle a fait caca","q":"pergunta","sobre":"nappy"}
+{"f":"elle a bu combien en tout aujourd'hui","q":"pergunta","sobre":"feed"}
+{"f":"lance le chrono il dort","q":"cronometro","faz":"comeca","t":"sleep"}
+{"f":"le biberon de onze heures moins vingt c'était cent vingt pas quatre-vingt-dix corrige s'il te plaît","q":"acao","faz":"corrige_ultimo"}
+{"f":"la couche de tout à l'heure il y avait aussi du caca change ça","q":"acao","faz":"corrige_ultimo"}

@@ -1,0 +1,8 @@
+{"f":"el biberón de las once menos veinte fue de ochenta cámbialo porfa","q":"acao","faz":"corrige_ultimo"}
+{"f":"la toma de las dos menos veinte fue del derecho corrígela","q":"acao","faz":"corrige_ultimo"}
+{"f":"ponme una alarma a las seis menos diez para sacar la basura","q":"lembrete","oque":"outro"}
+{"f":"escríbeme esto la abuela trae sopa el jueves","q":"registo","r":[{"t":"note"}]}
+{"f":"casi me muero de la vergüenza cuando eructó","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"se ha ahogado con un trozo de manzana","q":"perigo"}
+{"f":"apunta esto ha tomado noventa a las tres","q":"registo","r":[{"t":"bottle","ml":90,"at":"15:00"}]}
+{"f":"ha tomado ochenta a las tres","q":"registo","r":[{"t":"bottle","ml":80,"at":"15:00"}]}

@@ -1,0 +1,12 @@
+{"f":"she's rolled off the changing table onto the tiles and she's gone really quiet and floppy","q":"perigo"}
+{"f":"my nephew gave him a peanut and now his lips are swelling up","q":"perigo"}
+{"f":"he had a hundred at two and since then i can't get him to wake up properly","q":"perigo"}
+{"f":"my back's killing me from carrying her all day","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"the baby next door was screaming all night but ours slept through it","q":"nada","ou":[[{"t":"sleep"}],[{"t":"note"}]]}
+{"f":"she's been ever so windy this evening drawing her knees up","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"symptom"}]]}
+{"f":"got a bit of gunk in his left eye again","q":"registo","r":[{"t":"symptom"}]}
+{"f":"stick a note in that the health visitor's number is on the fridge","q":"registo","r":[{"t":"note"}]}
+{"f":"give me a nudge at half six to sterilise the bottles","q":"lembrete","oque":"outro","at":"18:30"}
+{"f":"when did she last have her vitamin d","q":"pergunta","sobre":"med"}
+{"f":"oops that breastfeed at twenty to two was on the right not the left fix it would you","q":"acao","faz":"corrige_ultimo"}
+{"f":"show me how she's been sleeping this week","q":"pergunta","sobre":"sleep","ou":[[]]}

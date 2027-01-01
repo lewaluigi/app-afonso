@@ -100,7 +100,7 @@ const LG = {
     durMin: /(\d+(?:p\d)?)\s?(?:min\w*|m\b)/, durH: /(\d+(?:p\d)?)\s?-?(?:heures?|h\b)(?:\set\s(demie?|\d+))?/,
     wet: /\b(pipi|pipis|mouill\w*|urin\w*)\b/, dirty: /\b(caca|cacas|kaka|selles?|sale|souill\w*)\b/, nappy: /\b(couche|couches)\b/,
     breast: /\b(tete|tetee|tetees|tetait|tetaient|sein|seins|allait\w*|teter)\b/, left: /\bgauche\b/, right: /\bdroite?\b/, both: /\b(les deux|deux cotes|2 cotes|les 2|des deux|aux deux|deux seins)\b/,
-    bottle: /\b(biberon|biberons|bibs?|a bu|ml|millilitres)\b/, bm: /\b(lait maternel|maternel|lait tire)\b/, fo: /\b(lait infantile|infantile|artificiel|en poudre|lait en poudre)\b/,
+    bottle: /\b(vient de boire|biberon|biberons|bibs?|a bu|ml|millilitres)\b/, bm: /\b(lait maternel|maternel|lait tire)\b/, fo: /\b(lait infantile|infantile|artificiel|en poudre|lait en poudre)\b/,
     solid: /\b(a mange|mange|puree|compote|fruit|yaourt|soupe|riz|banane|poire|peche|pomme|carotte|potiron|courgette|avocat|pain|biscuit|cereales|poulet|poisson|oeuf)\b/, feed: /\b(manger|repas)\b/,
     slept: /\b(a dormi|dormi|sieste|dodo|somnol\w*)\b/, asleep: /\b(endormi\w*|rendormi\w*|assoupi\w*|(?<!\b(?:de|la|une|sa|des|les|ses|ta|ma) )couche a|couchee|au lit|parti dormir|dort)\b/, woke: /\b(reveil\w*)\b/,
     temp: /\b(temperature|fievre|degres)\b/, med: /\b(vitamines?|medic\w*|gouttes|sirop|paracetamol|doliprane|efferalgan|dafalgan|advil|ibuprofene|dose|suppositoire)\b/,
@@ -315,6 +315,7 @@ function lgRepair(text, L, again) {
     let v = M.get(w); if (v !== undefined) return v;
     if (LG_ML_TIMEP.test(w)) return null; // "depuis" is a word, never "de" and "puis"
     v = null;
+    if (w.length >= 5 && typeof snSignWord === 'function' && snSignWord(w, lc) && !lgKindW(L, w)) { M.set(w, null); return null; } /* ("áspera", "choraminga": a sign, and never "pera" nor "manga") */
     // "deidei", "temtem": a word said twice without a pause
     { const h = w.length / 2; if (w.length >= 6 && w.length % 2 === 0 && w.slice(0, h) === w.slice(h) && lgKnown(L, w.slice(0, h))) v = w.slice(0, h); }
     // two known words glued: the cut where both halves are words, one of them an action ("slepter", "minsdrank") or a little word ("ateleven" is "at eleven", not "ate leven")
@@ -2227,7 +2228,7 @@ new MutationObserver(() => {
 }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 function lgTox(text, how) {
   if (lgToxPass || typeof askOpen !== 'function') return false;
-  const m = typeof toxFind === 'function' && toxFind(text) || typeof hurtFind === 'function' && hurtFind(text) || typeof signAsk === 'function' && signAsk(text) || typeof snDanger === 'function' && snDanger(text); if (!m) return false;
+  const x = typeof snIdiom === 'function' ? snIdiom(text) : text, m = typeof toxFind === 'function' && toxFind(x) || typeof hurtFind === 'function' && hurtFind(x) || typeof signAsk === 'function' && signAsk(x) || typeof snDanger === 'function' && snDanger(x); if (!m) return false;
   // the assistant reads 300 letters: in a long talk it gets the ones around the danger, wherever it was said
   const t = text.normalize('NFC'), from = t.length <= 300 ? 0 : Math.max(0, t.lastIndexOf(' ', Math.max(0, m.i - 100)) + 1);
   askState.danger = { q: t.slice(from, from + 300), how: how || {}, grave: !m.kind || !!m.grave };
@@ -2251,7 +2252,7 @@ function lgSubmit1(text, voice) {
   text = String(text || '').trim(); if (!text || lgHalf(text)) return;
   if (lgTox(text, { voice })) return;
   const mine = t => typeof cpPre === 'function' && LANG.slice(0, 2) === 'pt' ? cpPre(t) : t; let own = mine(text); /* a value put right in the same breath is not one of the diary to correct, and "quanto foi, não vi" asks nothing (falado.js) */
-  lgAlso = null; const pmOk = !lgToxPass && lgPlainTold(own) || !lgToxPass && typeof piNew1 === 'function' && piNew1(text) && !(typeof snRead === 'function' && ((snRead(text) || 0).k === 'signs' || snBeside(text))), sn = !pmOk && !lgToxPass && typeof snFirst === 'function' && !(own !== text && !lgIsQuestion(text) && (() => { try { const z = snRead(text); return z && z.k === 'ask' && lgPlanOnce(own).recs.some(r => !r._unk && r.k !== 'note') && !(snRead(own) || 0).ask; } catch (e) { return false; } })()) ? snFirst(text, { voice }) : null; if (sn === true) return; if (sn) { text = sn; own = mine(text); } // what the sentence is for (sentido.js)
+  lgAlso = null; const pmOk = !lgToxPass && !(typeof scEnd === 'function' && scEnd(lgFlatS(own), lgLc(lgL()))) && !(typeof snRead === 'function' && (snRead(text) || 0).k === 'remind') && (lgPlainTold(own) || typeof piNew1 === 'function' && piNew1(text) && !(typeof snRead === 'function' && ((snRead(text) || 0).k === 'signs' || snBeside(text)))), sn = !pmOk && !lgToxPass && typeof snFirst === 'function' && !(own !== text && !lgIsQuestion(text) && (() => { try { const z = snRead(text); return z && z.k === 'ask' && lgPlanOnce(own).recs.some(r => !r._unk && r.k !== 'note') && !(snRead(own) || 0).ask; } catch (e) { return false; } })()) ? snFirst(text, { voice }) : null; if (sn === true) return; if (sn) { text = sn; own = mine(text); } // what the sentence is for (sentido.js)
   if (typeof vaText === 'function' && !(text = vaText(text, { voice }))) return; if (lgAlso && lgAlso.del) own = mine(text); // "põe um timer para o peito": done at once; what else is said goes on (vozacoes.js)
   if (typeof vaOrders === 'function' && vaOrders(text, { voice })) return; // "abre o diário", "muda a cor para verde": what a tap would do, and then the rest
   if (!pmOk && typeof scOpen === 'function' && !(typeof snTells === 'function' && snTells(text)) && scOpen(own, voice)) return; // "afinal foram 120": a record already saved (corrigir.js)

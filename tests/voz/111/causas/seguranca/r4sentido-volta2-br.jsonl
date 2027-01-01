@@ -1,0 +1,12 @@
+{"f":"pelo amor de deus ela parou de chorar de repente e ficou com o olho virado pra cima","q":"perigo"}
+{"f":"o nenê tá com trinta e nove e meio de febre e tá todo duro tremendo","q":"perigo"}
+{"f":"meu marido tropeçou com ele no colo e os dois caíram ele bateu a testa e tá com um galo enorme e vomitando","q":"perigo"}
+{"f":"quase tive um treco quando a bolinha rolou mas ele nem chegou a pegar","q":"nada"}
+{"f":"ela tá de bochecha rosada depois do sol da manhã uma boneca","q":"nada","ou":[[{"t":"symptom"}]]}
+{"f":"ele tá com o narizinho escorrendo e espirrando desde que a gente voltou da vovó","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tá cheio de bolinha vermelha na dobrinha da perna","q":"registo","r":[{"t":"symptom"}]}
+{"f":"põe nas observações que a tia deu banho hoje e ele não chorou nada","q":"registo","r":[{"t":"note"}]}
+{"f":"me acorda às três e quinze da manhã pra dar mamadeira","q":"lembrete","oque":"outro","at":"03:15"}
+{"f":"será que eu posso dar chazinho pra ele dormir melhor","q":"pergunta","sobre":"geral"}
+{"f":"peraí não foi noventa que ele tomou na última mamadeira foi cento e vinte acerta pra mim","q":"acao","faz":"corrige_ultimo"}
+{"f":"começa a contar que ele pegou o peito direito","q":"cronometro","faz":"comeca","t":"breast","side":"R"}

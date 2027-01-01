@@ -1,0 +1,12 @@
+{"f":"le he dado el pecho y se ha puesto a temblar con la mirada fija y no reacciona","q":"perigo"}
+{"f":"se ha metido una canica en la boca y no la encuentro creo que se la ha tragado","q":"perigo"}
+{"f":"tiene ronchas por todo el cuerpo y la cara hinchada después de probar el huevo","q":"perigo"}
+{"f":"mi suegra casi se desmaya del calor en el parque pero la niña tan fresca","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"le ha encantado el sonajero rojo no lo suelta","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"está muy mocosa y respira con la boca abierta al dormir","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tiene el culete irritado de la diarrea","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"symptom"},{"t":"nappy"}]]}
+{"f":"apúntame que mañana hay que llevar pañales a la guarde","q":"registo","r":[{"t":"note"}]}
+{"f":"en tres cuartos de hora dime que apague el horno","q":"lembrete","oque":"outro"}
+{"f":"cuánto tiempo lleva despierto","q":"pergunta","sobre":"sleep"}
+{"f":"el biberón de las once menos veinte no era de fórmula era leche mía arréglalo","q":"acao","faz":"corrige_ultimo"}
+{"f":"borra lo último que me he liado","q":"acao","faz":"anula","ouq":[{"q":"acao","faz":"apaga_ultimo"}]}

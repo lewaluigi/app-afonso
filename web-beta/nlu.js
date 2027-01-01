@@ -897,7 +897,7 @@ function nluNoun(n, ent, raw, lang) {
 }
 function nluParse(text, ctx, opt) {
   opt = opt || {};
-  const raw = String(text == null ? '' : text), t0 = opt.now || Date.now();
+  const raw = (t => typeof snIdiom === 'function' ? snIdiom(t) : t)(String(text == null ? '' : text)), t0 = opt.now || Date.now();
   // (a name with a hyphen goes as one word: its pieces are never put together with the words around it)
   const medAsk = nluMedAsk(raw, opt.meds), one = medAsk && /-/.test(medAsk.q) ? medAsk.q.split(', ').reduce((s, q) => s.replace(q, q.replace(/-/g, '')), raw) : raw;
   const { n, lang } = nluNorm(one, opt.lang || (typeof LANG === 'string' ? LANG : 'pt'));

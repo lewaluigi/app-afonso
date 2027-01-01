@@ -1,0 +1,6 @@
+{"f":"a mamadeira das dez e quarenta foi de cem arruma aí pra mim","q":"acao","faz":"corrige_ultimo"}
+{"f":"a fralda de duas e quarenta tinha cocô também conserta isso","q":"acao","faz":"corrige_ultimo"}
+{"f":"me lembra às oito menos dez de ligar pra vó","q":"lembrete","oque":"outro"}
+{"f":"anota isso pra mim a vó vem no domingo","q":"registo","r":[{"t":"note"}]}
+{"f":"ele apagou no meu colo às três","q":"registo","r":[{"t":"sleep","at":"15:00"}]}
+{"f":"ele golfou um pouquinho depois do peito","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"symptom"},{"t":"breast"}],[{"t":"symptom"}]]}

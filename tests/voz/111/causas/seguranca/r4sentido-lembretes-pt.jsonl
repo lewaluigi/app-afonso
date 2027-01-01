@@ -1,0 +1,10 @@
+{"f":"quando forem dez da manhã lembra-me de ir aos correios","q":"lembrete","oque":"outro","at":"10:00"}
+{"f":"daqui a três quartos de hora avisa-me para virar o frango","q":"lembrete","oque":"outro"}
+{"f":"quando for a consulta quero perguntar isso","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}]]}
+{"f":"o rabinho está em carne viva","q":"registo","r":[{"t":"symptom"}]}
+{"f":"deu um trambolhão do sofá e ficou desacordado","q":"perigo"}
+{"f":"está engasgada e não consegue tossir","q":"perigo"}
+{"f":"não consegue parar de chorar","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"note"}],[{"t":"symptom"}]]}
+{"f":"a minha língua está inchada","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}]]}
+{"f":"tem a língua inchada","q":"perigo"}
+{"f":"está com a mania de revirar os olhos e espernear sem parar e não reage","q":"perigo"}

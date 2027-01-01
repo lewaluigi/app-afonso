@@ -1,0 +1,18 @@
+{"f":"ha puesto la mano en la vitrocerámica y le han salido ampollas","q":"perigo"}
+{"f":"se ha quemado con la plancha","q":"perigo"}
+{"f":"no mueve el brazo desde que tiré de él","q":"perigo"}
+{"f":"se ha comido media crema del culito","q":"perigo"}
+{"f":"se ha bebido el quitaesmalte","q":"perigo"}
+{"f":"lo encontré boca abajo contra la almohada y estaba gris","q":"perigo"}
+{"f":"se ha dado en la nuca contra el suelo y ahora solo quiere dormir","q":"perigo"}
+{"f":"le sale sangre por el oído","q":"perigo"}
+{"f":"se ha tragado un imán de la nevera","q":"perigo"}
+{"f":"tiene un ojo que se le va para arriba y no responde","q":"perigo"}
+{"f":"la niña tenía la pastilla de la tensión del abuelo en la boca","q":"perigo"}
+{"f":"se ha echado la colonia en la boca","q":"perigo"}
+{"f":"tiene tres semanas está ardiendo y no quiere el pecho","q":"perigo"}
+{"f":"se ha escurrido en la bañera y ha tragado agua y no para de toser","q":"perigo"}
+{"f":"me he quemado con la plancha mientras él dormía","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"pensaba que se había caído de la cuna pero solo era el peluche","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"le encanta morderme la mano","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"el gato se ha caído del balcón pero está bien","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}

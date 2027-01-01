@@ -1,0 +1,11 @@
+{"f":"he's had a bath and now he's shaking all over and his eyes have gone funny he won't look at me","q":"perigo"}
+{"f":"the dog's just nipped her face there's blood everywhere","q":"perigo"}
+{"f":"she fed for five minutes then threw up this bright green stuff all down me","q":"perigo"}
+{"f":"bless him he's knackered after his jabs fell asleep at half three","q":"registo","r":[{"t":"sleep","at":"15:30"}]}
+{"f":"she's got a right red bum today poor love really sore looking","q":"registo","r":[{"t":"symptom"}]}
+{"f":"he keeps going stiff and pulling off the breast and crying i think it's wind","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"symptom"},{"t":"breast"}]]}
+{"f":"can you write down that the nursery's shut on friday and he needs a spare vest","q":"registo","r":[{"t":"note"}]}
+{"f":"tomorrow at ten to eight remind me to take the milk out the freezer","q":"lembrete","oque":"outro","at":"07:50","dia":"amanha"}
+{"f":"has he had more wet nappies today than yesterday","q":"pergunta","sobre":"nappy"}
+{"f":"scrap that last one i was talking to my mum","q":"acao","faz":"anula","ouq":[{"q":"acao","faz":"apaga_ultimo"}]}
+{"f":"that wee i put down at twenty to three there was poo in it as well can you sort that","q":"acao","faz":"corrige_ultimo"}

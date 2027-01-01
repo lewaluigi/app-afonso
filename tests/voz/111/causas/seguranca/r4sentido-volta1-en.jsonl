@@ -1,0 +1,24 @@
+{"f":"i was changing him on the sofa he rolled off and now he won't stop being sick and he's really drowsy","q":"perigo"}
+{"f":"mum she's gone a funny grey colour and she's all limp in my arms","q":"perigo"}
+{"f":"he's got little purple spots all over his tummy that don't go away when i press a glass on them","q":"perigo"}
+{"f":"found her chewing on my blood pressure tablets there's one missing from the strip","q":"perigo"}
+{"f":"fed him on the right for ten minutes then he stopped breathing for a bit and went blue round the mouth","q":"perigo"}
+{"f":"he's out cold in the car seat bless him been asleep since four","q":"registo","r":[{"t":"sleep","at":"16:00"}]}
+{"f":"granny knitted her a blue hat and blue mittens her little hands look so sweet in them","q":"nada"}
+{"f":"i nearly died laughing when he weed all over his dad","q":"registo","r":[{"t":"nappy","wet":true}],"ou":[[],[{"t":"note"}]]}
+{"f":"the health visitor says his soft spot is completely normal and he's gaining nicely","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"he's been really windy and grumbly all afternoon pulling his knees up","q":"registo","r":[{"t":"symptom"}]}
+{"f":"she's a bit snuffly today can hear it when she feeds","q":"registo","r":[{"t":"symptom"}]}
+{"f":"got some dry flaky bits on his scalp think it's cradle cap","q":"registo","r":[{"t":"symptom"}]}
+{"f":"he's been sneezing loads since we got in from the park","q":"registo","r":[{"t":"symptom"}]}
+{"f":"make a note the midwife is coming thursday and wants to see how he feeds","q":"registo","r":[{"t":"note"}]}
+{"f":"jot this down for me she slept better without the swaddle and only woke twice for milk","q":"registo","r":[{"t":"note"}]}
+{"f":"write a note saying we've run out of calpol and need to get size two nappies","q":"registo","r":[{"t":"note"}]}
+{"f":"give me a shout in two and a half hours to get her up for her bottle","q":"lembrete","oque":"outro","daqui":150}
+{"f":"can you ping me tomorrow at quarter past nine to ring the surgery","q":"lembrete","oque":"outro","at":"09:15","dia":"amanha"}
+{"f":"get rid of that vitamin d reminder i don't need it any more","q":"acao","faz":"apaga_ultimo","ouq":[{"q":"nada"}]}
+{"f":"when did she last do a poo i've completely lost track","q":"pergunta","sobre":"nappy"}
+{"f":"which side did i feed him on last time","q":"pergunta","sobre":"feed"}
+{"f":"start the timer i'm putting her on the left now","q":"cronometro","faz":"comeca","t":"breast","side":"L"}
+{"f":"that bottle at twenty to eleven should say seventy not ninety can you fix it","q":"acao","faz":"corrige_ultimo"}
+{"f":"the feed i logged at twenty to two was actually on the right change it please","q":"acao","faz":"corrige_ultimo"}

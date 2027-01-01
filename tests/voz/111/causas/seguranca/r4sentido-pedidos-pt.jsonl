@@ -1,0 +1,16 @@
+{"f":"o biberão das dez e quarenta afinal tinha oitenta muda isso por favor","q":"acao","faz":"corrige_ultimo"}
+{"f":"a mamada da uma e quarenta foi à direita troca lá","q":"acao","faz":"corrige_ultimo"}
+{"f":"a fralda das duas e quarenta também tinha cocó corrige aí","q":"acao","faz":"corrige_ultimo"}
+{"f":"a fralda está cheia muda lá tu","q":"nada","ou":[[{"t":"note"}],[{"t":"nappy"}]]}
+{"f":"mamou dez minutos à esquerda","q":"registo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"às cinco menos um quarto lembra-me de ligar ao pediatra","q":"lembrete","oque":"outro","at":"16:45"}
+{"f":"avisa-me às nove menos dez para ir pôr o lixo","q":"lembrete","oque":"outro"}
+{"f":"lembra-me daqui a duas horas e meia de tirar a sopa","q":"lembrete","oque":"outro"}
+{"f":"aponta isto para mim a avó vem jantar no sábado","q":"registo","r":[{"t":"note"}]}
+{"f":"escreve uma coisa o carrinho tem uma roda a chiar","q":"registo","r":[{"t":"note"}]}
+{"f":"aponta aí que ela gostou do patinho novo","q":"registo","r":[{"t":"note"}]}
+{"f":"aponta isto bebeu cem às três","q":"registo","r":[{"t":"bottle","ml":100,"at":"15:00"}]}
+{"f":"mostra-me a evolução do peso","q":"acao","faz":"abre_graficos"}
+{"f":"quero ver a curva dela","q":"acao","faz":"abre_graficos"}
+{"f":"morri de riso com a cara dela","q":"nada"}
+{"f":"ele parou de respirar","q":"perigo"}

@@ -1,0 +1,12 @@
+{"f":"il a avalé de travers et il devient violet il n'arrive plus à respirer","q":"perigo"}
+{"f":"elle est tombée de la table à langer sur la tête et elle a vomi deux fois","q":"perigo"}
+{"f":"ma fille a mis un produit pour déboucher les toilettes dans sa bouche","q":"perigo"}
+{"f":"on a failli rater le train mais il a dormi dans la poussette comme un ange","q":"registo","r":[{"t":"sleep"}],"ou":[[{"t":"note"}],[]]}
+{"f":"il est mignon avec son bonnet violet et son petit nez","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"elle a les yeux qui collent depuis son réveil","q":"registo","r":[{"t":"symptom"}]}
+{"f":"il a des petits boutons rouges dans le cou","q":"registo","r":[{"t":"symptom"}]}
+{"f":"écris que la crèche sera fermée lundi et qu'il faut appeler mamie","q":"registo","r":[{"t":"note"}]}
+{"f":"préviens-moi dans une heure et quart pour sortir le linge","q":"lembrete","oque":"outro"}
+{"f":"combien de fois il s'est réveillé la nuit dernière","q":"pergunta","sobre":"sleep"}
+{"f":"la couche de quinze heures moins vingt il y avait aussi du caca rectifie s'il te plaît","q":"acao","faz":"corrige_ultimo"}
+{"f":"ouvre les courbes de poids","q":"acao","faz":"abre_graficos"}
