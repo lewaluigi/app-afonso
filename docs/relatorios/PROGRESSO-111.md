@@ -102,3 +102,10 @@ A linha que vale é a da v3. Seladas por abrir: v2 (504) e v3 (523).
 
 ## Agentes
 Nenhum saiu.
+
+## Pausa pedida pelo dono (1 de janeiro de 2027)
+
+- Ponto principal: `guarda-111-seguranca`. Corrigido depois do 844fb97: três doses estragadas pelas décimas novas, a sesta das 13h em francês, a dose que virava biberão («a las siete y cuarenta y siete ml»), a segunda bomba em francês, «xixi às duas, xixi às três», a hesitação antes dos minutos, «Acordou agora» escrito (mostra a confirmação) e a hora de «depois de mamar». Testado localmente nas frases e nos conjuntos da zona; `doses`, os seis conjuntos e a zona `fala` completa por correr neste ponto.
+- Quarta ronda a meio, por medir e por juntar: `guarda-111-r4-sentido`, `guarda-111-r4-pt`, `guarda-111-r4-linguas`. Os três já têm o 0cb75ce dentro.
+- «Verificar tudo» 53064402722 (0cb75ce, ramo `guarda-111-prova-1`): ler o resultado.
+- Próximo passo: ler essa corrida; correr `doses`, `voz-essencial` e `ponta-a-ponta`; deixar cada corretor fechar a sua volta; juntar um ramo de cada vez, com medida antes e depois; «Verificar tudo»; avançar a `guarda-111`.

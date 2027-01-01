@@ -8,3 +8,4 @@
 {"f":"je lui ai donné deux ml de doliprane à midi, non pardon, c'était il y a dix minutes","q":"registo","r":[{"t":"med","med":"doliprane","dose":"2 ml","ago":10}]}
 {"f":"antibiotique donné à 13 heures, augmentin 3 ml, sans histoire","q":"registo","r":[{"t":"med","med":"augmentin","dose":"3 ml","at":"13:00"}]}
 {"f":"elle a eu 3 ml de doliprane juste avant la sieste de 13h","q":"registo","r":[{"t":"med","med":"doliprane","dose":"3 ml","at":"13:00"}]}
+{"f":"j'ai exprimé 70 ml à droite et 90 ml à gauche","q":"registo","r":[{"t":"pump","side":"R","ml":70},{"t":"pump","side":"L","ml":90}]}
