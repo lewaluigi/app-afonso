@@ -1,0 +1,15 @@
+{"f":"bon il a été sur le ventre dix minutes","q":"registo","r":[{"t":"tummy","min":10}]}
+{"f":"temps sur le ventre quinze minutes puis bain","q":"registo","r":[{"t":"tummy","min":15},{"t":"bath"}]}
+{"f":"elle a été sur le ventre cinq minutes et a fait pipi","q":"registo","r":[{"t":"tummy","min":5},{"t":"nappy","wet":true}]}
+{"f":"il a été sur le ventre trois minutes","q":"registo","r":[{"t":"tummy","min":3}]}
+{"f":"enfin temps sur le ventre douze minutes","q":"registo","r":[{"t":"tummy","min":12}]}
+{"f":"temps sur le ventre sept minutes et bain","q":"registo","r":[{"t":"tummy","min":7},{"t":"bath"}]}
+{"f":"sur le ventre huit minutes","q":"registo","r":[{"t":"tummy","min":8}]}
+{"f":"en fait il a été sur le ventre onze minutes","q":"registo","r":[{"t":"tummy","min":11}]}
+{"f":"temps sur le ventre six minutes puis pipi","q":"registo","r":[{"t":"tummy","min":6},{"t":"nappy","wet":true}]}
+{"f":"elle a été sur le ventre 9 minutes","q":"registo","r":[{"t":"tummy","min":9}]}
+{"f":"temps sur le ventre 13 minutes","q":"registo","r":[{"t":"tummy","min":13}]}
+{"f":"bon sur le ventre 4 minutes","q":"registo","r":[{"t":"tummy","min":4}]}
+{"f":"temps sur le ventre 2 minutes et bain","q":"registo","r":[{"t":"tummy","min":2},{"t":"bath"}]}
+{"f":"il a été sur le ventre 14 minutes","q":"registo","r":[{"t":"tummy","min":14}]}
+{"f":"temps sur le ventre 16 minutes puis pipi","q":"registo","r":[{"t":"tummy","min":16},{"t":"nappy","wet":true}]}

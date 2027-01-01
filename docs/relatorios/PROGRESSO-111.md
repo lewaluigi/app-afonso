@@ -116,3 +116,5 @@ Nenhum saiu.
 - A seguir T-02. Chromium caiu ao devolver à página dezenas de milhares de textos que ela própria recolheu.
 - T-02 usa os mesmos textos dentro da página, sem reenviar a lista inteira pelo Playwright. Sem mudar limites ou controlos. 1 211 453 textos, zero falhas em 196 s.
 - A seguir verificar a deteção de sintomas durante o tempo de bruços em francês. Ponta a ponta 645/650 antes da correção.
+- Ponta a ponta 645/650 → 650/650. Reserva francesa 15/15, trabalho 15/15 já antes. Seis conjuntos iguais, zero graves.
+- Seguem-se calado, tester-f1, tester-f2b e voz-essencial. T-02 original passou isolado na repetição, pelo que a causa do tempo no GitHub continua por confirmar.
