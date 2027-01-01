@@ -8,3 +8,4 @@
 {"f":"tummy time for ten minutes, then he nursed on the right for twelve, and he had a bottle too","q":"registo","r":[{"t":"tummy","min":10},{"t":"breast","side":"R","min":12},{"t":"bottle"}]}
 {"f":"gave her two ml of calpol at one, no sorry, it was ten minutes ago","q":"registo","r":[{"t":"med","med":"calpol","dose":"2 ml","ago":10}]}
 {"f":"antibiotic done at one this afternoon, amoxicillin 3 ml, she was fine with it","q":"registo","r":[{"t":"med","med":"amoxicillin","dose":"3 ml","at":"13:00"}]}
+{"f":"he was grumpy so at that point 5 ml of calpol went in","q":"registo","r":[{"t":"med","med":"calpol","dose":"5 ml"}]}
