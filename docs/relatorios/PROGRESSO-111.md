@@ -134,3 +134,5 @@ Nenhum saiu.
 - Seguem-se registos sem valor e leituras de minutos como temperatura em inglês e espanhol.
 - Sem valor 15/15 trabalho. Reserva 12/15 na primeira leitura, depois de corrigir 15/15 com pedido de pormenores. Seis conjuntos iguais.
 - Rever os minutos que aparecem como uma temperatura em inglês e espanhol. Aguardar a corrida do GitHub com commits locais.
+- Minutos em inglês e espanhol 0 → 15/15 em trabalho, 15/15 em reserva. Francês mantém 30/30 e os seis conjuntos mantêm os totais.
+- Rever a repetição do verbo comer antes de outra ação. Aguardar o GitHub antes do envio conjunto.
