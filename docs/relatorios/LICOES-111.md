@@ -79,3 +79,21 @@ A medida caiu para 3% porque cada parte conta do zero. Regra: ver o alinhamento 
 
 ## 24. As frases dos nossos escritores pareciam-se com as que já conhecíamos
 Nas nossas, a app dava mais de 90%; em 500 frases de pessoas de fora, 72%. Regra: escritores novos recebem situações, não géneros de frase, e escrevem conversa à volta do assunto, emendas e várias coisas na mesma frase. As seladas v2 e v3, do género antigo, não contam para as duas seladas seguidas.
+
+## 25. Juntar dois corretores estraga frases que passavam por sorte
+Uma frase certa graças a um arranjo errado cai quando o outro ramo tira esse arranjo. Regra: medir os seis conjuntos antes e depois de cada junção, e comparar frase a frase, nunca só a percentagem.
+
+## 26. A classe e o nome de um medicamento
+«Dei a vitamina e também 3 ml de brufen» gravava 3 ml de vitamina. «Antibiótico dado às duas, amoxicilina 4 ml» dava dois. Regra: com «e» entre os dois, são dois; sem nada entre os dois, é a classe e depois o nome. Ensaio: `seguranca/junta`.
+
+## 27. Um zero dito antes de uma dose está lá por alguma razão
+«Zero três ml» era lido como 3 ml, dez vezes mais. Regra: zero seguido de um algarismo e de ml ou mg é decimal, em todas as línguas.
+
+## 28. Uma exceção de alarme vê-se com uma recusa antes
+«O arroz está mole» é da comida; «não quis o arroz está mole» é do bebé. Regra: cada exceção na zona dos perigos é ensaiada também com a recusa antes e sem vírgulas.
+
+## 29. Ignorar os acentos junta «e» com «é»
+«Dei o xarope e três ml de…» caía na regra de «o xarope é…». Regra: onde o verbo é «é», ver a letra como foi escrita.
+
+## 30. Um atalho de velocidade na zona dos perigos tem de ser provado
+Parecia igual e mudava 11 em 27 540 frases. Regra: comparar o antes e o depois em todas as frases dos ensaios; com uma diferença que seja, não entra.

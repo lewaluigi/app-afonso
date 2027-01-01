@@ -87,9 +87,11 @@ A linha que vale é a da v3. Seladas por abrir: v2 (504) e v3 (523).
 - Terceira ronda de corretores, junta um a um em `guarda-111-seguranca`. Medida antes e depois (v1, v1s, v2, v2s, v3, v3s):
   - antes (3c71ff1): 98,0 / 96,5 / 98,0 / 86,3 / 91,6 / 85,3, com 9 graves;
   - com pedidos e perigos (3dc2a50): 98,3 / 96,5 / 98,0 / 88,9 / 92,7 / 87,2, com 6 graves, nenhum sem 112;
-  - com o português (e1e7389): a medir.
+  - com o português (e1e7389): 98,4 / 96,6 / 98,0 / 93,1 / 94,7 / 92,7, com 2 graves;
+  - com inglês, espanhol e francês (844fb97): 98,4 / 96,6 / 98,0 / 97,6 / 97,3 / 97,3, sem graves. Nenhuma frase piorou nesta junção.
+  - Nas frases novas de cada corretor, lidas à primeira: 76% (pedidos), 77,5% (português), 68,9% (outras línguas). É este o número que conta.
 - Corrigido à parte: «zero três ml» era lido como 3 ml em pt, es e fr; «às sete, não, foi há vinte minutos» ficava às sete nas cinco línguas.
-- Próximo passo: juntar `guarda-111-r3-linguas` quando o corretor acabar, medir, e lançar o «Verificar tudo» no ponto junto.
+- Próximo passo: quarta ronda, medida por frases nunca vistas (`guarda-111-r4-<zona>`); pôr o «Verificar tudo» verde no ponto junto.
 - Ensaio mudado: `percebe-frases` T-20, "Dei as gotas ontem às 9 da noite", fica sem nome. O dono pediu que "gotas" não seja nome.
 - Ensaio mudado: `varios` (B1) aceita também o banho dito com o verbo quando fica registado como nota. O título já dizia "ou regista tudo"; antes o banho só era avisado.
 
