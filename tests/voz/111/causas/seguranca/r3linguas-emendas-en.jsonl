@@ -1,0 +1,8 @@
+{"f":"bottle at one eighty mil no wait ninety there was another drop in there","q":"registo","r":[{"t":"bottle","ml":90,"at":"13:00"}]}
+{"f":"she's just had a hundred and ten oh hang on that's a hundred and twenty now i look at it properly","q":"registo","r":[{"t":"bottle","ml":120}]}
+{"f":"he was on the right for ten minutes sorry not the right the left ten minutes","q":"registo","r":[{"t":"breast","side":"L","min":10}]}
+{"f":"wet nappy no actually there's a poo in there as well","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true}]}
+{"f":"nap from one till two tell a lie one till half past two","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"temperature thirty seven two let me look again thirty seven four it says","q":"registo","r":[{"t":"temp","c":37.4}]}
+{"f":"it was four ounces was it no five ounces of formula","q":"registo","r":[{"t":"bottle","ml":150,"milk":"formula"}]}
+{"f":"put him down at one no it was gone two when he went down and he woke up at three","q":"registo","r":[{"t":"sleep","from":"14:00","to":"15:00"}]}

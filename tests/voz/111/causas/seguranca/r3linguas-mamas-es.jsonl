@@ -1,0 +1,8 @@
+{"f":"los dos pechos ocho y once minutos","q":"registo","r":[{"t":"breast","side":"B","min":19}]}
+{"f":"catorce en el izquierdo y nueve en el derecho y sigue con hambre","q":"registo","r":[{"t":"breast","side":"B","min":23,"lm":14,"rm":9}]}
+{"f":"ha mamado de los dos lados media hora en total","q":"registo","r":[{"t":"breast","side":"B","min":30}]}
+{"f":"empezó con el derecho diez minutos y luego el otro seis más","q":"registo","r":[{"t":"breast","side":"B","min":16,"rm":10,"lm":6}]}
+{"f":"ya ha soltado el derecho después de veinte minutos","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"diez de cada lado y un eructo enorme","q":"registo","r":[{"t":"breast","side":"B","min":20}],"ou":[[{"t":"breast","side":"B","min":20},{"t":"note"}]]}
+{"f":"esta toma ha sido toda del izquierdo un cuarto de hora","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"le di pecho de los dos lados veinticinco minutos entre los dos y pañal de pis","q":"registo","r":[{"t":"breast","side":"B","min":25},{"t":"nappy","wet":true}]}

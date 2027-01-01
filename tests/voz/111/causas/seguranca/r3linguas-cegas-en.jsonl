@@ -1,0 +1,15 @@
+{"f":"me mam gave her the bottle while I was in the shower and she reckons about seventy mil went in and twenty was still there","q":"registo","r":[{"t":"bottle","ml":70}]}
+{"f":"she fed off the left for about quarter of an hour and then wasn't interested in the right at all","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"that's him down now thank god took ages","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"nappy at half two was just wet but the one before that around noon was a big mustardy poo","q":"registo","r":[{"t":"nappy","wet":true,"at":"14:30"},{"t":"nappy","dirty":true,"color":"yellow","at":"12:00"}]}
+{"f":"two and a half mil of calpol at ten past one no hang on it was ten to two","q":"registo","r":[{"t":"med","med":"calpol","dose":"2.5 ml","at":"13:50"}]}
+{"f":"health visitor came round and he's thirteen pound two now","q":"registo","r":[{"t":"weight","kg":5.95}]}
+{"f":"he snoozed on my sister for a good forty minutes while we had our tea","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"we did ten minutes each side then she conked out","q":"registo","r":[{"t":"breast","side":"B","min":20},{"t":"sleep"}]}
+{"f":"managed to pump four ounces before work this morning around six thirty","q":"registo","r":[{"t":"pump","ml":120,"at":"06:30"}]}
+{"f":"she wolfed down some mashed banana and about half a yoghurt for her lunch at one","q":"registo","idade":30,"r":[{"t":"solid","food":"mashed banana and yoghurt","at":"13:00"}]}
+{"f":"temperature was thirty eight one an hour ago","q":"registo","r":[{"t":"temp","c":38.1,"ago":60}]}
+{"f":"only had sixty out of his ninety this time then fell asleep on the bottle","q":"registo","r":[{"t":"bottle","ml":60},{"t":"sleep"}],"ou":[[{"t":"bottle","ml":60}]]}
+{"f":"she slept from half nine till about quarter past eleven in her cot for once","q":"registo","r":[{"t":"sleep","from":"09:30","to":"11:15"}]}
+{"f":"quick one five drops of vitamin d done with her morning bottle at eight a hundred and ten of formula","q":"registo","r":[{"t":"med","med":"vitamin d","dose":"5 drops","at":"08:00"},{"t":"bottle","ml":110,"milk":"formula","at":"08:00"}]}
+{"f":"just changed another one and it's gone green this time and really runny","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"runny"}]}

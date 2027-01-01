@@ -1,0 +1,8 @@
+{"f":"finally he's gone off after all that carry on","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"she's spark out on the sofa bless her","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"he dropped off about ten minutes ago in the pram","q":"registo","r":[{"t":"sleep","ago":10}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"changed her nappy it was just wet then she went out like a light","q":"registo","r":[{"t":"nappy","wet":true},{"t":"sleep"}]}
+{"f":"she had a little kip forty minutes or so while i got the tea on","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"he's away with the fairies went down at quarter past four","q":"registo","r":[{"t":"sleep","at":"16:15"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"ninety mil then he zonked out on his dad","q":"registo","r":[{"t":"bottle","ml":90},{"t":"sleep"}]}
+{"f":"she crashed out an hour ago and i haven't heard a peep","q":"registo","r":[{"t":"sleep","ago":60}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}

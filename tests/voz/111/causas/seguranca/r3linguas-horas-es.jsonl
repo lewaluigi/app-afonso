@@ -1,0 +1,8 @@
+{"f":"un biberón de noventa a la una y cuarto","q":"registo","r":[{"t":"bottle","ml":90,"at":"13:15"}]}
+{"f":"anoche a las diez mamó del izquierdo veinte minutos","q":"registo","r":[{"t":"breast","side":"L","min":20,"at":"22:00","yday":true}]}
+{"f":"durmió de once a doce y media de la mañana en el carrito","q":"registo","r":[{"t":"sleep","from":"11:00","to":"12:30"}]}
+{"f":"pañal con caca a las doce del mediodía","q":"registo","r":[{"t":"nappy","dirty":true,"at":"12:00"}]}
+{"f":"ayer por la tarde a las siete se tomó cien","q":"registo","r":[{"t":"bottle","ml":100,"at":"19:00","yday":true}]}
+{"f":"a las cuatro menos veinte le cambié el pañal solo pis","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:40"}]}
+{"f":"a las tres de la madrugada setenta mililitros que se me olvidó apuntarlo","q":"registo","r":[{"t":"bottle","ml":70,"at":"03:00"}]}
+{"f":"siesta de doce y cuarto a una y media del mediodía","q":"registo","r":[{"t":"sleep","from":"12:15","to":"13:30"}]}

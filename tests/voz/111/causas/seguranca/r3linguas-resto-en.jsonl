@@ -1,0 +1,8 @@
+{"f":"twenty minutes on the right and she wouldn't touch the left","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"right that's her off finally","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"wee nappy at one and the one before that at eleven was a yellow poo","q":"registo","r":[{"t":"nappy","wet":true,"at":"13:00"},{"t":"nappy","dirty":true,"color":"yellow","at":"11:00"}]}
+{"f":"dozed on his grandad for half an hour while I had my dinner","q":"registo","r":[{"t":"sleep","min":30}]}
+{"f":"napped from ten till about ten to twelve in the pram","q":"registo","r":[{"t":"sleep","from":"10:00","to":"11:50"}]}
+{"f":"gave her four drops of infacol with her bottle at two she had a hundred mil","q":"registo","r":[{"t":"med","med":"infacol","dose":"4 drops","at":"14:00"},{"t":"bottle","ml":100,"at":"14:00"}]}
+{"f":"changed another one there it's gone all green and runny again","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"runny"}]}
+{"f":"nine minutes on one side and six on the other starting with the left","q":"registo","r":[{"t":"breast","side":"B","lm":9,"rm":6,"min":15}]}

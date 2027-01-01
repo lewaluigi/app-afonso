@@ -1,0 +1,15 @@
+{"f":"ma belle-mère lui a donné le biberon elle dit qu'il a bu dans les quatre-vingts et qu'il en restait un fond","q":"registo","r":[{"t":"bottle","ml":80}]}
+{"f":"un bon quart d'heure sur le sein gauche et le droit il n'en a pas voulu","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"ça y est il dort enfin","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"la couche de quatorze heures trente juste pipi et celle de maintenant un gros caca marron","q":"registo","r":[{"t":"nappy","wet":true,"at":"14:30"},{"t":"nappy","dirty":true,"color":"brown"}]}
+{"f":"doliprane quatre ml à quinze heures moins le quart parce qu'il était chaud","q":"registo","r":[{"t":"med","med":"doliprane","dose":"4 ml","at":"14:45"}]}
+{"f":"visite chez le pédiatre six kilos deux cents pour soixante et un centimètres","q":"registo","r":[{"t":"weight","kg":6.2},{"t":"height","cm":61}]}
+{"f":"il a piqué un petit somme de quarante minutes dans les bras de ma sœur","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"dix minutes d'un côté huit de l'autre elle a commencé par le droit","q":"registo","r":[{"t":"breast","side":"B","rm":10,"lm":8,"min":18}]}
+{"f":"j'ai tiré cent dix avant de partir au boulot à sept heures ce matin","q":"registo","r":[{"t":"pump","ml":110,"at":"07:00"}]}
+{"f":"elle s'est régalée avec de la purée de carottes et un bout de poulet à midi et quart","q":"registo","idade":30,"r":[{"t":"solid","food":"purée de carottes et poulet","at":"12:15"}]}
+{"f":"trente-sept neuf il y a une demi-heure","q":"registo","r":[{"t":"temp","c":37.9,"ago":30}]}
+{"f":"il a pris nonante sur les cent vingt et il s'est endormi la tétine dans la bouche","q":"registo","r":[{"t":"bottle","ml":90},{"t":"sleep"}]}
+{"f":"elle a dormi de neuf heures et demie à onze heures et quart dans son lit miracle","q":"registo","r":[{"t":"sleep","from":"09:30","to":"11:15"}]}
+{"f":"cinq gouttes de vitamine d puis le sein gauche douze minutes","q":"registo","r":[{"t":"med","med":"vitamine d","dose":"5 gouttes"},{"t":"breast","side":"L","min":12}]}
+{"f":"encore une couche et toujours verte et bien liquide","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"runny"}]}

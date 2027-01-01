@@ -1,0 +1,8 @@
+{"f":"ha tomado noventa ay no que eran cien cien justos","q":"registo","r":[{"t":"bottle","ml":100}]}
+{"f":"ha dormido de una a dos no perdona de una a dos y media","q":"registo","r":[{"t":"sleep","from":"13:00","to":"14:30"}]}
+{"f":"quince minutos en el pecho derecho qué digo en el izquierdo quince minutos","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"tenía treinta y siete dos espera que lo miro bien treinta y siete cuatro","q":"registo","r":[{"t":"temp","c":37.4}]}
+{"f":"pañal de pis bueno no que también hay caca","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true}]}
+{"f":"un biberón de ciento veinte o ciento treinta pon ciento treinta","q":"registo","r":[{"t":"bottle","ml":130}]}
+{"f":"le cambié a las tres no a las tres y media y era solo pis","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:30"}]}
+{"f":"me saqué ochenta del derecho no noventa pon noventa","q":"registo","r":[{"t":"pump","ml":90,"side":"R"}]}

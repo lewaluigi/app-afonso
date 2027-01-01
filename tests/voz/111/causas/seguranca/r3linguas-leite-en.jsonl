@@ -1,0 +1,8 @@
+{"f":"gave him ninety mil of expressed at two and he guzzled it","q":"registo","r":[{"t":"bottle","ml":90,"milk":"breast","at":"14:00"}]}
+{"f":"a hundred of the ready made stuff cos we were out and about","q":"registo","r":[{"t":"bottle","ml":100,"milk":"formula"}],"ou":[[{"t":"bottle","ml":100}]]}
+{"f":"she had sixty of my milk that i'd pumped last night","q":"registo","r":[{"t":"bottle","ml":60,"milk":"breast"}]}
+{"f":"eighty mil of powdered milk half an hour ago with her nan","q":"registo","r":[{"t":"bottle","ml":80,"milk":"formula","ago":30}]}
+{"f":"dad did the bottle seventy five of mummy's milk from the freezer","q":"registo","r":[{"t":"bottle","ml":75,"milk":"breast"}]}
+{"f":"bottle of ebm hundred mil then a wet nappy","q":"registo","r":[{"t":"bottle","ml":100,"milk":"breast"},{"t":"nappy","wet":true}]}
+{"f":"topped him up with forty of formula after ten minutes on the right","q":"registo","r":[{"t":"breast","side":"R","min":10},{"t":"bottle","ml":40,"milk":"formula"}]}
+{"f":"finished his bottle the full one fifty and that was expressed not formula","q":"registo","r":[{"t":"bottle","ml":150,"milk":"breast"}]}

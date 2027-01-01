@@ -1,0 +1,8 @@
+{"f":"vingt minutes à droite et la gauche il l'a refusée","q":"registo","r":[{"t":"breast","side":"R","min":20}]}
+{"f":"voilà elle s'est enfin endormie la petite","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"la couche de treize heures c'était pipi et celle de maintenant caca jaune","q":"registo","r":[{"t":"nappy","wet":true,"at":"13:00"},{"t":"nappy","dirty":true,"color":"yellow"}]}
+{"f":"il a somnolé sur sa grand-mère une petite demi-heure","q":"registo","r":[{"t":"sleep","min":30}]}
+{"f":"elle a dormi de dix heures jusque vers midi moins dix dans son lit","q":"registo","r":[{"t":"sleep","from":"10:00","to":"11:50"}]}
+{"f":"quatre gouttes de biogaia avec le biberon de quatorze heures cent ml","q":"registo","r":[{"t":"med","med":"biogaia","dose":"4 gouttes","at":"14:00"},{"t":"bottle","ml":100,"at":"14:00"}]}
+{"f":"encore une couche c'est devenu vert et tout liquide","q":"registo","r":[{"t":"nappy","dirty":true,"color":"green","cons":"runny"}]}
+{"f":"neuf minutes d'un sein et six de l'autre en commençant par le gauche","q":"registo","r":[{"t":"breast","side":"B","lm":9,"rm":6,"min":15}]}

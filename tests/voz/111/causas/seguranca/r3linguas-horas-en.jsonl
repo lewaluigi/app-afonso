@@ -1,0 +1,8 @@
+{"f":"yesterday evening at eight she had a hundred mil","q":"registo","r":[{"t":"bottle","ml":100,"at":"20:00","yday":true}]}
+{"f":"last night at ten fed him on the left about twenty minutes","q":"registo","r":[{"t":"breast","side":"L","min":20,"at":"22:00","yday":true}]}
+{"f":"he had a bottle at quarter past one this afternoon ninety mil","q":"registo","r":[{"t":"bottle","ml":90,"at":"13:15"}]}
+{"f":"nappy at twenty to four just a wee","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:40"}]}
+{"f":"slept from eleven to quarter past twelve this morning in the pram","q":"registo","r":[{"t":"sleep","from":"11:00","to":"12:15"}]}
+{"f":"three in the morning he had seventy mil and i've only just remembered to say","q":"registo","r":[{"t":"bottle","ml":70,"at":"03:00"}]}
+{"f":"forgot this one yesterday afternoon at five a dirty nappy","q":"registo","r":[{"t":"nappy","dirty":true,"at":"17:00","yday":true}]}
+{"f":"he woke at quarter to seven this morning then had a hundred and twenty","q":"registo","r":[{"t":"woke","at":"06:45"},{"t":"bottle","ml":120}],"ou":[[{"t":"woke","at":"06:45"},{"t":"bottle","ml":120,"at":"06:45"}]]}

@@ -1,0 +1,8 @@
+{"f":"ya está rendido en la cuna menos mal que ya no podía más","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"se quedó frita hace diez minutos en el carrito","q":"registo","r":[{"t":"sleep","ago":10}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"pañal con pis y se ha quedado sopa en el cambiador","q":"registo","r":[{"t":"nappy","wet":true},{"t":"sleep"}]}
+{"f":"cayó como un tronco a las cuatro y cuarto","q":"registo","r":[{"t":"sleep","at":"16:15"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"noventa de leche y se me quedó roque encima","q":"registo","r":[{"t":"bottle","ml":90},{"t":"sleep"}]}
+{"f":"ya se durmió mi gordo ahorita mismo","q":"registo","r":[{"t":"sleep"}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}
+{"f":"se ha echado una cabezada de cuarenta minutos mientras yo recogía la cocina","q":"registo","r":[{"t":"sleep","min":40}]}
+{"f":"está como un angelito se quedó dormida hace una hora","q":"registo","r":[{"t":"sleep","ago":60}],"ouq":[{"q":"cronometro","faz":"comeca","t":"sleep"}]}

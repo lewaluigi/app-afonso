@@ -1,0 +1,8 @@
+{"f":"une demi-banane écrasée et un petit bout de pain","q":"registo","r":[{"t":"solid","food":"banane et pain"}],"idade":34}
+{"f":"du porridge la moitié par terre","q":"registo","r":[{"t":"solid","food":"porridge"}],"idade":30}
+{"f":"un petit pot de carottes et après cent ml","q":"registo","r":[{"t":"solid","food":"petit pot de carottes"},{"t":"bottle","ml":100}],"idade":28,"ou":[[{"t":"solid","food":"carottes"},{"t":"bottle","ml":100}]]}
+{"f":"un œuf entier aujourd'hui pour la première fois","q":"registo","r":[{"t":"solid","food":"œuf"}],"idade":34}
+{"f":"à midi des lentilles avec du riz elle a adoré","q":"registo","r":[{"t":"solid","food":"lentilles avec du riz","at":"12:00"}],"idade":40}
+{"f":"deux cuillères de céréales à treize heures","q":"registo","r":[{"t":"solid","food":"céréales","at":"13:00"}],"idade":26}
+{"f":"des bâtonnets de fromage et du concombre","q":"registo","r":[{"t":"solid","food":"fromage et concombre"}],"idade":40}
+{"f":"purée de potiron au poulet que j'ai faite hier il a tout fini","q":"registo","r":[{"t":"solid","food":"purée de potiron au poulet"}],"idade":30}

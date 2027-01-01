@@ -13,7 +13,7 @@
 
 const mdFlat = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`´]/g, "'").replace(/[\u00a0\u202f]/g, ' ');
 // names (any language: families mix them). The last group are words for any medicine, with no name
-const MD_NAMES = ('paracetamol|acetaminofeno|acetaminophen|acetaminofen|benuron|brufen|ibuprofeno|ibuprofen|ibuprofene|nurofen|calpol|tylenol|motrin|advil|panadol|doliprane|efferalgan|dafalgan|apiretal|dalsy|termalgin|febrectal|gelocatil|alivium|novalgina|dipirona|metamizol|nolotil|' +
+const MD_NAMES = ('paracetamol|acetaminofeno|acetaminophen|acetaminofen|benuron|brufen|ibuprofeno|ibuprofen|ibuprofene|nurofen|calpol|tylenol|motrin|advil|panadol|doliprane|perdolan|efferalgan|dafalgan|apiretal|dalsy|termalgin|febrectal|gelocatil|alivium|novalgina|dipirona|metamizol|nolotil|' +
   'amoxicilina|amoxicillin|amoxicilline|amoxil|augmentin|augmentine|clavamox|clavulanico|clavulanate|azitromicina|azithromycin|azithromycine|zithromax|cefuroxima|cefixima|cefalexina|cefaclor|claritromicina|eritromicina|flucloxacilina|penicilina|penicillin|penicilline|clamoxyl|oracilline|josacine|zinnat|' +
   'prednisolona|prednisolone|prednisona|betametasona|betamethasone|dexametasona|dexamethasone|celestone|celestene|solupred|estilsona|salbutamol|ventolin|ventoline|ventilan|atrovent|budesonida|budesonide|pulmicort|flixotide|montelucaste|montelukast|singulair|' +
   'aerius|desloratadina|desloratadine|zyrtec|cetirizina|cetirizine|cetirizin|loratadina|loratadine|claritin|claritine|claritine|polaramine|dexclorfeniramina|xyzal|levocetirizina|fenistil|atarax|hidroxizina|benadryl|piriton|phenergan|' +
