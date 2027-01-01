@@ -15,3 +15,5 @@
 {"f":"mudei a fralda de xixi há uma hora, não, minto, foi às três e dez da tarde","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:10"}]}
 {"f":"dei agora a vitamina e também dois ml de brufen","q":"registo","r":[{"t":"med","med":"vitamina"},{"t":"med","med":"brufen","dose":"2 ml"}]}
 {"f":"dei agora o xarope e depois três ml de ben-u-ron","q":"registo","r":[{"t":"med","med":"xarope"},{"t":"med","med":"ben-u-ron","dose":"3 ml"}]}
+{"f":"ele não quis as cenouras está mole e nem chora","q":"perigo"}
+{"f":"comeu frango com arroz bem molinho e adorou","q":"registo","r":[{"t":"solid","food":"frango"}]}
