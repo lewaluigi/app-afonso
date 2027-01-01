@@ -1,0 +1,5 @@
+{"f":"cuando sean las nueve avísame de tender la ropa","q":"lembrete","oque":"outro"}
+{"f":"dentro de tres cuartos de hora avísame para sacar el pollo","q":"lembrete","oque":"outro"}
+{"f":"tiene el culito en carne viva","q":"registo","r":[{"t":"symptom"}]}
+{"f":"se atragantó y no puede llorar","q":"perigo"}
+{"f":"no puede dejar de llorar","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"note"}],[{"t":"symptom"}]]}

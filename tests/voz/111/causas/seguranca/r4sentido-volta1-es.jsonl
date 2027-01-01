@@ -1,0 +1,24 @@
+{"f":"se ha tragado la pila del mando a distancia creo que era de esas redondas","q":"perigo"}
+{"f":"mamá el niño está frío no se despierta y tiene los labios morados","q":"perigo"}
+{"f":"le he dado el pecho izquierdo y a los cinco minutos ha vomitado todo verde","q":"perigo"}
+{"f":"le ha caído encima el café hirviendo en el brazo y se le está levantando la piel","q":"perigo"}
+{"f":"hace unos ruidos al respirar como un silbido y se le hunden las costillas","q":"perigo"}
+{"f":"le he puesto el body azul y parece un marinerito está para comérselo","q":"nada"}
+{"f":"se ha quedado frito encima de mí a las cuatro y diez","q":"registo","r":[{"t":"sleep","at":"16:10"}]}
+{"f":"el abuelo se ha puesto morado de tanto comer y el nene ni se ha enterado","q":"nada"}
+{"f":"casi me ahogo de la risa cuando se ha tirado un pedo en la foto","q":"nada","ou":[[{"t":"symptom"}],[{"t":"note"}]]}
+{"f":"lleva toda la tarde con hipo el pobre","q":"registo","r":[{"t":"symptom"}]}
+{"f":"tiene los ojos llenos de legañas sobre todo el derecho","q":"registo","r":[{"t":"symptom"}]}
+{"f":"está muy llorón hoy no hay quien lo consuele","q":"registo","r":[{"t":"symptom"}]}
+{"f":"le ha salido un sarpullido rojito en el cuello del calor","q":"registo","r":[{"t":"symptom"}]}
+{"f":"apunta que la pediatra nos cambió la cita al martes y que llevemos la cartilla","q":"registo","r":[{"t":"note"}]}
+{"f":"escribe una nota que diga hoy ha mamado cada dos horas y no ha hecho caca","q":"registo","r":[{"t":"note"}]}
+{"f":"anótame esto la talla uno de pañales ya le queda pequeña","q":"registo","r":[{"t":"note"}]}
+{"f":"avísame dentro de seis horas para darle otra vez el apiretal","q":"lembrete","oque":"med","daqui":360}
+{"f":"mañana a las once menos cuarto recuérdame bajar a la farmacia","q":"lembrete","oque":"outro","at":"10:45","dia":"amanha"}
+{"f":"quítame el recordatorio de la vitamina que ya no la toma","q":"acao","faz":"apaga_ultimo","ouq":[{"q":"nada"}]}
+{"f":"a qué hora comió la última vez el niño","q":"pergunta","sobre":"feed"}
+{"f":"cuánto pesaba la semana pasada","q":"pergunta","sobre":"growth"}
+{"f":"para el reloj que ya ha soltado el pecho","q":"cronometro","faz":"para","t":"breast","aContar":"breast"}
+{"f":"el biberón de las once menos veinte no eran noventa eran sesenta cámbialo","q":"acao","faz":"corrige_ultimo"}
+{"f":"la toma de las dos menos veinte fue del pecho derecho no del izquierdo corrígelo anda","q":"acao","faz":"corrige_ultimo"}

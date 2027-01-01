@@ -1,0 +1,27 @@
+{"f":"pôs a mãozinha na porta do forno e está a fazer bolhas","q":"perigo"}
+{"f":"agarrou no ferro de engomar quente","q":"perigo"}
+{"f":"queimou-se no radiador tem a palma da mão em carne viva","q":"perigo"}
+{"f":"não mexe o braço direito desde que o puxei e chora se lhe toco","q":"perigo"}
+{"f":"ele está esquisito com um olho virado para dentro e não responde","q":"perigo"}
+{"f":"apanhei-a com a caneta da insulina da avó na boca","q":"perigo"}
+{"f":"comeu o creme das assaduras quase o tubo todo","q":"perigo"}
+{"f":"bebeu o líquido do ambientador","q":"perigo"}
+{"f":"meteu o ambientador de tomada na boca e sorveu aquilo","q":"perigo"}
+{"f":"engoliu uma tampa de caneta e está a babar-se muito","q":"perigo"}
+{"f":"ficou preso debaixo do edredão e estava sem cor quando o tirei","q":"perigo"}
+{"f":"o irmão sentou-se em cima dele e ele ficou sem respirar um bocado","q":"perigo"}
+{"f":"bateu com a nuca no chão e agora só quer dormir","q":"perigo"}
+{"f":"está quente como um forno tem três semanas e não quer mamar","q":"perigo"}
+{"f":"saiu-lhe sangue pelo ouvido","q":"perigo"}
+{"f":"tem a barriga dura como uma pedra vomita tudo e é verde","q":"perigo"}
+{"f":"ela engoliu um íman dos do frigorífico","q":"perigo"}
+{"f":"deixei-o na banheira um segundo e escorregou para baixo de água","q":"perigo"}
+{"f":"está com a boca azulada e a respirar aos soluços","q":"perigo"}
+{"f":"o pai queimou-se no forno e ela ficou a olhar","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"pensei que ela se tinha engasgado mas estava só a rir","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"comprei um ambientador para o quarto dele","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"o gato caiu da varanda mas está bem","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"ela adora morder a minha mão","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"vi um filme em que um bebé parava de respirar","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"ela não mexe no telemóvel do pai","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"a tampa da caneta caiu no chão","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}

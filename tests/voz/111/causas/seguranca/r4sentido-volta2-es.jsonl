@@ -1,0 +1,12 @@
+{"f":"se ha caído del carro dando la vuelta entera y le sale sangre de la nariz","q":"perigo"}
+{"f":"lleva un rato que no mueve un brazo y está como ido no me mira","q":"perigo"}
+{"f":"el niño ha cogido el ambientador y se ha echado un chorro en la boca","q":"perigo"}
+{"f":"le he puesto un gorro morado para la foto y se reía a carcajadas","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"estoy muerta de sueño pero él ya se ha dormido a las cuatro y cuarto","q":"registo","r":[{"t":"sleep","at":"16:15"}]}
+{"f":"tiene la piel de la cara como con granitos y un poco áspera","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ha devuelto un poco de leche después del biberón de ochenta nada raro","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":80}]}
+{"f":"deja escrito que la vecina trae mañana la cuna de viaje y hay que pagarle veinte euros","q":"registo","r":[{"t":"note"}]}
+{"f":"pon una alarma a las siete menos veinte de la tarde para el jarabe","q":"lembrete","oque":"med","at":"18:40"}
+{"f":"cuántas veces se despertó anoche","q":"pergunta","sobre":"sleep"}
+{"f":"no eso no lo borres quería decir el pañal de las tres menos veinte que tenía caca corrígelo","q":"acao","faz":"corrige_ultimo"}
+{"f":"enséñame lo que apunté ayer","q":"acao","faz":"abre_diario"}

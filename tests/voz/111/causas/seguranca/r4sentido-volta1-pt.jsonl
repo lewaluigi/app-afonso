@@ -1,0 +1,20 @@
+{"f":"estava a dar-lhe o banho virei-me para apanhar a toalha e quando olhei tinha a cara debaixo de água tossiu muito mas agora está a respirar","q":"perigo"}
+{"f":"mãe ele caiu da bancada da cozinha em cima do tapete chorou logo mas já vomitou duas vezes","q":"perigo"}
+{"f":"ó Pai anda cá depressa que ela ficou toda roxa e não toma ar","q":"perigo"}
+{"f":"mamou dez minutos na esquerda e de repente começou a tremer dos braços e das pernas com os olhos revirados","q":"perigo"}
+{"f":"a moleirinha dele está inchada para fora e chora de uma maneira esquisita que eu nunca ouvi","q":"perigo"}
+{"f":"a avó quase morria de susto quando ele espirrou em cima dela","q":"nada","ou":[[{"t":"symptom"}]]}
+{"f":"está a respirar fundinho ferrou no sono há dez minutos finalmente","q":"registo","r":[{"t":"sleep","at":"16:30"}]}
+{"f":"hoje anda assim meio ranhoso e com o nariz a pingar desde manhã","q":"registo","r":[{"t":"symptom"}]}
+{"f":"olha a menina tem a barriga muito inchada e está cheia de gases coitadinha","q":"registo","r":[{"t":"symptom"}]}
+{"f":"toma nota a avó vem cá no sábado e traz a sopa congelada para nós","q":"registo","r":[{"t":"note"}]}
+{"f":"escreve aí que ele dormiu mal por causa das obras do vizinho e mamou a noite toda","q":"registo","r":[{"t":"note"}]}
+{"f":"aponta nas notas a pediatra disse para dar o ferro às nove e parar na sexta","q":"registo","r":[{"t":"note"}]}
+{"f":"daqui a três horas avisa-me que tenho de lhe dar o paracetamol outra vez","q":"lembrete","oque":"med","daqui":180}
+{"f":"ó menina põe-me um despertador para amanhã às oito menos um quarto que é para levar a fralda ao laboratório","q":"lembrete","oque":"outro","at":"07:45","dia":"amanha"}
+{"f":"já não quero o aviso da vitamina d tira isso daí","q":"acao","faz":"apaga_ultimo","ouq":[{"q":"nada"}]}
+{"f":"a que horas foi a última vez que lhe mudámos a fralda","q":"pergunta","sobre":"nappy"}
+{"f":"quanto leite é que ele bebeu ontem ao todo","q":"pergunta","sobre":"feed"}
+{"f":"abre-me lá isso onde se vê o peso dele a subir","q":"acao","faz":"abre_graficos"}
+{"f":"a mamada da uma e quarenta afinal foram vinte e cinco minutos emenda isso","q":"acao","faz":"corrige_ultimo"}
+{"f":"aquele biberão da manhã que pus como noventa era cento e dez muda lá se fazes favor","q":"acao","faz":"corrige_ultimo"}

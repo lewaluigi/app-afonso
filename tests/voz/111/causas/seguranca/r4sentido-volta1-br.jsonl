@@ -1,0 +1,22 @@
+{"f":"gente o nenê tá molinho molinho não acorda nem com a gente chamando o que eu faço","q":"perigo"}
+{"f":"ele engoliu uma moedinha de dez centavos que tava no sofá","q":"perigo"}
+{"f":"ela tá puxando o ar com força a barriguinha afunda e tá fazendo um barulho esquisito","q":"perigo"}
+{"f":"troquei a fralda e saiu sangue vivo junto com uma gosma parecendo geleia","q":"perigo"}
+{"f":"a Mãe foi pegar a toalha e ele rolou da cama bateu a cabeça no chão e ficou desacordado uns segundos","q":"perigo"}
+{"f":"o cachorro latiu e ele deu um pulo de susto mas voltou a dormir","q":"registo","r":[{"t":"symptom"}],"ou":[[{"t":"sleep"}],[{"t":"note"}],[{"t":"symptom"},{"t":"sleep"}]]}
+{"f":"comprei uma banheirinha azul linda e ele adorou o banho hoje","q":"registo","r":[{"t":"bath"}]}
+{"f":"minha sogra falou que ele tá magrinho que eu ando é fraca do leite vê se pode","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"tá com o bumbum todo assadinho desde ontem de noite tadinho","q":"registo","r":[{"t":"symptom"}]}
+{"f":"ele golfou um tiquinho depois da mamadeira de cento e vinte","q":"registo","r":[{"t":"symptom"},{"t":"bottle","ml":120}]}
+{"f":"ela tá com soluço faz uns dez minutos e não passa","q":"registo","r":[{"t":"symptom"}]}
+{"f":"anota pra mim que a moça da creche pediu duas mudas de roupa e fralda tamanho m","q":"registo","r":[{"t":"note"}]}
+{"f":"escreve aí uma observação hoje ele mamou melhor deitado de lado do que sentado","q":"registo","r":[{"t":"note"}]}
+{"f":"guarda uma nota assim dei banho antes da mamada e ele ficou mais calmo","q":"registo","r":[{"t":"note"}]}
+{"f":"me dá um alô às dez da noite pra eu dar o antibiótico","q":"lembrete","oque":"med","at":"22:00"}
+{"f":"amanhã cedo às sete e meia me lembra de tirar o leite do congelador","q":"lembrete","oque":"outro","at":"07:30","dia":"amanha"}
+{"f":"cancela aquele lembrete da vitamina que eu botei","q":"acao","faz":"apaga_ultimo","ouq":[{"q":"nada"}]}
+{"f":"quantas fraldas de cocô ele fez essa semana hein","q":"pergunta","sobre":"nappy"}
+{"f":"faz quanto tempo que ela tá dormindo","q":"pergunta","sobre":"sleep"}
+{"f":"desfaz isso aí que eu falei sem querer","q":"acao","faz":"anula"}
+{"f":"a fralda das duas e quarenta tinha cocô também esqueci de falar arruma lá","q":"acao","faz":"corrige_ultimo"}
+{"f":"a última mamada não foi no peito esquerdo foi no direito conserta pra mim","q":"acao","faz":"corrige_ultimo"}

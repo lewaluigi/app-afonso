@@ -1,0 +1,19 @@
+{"f":"elle a touché la porte du four elle a des cloques sur les doigts","q":"perigo"}
+{"f":"il s'est brûlé avec le fer à repasser","q":"perigo"}
+{"f":"elle ne bouge plus son bras depuis que j'ai tiré dessus","q":"perigo"}
+{"f":"il a mangé la moitié du tube de crème pour le change","q":"perigo"}
+{"f":"elle a bu du dissolvant","q":"perigo"}
+{"f":"je l'ai trouvé le nez dans l'oreiller tout gris","q":"perigo"}
+{"f":"il s'est cogné l'arrière de la tête sur le carrelage et il veut que dormir","q":"perigo"}
+{"f":"il y a du sang qui sort de son oreille","q":"perigo"}
+{"f":"elle a avalé un aimant du frigo","q":"perigo"}
+{"f":"il a un œil qui part vers le haut et il réagit pas","q":"perigo"}
+{"f":"il avait un cachet de mamie dans la bouche","q":"perigo"}
+{"f":"il a mis le désodorisant dans sa bouche","q":"perigo"}
+{"f":"elle a trois semaines elle est brûlante et refuse le sein","q":"perigo"}
+{"f":"il a glissé sous l'eau dans le bain et il tousse beaucoup","q":"perigo"}
+{"f":"je me suis brûlée avec le four pendant qu'il dormait","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"je croyais qu'il était tombé du lit mais c'était juste son doudou","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"elle adore me mordre les doigts","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"le chat est tombé du balcon mais il va bien","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}
+{"f":"le pédiatre a dit d'appeler le 15 si elle devient bleue","q":"nada","ou":[[{"t":"note"}],[{"t":"symptom"}],[{"t":"sleep"}]]}

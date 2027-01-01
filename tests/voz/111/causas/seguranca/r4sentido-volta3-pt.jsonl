@@ -1,0 +1,10 @@
+{"f":"mamou vinte minutos e a seguir começou a revirar os olhinhos e a espernear sem parar não sei o que fazer","q":"perigo"}
+{"f":"a prima deu-lhe uma uva inteira e ele ficou sem conseguir chorar nem tossir","q":"perigo"}
+{"f":"tem quarenta e um de febre e está a delirar não diz coisa com coisa","q":"perigo"}
+{"f":"hoje rimo-nos tanto que até chorei ele fazia caretas ao espelho","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"anda com a pele das pernas toda às escamas","q":"registo","r":[{"t":"symptom"}]}
+{"f":"regista uma nota a farmácia fecha às sete e é preciso levar a receita","q":"registo","r":[{"t":"note"}]}
+{"f":"quando forem nove da noite diz-me para preparar os biberões","q":"lembrete","oque":"outro","at":"21:00"}
+{"f":"já não preciso daquele lembrete da vitamina tira-o","q":"acao","faz":"abre_definicoes","ouq":[{"q":"nada"}]}
+{"f":"quanto é que ela pesava na última vez","q":"pergunta","sobre":"weight"}
+{"f":"afinal esse biberão das dez e quarenta foi de leite materno emenda aí","q":"acao","faz":"corrige_ultimo"}

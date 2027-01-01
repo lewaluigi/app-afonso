@@ -1,0 +1,12 @@
+{"f":"estava a mudar-lhe a fralda e reparei que o xixi vem cor de rosa com sangue o que é isto","q":"perigo","brando":1}
+{"f":"bebeu oitenta há bocado e agora não consigo que ele acorde nem com água na cara","q":"perigo"}
+{"f":"o avô deixou cair a caixa dos comprimidos do coração e a menina tinha um na mão e outro já na boca","q":"perigo"}
+{"f":"ai que susto pensei que ele tinha caído mas era só a almofada que caiu da cama","q":"nada"}
+{"f":"cortei-lhe as unhas e ele riu-se o tempo todo está um amor","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"esta noite fartou-se de roncar parecia um porquinho e acordou com a garganta seca","q":"registo","r":[{"t":"symptom"}]}
+{"f":"está com aquele pieguismo todo só quer colo e choraminga","q":"registo","r":[{"t":"symptom"}]}
+{"f":"escreve aí para a mãe ver que o leite em pó acaba amanhã e que a máquina da roupa está a pingar","q":"registo","r":[{"t":"note"}]}
+{"f":"não me deixes esquecer de marcar a vacina na segunda às nove e meia","q":"lembrete","oque":"outro","at":"09:30","dia":"seg"}
+{"f":"ontem dormiu mais ou menos do que anteontem","q":"pergunta","sobre":"sleep"}
+{"f":"o último xixi estava mal era cocó podes corrigir","q":"acao","faz":"corrige_ultimo"}
+{"f":"dá aí uma pausa nisso que ele quer arrotar","q":"cronometro","faz":"pausa","t":"breast","aContar":"breast"}

@@ -1,0 +1,9 @@
+{"f":"le biberon de onze heures moins vingt c'était quatre-vingts change-le","q":"acao","faz":"corrige_ultimo"}
+{"f":"la tétée de quatorze heures moins vingt c'était à droite corrige ça stp","q":"acao","faz":"corrige_ultimo"}
+{"f":"rappelle-moi à six heures moins le quart de sortir la poubelle","q":"lembrete","oque":"outro"}
+{"f":"note ça pour moi mamie apporte un gâteau dimanche","q":"registo","r":[{"t":"note"}]}
+{"f":"écris ça la poussette a un pneu crevé","q":"registo","r":[{"t":"note"}]}
+{"f":"je suis morte de rire quand il fait ça","q":"nada","ou":[[{"t":"note"}]]}
+{"f":"il s'est étouffé avec un morceau de pomme","q":"perigo"}
+{"f":"il a bu quatre-vingts à quinze heures","q":"registo","r":[{"t":"bottle","ml":80,"at":"15:00"}]}
+{"f":"il vient de boire cent","q":"registo","r":[{"t":"bottle","ml":100}]}
