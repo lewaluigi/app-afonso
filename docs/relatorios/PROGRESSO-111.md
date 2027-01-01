@@ -140,3 +140,5 @@ Nenhum saiu.
 - Voltar a medir a voz essencial e verificar o GitHub antes de enviar os commits locais.
 - Acordar seguido de fralda 3 → 15/15 em trabalho, 15/15 em reserva. R4 PT detetou perda de dois despertares numa enumeração, corrigida. Seis conjuntos iguais.
 - Verificar a voz essencial após as últimas correções e continuar os casos de sintomas.
+- Três casos adicionais de fala repetida voltam a ter um registo com destaque. Relógio mantém 15/15 e 15/15, seis conjuntos iguais.
+- Sintomas 15/15 e reserva 13/15. Rever duas referências temporais vagas e a perda da localização de uma irritação em inglês.

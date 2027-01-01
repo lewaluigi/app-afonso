@@ -612,7 +612,7 @@ const VF_SAY = (() => {
       [`${B}(?:unas |solo |como |nada )*(?:bolit?as|bolinches|canicas)(?: (?:muy )?(?:duras?|secas?|duritas?))?${E}`, 'ha hecho caca dura', noPoo('es')], [`(?<=cac\\p{L}+ (?:dur\\p{L}+ )?(?:hoy )?)unas bolit?as${E}`, 'dura'], [`${B}cambi(ado|ar|[ée]|amos|ó) (?:el |su )?(?:culete|culito|culo|pompis|traserito|trasero)${E}`, 'cambi$1 el pañal'], [`${B}(?:hora |todo |ya )?solo estaba mojad[oa]${E}`, 'con pis'],
       eat('es', 'le (?:he dado|dimos|di)|hoy|un|una|unos|unas|medio|media|algo de|un poco de|poco de|trocitos? de|trozos? de|cachitos? de|cucharadas? de|cucharaditas? de|dos|tres|cuatro|cinco|par de|un par de|rodajas? de|tarrito de|bastante|entero', 'ha comido '), [`(?:,| y| pero)? ?(?:la mitad|casi todo|medio plato|m[áa]s de la mitad) (?:acab[óo]|se qued[óo]|qued[óo]|ha acabado|fue|termin[óo]|por|en) (?:(?:en|por|al|el) )*(?:suelo|pared|pelo|babero|ropa|piso)${E}`, ' '],
       /* Hesitações no relógio não separam os minutos da dose. */
-      [String.raw`(?<!\p{L})a *(?:(?:o sea|eh|em|este|pues|bueno) )*las *(?:(?:las|o sea|eh|em|este|pues|bueno) )*((?:una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|\d{1,2}))(?: (?:o sea|eh|em|este|pues|bueno))*(?= y (?:veinte|treinta|cuarenta|cincuenta) y \p{L}+ mls?\b)`, 'a las $1'],
+      [String.raw`(?<!\p{L})a *(?:(?:o sea|eh|em|este|pues|bueno) )*las *(?:(?:las|o sea|eh|em|este|pues|bueno) )*((?:una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|\d{1,2}))(?: \1)*(?: (?:o sea|eh|em|este|pues|bueno))*(?: y)*(?= y (?:veinte|treinta|cuarenta|cincuenta) y \p{L}+ mls?\b)`, 'a las $1'],
       bot('es')
     ],
     fr: [
