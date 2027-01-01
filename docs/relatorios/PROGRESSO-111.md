@@ -124,3 +124,5 @@ Nenhum saiu.
 - Rever os limites de conversas e as divergências da voz essencial. Medir a gravação após confirmação da toma.
 - Hora confirmada 30/30 incluindo 15/15 em reserva já medida na pré-visualização. Sem reproduzir a queixa. Em espanhol relogio.js exige dúvidas na hora e na dose, zero gravações e uma única toma. 15/15 + 15/15 reservadas. Medir.js dá 0/15 em trabalho porque o gabarito omite a dose ambígua e penaliza a proposta assinalada. Seis conjuntos iguais.
 - Prosseguir conversas e voz essencial, que continuam vermelhos. Última medição externa fornecida 82%, sem nova avaliação independente.
+- Temperaturas francesas 6 → 15/15 em trabalho, 15/15 em reserva. Seis conjuntos inalterados.
+- Corrigir emendas do lado que apagam outros registos. Conversas tem cinco durações fora dos limites.
