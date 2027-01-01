@@ -520,8 +520,8 @@ const VF_SAY = (() => {
       [`^(?:right|alright|okay|ok)(?: then)?(?=,? (?:so|that['’]?s|then|well|he|she|here|we|just)${E})`, 'so'],
       /* doses */
       [`${B}(?:nought|naught|zero|oh|nil|0) ?(?:point|\\.) ?(${U1.en}|\\d)(?: (${U1.en}|\\d))?${E}(?: of an? (?=ml|mil))?`, (m, a, c) => '0.' + val('en', a) + (c ? val('en', c) : '') + (/ $/.test(m) ? ' ' : '')],
-      [`(?<!(?:${N9.en}|\\d|hundred)[ -]?)${B}point (${U1.en}|\\d)(?: (${U1.en}|\\d))?${E}(?: of an? (?=ml|mil))?`, (m, a, c) => '0.' + val('en', a) + (c ? val('en', c) : '') + (/ $/.test(m) ? ' ' : '')],
-      [`(?<!ty[ -])${B}(${U1.en}|\\d) point (${U1.en}|\\d) (${U1.en}|\\d)(?=${MLU})`, (m, a, c, d) => val('en', a) + '.' + val('en', c) + val('en', d)], [`(${D0}|half) of an? (?=(?:ml|mil)${E})`, '$1 '],
+      [`(?<!(?:${N9.en}|\\d|hundred|thousand)[ -]?)(?<!${B}(?:this|that|which|what|some|any|at|to|good|no) )${B}point (${U1.en}|\\d)(?: (${U1.en}|\\d))?${E}(?: of an? (?=ml|mil))?`, (m, a, c) => '0.' + val('en', a) + (c ? val('en', c) : '') + (/ $/.test(m) ? ' ' : '')],
+      [`(?<!(?:ty|(?:hundred|thousand)(?: and)?)[ -])${B}(${U1.en}|\\d) point (${U1.en}|\\d) (${U1.en}|\\d)(?=${MLU})`, (m, a, c, d) => val('en', a) + '.' + val('en', c) + val('en', d)], [`(${D0}|half) of an? (?=(?:ml|mil)${E})`, '$1 '],
       swap('no|not|wait|hang on|hold on|sorry|actually|i mean|or was|rather', 'of'), [`${B}(?:antibiotics?|medicine|syrup)(?=[^.;]* ${KNOWN}${E})`, ' '],
       [`(?<=\\d )(?:ml|mil) (?:dose|spoonful|syringe(?:ful)?) (?=of )`, 'ml '],
       /* which milk */
@@ -578,7 +578,7 @@ const VF_SAY = (() => {
       [`${B}no quer[íi]a (?:el |su |la |ni )?(?:biber\\p{L}+|bibe|bibi|toma)(?:,? (?!y |pero )\\p{L}+){0,3}? (?:y|pero) al final (?:se (?:ha )?(?:tomado|tom[óo]) |ha tomado |tom[óo] )?(${NX.es})(?: ?(?:ml|mililitros))?${E}`, 'un biberón de $1 ml'], [`${B}mientras (?:(?:[ée]l|ella|el (?:beb[ée]|ni[ñn]o|peque)|la (?:beb[ée]|ni[ñn]a|peque)) )?dorm[íi]a (?=de)`, 'ha dormido '], [`${B}es (?:por|para) su (?:peso|edad)${E}`, ' '], [`(${NX.es}) y (?=una? (?:pa[ñn]al|caca|pis|toma|siesta|ba[ñn]o))`, '$1 ml y luego ', BOT.es, /\d ?ml|mililit/iu],
       [`${B}(${N9.es}|\\d+) got(?:as|itas) (?:de |del )(?:ese |la |el )?(colief|reuteri|biogaia|infacol|aerored|vitamina d)(?: ese)?(?:,? (?:el probi[óo]tico|las del c[óo]lico|para (?:los )?(?:c[óo]licos|gases)))*(?: en (?:la |su |el )(?:leche|biber\\p{L}+|bibe|toma))?${E}`, '$2 $1 gotas'],
       [`${B}(?:biber\\p{L}+|bibe|bibi) (?:con|de) leche materna (?:de |unos )?(${NX.es})(?: ?(?:ml|mililitros))?${E}`, 'biberón de $1 ml de leche materna'], [`${B}(pesad[oa]|peso|b[áa]scula|pediatra|revisi[óo]n|matrona) (?:de )?esta ma[ñn]ana${E}`, '$1', /kilos?|kg/iu, /a las/iu],
-      [`(?<!\\p{L}|\\p{L} y )(cero|uno?|una|dos|tres|cuatro|cinco|\\d) (?:coma|punto) (${U1.es}|\\d)(?: (${U1.es}|\\d))?${E}`, (m, a, c, d) => (/cero/i.test(a) ? 0 : val('es', a)) + ',' + val('es', c) + (d ? val('es', d) : '')],
+      [`(?<!\\p{L}|\\p{L} y |(?:cien|cientos?|mil) )(cero|uno?|una|dos|tres|cuatro|cinco|\\d) (?:coma|punto) (${U1.es}|\\d)(?: (${U1.es}|\\d))?${E}`, (m, a, c, d) => (/cero/i.test(a) ? 0 : val('es', a)) + ',' + val('es', c) + (d ? val('es', d) : '')],
       swap('no|perd[óo]n|perdona|espera|digo|bueno|ay|uy|que diga|quiero decir', 'de|del'), [`${B}(?:(?:el |su |del )?(?:antibi[óo]tico|medicina|jarabe))(?=[^.;]* ${KNOWN}${E})`, ' '],
       /* which milk */
       [`${B}de (?:la|lo) (?:que )?(?:m[íi]a|m[íi]o|mi leche|materna)(?: de la que me (?:saqu[ée]|he sacado|hab[íi]a sacado|extraje)(?: \\p{L}+)?)?${E}`, 'de leche materna'], [`${B}de la que me (?:saqu[ée]|he sacado|hab[íi]a sacado|extraje)(?: (?:ayer|anoche|antes|esta ma[ñn]ana|ayer noche))?${E}`, 'de leche materna'], [`${B}leche m[íi]a${E}`, 'leche materna'],
@@ -627,6 +627,7 @@ const VF_SAY = (() => {
       /* asleep */
       [`${B}(il|elle|b[ée]b[ée])(?: ?s['’]est| est| a)?(?: (?:enfin|d[ée]j[àa]|carr[ée]ment|direct|juste))* (?:partie? (?:au pays des (?:r[êe]ves|songes)|dans les bras de morph[ée]e)|[ée]croul[ée]e?|effondr[ée]e?|piqu[ée] du nez|tomb[ée]e? (?:comme une (?:mouche|masse|pierre)|de (?:sommeil|fatigue)|raide)|sombr[ée]|endormie? comme une masse|rendormie? comme une masse)(?: de (?:fatigue|sommeil))?${E}`, "$1 s'est endormi"],
       [`${B}(il|elle|b[ée]b[ée]) (?:est )?(?:pionce|roupille|dort [àa] poings ferm[ée]s|dort comme (?:un (?:loir|ange|b[ée]b[ée])|une (?:souche|masse|marmotte))|en [ée]crase)(?: depuis (?=${DU.fr}))?${E}`, (m, a) => a + " s'est endormi" + (/depuis $/i.test(m) ? ' il y a ' : ''), null, /nez|respir|bruit|encombr/iu],
+      [`${B}(avant|après|apres) (?:la |sa |cette )?sieste de (?<h>(?:[6-9]|1\\d|2[0-3]) ?h(?: ?[0-5]\\d)?)(?![\\p{L}\\d]| (?:à|a|jusqu))`, 'vers $<h>'], [`${B}(sieste) de (?<h>(?:[6-9]|1\\d|2[0-3]) ?h(?: ?[0-5]\\d)?)(?![\\p{L}\\d]| (?:à|a|jusqu))`, '$1 à $<h>'], /* la sieste de 13h: the one at one, not thirteen hours long */
       [`${B}(?:(?:a fait|fait|fini|pris|petit|petite|un|une|sa|son|bon|bonne|grosse?) )*(?:roupillon|sieste|dodo|somme|micro[- ]?sieste) (?:de |d['’] ?)(${DU.fr})${E}(?! ?(?:\\d|à|a|jusqu|et (?:quart|demi)|(?:du|ce|cet) ))`, (m, d) => 'a dormi ' + fixD('fr', d)], [`${B}(${DU.fr}) (?:de (?:sieste|dodo|sommeil)|[àa] (?:dormir|ronfler|roupiller|pioncer))${E}`, (m, d) => 'a dormi ' + fixD('fr', d)],
       [`${B}(?:il |elle )?(?:a )?fait (?:sa |une |la )?sieste (?:sur moi |dans mes bras |sur papa )?(${DU.fr})${E}`, (m, d) => 'a dormi ' + fixD('fr', d)],
       held('fr', `${B}(?:(?:il|elle) )?(?:a (?:fait|pass[ée]|dormi)|est rest[ée]e?|reste)(?: (?:bien|presque|environ))? (?<d>${DU.fr}) ${HELD.fr}(?: (?:[àa] dormir|endormie?))?`), held('fr', `${B}(?<d>${DU.fr}) ${HELD.fr}(?: (?:[àa] dormir|endormie?|[àa] ronfler))?`), [`(a dormi ${DU.fr})(?=[^]*) (?:(?:il|elle) )?a dormi${E}(?! \\d)`, '$1'], [`(?<=a dormi ${DU.fr})(?= (?:sur|contre) (?:moi|ma|la|mon|son|sa) )(?: \\p{L}+){1,3}? ?(?:poitrine|p[èe]re|papa|torse|ventre)(?: de (?:son |sa )?\\p{L}+)?${E}`, ' '],
@@ -1020,7 +1021,7 @@ function vdTen(W, F, n, NW, L, big) {
   if (how === 'point' && m.v < 10) { const q = vdNum(W, F, m.j, NW, L); if (q && q.v < 10 && !/[,.;:!?]$/.test(W[m.j - 1]) && VD_KG.test(F[q.j] || '')) return { d: '' + m.v + q.v, v: m.v * 10 + q.v, j: q.j, how, k }; } /* "four point seven five kilos" */
   return { d: String(m.v), v: m.v, j: m.j, how, one: VD_ONE.test(F[k]), k };
 }
-const VF_ZERO = /(?<![\p{L}\d.,:])(?:zero|cero|z[ée]ro|nought|naught)(?: con| point| ponto| punto)? (\d|\p{L}{2,8})( ?(?:de )?(?:ml|mg|mil[ií]?l\p{L}*|milig\p{L}*|millig\p{L}*))(?!\p{L})/giu;
+const VF_ZERO = /(?<![\p{L}\d.,:])(?<!(?:v[ií]rgula|virgule|coma|ponto|punto|point|zero|cero|z[ée]ro) )(?:zero|cero|z[ée]ro|nought|naught)(?: con| point| ponto| punto)? (\d|\p{L}{2,8})( ?(?:de )?(?:ml|mg|mil[ií]?l\p{L}*|milig\p{L}*|millig\p{L}*))(?!\p{L})/giu;
 const VF_GLUE = /(?<!\p{L})(\p{L}{2,}?)(ml|cm|kg|mg|min)(?!\p{L})/iu;
 function vfDeci(s, L) {
   if (L === 'fr') for (const [re, to] of VD_BELG) s = s.replace(re, to);

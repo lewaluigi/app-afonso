@@ -500,13 +500,13 @@ const addRecs = (p, k) => p.evaluate(k => { for (let i = 0; i < k; i++) put({ id
     const mineText = await p.evaluate(() => Object.entries(window.__bk.files).find(e => /^bebe-copia-b2-\d{4}-/.test(e[0]))[1]);
     await p.evaluate(([mine, old]) => { for (let d = 1; d <= 8; d++) window.__bk.files['bebe-copia-b2-2025-02-0' + d + '-1200.json'] = mine; for (let d = 1; d <= 3; d++) window.__bk.files['bebe-copia-b2-2024-03-0' + d + '-1200.json'] = old; window.__bk.files['bebe-copia-b2-2024-04-01-1200.json'] = '{}'; }, [mineText, t1]);
     await act(p, 'bknow'); await p.waitForTimeout(900);
-    const fl = await files(p), old = fl.filter(f => /^bebe-copia-b2-2024-/.test(f)), cur = fl.filter(f => /^bebe-copia-b2-202[56]-/.test(f));
+    const fl = await files(p), old = fl.filter(f => /^bebe-copia-b2-2024-/.test(f)), cur = fl.filter(f => /^bebe-copia-b2-(?!2024|2030)20\d\d-/.test(f));
     ok(old.length === 4, 'G: cópias com o mesmo nome mas de outra chave (de um bebé removido) ou ilegíveis nunca são apagadas pela rotação: ' + old.length + ' de 4');
     ok(cur.length === 7 && !fl.includes('bebe-copia-b2-2025-02-01-1200.json'), 'G: as cópias deste bebé continuam a rodar (as mais antigas saem): ' + cur.length);
     // copies of another key with NEWER names (a removed baby, a date set in the future): this baby still keeps its 7, and the copy just made is never removed
     await p.evaluate(old => { for (let d = 1; d <= 7; d++) window.__bk.files['bebe-copia-b2-2030-01-0' + d + '-1200.json'] = old; }, t1);
     await act(p, 'bknow'); await p.waitForTimeout(900);
-    const fl2 = await files(p), mine2 = fl2.filter(f => /^bebe-copia-b2-202[56]-/.test(f)), newest = await p.evaluate(() => bkName(LS.get('bk', {}).at));
+    const fl2 = await files(p), mine2 = fl2.filter(f => /^bebe-copia-b2-(?!2024|2030)20\d\d-/.test(f)), newest = await p.evaluate(() => bkName(LS.get('bk', {}).at));
     ok(mine2.length === 7 && fl2.includes(newest) && fl2.filter(f => /^bebe-copia-b2-2030-/.test(f)).length === 7, `G: cópias de outra chave com nomes mais recentes: ficam 7 deste bebé (${mine2.length}), a nova (${fl2.includes(newest)}) e as 7 da outra chave`);
     const r0 = await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'read').length); await act(p, 'bknow'); await p.waitForTimeout(900);
     ok(await p.evaluate(() => window.__bk.calls.filter(c => c[0] === 'read').length) - r0 <= 1, 'G: cada ficheiro da pasta é lido uma vez só (a app lembra-se de quem é cada um)');
