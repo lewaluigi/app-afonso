@@ -112,3 +112,5 @@ Nenhum saiu.
 
 - b8da1d2 → fabb5bb → 0fea36c → 100a743. Em cada ponto, falhas v1/v1s/v2/v2s/v3/v3s 12/748, 25/745, 11/543, 12/504, 14/524, 14/523. Zero graves nos seis conjuntos conhecidos. Sem nova medida externa.
 - Próximo passo T-107x, línguas e fala. Travão testado com main recusado.
+- T-107x 174/182 → 182/182. Retirada a supressão que ignorava recusa e negação. 30/30 perigos novos, incluindo 15/15 reservados mas escritos depois da correção. Seis conjuntos inalterados. Doses 1303/1303.
+- A seguir T-02. Chromium caiu ao devolver à página dezenas de milhares de textos que ela própria recolheu.
