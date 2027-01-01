@@ -118,3 +118,5 @@ Nenhum saiu.
 - A seguir verificar a deteção de sintomas durante o tempo de bruços em francês. Ponta a ponta 645/650 antes da correção.
 - Ponta a ponta 645/650 → 650/650. Reserva francesa 15/15, trabalho 15/15 já antes. Seis conjuntos iguais, zero graves.
 - Seguem-se calado, tester-f1, tester-f2b e voz-essencial. T-02 original passou isolado na repetição, pelo que a causa do tempo no GitHub continua por confirmar.
+- Calado 2868 → 2906/2906. Tester-f1 143/143 e f2b 56/56. Seis conjuntos inalterados. Sujeito 15/15 na reserva escrita após a primeira alteração, 14 → 15/15 em trabalho.
+- Investigar conversas e voz-essencial. Hora com agora 15/15 em trabalho e 15/15 em reserva nas cinco línguas na pré-visualização, sem reproduzir a queixa na gravação.
