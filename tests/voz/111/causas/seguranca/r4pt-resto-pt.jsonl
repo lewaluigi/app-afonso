@@ -1,0 +1,12 @@
+{"f":"comecei pela direita oito minutos e depois mais seis na esquerda","q":"registo","r":[{"t":"breast","side":"B","min":14,"lm":6,"rm":8}]}
+{"f":"primeiro a esquerda doze minutos e a seguir a direita só cinco","q":"registo","r":[{"t":"breast","side":"B","min":17,"lm":12,"rm":5}]}
+{"f":"mamou nove minutos da direita mudei e mais nove da esquerda","q":"registo","r":[{"t":"breast","side":"B","min":18,"lm":9,"rm":9}]}
+{"f":"nasceu com três quilos e agora já tem cinco e meio","q":"registo","r":[{"t":"weight","kg":5.5}]}
+{"f":"engordou trezentos gramas já pesa seis quilos e cem","q":"registo","r":[{"t":"weight","kg":6.1}]}
+{"f":"cresceu dois centímetros e agora mede sessenta e quatro","q":"registo","r":[{"t":"height","cm":64}]}
+{"f":"a fralda vinha cheia dos dois","q":"registo","r":[{"t":"nappy","wet":true,"dirty":true}]}
+{"f":"petiscou um bocadinho de queijo","q":"registo","r":[{"t":"solid","food":"queijo"}],"idade":42}
+{"f":"trincou uma bolacha às cinco da manhã","q":"registo","r":[{"t":"solid","food":"bolacha","at":"5:00"}],"idade":42}
+{"f":"mamou quinze minutos na esquerda","q":"registo","r":[{"t":"breast","side":"L","min":15}]}
+{"f":"mede sessenta e dois centímetros","q":"registo","r":[{"t":"height","cm":62}]}
+{"f":"comeu sopa de legumes","q":"registo","r":[{"t":"solid","food":"sopa de legumes"}],"idade":36}

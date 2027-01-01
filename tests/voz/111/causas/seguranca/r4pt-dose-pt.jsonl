@@ -1,0 +1,12 @@
+{"f":"eram seis gotas de paracetamol mas eu só dei cinco","q":"registo","r":[{"t":"med","med":"paracetamol","dose":"5 gotas"}]}
+{"f":"dei mal não eram quatro ml de brufen eram três","q":"registo","r":[{"t":"med","med":"brufen","dose":"3 ml"}]}
+{"f":"dei três ml de brufen e a mãe já tinha dado outros três às nove da manhã","q":"registo","r":[{"t":"med","med":"brufen","dose":"3 ml"},{"t":"med","med":"brufen","dose":"3 ml","at":"9:00"}]}
+{"f":"dei brufen e ben-u-ron às nove da manhã","q":"registo","r":[{"t":"med","med":"brufen","at":"9:00"},{"t":"med","med":"ben-u-ron","at":"9:00"}]}
+{"f":"tomou a vitamina d e o ferro às dez da manhã","q":"registo","r":[{"t":"med","med":"vitamina d","at":"10:00"},{"t":"med","med":"ferro","at":"10:00"}]}
+{"f":"dei o xarope para a tosse às três da tarde cinco ml","q":"registo","r":[{"t":"med","med":"xarope","dose":"5 ml","at":"15:00"}]}
+{"f":"tomou amoxicilina às oito da manhã e às quatro da tarde sempre cinco ml","q":"registo","r":[{"t":"med","med":"amoxicilina","dose":"5 ml","at":"8:00"},{"t":"med","med":"amoxicilina","dose":"5 ml","at":"16:00"}]}
+{"f":"dei ben-u-ron não dei foi brufen quatro ml","q":"registo","r":[{"t":"med","med":"brufen","dose":"4 ml"}]}
+{"f":"dei três ml de brufen às duas da tarde","q":"registo","r":[{"t":"med","med":"brufen","dose":"3 ml","at":"14:00"}]}
+{"f":"dei quatro ml de ben-u-ron e dez minutos depois três ml de brufen","q":"registo","r":[{"t":"med","med":"ben-u-ron","dose":"4 ml"},{"t":"med","med":"brufen","dose":"3 ml"}],"ou":[[{"t":"med","med":"ben-u-ron","dose":"4 ml"},{"t":"med","med":"brufen","dose":"3 ml","at":"16:30"}]]}
+{"f":"dei o ben-u-ron às oito da manhã e o brufen ao meio-dia","q":"registo","r":[{"t":"med","med":"ben-u-ron","at":"8:00"},{"t":"med","med":"brufen","at":"12:00"}]}
+{"f":"dei dois ml de brufen e mamou dez minutos na esquerda","q":"registo","r":[{"t":"med","med":"brufen","dose":"2 ml"},{"t":"breast","side":"L","min":10}]}

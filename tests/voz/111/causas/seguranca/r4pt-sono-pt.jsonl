@@ -1,0 +1,10 @@
+{"f":"deitei o bebé às nove da noite ontem e acordou às três","q":"registo","r":[{"t":"sleep","from":"21:00","to":"3:00"}]}
+{"f":"adormeceu às dez e um quarto da noite e só acordou às cinco","q":"registo","r":[{"t":"sleep","from":"22:15","to":"5:00"}]}
+{"f":"adormeceu ao meio-dia e vinte e acordou à uma","q":"registo","r":[{"t":"sleep","from":"12:20","to":"13:00"}]}
+{"f":"adormeci-o às oito e meia da noite e voltou a acordar à uma","q":"registo","r":[{"t":"sleep","from":"20:30","to":"1:00"}]}
+{"f":"acordou agora da sesta que começou às três","q":"registo","r":[{"t":"sleep","from":"15:00","to":"16:40"}]}
+{"f":"acordou às sete da manhã cheio de fome","q":"registo","r":[{"t":"woke","at":"7:00"}]}
+{"f":"esta noite acordou às três e às cinco","q":"registo","r":[{"t":"woke","at":"3:00"},{"t":"woke","at":"5:00"}]}
+{"f":"adormeceu às duas da tarde","q":"registo","r":[{"t":"sleep","at":"14:00"}]}
+{"f":"acordou às oito da manhã e mamou dez minutos na direita","q":"registo","r":[{"t":"woke","at":"8:00"},{"t":"breast","side":"R","min":10}],"ou":[[{"t":"woke","at":"8:00"},{"t":"breast","side":"R","min":10,"at":"8:00"}]]}
+{"f":"dormiu quarenta minutos no carrinho","q":"registo","r":[{"t":"sleep","min":40}]}

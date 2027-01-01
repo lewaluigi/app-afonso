@@ -1,0 +1,4 @@
+{"f":"eram oito gotas de dipirona mas eu dei só sete","q":"registo","r":[{"t":"med","med":"dipirona","dose":"7 gotas"}]}
+{"f":"dei três ml de ibuprofeno agora e a vó já tinha dado outros três às dez da manhã","q":"registo","r":[{"t":"med","med":"ibuprofeno","dose":"3 ml"},{"t":"med","med":"ibuprofeno","dose":"3 ml","at":"10:00"}]}
+{"f":"dei o antialérgico às sete da manhã dois ml","q":"registo","r":[{"t":"med","med":"antialérgico","dose":"2 ml","at":"7:00"}]}
+{"f":"dei dipirona às seis da manhã e a febre ainda está em trinta e oito e um","q":"registo","r":[{"t":"med","med":"dipirona","at":"6:00"},{"t":"temp","c":38.1}]}

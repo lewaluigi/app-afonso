@@ -1,0 +1,5 @@
+{"f":"ordenhei noventa ml agora","q":"registo","r":[{"t":"pump","ml":90}]}
+{"f":"ordenhei sessenta ml do esquerdo às oito da manhã","q":"registo","r":[{"t":"pump","ml":60,"side":"L","at":"8:00"}]}
+{"f":"coloquei setenta ml na geladeira e cento e dez no freezer","q":"registo","r":[{"t":"stash","ml":70,"where":"fridge"},{"t":"stash","ml":110,"where":"freezer"}]}
+{"f":"comeu melancia às oito da manhã e arroz com feijão às onze","q":"registo","r":[{"t":"solid","food":"melancia","at":"8:00"},{"t":"solid","food":"arroz com feijão","at":"11:00"}],"idade":36}
+{"f":"sujou a fralda às sete da manhã","q":"registo","r":[{"t":"nappy","dirty":true,"at":"7:00"}]}

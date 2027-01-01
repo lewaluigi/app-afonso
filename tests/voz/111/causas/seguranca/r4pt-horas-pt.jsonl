@@ -1,0 +1,11 @@
+{"f":"fez xixi às oito da manhã e cocó às dez","q":"registo","r":[{"t":"nappy","wet":true,"at":"8:00"},{"t":"nappy","dirty":true,"at":"10:00"}]}
+{"f":"trinta e oito e sete às nove da manhã e trinta e sete e nove às onze","q":"registo","r":[{"t":"temp","c":38.7,"at":"9:00"},{"t":"temp","c":37.9,"at":"11:00"}]}
+{"f":"às sete da manhã dei a esquerda e às dez a direita","q":"registo","r":[{"t":"breast","side":"L","at":"7:00"},{"t":"breast","side":"R","at":"10:00"}]}
+{"f":"mamou às sete da manhã doze minutos e às dez vinte minutos","q":"registo","r":[{"t":"breast","min":12,"at":"7:00"},{"t":"breast","min":20,"at":"10:00"}]}
+{"f":"de manhã às sete bebeu cento e dez","q":"registo","r":[{"t":"bottle","ml":110,"at":"7:00"}]}
+{"f":"à noite ontem às nove dei-lhe banho","q":"registo","r":[{"t":"bath","at":"21:00","yday":true}]}
+{"f":"jantou às sete sopa de cenoura ontem","q":"registo","r":[{"t":"solid","food":"sopa de cenoura","at":"19:00","yday":true}],"idade":36}
+{"f":"na consulta das dez da manhã pesou cinco quilos e trezentos","q":"registo","r":[{"t":"weight","kg":5.3,"at":"10:00"}]}
+{"f":"bebeu cem às nove da manhã","q":"registo","r":[{"t":"bottle","ml":100,"at":"9:00"}]}
+{"f":"tinha trinta e oito e cinco às duas da tarde","q":"registo","r":[{"t":"temp","c":38.5,"at":"14:00"}]}
+{"f":"dormiu das nove às dez da manhã","q":"registo","r":[{"t":"sleep","from":"9:00","to":"10:00"}]}

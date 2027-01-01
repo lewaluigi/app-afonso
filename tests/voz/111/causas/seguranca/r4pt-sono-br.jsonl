@@ -1,0 +1,4 @@
+{"f":"ele dormiu às nove da noite e acordou às quatro querendo peito","q":"registo","r":[{"t":"sleep","from":"21:00","to":"4:00"}]}
+{"f":"pegou no sono às dez da noite e foi até as seis da manhã","q":"registo","r":[{"t":"sleep","from":"22:00","to":"6:00"}]}
+{"f":"tirou dois cochilos hoje o último de vinte minutos","q":"registo","r":[{"t":"sleep","min":20}]}
+{"f":"acordou às seis da manhã","q":"registo","r":[{"t":"woke","at":"6:00"}]}

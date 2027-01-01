@@ -1,0 +1,4 @@
+{"f":"mama direita dez minutos e mama esquerda sete","q":"registo","r":[{"t":"breast","side":"B","min":17,"lm":7,"rm":10}]}
+{"f":"beliscou um pedacinho de manga","q":"registo","r":[{"t":"solid","food":"manga"}],"idade":42}
+{"f":"ganhou duzentos gramas tá pesando sete quilos","q":"registo","r":[{"t":"weight","kg":7}]}
+{"f":"pesou seis quilos","q":"registo","r":[{"t":"weight","kg":6}]}
