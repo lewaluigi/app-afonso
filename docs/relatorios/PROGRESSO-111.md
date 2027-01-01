@@ -109,3 +109,6 @@ Nenhum saiu.
 - Quarta ronda a meio, por medir e por juntar: `guarda-111-r4-sentido`, `guarda-111-r4-pt`, `guarda-111-r4-linguas`. Os três já têm o 0cb75ce dentro.
 - «Verificar tudo» 53064402722 (0cb75ce, ramo `guarda-111-prova-1`): ler o resultado.
 - Próximo passo: ler essa corrida; correr `doses`, `voz-essencial` e `ponta-a-ponta`; deixar cada corretor fechar a sua volta; juntar um ramo de cada vez, com medida antes e depois; «Verificar tudo»; avançar a `guarda-111`.
+
+- b8da1d2 → fabb5bb → 0fea36c → 100a743. Em cada ponto, falhas v1/v1s/v2/v2s/v3/v3s 12/748, 25/745, 11/543, 12/504, 14/524, 14/523. Zero graves nos seis conjuntos conhecidos. Sem nova medida externa.
+- Próximo passo T-107x, línguas e fala. Travão testado com main recusado.
