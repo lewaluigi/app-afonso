@@ -128,3 +128,5 @@ Nenhum saiu.
 - Corrigir emendas do lado que apagam outros registos. Conversas tem cinco durações fora dos limites.
 - Emendas francesas 0 → 15/15 em trabalho, 15/15 em reserva. Seis conjuntos inalterados.
 - Corrigir intervalos de mamada com fim igual ao início interpretados como doze horas nas conversas.
+- Intervalos 5 → 12/15 em trabalho, 13/15 em reserva. Cinco frases pediam 04h sem dizer manhã ou tarde e saiu 16h, mantidas como falhas. Seis conjuntos iguais.
+- Aguardar conversas e rever voz essencial, sobretudo dados inventados. A última corrida completa local da zona fala ainda era anterior às correções.

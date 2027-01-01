@@ -1459,6 +1459,14 @@ function ledgerParse(text, now, ctx) {
   text = lgFixAnd(text);
   const out = ledgerParse1(text, now, ctx);
   lgMilkDose(text, out);
+  /* Uma hora final mal ouvida pode parecer doze horas depois. Pedir a duração sem propor esse intervalo. */
+  for (const r of out) if (r.m === 'breast' && !r._upd &&
+      (r.end - r.ts > 180 * MIN || (r.lm || 0) + (r.rm || 0) > 180)) {
+    delete r.lm;
+    delete r.rm;
+    r.end = r.ts;
+    r._hq = r._hq || { why: 'noise' };
+  }
   const ref = out.length === 2 && !(ctx && ctx._clauses) && out.some(r => r.k === 'med') && LG_BEFORE_FEED.exec(text);
   if (ref) {
     const rest = text.replace(LG_BEFORE_FEED, ' ').trim(), alt = ledgerParse1(rest, now, ctx);
