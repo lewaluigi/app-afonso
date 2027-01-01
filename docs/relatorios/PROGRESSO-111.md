@@ -132,3 +132,5 @@ Nenhum saiu.
 - Aguardar conversas e rever voz essencial, sobretudo dados inventados. A última corrida completa local da zona fala ainda era anterior às correções.
 - Notas 12 → 15/15 em trabalho. Reserva 7/15 à primeira medição, 14/15 após ajuste. T-108v20–25 548/548. Seis conjuntos iguais. Conversas 5000 por língua passou os invariantes, há falhas não bloqueantes.
 - Seguem-se registos sem valor e leituras de minutos como temperatura em inglês e espanhol.
+- Sem valor 15/15 trabalho. Reserva 12/15 na primeira leitura, depois de corrigir 15/15 com pedido de pormenores. Seis conjuntos iguais.
+- Rever os minutos que aparecem como uma temperatura em inglês e espanhol. Aguardar a corrida do GitHub com commits locais.
