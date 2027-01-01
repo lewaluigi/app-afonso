@@ -1459,6 +1459,18 @@ function ledgerParse(text, now, ctx) {
   text = lgFixAnd(text);
   const out = ledgerParse1(text, now, ctx);
   lgMilkDose(text, out);
+  /* “On her tummy” localiza a irritação quando a divisão em orações separou o complemento. */
+  const location = out.some(r => r.k === 'tummy') && /\b(rash|spots?|marks?|bumps?|blotches|acne)( on (?:his|her|the) tummy)\b(?! time)/i.exec(text);
+  if (location) {
+    for (let i = out.length - 1; i > 0; i--) {
+      const prev = out[i - 1], r = out[i];
+      if (r.k !== 'tummy' || r._t || r.end > r.ts || prev.k !== 'sym') continue;
+      if (prev.text.toLowerCase().endsWith(location[1].toLowerCase())) {
+        prev.text += location[2];
+        out.splice(i, 1);
+      }
+    }
+  }
   /* Uma hora final mal ouvida pode parecer doze horas depois. Pedir a duração sem propor esse intervalo. */
   for (const r of out) if (r.m === 'breast' && !r._upd &&
       (r.end - r.ts > 180 * MIN || (r.lm || 0) + (r.rm || 0) > 180)) {

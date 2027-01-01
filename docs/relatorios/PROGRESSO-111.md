@@ -142,3 +142,5 @@ Nenhum saiu.
 - Verificar a voz essencial após as últimas correções e continuar os casos de sintomas.
 - Três casos adicionais de fala repetida voltam a ter um registo com destaque. Relógio mantém 15/15 e 15/15, seis conjuntos iguais.
 - Sintomas 15/15 e reserva 13/15. Rever duas referências temporais vagas e a perda da localização de uma irritação em inglês.
+- Sintomas mantém 28/30, localização confirmada na pré-visualização. T-02 verde na corrida 53184300640.
+- Resolver as casas decimais perdidas com repetição ou junção de palavras na temperatura.
