@@ -130,3 +130,5 @@ Nenhum saiu.
 - Corrigir intervalos de mamada com fim igual ao início interpretados como doze horas nas conversas.
 - Intervalos 5 → 12/15 em trabalho, 13/15 em reserva. Cinco frases pediam 04h sem dizer manhã ou tarde e saiu 16h, mantidas como falhas. Seis conjuntos iguais.
 - Aguardar conversas e rever voz essencial, sobretudo dados inventados. A última corrida completa local da zona fala ainda era anterior às correções.
+- Notas 12 → 15/15 em trabalho. Reserva 7/15 à primeira medição, 14/15 após ajuste. T-108v20–25 548/548. Seis conjuntos iguais. Conversas 5000 por língua passou os invariantes, há falhas não bloqueantes.
+- Seguem-se registos sem valor e leituras de minutos como temperatura em inglês e espanhol.

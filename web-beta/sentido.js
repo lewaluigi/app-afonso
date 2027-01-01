@@ -578,6 +578,20 @@ function snKeep(text) {
   x = snUp(x.replace(/^[\s,.:;-]+|[\s,;:-]+$/g, '').replace(/\s+/g, ' ')); if (x.split(' ').length < 3 || snNums(x)) return null; const R = snReal(snPlan(x).recs); return R.some(r => r.k === 'med' || r.k === 'nappy' || r.ml) ? null : { k: 'signs', recs: [{ k: 'note', ts: Date.now(), text: x.slice(0, 300), _t: false, _k: 'note', _cs: [1] }], asks: [] };
 }
 function snNoteRead(text) {
+  /* Conservar o texto livre e ler à parte uma ação já realizada. */
+  const cut = /\s+(?:e(?: depois)?|depois|and(?: then)?|then|y(?: luego)?|luego|et(?: ensuite)?|puis)\s+(?=(?:(?:agora|ele|ela|he|she|il|elle|ahora|agora mesmo|o beb[ée]) )*(?:fez|mamou|bebeu|adormeceu|acordou|peed|pooped|drank|nursed|hizo|ha hecho|bebi[óo]|mam[óo]|a fait|a bu|a t[ée]t[ée])(?!\p{L}))/iu.exec(text);
+  if (cut) {
+    const prefix = text.slice(0, cut.index), direct = /^\s*(?:nota|note)[:, ]+(.{4,})$/iu.exec(prefix);
+    const note = snNote(prefix) || (direct && !snSign(direct[1]) && !snReal(snPlan(direct[1]).recs).length &&
+      { pre: '', text: snUp(direct[1]) });
+    if (note && !note.pre.trim() && !note.sym && !/\b(?:se|if|si|quando|when|quand|cuando|ontem|yesterday|ayer|hier)\b/i.test(prefix)) {
+      const tail = snPlan(text.slice(cut.index + cut[0].length));
+      if (tail.recs.length === 1 && tail.asks.every(a => a.i === 0) && tail.recs.every(r => !r._unk && /^(?:nappy|feed|sleep)$/.test(r.k))) {
+        const recs = [{ k: 'note', ts: Date.now(), text: note.text.slice(0, 300), _t: false, _k: 'note', _cs: [0] }, ...tail.recs];
+        return { k: 'signs', recs, asks: tail.asks.map(a => ({ ...a, i: a.i + 1 })) };
+      }
+    }
+  }
   { const K = snKeep(text); if (K) return K; }
   const n = snNote(text); if (!n) return null; const p = n.pre.replace(/[\s,;]+(?:e|and|y|et)?$/i, ''), P = p.length > 6 ? snPlan(p) : { recs: [], asks: [] }, R = snReal(P.recs), G = p.length > 6 && !R.length && snSignRead(p), keep = R.length ? P.recs.filter(r => !r._unk || /\d/.test(r.text || '')) : G ? G.recs : P.recs.filter(r => r._unk && /\d/.test(snFx(r.text || '')));
   const asks = R.length && keep.length === P.recs.length ? P.asks.slice() : [], recs = [...keep]; recs.words = P.recs.words; recs.push({ k: n.sym ? 'sym' : 'note', ts: Date.now(), text: n.text.slice(0, 300), _t: false, _k: 'note', _cs: [recs.length] }); return { k: 'signs', recs, asks };
