@@ -579,11 +579,27 @@ function piThings(text, recs) {
   if (!recs.some(r => r.k === 'growth')) return; const T = [lgNorm(text), lgNorm(typeof vozFixAll === 'function' ? vozFixAll(text, LANG) : text).replace(/(\d)p(\d)/g, '$1.$2').replace(/ z_/g, ' ').replace(/^z_/, '')];
   for (const t of T) for (const m of t.matchAll(PI_HOUSE)) { const v = +m[1].replace(',', '.'), i = recs.findIndex(r => r.k === 'growth' && [r.cm, r.kg, r.hc].some(x => x != null && Math.abs(x - v) < .01)); if (i >= 0 && t.split(m[1]).length === 2) recs.splice(i, 1); }
 }
+// "antibiotique donné à 14 heures, amoxicilline 4 ml": what it is, and then its name. One medicine, not two
+const PI_KIND_M = /^(?:o |the |el |l ?)?(?:antibiotic[oa]?|antibiotique|xarope|jarabe|sirop|syrup|remedio|medicamento|medicine|medicina|medicament|medication|probiotic[oa]?|probiotique|vitaminas?|vitamines?|vitamins?)$/;
+function piKindMed(text, recs) {
+  const M = recs.filter(r => r.k === 'med' && r.name); if (M.length !== 2) return; const K = M.find(r => PI_KIND_M.test(lgNorm(r.name)) && !r.dose), N = M.find(r => r !== K && r.dose && !PI_KIND_M.test(lgNorm(r.name))); if (!K || !N) return;
+  const t = ' ' + lgNorm(text) + ' ', i = t.indexOf(lgNorm(K.name)), j = t.indexOf(lgNorm(N.name)); if (i < 0 || j <= i || j - i > 70) return; const gap = t.slice(i + lgNorm(K.name).length, j); if (/ (?:e|and|y|et|tambem|also|tambien|aussi|depois|then|luego|puis|mais|plus|com|with|con|avec|ou|or|o) (?:[a-z]+ ){0,2}$/.test(gap) || / (?:nao|not|non|didn t|no) /.test(gap)) return;
+  if (!N._t && K._t) for (const f of ['ts', '_t', '_clk', '_ago', '_head', '_now']) { if (K[f] === undefined) delete N[f]; else N[f] = K[f]; } recs.splice(recs.indexOf(K), 1);
+}
+// "dei a vitamina às nove e também 3 ml de brufen": two medicines, the first said only by what it is. Each half is read by itself
+const PI_TWOMED = /(?<!\p{L})(?:antibi[oó]tic[oa]?|antibiotique|xarope|jarabe|sirop|syrup|probi[oó]tic[oa]?|probiotique|vitaminas?|vitamines?|vitamins?)(?! ?[dkc](?!\p{L}))(?!\p{L})([^.;!?]{0,45}?),? (?:e|and|y|et|puis|depois|luego|then)(?: (?:também|tambem|also|también|aussi|depois|then|luego|después|puis|mais|more))* (?=[^.;!?]*$)/iu;
+function piTwoMeds(text, recs, now, ctx) {
+  const n0 = recs.filter(r => r.k === 'med').length; if (ctx && ctx._two || !n0 || n0 > 2) return false; const t = String(text), m = PI_TWOMED.exec(t); if (!m || piDanger(t)) return false;
+  const L = t.slice(0, m.index + m[0].length).replace(/,? (?:e|and|y|et|puis|depois|luego|then)(?: \p{L}+){0,3} $/iu, ''), R = t.slice(m.index + m[0].length), flat = x => ' ' + lgFlatS(x).replace(/[^a-z0-9]+/g, ' ').trim() + ' ', lc = piLc(), real = x => piMeds(flat(x), x, lc).filter(y => !y.g); if (real(m[1]).length || !real(R).length || !/\d|\p{L} (?:ml|mg|gotas|drops|gouttes)/u.test(R)) return false;
+  const go = x => lgPlanOnce(x, now, { ...(ctx || {}), _two: 1 }).recs, B = go(R); let A = go(L); if (!A.some(r => r.k === 'med')) A = go({ pt: 'dei ', en: 'gave ', es: 'le di ', fr: 'donné ' }[lc] + L); const a = A.filter(r => r.k === 'med'), b = B.filter(r => r.k === 'med'); if (a.length !== 1 || !b.length || a[0].dose && !/\d/.test(L) || b.some(r => !r.name)) return false;
+  if (n0 === 2) return true; /* (already apart: they are not to be put together) */
+  const i = recs.findIndex(r => r.k === 'med'), cs = recs[i]._cs || []; recs.splice(i, 1, ...[...a, ...b].map(r => ({ ...r, _cs: cs }))); return true;
+}
 function piMedFix(text, recs, now, ctx) {
-  piThings(text, recs);
+  piThings(text, recs); piKindMed(text, recs); if (piTwoMeds(text, recs, now, ctx)) return true;
   if (!(ctx && (ctx._mend || ctx.talk || ctx._alt || ctx._noPi))) text = piMend(text);
   const h = piMedFix1(text, recs, now, ctx), full = /(?<!\p{L})(?:soro fisiol[oó]gico|suero fisiol[oó]gico|s[ée]rum physiologique)(?!\p{L})/iu.exec(String(text)); if (full) for (const r of recs) if (r.k === 'med' && /^(?:soro|suero|serum)$/.test(lgNorm(r.name || ''))) r.name = full[0].toLowerCase().replace(/^./, x => x.toUpperCase());
-  piNoName(text, recs); piHourDoubt(text, recs, now); return h;
+  piKindMed(text, recs); piNoName(text, recs); piHourDoubt(text, recs, now); return h;
 }
 function piMedFix1(text, recs, now, ctx) {
   const K = recs.filter(r => r.k === 'growth' && r.kg && !r.cm && !r.hc); if (K.length === 2 && !K[0]._t && K[0].kg < K[1].kg && PI_KGWAS.test(lgFlatS(vozFix(String(text), LANG)).replace(/[^a-z0-9]+/g, ' '))) recs.splice(recs.indexOf(K[0]), 1); // «pesava 4,8, agora está com 5»: the weight of today is the one told
@@ -833,7 +849,7 @@ const PI_SL = { pt: { wk: /(?:acord(?:ou|ado|ada|ar)|despert(?:ou|o|a|ado|ada)|l
 const PI_SINCE = { pt: /^desde/, en: /^(?:since|from)/, es: /^desde/, fr: /^depuis/ };
 /* the figures some readers do not know: "nonante", three ounces, "trente-neuf un", "hará una hora" */
 function piPlain(T, lc) {
-  const V = piVals(T, lc), O = []; let k = 0, hit = 0; const s = ' ' + T.map(t => t.w).join(' ') + ' ', R = piRx(lc), tw = piHas(R.temp, s), other = piHas(R.head, s) || piHas(R.height, s) || piHas(R.weight, s) || piHas(R.pump, s); const dc = lc === 'en' ? '.' : ',', ozNo = piHas(R.weight, s) || / (?:lbs?|pounds?|libras?|livres?) /.test(s) || V.some(v => v.u === 'oz' && (piMeds(s, s, lc).length > 0 || /^(?:de|of|du|d|del) (?!(?:(?:the|o|la|el|le|su|her|his) )?(?:leite|milk|leche|lait|formula|suplemento|supplement|breast\w*|mama|mother|mum\w*|mom\w*|pecho|materno?a?|maman|expressed|l |ebm)(?![a-z]))/.test(T.slice(v.j, v.j + 4).map(t => t.w).join(' ')))); /* ounces of milk only: those of a weight belong to its pounds, and next to a medicine nobody knows whose they are */
+  const V = piVals(T, lc), O = []; let k = 0, hit = 0; const s = ' ' + T.map(t => t.w).join(' ') + ' ', R = piRx(lc), tw = piHas(R.temp, s), other = piHas(R.head, s) || piHas(R.height, s) || piHas(R.weight, s) || piHas(R.pump, s); const dc = lc === 'en' ? '.' : ',', ozNo = V.some(v => v.u === 'oz') && typeof mdNamed === 'function' && mdNamed(T.map(t => t.o).join(' ')).list.some(m => m.odd && m.name) || piHas(R.weight, s) || / (?:lbs?|pounds?|libras?|livres?) /.test(s) || V.some(v => v.u === 'oz' && (piMeds(s, s, lc).length > 0 || /^(?:de|of|du|d|del) (?!(?:(?:the|o|la|el|le|su|her|his) )?(?:leite|milk|leche|lait|formula|suplemento|supplement|breast\w*|mama|mother|mum\w*|mom\w*|pecho|materno?a?|maman|expressed|l |ebm)(?![a-z]))/.test(T.slice(v.j, v.j + 4).map(t => t.w).join(' ')))); /* ounces of milk only: those of a weight belong to its pounds, and next to a medicine nobody knows whose they are */
   for (const v of V) { const span = T.slice(v.i, v.j), W = span.map(t => t.w); let N = null; if (v.i < k) continue; const old = lc === 'fr' && W.some(w => /^(?:septante|huitante|octante|nonante)$/.test(w));
     if (v.u === 'oz' && !ozNo && v.v > 0 && v.v <= 12) N = [piNew(String(Math.round(v.v * 30))), piNew('ml')]; else if (old && v.c === 'kg' && v.whole) { const y = piNumAt(T, v.nj - 1 - (W.includes('dix') ? 1 : 0), lc); N = null; }
     else if (old && !v.whole && v.c !== 'time' && v.v % 1 === 0) N = [piNew(String(v.v)), ...T.slice(v.nj, v.j)]; else if (v.c === 'temp' && !other && v.v % 1 && !/^(?:coma|punto|point|virgule|virgula|con|com|ml|mls|mg|mil\w*|gotas?|drops?|gouttes?|min\w*|cm|kilos?|kg|onzas?|oz|ounces?|onces?)$/.test((T[v.nj] || {}).w || '') && v.nj - v.ni > 1 && lc !== 'pt' && /^(?:zero|one|two|three|four|five|six|seven|eight|nine|un|deux|trois|quatre|cinq|sept|huit|neuf|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|\d)$/.test(T[v.nj - 1].w)) N = [piNew(String(v.v).replace('.', dc)), ...(tw || v.u ? T.slice(v.nj, v.j) : [piNew({ en: 'degrees', es: 'grados', fr: 'degrés' }[lc])])];

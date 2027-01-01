@@ -6,3 +6,4 @@
 {"f":"on l'a mis au lit, mesure 66 cm, et pèse 7 kilos","q":"registo","r":[{"t":"sleep"},{"t":"height","cm":66},{"t":"weight","kg":7}]}
 {"f":"j'ai donné zéro quatre ml de vitamine D, il a tout avalé","q":"registo","r":[{"t":"med","med":"vitamine D","dose":"0.4 ml"}]}
 {"f":"je lui ai donné deux ml de doliprane à midi, non pardon, c'était il y a dix minutes","q":"registo","r":[{"t":"med","med":"doliprane","dose":"2 ml","ago":10}]}
+{"f":"antibiotique donné à 13 heures, augmentin 3 ml, sans histoire","q":"registo","r":[{"t":"med","med":"augmentin","dose":"3 ml","at":"13:00"}]}

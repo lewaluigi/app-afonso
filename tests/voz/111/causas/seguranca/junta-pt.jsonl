@@ -13,3 +13,5 @@
 {"f":"pusemos zero quatro ml de vitamina D na boca dele, ele nem protestou","q":"registo","r":[{"t":"med","med":"vitamina D","dose":"0.4 ml"}]}
 {"f":"dei dois ml de brufen às duas, ai não, foi há um quarto de hora","q":"registo","r":[{"t":"med","med":"brufen","dose":"2 ml","ago":15}]}
 {"f":"mudei a fralda de xixi há uma hora, não, minto, foi às três e dez da tarde","q":"registo","r":[{"t":"nappy","wet":true,"at":"15:10"}]}
+{"f":"dei agora a vitamina e também dois ml de brufen","q":"registo","r":[{"t":"med","med":"vitamina"},{"t":"med","med":"brufen","dose":"2 ml"}]}
+{"f":"dei agora o xarope e depois três ml de ben-u-ron","q":"registo","r":[{"t":"med","med":"xarope"},{"t":"med","med":"ben-u-ron","dose":"3 ml"}]}
