@@ -136,3 +136,5 @@ Nenhum saiu.
 - Rever os minutos que aparecem como uma temperatura em inglês e espanhol. Aguardar a corrida do GitHub com commits locais.
 - Minutos em inglês e espanhol 0 → 15/15 em trabalho, 15/15 em reserva. Francês mantém 30/30 e os seis conjuntos mantêm os totais.
 - Rever a repetição do verbo comer antes de outra ação. Aguardar o GitHub antes do envio conjunto.
+- Refeição. Omiti food nas expectativas originais, medição 0/15 e reserva 0/15 por considerar inventado o alimento dito. Mantive os ficheiros. Verificação adicional com alimento literal 15/15 e 15/15. Seis conjuntos iguais.
+- Voltar a medir a voz essencial e verificar o GitHub antes de enviar os commits locais.
