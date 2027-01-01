@@ -1,0 +1,15 @@
+{"f":"bon il a fait pipi à 5 heures puis a tété à droite, pardon, à gauche pendant 6 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"5:00"},{"t":"breast","side":"L","min":6,"at":"10:00"}]}
+{"f":"elle a fait pipi à 6 heures puis a tété à gauche, enfin, à droite pendant 7 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"6:00"},{"t":"breast","side":"R","min":7,"at":"10:00"}]}
+{"f":"on a eu un pipi à 7 heures puis a tété à droite, non, à gauche pendant 8 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"7:00"},{"t":"breast","side":"L","min":8,"at":"10:00"}]}
+{"f":"il a fait pipi à 5 heures puis a tété à gauche, pardon, à droite pendant 9 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"5:00"},{"t":"breast","side":"R","min":9,"at":"10:00"}]}
+{"f":"elle a fait un pipi à 6 heures puis a tété à droite, enfin, à gauche pendant 10 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"6:00"},{"t":"breast","side":"L","min":10,"at":"10:00"}]}
+{"f":"bon il a fait pipi à 7 heures puis a tété à gauche, non, à droite pendant 11 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"7:00"},{"t":"breast","side":"R","min":11,"at":"10:00"}]}
+{"f":"elle a fait pipi à 5 heures puis a tété à droite, pardon, à gauche pendant 12 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"5:00"},{"t":"breast","side":"L","min":12,"at":"10:00"}]}
+{"f":"on a eu un pipi à 6 heures puis a tété à gauche, enfin, à droite pendant 13 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"6:00"},{"t":"breast","side":"R","min":13,"at":"10:00"}]}
+{"f":"il a fait pipi à 7 heures puis a tété à droite, non, à gauche pendant 14 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"7:00"},{"t":"breast","side":"L","min":14,"at":"10:00"}]}
+{"f":"elle a fait un pipi à 5 heures puis a tété à gauche, pardon, à droite pendant 6 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"5:00"},{"t":"breast","side":"R","min":6,"at":"10:00"}]}
+{"f":"bon il a fait pipi à 6 heures puis a tété à droite, enfin, à gauche pendant 7 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"6:00"},{"t":"breast","side":"L","min":7,"at":"10:00"}]}
+{"f":"elle a fait pipi à 7 heures puis a tété à gauche, non, à droite pendant 8 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"7:00"},{"t":"breast","side":"R","min":8,"at":"10:00"}]}
+{"f":"on a eu un pipi à 5 heures puis a tété à droite, pardon, à gauche pendant 9 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"5:00"},{"t":"breast","side":"L","min":9,"at":"10:00"}]}
+{"f":"il a fait pipi à 6 heures puis a tété à gauche, enfin, à droite pendant 10 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"6:00"},{"t":"breast","side":"R","min":10,"at":"10:00"}]}
+{"f":"elle a fait un pipi à 7 heures puis a tété à droite, non, à gauche pendant 11 minutes à dix heures","q":"registo","r":[{"t":"nappy","wet":true,"at":"7:00"},{"t":"breast","side":"L","min":11,"at":"10:00"}]}

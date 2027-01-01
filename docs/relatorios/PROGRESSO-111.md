@@ -126,3 +126,5 @@ Nenhum saiu.
 - Prosseguir conversas e voz essencial, que continuam vermelhos. Última medição externa fornecida 82%, sem nova avaliação independente.
 - Temperaturas francesas 6 → 15/15 em trabalho, 15/15 em reserva. Seis conjuntos inalterados.
 - Corrigir emendas do lado que apagam outros registos. Conversas tem cinco durações fora dos limites.
+- Emendas francesas 0 → 15/15 em trabalho, 15/15 em reserva. Seis conjuntos inalterados.
+- Corrigir intervalos de mamada com fim igual ao início interpretados como doze horas nas conversas.
