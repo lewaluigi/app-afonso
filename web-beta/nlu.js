@@ -897,7 +897,7 @@ function nluNoun(n, ent, raw, lang) {
 }
 function nluParse(text, ctx, opt) {
   opt = opt || {};
-  const raw = (t => typeof snIdiom === 'function' ? snIdiom(t) : t)(String(text == null ? '' : text)), t0 = opt.now || Date.now();
+  const raw = String(text == null ? '' : text), t0 = opt.now || Date.now();
   // (a name with a hyphen goes as one word: its pieces are never put together with the words around it)
   const medAsk = nluMedAsk(raw, opt.meds), one = medAsk && /-/.test(medAsk.q) ? medAsk.q.split(', ').reduce((s, q) => s.replace(q, q.replace(/-/g, '')), raw) : raw;
   const { n, lang } = nluNorm(one, opt.lang || (typeof LANG === 'string' ? LANG : 'pt'));
@@ -946,6 +946,7 @@ function nluParse(text, ctx, opt) {
   if (!ranked.length || NLU_FOLLOW.test(n) && !ent.kind && !strong.length) return { intent: 'unknown', conf: 0, alts: [], ent, lang, n, q };
   let [top, s1] = ranked[0]; const s2 = ranked[1] ? ranked[1][1] : 0;
   // safety first: an alarm is never second to anything
+  if (sc.alarm >= 6 && !opt._idiom && typeof snIdiom === 'function') { const x = snIdiom(raw); if (x !== raw) return nluParse(x, ctx, { ...opt, _idiom: 1 }); } /* ("morri de riso": only a way of speaking; looked for only when something sounded like danger) */
   if (sc.alarm >= 6) { top = 'alarm'; s1 = sc.alarm; }
   const margin = s1 - (top === ranked[0][0] ? s2 : ranked[0][1]);
   let conf = Math.min(1, s1 / 5) * (margin >= 2 ? 1 : 0.55 + 0.225 * Math.max(0, margin));
