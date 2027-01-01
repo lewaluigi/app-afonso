@@ -120,3 +120,5 @@ Nenhum saiu.
 - Seguem-se calado, tester-f1, tester-f2b e voz-essencial. T-02 original passou isolado na repetição, pelo que a causa do tempo no GitHub continua por confirmar.
 - Calado 2868 → 2906/2906. Tester-f1 143/143 e f2b 56/56. Seis conjuntos inalterados. Sujeito 15/15 na reserva escrita após a primeira alteração, 14 → 15/15 em trabalho.
 - Investigar conversas e voz-essencial. Hora com agora 15/15 em trabalho e 15/15 em reserva nas cinco línguas na pré-visualização, sem reproduzir a queixa na gravação.
+- Antes da mamada 8 → 14/15 em trabalho, reserva 15/15. Em espanhol ainda pergunta por el pecho. Doses 1303/1303 e seis conjuntos sem alteração.
+- Rever os limites de conversas e as divergências da voz essencial. Medir a gravação após confirmação da toma.

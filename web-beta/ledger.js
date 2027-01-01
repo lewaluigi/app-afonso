@@ -1453,7 +1453,25 @@ function lgMilkDose(text, out) {
       return !(OWN && OWN.test(b)) && !any(mid) && (!/\d/.test(mid.replace(fix, '')) || fix.test(mid)) && !(/^(?: (?:de|do|da|del|du|of|para|for))? \S/.test(b) && mdNamed(b.trim().split(' ').slice(0, 3).join(' ')).list.some(x => !x.odd) && !b.trim().split(' ').slice(0, 2).some(w => MD_GAVE[mdL()].test(w))); });
     if (!his) continue; delete r.dose; delete r._dq; const B = out.filter(x => x.k === 'feed' && x.m === 'bottle'); if (B.length === 1 && !(B[0].ml > 0)) B[0].ml = v; }
 }
-function ledgerParse(text, now, ctx) { text = lgFixAnd(text); const out = ledgerParse1(text, now, ctx); lgMilkDose(text, out); return out; }
+/* Uma referência à refeição situa a toma. Conservar qualquer outra ação e verificar a toma antes de aceitar a segunda leitura. */
+const LG_BEFORE_FEED = /(?<!\p{L})(?:antes (?:da mamada|de mamar|de la toma|de darle el pecho|do biberão|da mamadeira|del biberón)|avant (?:la tétée|de téter|le biberon)|before (?:(?:the|his|her) (?:feed|bottle)|breastfeeding|nursing))(?!\p{L})/iu;
+function ledgerParse(text, now, ctx) {
+  text = lgFixAnd(text);
+  const out = ledgerParse1(text, now, ctx);
+  lgMilkDose(text, out);
+  const ref = out.length === 2 && !(ctx && ctx._clauses) && out.some(r => r.k === 'med') && LG_BEFORE_FEED.exec(text);
+  if (ref) {
+    const rest = text.replace(LG_BEFORE_FEED, ' ').trim(), alt = ledgerParse1(rest, now, ctx);
+    lgMilkDose(rest, alt);
+    const med = a => a.filter(r => r.k === 'med');
+    const a = med(out), b = med(alt);
+    if (a.length === 1 && b.length === 1 && a[0].name === b[0].name && a[0].dose === b[0].dose &&
+        Math.abs(a[0].ts - b[0].ts) < 1000 && alt.length === 1 &&
+        out.every(r => r.k === 'med' || r._unk && r.text && lgNorm(ref[0]).endsWith(' ' + lgNorm(r.text)) ||
+          r.k === 'feed' && !r.ml && !r.s0 && !r.food && !r.milk && !(r.end > r.ts) && !r._t)) return alt;
+  }
+  return out;
+}
 function ledgerParse1(text, now, ctx) {
   const cut = lgDoseCut(text), d = lgDad(cut.text), out = ledgerRead(d ? d.text : cut.text, now, ctx), B = cut.back || []; if (!d && !B.length) { lgNameEnd(out); return out; }
   const was = x => { if (typeof x !== 'string') return x; if (d) x = d.back(x); for (const [w, own] of B) x = x.replace(new RegExp('(?<![\\p{L}])' + w + '(?![\\p{L}])', 'giu'), (m, at) => at ? own : own.charAt(0).toUpperCase() + own.slice(1)); return x; };
